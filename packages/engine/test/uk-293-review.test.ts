@@ -10,6 +10,7 @@ import {
   ep,
   expectHolds,
   june,
+  onDay,
   partnerOf,
   person,
   prize,
@@ -406,5 +407,60 @@ describe('another route recorded for later that is open first', () => {
       earliestDate: '2032-11-11',
       decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
     });
+  });
+});
+
+describe('the fifteen years of the English exception', () => {
+  test('one day without permission starts them again (EL 1.1(d)(i))', () => {
+    // On Student permission from 2014-07-01, then Hong Kong BN(O).
+    const family = (from: string) => ({
+      timeline: person(
+        [
+          ep('STUDENT', '2014-07-01', '2024-06-30'),
+          ep('HONG_KONG_BNO', '2024-07-01', '2028-06-30', partnerOf),
+          ep('HONG_KONG_BNO', from, '2033-12-31', partnerOf),
+        ],
+        a2,
+      ),
+      principal: person([ep('HONG_KONG_BNO', '2024-07-01', '2033-12-31')]),
+    });
+    const unbroken = assess(december, family('2028-07-01'));
+    expect(unbroken.earliestDate).toBe('2029-07-01');
+    expect(unbroken.rule('CL-ENGLISH')?.status).toBe('UNKNOWN');
+    const gap = family('2028-07-02');
+    const now = assess(december, gap);
+    expect(now.earliestDate).toBeUndefined();
+    expect(now.summary).not.toContain('15 年');
+    // The day the five years are complete again: nineteen years after they
+    // came, five of them without a break.
+    const later = assess('2033-06-04', gap);
+    expect(later.outcome).toBe('LIKELY_NOT_ELIGIBLE');
+    expect(later.rule('CL-ENGLISH')?.status).toBe('FAIL');
+    // Fifteen years from the day after the gap.
+    expect(onDay('2043-06-01', december, gap).earliestDate).toBe('2043-07-02');
+  });
+
+  test('continuous leave on the 5-year family route as well (KoLL 3.2)', () => {
+    const partner = (from: string) =>
+      assess('2037-01-01', {
+        timeline: person(
+          [
+            ep('FAMILY_PARTNER_OR_PARENT', '2021-06-01', '2028-06-30', {
+              familyPermission: 'PARTNER_FIVE_YEAR',
+            }),
+            ep('FAMILY_PARTNER_OR_PARENT', from, '2039-12-31', {
+              familyPermission: 'PARTNER_FIVE_YEAR',
+            }),
+          ],
+          {
+            ...a2,
+            relationships: [
+              { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+            ],
+          },
+        ),
+      }).rule('CL-ENGLISH')?.status;
+    expect(partner('2028-07-01')).toBe('UNKNOWN');
+    expect(partner('2028-07-02')).toBe('FAIL');
   });
 });

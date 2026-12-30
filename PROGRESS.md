@@ -3716,4 +3716,5 @@
 
 | # | 改动描述 | 涉及文件 |
 |---|---|---|
+| 4741 | 英国随行家属"在英国满 15 年"的英语例外，许可只空一天也从空档以后重新算：EL 1.1(d)(i) 与 KoLL 3.2 要求连续 15 年持有许可，Appendix Continuous Residence 不算中断的几种情形只管各路线的合格期，用不到这里。原来容许空一天，会写"那时你在英国已满 15 年"、给出不成立的日期（线上也有） | `packages/engine/src/rules/current-law/english.ts`、`packages/engine/test/uk-293-review.test.ts`、`docs/contracts.md` |
 | 4742 | 英国现行法律栏：已经登记、还没有开始的许可换了路线（或换了年限依据）的，在它开始那天重新算一遍，和今天的路线一起取最早的日期。原来只看今天这条路线和长居，例如 2023-08-01 起的工签、已登记 2027-01-31 换成 Global Talent（奖项）的，给的是 2033-07-04 的长居，现在给 2027-01-31。`summary` 写明按登记的哪一段许可推算，那条路线的检查项也列出来；缺背书等资料、排不出日期的写明是哪一段。家属随主申请人一起换路线的同样处理；主申请人在一条路线上的申请，只算他还持有那条许可的日子 | `packages/engine/src/{aggregate,types}.ts`、`packages/engine/src/rules/current-law/{dependants,family,global-talent,private-life}.ts`、`packages/engine/test/{uk-293-review,uk-293,aggregate}.test.ts`、`docs/contracts.md` |
