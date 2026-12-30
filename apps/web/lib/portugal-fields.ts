@@ -10,6 +10,7 @@ import {
   ptInvestmentProcedure,
   ptLapsedCard,
   ptLongTermProcedure,
+  ptNationalityLaw,
   ptPermanentProcedure,
   ptRenewedLate,
   ptTitleBeforeGrant,
@@ -233,6 +234,18 @@ export const historyFields = [
   list('trips', tripRows, { required: true, hint: 'trips' }),
 ];
 
+function usesOldSentenceTotal(draft: PtSectionDraft) {
+  const oldAndPending = (date?: string) =>
+    enteredDate(date ?? '') &&
+    ptNationalityLaw(draft.simulationDate, date) === 'old';
+  return (
+    (draft.targets.includes('naturalisation') &&
+      oldAndPending(draft.pendingApplication)) ||
+    (draft.targets.includes('partner') &&
+      oldAndPending(draft.partner.pendingApplication))
+  );
+}
+
 const crime = group('crime', [
   review('crimeReview', { name: 'review' }),
   choice('crimeRecord', ['none', 'conviction'], { name: 'record' }),
@@ -242,6 +255,11 @@ const crime = group('crime', [
       bool('crimeImprisonment', { name: 'imprisonment' }),
       bool('crimeEffective', { name: 'effective' }),
       number('crimeYears', { name: 'years', hint: 'crimeYears' }),
+      number('crimeTotalYears', {
+        name: 'totalYears',
+        hint: 'crimeTotalYears',
+        show: usesOldSentenceTotal,
+      }),
       bool('punishableInPortugal'),
       choice('crimeCategory', ['specified-serious-offence', 'other'], {
         name: 'category',

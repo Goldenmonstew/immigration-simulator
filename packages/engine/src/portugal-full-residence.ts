@@ -9,6 +9,7 @@ import {
   compare,
   currentTemporaryCard,
   householdReference,
+  ordinaryRenewalCard,
   p,
   permitKept,
   ptFamilyRenewalEvidenceUse,
@@ -1443,19 +1444,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const r = req.residence;
   // The title for temporary protection is extended for all at once.
   const displaced = ptOnTemporaryProtection(req);
-  const heldOn = (day: IsoDate) =>
-    req.permits
-      .filter(
-        (card) =>
-          !displaced &&
-          (card.kind === 'temporary' || card.kind === 'study') &&
-          card.from <= day,
-      )
-      .sort((a, b) => b.from.localeCompare(a.from))[0];
-  // The card held when it was filed. A date from before the first card on the
-  // record is for the renewal of one that is not.
-  const filedOn = e?.filedOn && heldOn(e.filedOn) ? e.filedOn : undefined;
-  const card = heldOn(filedOn ?? at);
+  const {
+    card: ordinaryCard,
+    filedOn,
+    previousFiling,
+  } = ordinaryRenewalCard(req);
+  const card = displaced ? undefined : ordinaryCard;
   const end = card && ptCardEnd(card, at);
   const period = end ? ptRenewalPeriod(card, end) : undefined;
   const { opens, deadline } = period ?? {};
@@ -1475,7 +1469,8 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   // Only what has been filed can be turned down. A late renewal still to be
   // filed is for AIMA to decide, as with a golden visa (PD-149).
   const answer = e?.lateSubmissionAccepted;
-  const lateAccepted = answer || filing ? answer : undefined;
+  const lateAccepted =
+    (answer && !previousFiling) || filing ? answer : undefined;
   const permitUsable = all(
     permitKept(req),
     e?.servingSentence ? compare(e.expulsionOrdered, (value) => !value) : true,
@@ -1595,7 +1590,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
           ),
         ]
       : []),
-    ...(e?.releasedOn && e.filedOn
+    ...(!previousFiling && e?.releasedOn && e.filedOn
       ? [
           check(
             'E01-RELEASE',
@@ -1715,6 +1710,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
               ]
             : []),
         );
+  const previousFilingNote = previousFiling
+    ? L(
+        `所填的递交日 ${previousFiling} 是上一张卡的续期递交日，请填写当前这张卡的续期递交日。`,
+        `The filing date you entered, ${previousFiling}, is for renewing your previous card, so enter the filing date for your current card.`,
+      )
+    : '';
   const window = check(
     'E01',
     !card ? false : state === 'UNKNOWN' ? undefined : valid,
@@ -1755,9 +1756,10 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         : card && barred
           ? barred.note
           : early
-            ? sentences(...early)
-            : opens && deadline
+            ? sentences(previousFilingNote, ...early)
+            : card && opens && deadline
               ? sentences(
+                  previousFilingNote,
                   (opens > deadline
                     ? L(
                         `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交`,
@@ -1771,7 +1773,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
                     L('。', '.'),
                   filingNote,
                 )
-              : undefined,
+              : previousFilingNote || undefined,
   );
   return pathway(
     'PT-TEMPORARY-RENEWAL',

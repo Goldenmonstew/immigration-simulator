@@ -52,6 +52,7 @@ export interface PtNationalityCrime {
   imprisonment?: boolean;
   effective?: boolean;
   years?: number;
+  totalYears?: number;
   punishableInPortugal?: boolean;
   category?: 'specified-serious-offence' | 'other';
   suspendedOrRehabilitationUnclear?: boolean;
