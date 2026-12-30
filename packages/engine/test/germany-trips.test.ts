@@ -446,6 +446,300 @@ describe('the same trip under the document review and in the dates', () => {
   });
 });
 
+describe('ended by another event: the other settlement routes (§ 51 Abs. 1 Nr. 2–5a)', () => {
+  const checks = {
+    R09: 'DE-C32-time',
+    R10: 'DE-C34-time',
+    R11: 'DE-C36-time',
+    R12: 'DE-C38-time',
+    R14: 'DE-C41-time',
+  } as const;
+  const since = '2015-01-01';
+  const settlement = {
+    humanitarianCreditedSince: since,
+    continuousBusinessSince: since,
+    childPermitSince: since,
+    childForeignSchoolDays: 0,
+    qualifyingSpousePermitSince: since,
+    civilServicePermitSince: since,
+  };
+  const ended = { noOtherLossEvent: false };
+  const time = (
+    rows: Row[],
+    titles: TitleReview[],
+    more: Partial<DeFullRequest> = {},
+  ) => {
+    const { pathways } = evaluateGermanyFull({
+      simulationDate: '2026-12-30',
+      firstEntry: since,
+      // Fifteen at the first permit, an adult now.
+      birthDate: '2000-01-01',
+      permits: rows,
+      trips: [],
+      mobility: { titles },
+      settlement,
+      routes: Object.keys(checks) as DeFullRequest['routes'],
+      ...more,
+    }).columns[0];
+    return Object.fromEntries(
+      Object.entries(checks).map(([route, id]) => [
+        route,
+        pathways
+          .find((p) => p.id === `DE-${route}`)!
+          .checks.find((c) => c.id === id)!,
+      ]),
+    );
+  };
+
+  test('the last permit: not met, whatever the dates entered', () => {
+    const lost = time([one], [document(one, [], ended)]);
+    for (const check of Object.values(lost)) {
+      expect(check.status).toBe('NOT_MET');
+      expect(check.explanation).toBe(
+        '2022-01-01 生效的技术工人许可已因撤回、废止、驱逐等原因失效（§ 51），时间要从下一张许可起重新计算。后面没有录入新的许可，所以这一条现在不满足。',
+      );
+      expect(check.sources).toContainEqual({
+        srcId: 'SRC-100',
+        locator: '§ 51 Abs. 1 Nr. 2–5a',
+      });
+    }
+    expect(
+      time([one], [document(one, [], ended)], { locale: 'en' }).R10.explanation,
+    ).toBe(
+      'The permit from 2022-01-01 (a skilled worker permit) ended for another reason, such as withdrawal, revocation or expulsion (§ 51), so the time starts again with the next permit. No later permit is entered, so this is not met now.',
+    );
+    // Still held: the same dates are enough, and nothing is said of it.
+    for (const check of Object.values(time([one], [document(one, [])]))) {
+      expect(check.status).toBe('MET');
+      expect(check.explanation).not.toContain('§ 51');
+    }
+    // A permit still to start: counted from it.
+    const ahead = time(
+      [one, permit('skilled', '2027-03-01')],
+      [document(one, [], ended)],
+    ).R10;
+    expect(ahead.status).toBe('NOT_MET');
+    expect(ahead.explanation).toContain('所以从 2027-03-01 起算。');
+  });
+
+  test('an asylum procedure since then is no new permit', () => {
+    const rows = [
+      permit('skilled', since, '2019-12-31'),
+      permit('asylum', '2020-01-01'),
+    ];
+    const claimed = time(rows, [document(rows[0], [], ended)]);
+    for (const route of ['R10', 'R11', 'R12', 'R14'] as const) {
+      expect(claimed[route].status).toBe('NOT_MET');
+      expect(claimed[route].explanation).toMatch(
+        /后面没有录入新的许可，所以这一条现在不满足。$/,
+      );
+    }
+  });
+
+  test('an earlier permit: counted from the next one', () => {
+    const rows = [
+      permit('skilled', since, '2024-05-31'),
+      permit('skilled', '2024-06-01', '2028-12-31'),
+    ];
+    const titles = [document(rows[0], [], ended), document(rows[1], [])];
+    const later = time(rows, titles);
+    // Three years from 2024-06-01 are not complete, nor five for the child.
+    for (const route of ['R10', 'R11', 'R12', 'R14'] as const) {
+      expect(later[route].status).toBe('NOT_MET');
+      expect(later[route].explanation).toMatch(
+        /^2015-01-01 生效的技术工人许可已因撤回、废止、驱逐等原因失效（§ 51），时间要从下一张许可起重新计算。所填的起算日 2015-01-01 早于 2024-06-01 开始的下一张许可，失效以前的时间不计入，所以从 2024-06-01 起算。/,
+      );
+    }
+    // The start the authority confirmed may count only the procedure before
+    // the next permit (§ 26 Abs. 4 Satz 3).
+    expect(later.R09.status).toBe('UNKNOWN');
+    expect(later.R09.explanation).toMatch(
+      /^2015-01-01 生效的技术工人许可已因撤回、废止、驱逐等原因失效（§ 51），时间要从下一张许可起重新计算。主管机关确认的起算日 2015-01-01 早于 2024-06-01 开始的下一张许可，/,
+    );
+    expect(time(rows, titles, { locale: 'en' }).R12.explanation).toMatch(
+      /^The permit from 2015-01-01 \(a skilled worker permit\) ended for another reason, such as withdrawal, revocation or expulsion \(§ 51\), so the time starts again with the next permit\. The start you entered, 2015-01-01, is before the next permit, which began on 2024-06-01, and the time before the permit ended does not count, so the count starts on 2024-06-01\./,
+    );
+    // Three years after it.
+    const sooner = time(rows, titles, { simulationDate: '2027-06-01' });
+    for (const route of ['R10', 'R12', 'R14'] as const)
+      expect(sooner[route].status).toBe('MET');
+    // A start after it is taken as it is.
+    const after = time(rows, titles, {
+      settlement: { ...settlement, continuousBusinessSince: '2024-07-01' },
+    }).R10;
+    expect(after.status).toBe('NOT_MET');
+    expect(after.explanation).not.toContain('§ 51');
+  });
+
+  test('humanitarian settlement: an ended permit without a confirmed start', () => {
+    const claim = permit('asylum', '2018-01-01', '2019-06-30');
+    const subsidiary = permit('subsidiary', '2019-07-01');
+    const rows = [claim, subsidiary];
+    const titles = [document(claim, []), document(subsidiary, [])];
+    const more = {
+      firstEntry: claim.from,
+      birthDate: '1990-01-01',
+      settlement: {},
+    };
+
+    expect(time(rows, titles, more).R09.status).toBe('MET');
+    const lost = [titles[0], { ...titles[1], ...ended }];
+    const check = time(rows, lost, more).R09;
+    expect(check.status).toBe('NOT_MET');
+    expect(check.explanation).toBe(
+      '2019-07-01 生效的辅助保护许可已因撤回、废止、驱逐等原因失效（§ 51），时间要从下一张许可起重新计算。后面没有录入新的许可，所以这一条现在不满足。',
+    );
+    expect(check.sources).toContainEqual({
+      srcId: 'SRC-100',
+      locator: '§ 51 Abs. 1 Nr. 2–5a',
+    });
+    expect(time(rows, lost, { ...more, locale: 'en' }).R09.explanation).toBe(
+      'The permit from 2019-07-01 (a subsidiary protection permit) ended for another reason, such as withdrawal, revocation or expulsion (§ 51), so the time starts again with the next permit. No later permit is entered, so this is not met now.',
+    );
+    const pending = permit('asylum', '2025-01-01');
+    expect(
+      time([...rows, pending], [...lost, document(pending, [])], more).R09,
+    ).toEqual(check);
+  });
+
+  test('humanitarian settlement: a confirmed start after withdrawal still needs a later permit', () => {
+    const check = (since: string, later: Row[], to = '2024-06-30') => {
+      const subsidiary = permit('subsidiary', '2019-07-01', to);
+      return time([subsidiary, ...later], [document(subsidiary, [], ended)], {
+        firstEntry: '2019-01-01',
+        settlement: { humanitarianCreditedSince: since },
+      }).R09;
+    };
+    const start = '2019-01-01';
+    expect(
+      check(start, [permit('asylum', '2025-01-01')], '2024-12-31'),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        '后面没有录入新的许可，所以这一条现在不满足。',
+      ),
+    });
+    const future = permit('humanitarian', '2027-03-01');
+    const claim = permit('asylum', '2024-07-01', '2025-03-31');
+    for (const later of [[future], [claim, future]]) {
+      expect(check(start, later)).toMatchObject({
+        status: 'NOT_MET',
+        explanation: expect.stringContaining(
+          '下一张许可的生效日为 2027-03-01。',
+        ),
+      });
+    }
+    expect(check(start, [permit('humanitarian', '2024-07-01')]).status).toBe(
+      'UNKNOWN',
+    );
+    const confirmed = check(claim.from, [
+      claim,
+      permit('humanitarian', '2025-04-01'),
+    ]);
+    expect(confirmed.status).toBe('NOT_MET');
+    expect(confirmed.explanation).not.toContain('撤回');
+    // The last claim before the new permit counts, not one refused before it.
+    const twice = [
+      permit('asylum', '2024-07-01', '2025-05-31'),
+      permit('asylum', '2025-07-01', '2025-10-31'),
+      permit('humanitarian', '2025-11-01', '2031-10-31'),
+    ];
+    const on = (since: string, simulationDate: string) => {
+      const subsidiary = permit('subsidiary', '2019-07-01', '2024-06-30');
+      return time([subsidiary, ...twice], [document(subsidiary, [], ended)], {
+        firstEntry: '2019-01-01',
+        settlement: { humanitarianCreditedSince: since },
+        simulationDate,
+      }).R09.status;
+    };
+    expect(on('2024-07-01', '2029-07-01')).toBe('UNKNOWN');
+    expect(on('2025-07-01', '2030-06-30')).toBe('NOT_MET');
+    expect(on('2025-07-01', '2030-07-01')).toBe('MET');
+  });
+
+  test('humanitarian settlement: a new permit and the procedure preceding it', () => {
+    const claim = permit('asylum', '2018-01-01', '2019-06-30');
+    const subsidiary = permit('subsidiary', '2019-07-01', '2024-06-30');
+    const next = permit('humanitarian', '2024-07-01');
+    const second = permit('asylum', '2022-01-01', '2024-06-30');
+    const at = (
+      rows: Row[],
+      simulationDate = '2026-12-30',
+      locale?: DeFullRequest['locale'],
+    ) =>
+      time(
+        rows,
+        rows.map((row) =>
+          document(row, [], row.kind === 'subsidiary' ? ended : {}),
+        ),
+        {
+          simulationDate,
+          firstEntry: claim.from,
+          birthDate: '1990-01-01',
+          settlement: {},
+          locale,
+        },
+      ).R09;
+
+    expect(at([claim, subsidiary, next])).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        '2019-07-01 生效的辅助保护许可已因撤回、废止、驱逐等原因失效（§ 51），时间要从下一张许可起重新计算。从 2024-07-01 起算，2029-07-01 满 5 年。',
+      ),
+    });
+    expect(
+      at([claim, subsidiary, next], undefined, 'en').explanation,
+    ).toContain(
+      'The count starts on 2024-07-01, and the 5 years are complete on 2029-07-01.',
+    );
+    expect(at([claim, subsidiary, next], '2029-07-01').status).toBe('MET');
+    expect(
+      at([
+        claim,
+        { ...subsidiary, to: '2020-12-31' },
+        permit('asylum', '2021-01-01'),
+        permit('humanitarian', '2027-01-01'),
+      ]),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining('下一张许可的生效日为 2027-01-01。'),
+    });
+    expect(
+      at([claim, { ...subsidiary, to: '2021-12-31' }, second, next]),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        '从 2022-01-01 起算，2027-01-01 满 5 年。',
+      ),
+    });
+    expect(
+      at(
+        [claim, { ...subsidiary, to: '2021-12-31' }, second, next],
+        '2027-01-01',
+      ).status,
+    ).toBe('MET');
+  });
+
+  test('the child: school days abroad may fall before the next permit', () => {
+    const rows = [
+      permit('skilled', since, '2021-05-31'),
+      permit('skilled', '2021-06-01', '2028-12-31'),
+    ];
+    const titles = [document(rows[0], [], ended), document(rows[1], [])];
+    const child = (childForeignSchoolDays: number) =>
+      time(rows, titles, {
+        settlement: { ...settlement, childForeignSchoolDays },
+      }).R11;
+    // Five years on 2026-06-01, and 100 days on 2026-09-09.
+    expect(child(100).status).toBe('MET');
+    // 300 days on 2027-03-28, unless some were before 2021-06-01.
+    expect(child(300).status).toBe('UNKNOWN');
+    expect(child(300).explanation).toContain(
+      '所填的国外上学天数看不出有多少在 2021-06-01 以后。',
+    );
+  });
+});
+
 describe('answers that are missing or do not agree', () => {
   const blue = permit('blue-card', '2021-01-01', '2028-12-31');
 
@@ -2647,6 +2941,64 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
       });
     });
 
+    test('an earlier undated procedure may be the same across other permits', () => {
+      const first = permit('asylum', '2019-01-01');
+      const latest = permit('asylum', '2022-01-01', '2022-12-31');
+      const skilled = permit('skilled', '2021-01-01', '2021-12-31');
+      const later = [
+        permit('skilled', '2023-01-01', '2023-12-31'),
+        permit('humanitarian', '2024-01-01'),
+      ];
+      const rows = [first, skilled, latest, ...later];
+      const today = '2026-12-30';
+      expect(at(today, rows)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-126'],
+        explanation: expect.stringContaining(
+          '是同一次的，2025-01-01 满 5 年；前一次没有获准的，2028-01-01 才满。请补填前一次的决定日期',
+        ),
+      });
+      expect(at(today, rows, { locale: 'en' }).explanation).toContain(
+        'if they are the same, the 5 years are complete on 2025-01-01; if the first was not granted, on 2028-01-01. Enter the date of the first decision',
+      );
+      const merged = [{ ...first, to: latest.to }, skilled, ...later];
+      expect(at(today, merged).status).toBe('UNKNOWN');
+      const dated = [{ ...first, to: '2020-12-31' }, ...rows.slice(1)];
+      expect(at(today, dated).status).toBe('NOT_MET');
+      expect(at('2024-12-31', rows).status).toBe('NOT_MET');
+      expect(at('2028-01-01', rows).explanation).not.toContain('是同一次的');
+      // Nothing before the first entry: 1,279 days instead of 730.
+      const entered = { firstEntry: '2020-07-01' };
+      const longer = [
+        ...rows.slice(0, 2),
+        { ...latest, to: '2023-12-31' },
+        permit('skilled', '2024-01-01', '2024-07-31'),
+        permit('humanitarian', '2024-08-01'),
+      ];
+      expect(at('2026-01-29', longer, entered).status).toBe('NOT_MET');
+      expect(at('2026-01-30', longer, entered)).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(
+          '是同一次的，2026-01-30 满 5 年；前一次没有获准的，2027-08-02 才满。',
+        ),
+      });
+      // All of it before the first entry: nothing to add or to take away.
+      const before = [
+        permit('asylum', '2020-01-01', '2020-12-31'),
+        permit('skilled', '2022-01-01', '2022-12-31'),
+        permit('humanitarian', '2023-01-01'),
+      ];
+      const late = { firstEntry: '2022-01-01' };
+      expect(at('2027-12-31', before, late).status).toBe('NOT_MET');
+      expect(at('2028-01-01', before, late).status).toBe('MET');
+      // Over six months away: the permit itself is open, so no dates.
+      const away = at(today, rows, {
+        trips: [{ departed: '2024-04-01', returned: '2024-11-10' }],
+      });
+      expect(away.status).toBe('UNKNOWN');
+      expect(away.explanation).not.toContain('是同一次的');
+    });
+
     test('the procedure counts up to the decision', () => {
       // 892 days all the same if the other permit was issued before it.
       const early = [
@@ -2910,6 +3262,123 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
         status: 'NOT_MET',
         date: '2027-01-01',
         explanation: expect.stringMatching(/^折算后/),
+      });
+    });
+
+    test('a refugee’s settlement permit: open where it decides (§ 26 Abs. 3)', () => {
+      const rows = [blank, ...then()];
+      const open = on('R05', rows, { simulationDate: '2025-11-01' });
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-126']),
+      });
+      expect(open.explanation).toContain(
+        '你没有填 2020-01-01 开始的庇护程序的决定日期，看不出它是没有获准，还是和 2023-01-01 开始的是同一次。只计获准的那一次（§ 26 Abs. 3 Satz 1 Nr. 1 AufenthG，PD-126）：是同一次的，模拟日已满 5 年；前一次没有获准的，最早 2028-01-01。请补填前一次的决定日期；是同一次的，请填成一行；获准过的，请补填那张许可。',
+      );
+      expect(
+        on('R05', rows, { simulationDate: '2025-11-01', locale: 'en' })
+          .explanation,
+      ).toContain(
+        'You left the date of the decision on the asylum procedure that began on 2020-01-01 blank, so whether it was not granted or is the same as the one that began on 2023-01-01 cannot be told.',
+      );
+      // Met either way, or not either way.
+      const met = on('R05', rows, { simulationDate: '2028-01-01' });
+      expect(met.status).toBe('MET');
+      expect(met.explanation).not.toContain('同一次');
+      expect(on('R05', rows, { simulationDate: '2024-12-31' }).status).toBe(
+        'NOT_MET',
+      );
+      // With the date of its decision it was another one, as before.
+      const dated = on('R05', [first, ...then()], {
+        simulationDate: '2025-11-01',
+      });
+      expect(dated).toMatchObject({ status: 'NOT_MET', date: '2028-01-01' });
+      expect(dated.explanation).not.toContain('同一次');
+    });
+
+    test.each([
+      ['R05', 'study', '2024-06-01', '2025-01-02'],
+      ['R05', 'training', '2024-06-01', '2025-01-02'],
+      ['R05-fast', 'study', '2022-08-01', '2023-01-02'],
+      ['R05-fast', 'training', '2022-08-01', '2023-01-02'],
+    ] as const)(
+      '%s: a separate procedure before %s does not count',
+      (route, kind, simulationDate, date) => {
+        const earlier = permit('asylum', '2015-01-01', '2018-12-31');
+        const rows = [
+          permit(kind, '2019-01-01', '2020-12-31'),
+          permit('asylum', '2021-01-01', '2022-06-30'),
+          permit('protection', '2022-07-01'),
+        ];
+        const more = { firstEntry: earlier.from, simulationDate };
+        expect(on(route, rows, more)).toMatchObject({
+          status: 'NOT_MET',
+          date,
+        });
+        expect(on(route, [earlier, ...rows], more)).toMatchObject({
+          status: 'NOT_MET',
+          date,
+        });
+
+        const undated = [{ ...earlier, to: undefined }, ...rows];
+        expect(on(route, undated, more)).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: expect.arrayContaining(['PD-126']),
+          explanation: expect.stringContaining(
+            `前一次没有获准的，最早 ${date}`,
+          ),
+        });
+        expect(
+          on(route, undated, { ...more, simulationDate: date }).status,
+        ).toBe('MET');
+      },
+    );
+
+    test('humanitarian settlement: a separate procedure before study does not count', () => {
+      const earlier = permit('asylum', '2015-01-01', '2018-12-31');
+      const rows = [
+        permit('study', '2019-01-01', '2020-12-31'),
+        permit('asylum', '2021-01-01', '2022-06-30'),
+        permit('humanitarian', '2022-07-01'),
+      ];
+      const more = { firstEntry: earlier.from, simulationDate: '2024-06-01' };
+      const without = on('R09', rows, more);
+      expect(without.status).toBe('NOT_MET');
+      expect(on('R09', [earlier, ...rows], more)).toEqual(without);
+      expect(
+        on('R09', [earlier, ...rows], { ...more, simulationDate: '2026-01-01' })
+          .status,
+      ).toBe('MET');
+    });
+
+    test('§ 26 Abs. 4: the last procedure before the permit, granted or not', () => {
+      const four = permit('subsidiary', '2024-08-01');
+      const rows = [blank, ...then().slice(0, 2), four];
+      const open = on('R09', rows, { simulationDate: '2025-11-01' });
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-126'],
+      });
+      expect(open.explanation).toBe(
+        '你没有填 2020-01-01 开始的庇护程序的决定日期，看不出它是没有获准，还是和 2023-01-01 开始的是同一次。签发许可以前的最后一次庇护程序计入，更早、没有获准的不计（§ 26 Abs. 4 Satz 3，Nr. 26.4.8，PD-126）：是同一次的，2025-01-01 满 5 年；前一次没有获准的，2028-01-01 才满。请补填前一次的决定日期；是同一次的，请填成一行。请提供连续许可、先前庇护程序和出境记录，或主管机关核定折算后的起算日。',
+      );
+      expect(
+        on('R09', rows, { simulationDate: '2025-11-01', locale: 'en' })
+          .explanation,
+      ).toMatch(
+        /^You left the date of the decision on the asylum procedure that began on 2020-01-01 blank, so whether it was not granted or is the same as the one that began on 2023-01-01 cannot be told\. The last asylum procedure before the permit was granted counts, and an earlier one that was not granted does not \(§ 26 Abs\. 4 Satz 3, Nr\. 26\.4\.8, PD-126\): if they are the same, the 5 years are complete on 2025-01-01; if the first was not granted, on 2028-01-01\./,
+      );
+      expect(on('R09', rows, { simulationDate: '2024-12-31' }).status).toBe(
+        'NOT_MET',
+      );
+      const met = on('R09', rows, { simulationDate: '2028-01-01' });
+      expect(met.status).toBe('MET');
+      expect(met.explanation).not.toContain('同一次');
+      // With the date of its decision, only the last one.
+      const dated = [first, ...then().slice(0, 2), four];
+      expect(on('R09', dated, { simulationDate: '2025-11-01' })).toMatchObject({
+        status: 'NOT_MET',
+        explanation: '所填情况未达到此条件。',
       });
     });
   });

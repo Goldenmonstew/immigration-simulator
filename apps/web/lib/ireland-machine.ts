@@ -461,6 +461,9 @@ function readNumber(value: Value) {
     : undefined;
 }
 
+// The bounds of a calendar year, as Australia's assessment years have.
+const calendarYear = { integer: true, min: 1900, max: 2100 } as const;
+
 const stateOf = (value: unknown): AnswerState =>
   value === undefined || value === '' ? 'unanswered' : 'answered';
 // A container is answered when a question it shows is.
@@ -755,6 +758,7 @@ function fieldQuestion(
         integer: field.type === 'integer',
         min: 0,
         ...(field.max !== undefined && { max: field.max }),
+        ...(field.year && calendarYear),
         ...(shown !== undefined && { value: shown }),
         state: stateOf(shown),
       };
@@ -809,6 +813,7 @@ function fieldQuestion(
           type: 'number',
           integer: false,
           min: 0,
+          ...(field.year && calendarYear),
           ...(shown !== undefined && { value: shown }),
           state: stateOf(shown),
         };

@@ -209,6 +209,68 @@ test.each(timeOnPermits)(
   },
 );
 
+test('no trips link beside the permit still held once the last one was withdrawn', () => {
+  const to = '2028-05-22';
+  const holding = (noOtherLossEvent: boolean): GermanyDraft => ({
+    ...sampleDraft(),
+    permits: [{ kind: 'skilled', from: since, to }],
+    mobility: {
+      titles: [
+        {
+          kind: 'skilled',
+          from: since,
+          validTo: to,
+          noOtherLossEvent,
+          trips: [],
+        },
+      ],
+    },
+  });
+  const focus = (id: string, draft?: GermanyDraft) =>
+    de.whatif.focusForRule(id, 'DE-R01', draft);
+  // Assuming no trips leaves the result as it is (AufenthG § 51 Abs. 1
+  // Nr. 2–5a, SRC-100).
+  for (const id of ['DE-C63-current', 'DE-C64-settlement']) {
+    expect(focus(id, holding(false))).toBeUndefined();
+    expect(focus(id, holding(true))).toBe('trips');
+    expect(focus(id)).toBe('trips');
+  }
+  expect(focus('DE-C63-time', holding(false))).toBe('trips');
+  expect(focus('DE-C64-eu-long-term', holding(false))).toBe('trips');
+});
+
+test('a future permit only restores the date link after a withdrawal', () => {
+  const from = '2022-01-01';
+  const to = '2026-12-31';
+  const next = '2027-03-01';
+  const draft: GermanyDraft = {
+    ...sampleDraft(),
+    simulationDate: '2026-12-30',
+    permits: [
+      { kind: 'skilled', from, to },
+      { kind: 'skilled', from: next },
+    ],
+    mobility: {
+      titles: [
+        {
+          kind: 'skilled',
+          from,
+          validTo: to,
+          noOtherLossEvent: false,
+          trips: [],
+        },
+      ],
+    },
+  };
+  const focus = (id: string, at = draft) =>
+    de.whatif.focusForRule(id, 'DE-R01', at);
+  for (const id of ['DE-C63-current', 'DE-C64-settlement']) {
+    expect(focus(id)).toBeUndefined();
+    expect(focus(id, { ...draft, simulationDate: next })).toBe('trips');
+  }
+  expect(focus('DE-C13')).toBe('date');
+});
+
 test('no other condition that offers another date counts time on a permit', () => {
   const { columns } = de.run(
     { ...sampleDraft(), routes: [...DE_FULL_ROUTES] },

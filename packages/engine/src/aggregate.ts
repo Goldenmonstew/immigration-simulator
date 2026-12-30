@@ -1091,7 +1091,7 @@ function finishEarnedSettlement(
     (r) =>
       ['ES-PUBLIC-FUNDS', 'ES-BREACH'].includes(r.id) && r.status === 'FAIL',
   );
-  const paths =
+  const earned =
     today.outcome === 'LIKELY_NOT_ELIGIBLE'
       ? earnedPaths(
           ctx,
@@ -1110,6 +1110,31 @@ function finishEarnedSettlement(
           },
         )
       : undefined;
+  // On Protection Work and Study the longer pathway is for those public funds
+  // or a breach still bar on the day it gives (p39). With only the
+  // contribution short by then, whether it is open is not said (PD-083).
+  const pws =
+    esProtectionRouteOn(ctx.timeline, ctx.simulationDate) ===
+    'PROTECTION_WORK_AND_STUDY';
+  const [unbarred] = (pws ? (earned ?? []) : []).filter((path) => {
+    if (!path.fallback) return false;
+    const [funds, breach, contribution] = [
+      'ES-PUBLIC-FUNDS',
+      'ES-BREACH',
+      'ES-PROTECTION-CONTRIBUTION',
+    ].map((id) =>
+      runRule(
+        ruleList.find(({ meta }) => meta.id === id)!,
+        onLater(ctx, path.applicationDate!),
+      ),
+    );
+    return (
+      funds.status !== 'FAIL' &&
+      breach.status !== 'FAIL' &&
+      contribution.status === 'FAIL'
+    );
+  });
+  const paths = earned?.filter((path) => path !== unbarred);
   // Of the pathways of the same length, first one with nothing left open.
   const toConfirm = (c: Candidate) => Number(statusOf(c) !== 'PASS');
   const decision = paths
@@ -1141,7 +1166,14 @@ function finishEarnedSettlement(
       (c) =>
         c.years < (decision.pathwayYears ?? Infinity) &&
         c.rules.some((r) => r.id === 'ES-PUBLIC-FUNDS') &&
-        c.rules.every((r) => r.id === 'ES-PUBLIC-FUNDS' || r.status !== 'FAIL'),
+        c.rules.every(
+          (r) =>
+            r.status !== 'FAIL' ||
+            r.id === 'ES-PUBLIC-FUNDS' ||
+            // English and Life in the UK can be met later, including at 65
+            // (p21). The age exemption for debt only applies to children (p29).
+            (ES_AGE_RULES.includes(r.id) && r.id !== 'ES-DEBT'),
+        ),
     );
   const conditionalCompletion =
     completion &&
@@ -1210,10 +1242,33 @@ function finishEarnedSettlement(
               ` Not enough residence yet for the ${used.years}-year pathway; ${used.years} years are completed on ${used.completion}.`,
             ),
         );
+  // A breach is not time-limited (PD-016), so only public funds can stop
+  // barring them.
+  const why =
+    unbarred &&
+    L(
+      `按已填的收入推算，${unbarred.years} 年路径本来给的日期是 ${unbarred.applicationDate}，到那天 public funds 已不再挡住申请，只剩持续贡献不达标；政策没有说明仅贡献不达标时能否按 ${unbarred.years} 年定居（PD-083），所以这里不给日期。`,
+      `Projected on the earnings recorded, the ${unbarred.years}-year pathway would give ${unbarred.applicationDate}, but by then public funds no longer stand in the way and only sustained contribution falls short; the policy does not say whether the ${unbarred.years}-year pathway is open where only the contribution falls short (PD-083), so no date is given here.`,
+    );
+  const checked = why
+    ? shown.map((rule) =>
+        rule.id === 'ES-PROTECTION-CONTRIBUTION'
+          ? {
+              ...rule,
+              explanation: [why, rule.explanation].join(L('', ' ')),
+              sources: [
+                ...rule.sources,
+                { srcId: 'SRC-001', locator: 'p39' },
+                { srcId: 'SRC-038', locator: 'Answer ¶2' },
+              ],
+            }
+          : rule,
+      )
+    : shown;
   return {
     ...toAssessment(
       conditionalCompletion ? rest : { ...rest, earliestDate, projectedFrom },
-      shown,
+      checked,
       assumptions,
       L,
     ),
@@ -2830,52 +2885,84 @@ function assessCurrentLaw(
       rules: candidate.rules.map((r) => (r === today ? back : r)),
     });
   }
-  const mayBeToday = location?.status === 'UNKNOWN' && !ctx.asIfAway;
+  // A UK Ancestry holder's location is shown with CL-ANCESTRY-RESIDENCE-5Y
+  // (UKA 10.2(d)) instead.
+  const mayBeToday = location
+    ? location.status === 'UNKNOWN' && !ctx.asIfAway
+    : !!ancestry && mayBeHere;
+  // Here themselves, on a day with a principal who leaves today: whether the
+  // principal applied before leaving is just as open.
+  const principalLocation =
+    !location && !ctx.asIfAway && ctx.principal
+      ? currentLawApplicationPresence({
+          ...ctx,
+          timeline: ctx.principal.timeline,
+          principal: undefined,
+        })
+      : undefined;
+  // Their days with that principal still to come.
+  const joint =
+    principalLocation?.status === 'UNKNOWN'
+      ? candidates.filter(
+          (c) => restsOnPrincipal(c) && (dueOf(c) ?? '') > ctx.simulationDate,
+        )
+      : [];
+  const theirsMayBeToday = joint.length > 0;
+  const principalReturnMissing =
+    principalLocation?.status === 'UNKNOWN' &&
+    !settledBy(ctx.principal!.timeline, ctx.simulationDate) &&
+    ctx.principal!.timeline.absences.some(
+      ({ from, to }) => from === ctx.simulationDate && !to,
+    );
   // An issue with today's filing still allows a forecast on a known future day.
-  const filingCandidates = location
-    ? candidates.flatMap((candidate) => {
-        const date = dueOf(candidate);
-        if (!date || date <= ctx.simulationDate) return [];
-        let checked = candidate;
-        if (
-          !(ctx.principal && restsOnPrincipal(candidate)) &&
-          candidate.residence !== 'CL-SW-RESIDENCE-5Y' &&
-          candidate.residence !== 'CL-SW-RESIDENCE-10Y'
-        ) {
-          // Residence has already checked presence on the filing date. Verify the
-          // other rules on its effective grant, preserving today's displayed results.
-          const ids = candidate.rules
-            .map((r) => r.id)
-            .filter((id) => id !== candidate.residence);
-          const atFiling = rulesAtFiling(ids, date);
-          checked = {
-            ...candidate,
-            rules:
-              candidate.residence === 'CL-LR-RESIDENCE-10Y' ||
-              candidate.residence === 'CL-ANCESTRY-RESIDENCE-5Y'
-                ? atFiling.map((rule) => languageAt(rule, candidate, date))
-                : atFiling,
-          };
-        } else if (location.status === 'UNKNOWN') {
-          // A dependant's joint date, or a Skilled Worker filing after the
-          // trip that starts today: recheck English and Life in the UK on
-          // that date, which can bring an age exemption (review33b-2).
-          checked = {
-            ...candidate,
-            rules: candidate.rules.map((rule) =>
-              languageAt(rule, candidate, date),
-            ),
-          };
-        }
-        // What the principal still needs does not hang on this trip.
-        const open = checked.rules.some(
-          (r) =>
-            r.status === 'FAIL' ||
-            (r.status === 'UNKNOWN' && !DEPENDANT_RULES.includes(r.id)),
-        );
-        return mayBeToday && open ? [] : [checked];
-      })
-    : candidates;
+  const filingCandidates =
+    location || mayBeToday || theirsMayBeToday
+      ? candidates.flatMap((candidate) => {
+          const date = dueOf(candidate);
+          // Here themselves, they can still apply today on their own.
+          if (!location && !mayBeToday && (!date || date <= ctx.simulationDate))
+            return [candidate];
+          if (!date || date <= ctx.simulationDate) return [];
+          let checked = candidate;
+          if (
+            !(ctx.principal && restsOnPrincipal(candidate)) &&
+            candidate.residence !== 'CL-SW-RESIDENCE-5Y' &&
+            candidate.residence !== 'CL-SW-RESIDENCE-10Y'
+          ) {
+            // Residence has already checked presence on the filing date. Verify the
+            // other rules on its effective grant, preserving today's displayed results.
+            const ids = candidate.rules
+              .map((r) => r.id)
+              .filter((id) => id !== candidate.residence);
+            const atFiling = rulesAtFiling(ids, date);
+            checked = {
+              ...candidate,
+              rules:
+                candidate.residence === 'CL-LR-RESIDENCE-10Y' ||
+                candidate.residence === 'CL-ANCESTRY-RESIDENCE-5Y'
+                  ? atFiling.map((rule) => languageAt(rule, candidate, date))
+                  : atFiling,
+            };
+          } else if (location?.status !== 'FAIL') {
+            // A dependant's joint date, or a Skilled Worker filing after the
+            // trip that starts today: recheck English and Life in the UK on
+            // that date, which can bring an age exemption (review33b-2).
+            checked = {
+              ...candidate,
+              rules: candidate.rules.map((rule) =>
+                languageAt(rule, candidate, date),
+              ),
+            };
+          }
+          // What the principal still needs does not hang on this trip.
+          const open = checked.rules.some(
+            (r) =>
+              r.status === 'FAIL' ||
+              (r.status === 'UNKNOWN' && !DEPENDANT_RULES.includes(r.id)),
+          );
+          return (mayBeToday || theirsMayBeToday) && open ? [] : [checked];
+        })
+      : candidates;
   const routes = (list = filingCandidates) =>
     list.filter((c) => dueOf(c) && isOpen(c)).map(filingRoute);
   // Known to fall short on those, a route still has a date: the day the rest
@@ -2912,6 +2999,12 @@ function assessCurrentLaw(
   // Today's location can be unknown even when a later filing is supported.
   // Keep that date and its route for simultaneous dependant applications.
   if (mayBeToday) decision.outcome = 'INSUFFICIENT_INFORMATION';
+  const withPrincipalToday =
+    theirsMayBeToday &&
+    ['LIKELY_NOT_ELIGIBLE', 'INSUFFICIENT_INFORMATION'].includes(
+      decision.outcome,
+    );
+  if (withPrincipalToday) decision.outcome = 'INSUFFICIENT_INFORMATION';
   const projected = decision.projectedCandidate;
   const date = decision.earliestDate;
   const assessedThen = (rule: RuleOutcome) => ({
@@ -3080,7 +3173,46 @@ function assessCurrentLaw(
           pendingDetails: undefined,
         };
       })
-    : selectedRules;
+    : withPrincipalToday ||
+        (principalReturnMissing &&
+          decision.outcome === 'INSUFFICIENT_INFORMATION')
+      ? selectedRules.map((rule) => {
+          if (!DEPENDANT_RULES.includes(rule.id)) return rule;
+          const returning =
+            withPrincipalToday &&
+            joint.some((c) => c.rules.some(({ id }) => id === rule.id));
+          const noReturn =
+            principalReturnMissing && !date && rule.status === 'UNKNOWN';
+          if (!returning && !noReturn) return rule;
+          const travel = L(
+            `主申请人申报的行程无法确定其 ${ctx.simulationDate} 递交申请时是否在英国。`,
+            `The principal applicant’s travel record does not establish whether they were in the UK when applying on ${ctx.simulationDate}.`,
+          );
+          const next = noReturn
+            ? L(
+                '请补填主申请人的返回日期。',
+                'Enter the principal applicant’s return date.',
+              )
+            : date &&
+              L(
+                '如果主申请人已在出境前递交，预计日期可能更早。',
+                'If the principal applicant applied before leaving, the projected date could be earlier.',
+              );
+          return {
+            ...rule,
+            status: 'UNKNOWN' as const,
+            explanation: [
+              travel,
+              next,
+              (!noReturn || ctx.principal!.lacks?.length) && rule.explanation,
+            ]
+              .filter(Boolean)
+              .join(L('', ' ')),
+            sources: [...rule.sources, ...principalLocation!.sources],
+            pendingDetails: returning ? undefined : rule.pendingDetails,
+          };
+        })
+      : selectedRules;
   const route = projected && filingRoute(projected);
   const otherRoutes = routes(filingCandidates.filter((c) => c !== projected));
   const notYet = decision.outcome === 'LIKELY_NOT_ELIGIBLE';
@@ -3439,7 +3571,14 @@ function assessCurrentLaw(
       },
       applicationsFrom: (day) =>
         routesFrom(day).map((r) => applicationOf(L, r)),
-      lacks: closest?.open.length ? closest.open : closest?.residence,
+      lacks: closest?.open.length
+        ? closest.open
+        : location?.status === 'UNKNOWN' &&
+            ctx.timeline.absences.some(
+              ({ from, to }) => from === ctx.simulationDate && !to,
+            )
+          ? undefined
+          : closest?.residence,
       undated: undated.find((u) => !u.candidate.recorded)?.route,
     },
     routes,

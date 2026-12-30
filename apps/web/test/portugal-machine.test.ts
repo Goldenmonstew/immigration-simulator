@@ -4,6 +4,7 @@ import { reached } from '../../../packages/engine/test/import-graph';
 import { t } from '../i18n';
 import { ptConditionTitles } from '../i18n/countries/portugal-module';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
+import { yearErrors } from '../lib/mistyped-years';
 import {
   type PortugalDraft,
   activePortugalAnswers,
@@ -1054,6 +1055,46 @@ test('a cleared assessment date is kept blank and unanswered, and the draft stil
   });
 });
 
+test.each(['2101-01-01', '9999-12-31'])(
+  'a simulation date of %s leaves the same questions as a blank date',
+  (date) => {
+    const draft = plain(
+      ['PT-PERMANENT', 'PT-NATURALISATION', 'PT-PARTNER-NATIONALITY'],
+      {
+        permits: [{ kind: 'temporary', from: '2025-01-01', to: '2028-01-01' }],
+        nationality: { declaration: 'completed' },
+        partner: { kind: 'marriage' },
+      },
+    );
+    const blank = edit(draft, set('pt-simulationDate', null));
+    const wrong = edit(draft, set('pt-simulationDate', date));
+    for (const step of [1, 2, 8])
+      expect(shown(wrong, step), `step ${step}`).toEqual(shown(blank, step));
+    expect(question(wrong, 0, 'pt-simulationDate')).toHaveProperty(
+      'value',
+      date,
+    );
+    const lapsed = edit(draft, set('pt-simulationDate', '2028-01-02'));
+    expect(question(lapsed, 1, 'pt-renewal-receiptIssuedOn')).toBeDefined();
+    expect(
+      question(lapsed, 2, 'pt-nationality-declarationReadAloud'),
+    ).toBeDefined();
+    expect(question(lapsed, 8, 'pt-partner-marriageRegistered')).toBeDefined();
+
+    const cards: PortugalDraft = {
+      ...draft,
+      permits: [...draft.permits!, { kind: 'temporary', from: '2029-01-01' }],
+    };
+    expect(shown(edit(cards, set('pt-simulationDate', date)), 1)).toEqual(
+      shown(edit(cards, set('pt-simulationDate', null)), 1),
+    );
+    const renewed = edit(cards, set('pt-simulationDate', '2029-01-02'));
+    expect(
+      question(renewed, 1, 'pt-renewal-processedBetweenCards'),
+    ).toBeDefined();
+  },
+);
+
 test('active answers drop the step, completion and hidden answers, with sorted keys', () => {
   const draft: PortugalDraft = {
     ...create(['PT-PERMANENT', 'PT-TEMPORARY-RENEWAL']),
@@ -1986,6 +2027,38 @@ describe('the day protection was granted', () => {
     const months = (returned: string): Trip[] => [['2028-06-01', returned]];
     expect(asked(draft(since, months('2029-02-01'), verified))).toBe(true);
     expect(asked(draft(since, months('2028-10-01'), verified))).toBe(false);
+  });
+
+  // Task 297: a year that cannot be right, such as 9999, is left out as a date
+  // still being typed is. Worked out with, it ran past what dates can hold.
+  test.each([
+    ['pt-trips-0-returned', (from: PortugalDraft) => from.trips?.[0].returned],
+    ['pt-simulationDate', (from: PortugalDraft) => from.simulationDate],
+  ])('nor with %s in the year 9999', (typed, read) => {
+    const abroad = draft(since, months);
+    expect(asked(abroad)).toBe(true);
+    const wrong = edit(abroad, set(typed, '9999-12-31'));
+    expect(read(wrong)).toBe('9999-12-31');
+    const blank = edit(abroad, set(typed, null));
+    for (const step of steps(wrong))
+      expect(shown(wrong, step), `step ${step}`).toEqual(shown(blank, step));
+    expect(steps(wrong)).toEqual(steps(blank));
+    expect(machine.activeAnswers(wrong)).toHaveProperty('goals');
+    const finished = { ...wrong, step: 4, completed: true };
+    expect(machine.resume(finished, today).step).toBe(0);
+    expect(machine.steps(finished, 'zh-CN', today)).toHaveLength(
+      steps(blank).length,
+    );
+    const step = steps(wrong).find((at) => question(wrong, at, typed))!;
+    expect(yearErrors(portugalModule, { ...wrong, step })).toEqual({
+      [typed]: 'error.year',
+    });
+  });
+
+  test('a simulation date in the year 9999 is assessed as today', () => {
+    const abroad = draft(since, months);
+    const wrong = edit(abroad, set('pt-simulationDate', '9999-12-31'));
+    expect(run(wrong)).toEqual(run({ ...wrong, simulationDate: today }));
   });
 
   test('says where to find it and why it is asked', () => {

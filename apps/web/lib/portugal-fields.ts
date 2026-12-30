@@ -26,7 +26,7 @@ import {
   type PtResidenceEvidence,
 } from '@uk-immigration/engine/portugal';
 import type { ptFormZh } from '../i18n/countries/portugal-form';
-import { validDate } from './dates';
+import { enteredDate } from './dates';
 
 type Suffix<P extends string> =
   Extract<
@@ -380,6 +380,12 @@ export interface PtSectionDraft {
   partner: PtPartnerEvidence;
 }
 
+/** A date that is incomplete or out of range is blank when choosing questions. */
+export const portugalQuestionDraft = (draft: PtSectionDraft) =>
+  draft.simulationDate && !enteredDate(draft.simulationDate)
+    ? { ...draft, simulationDate: '' }
+    : draft;
+
 const has = (target: PtTarget) => (draft: PtSectionDraft) =>
   draft.targets.includes(target);
 
@@ -390,7 +396,8 @@ const has = (target: PtTarget) => (draft: PtSectionDraft) =>
  */
 export const ariProcedure = (draft: PtSectionDraft) =>
   draft.investment.operation ??
-  (draft.scope && ptInvestmentProcedure(draft).operation);
+  (draft.scope &&
+    ptInvestmentProcedure(portugalQuestionDraft(draft)).operation);
 const ariProcedureIs =
   (...procedures: PtInvestmentEvidence['operation'][]) =>
   (draft: PtSectionDraft) =>
@@ -470,7 +477,7 @@ export function categoryNow({
   longTerm,
 }: PtSectionDraft) {
   const { currentCategory, currentCategoryOn = simulationDate } = longTerm;
-  return currentCategory && validDate(simulationDate)
+  return currentCategory && enteredDate(simulationDate)
     ? ptCategoryOn(
         {
           permits,
@@ -496,10 +503,10 @@ export const permitBeforeGrant = ({
   permits = [],
   longTerm,
 }: PtSectionDraft) =>
-  validDate(longTerm.protectionGrantedOn ?? '') &&
-  validDate(longTerm.protectionApplicationDate ?? '')
+  enteredDate(longTerm.protectionGrantedOn ?? '') &&
+  enteredDate(longTerm.protectionApplicationDate ?? '')
     ? ptTitleBeforeGrant({
-        permits: permits.filter(({ from }) => validDate(from)),
+        permits: permits.filter(({ from }) => enteredDate(from)),
         longTerm,
       })
     : undefined;
@@ -511,27 +518,28 @@ function asked(asks: (request: PtFullRequest) => boolean) {
   return (draft: PtSectionDraft) => {
     const { simulationDate, route = 'other', renewal, longTerm } = draft;
     const { permits = [], trips = [] } = draft;
-    // Dates still being typed are left out.
+    // Dates still being typed, or with a year that cannot be right, are left
+    // out.
     const answer =
       known.get(draft) ??
-      (validDate(simulationDate) &&
+      (enteredDate(simulationDate) &&
         asks({
           simulationDate,
           route,
           permits: permits
-            .filter(({ from }) => validDate(from))
+            .filter(({ from }) => enteredDate(from))
             .map((permit) => ({
               ...permit,
-              to: validDate(permit.to ?? '') ? permit.to : undefined,
+              to: enteredDate(permit.to ?? '') ? permit.to : undefined,
             })),
           trips: trips.filter(
             ({ departed, returned }) =>
-              validDate(departed) && validDate(returned),
+              enteredDate(departed) && enteredDate(returned),
           ),
           renewal,
           longTerm: {
             ...longTerm,
-            protectionApplicationDate: validDate(
+            protectionApplicationDate: enteredDate(
               longTerm.protectionApplicationDate ?? '',
             )
               ? longTerm.protectionApplicationDate
