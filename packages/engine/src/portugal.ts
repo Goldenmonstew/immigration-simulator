@@ -1657,11 +1657,31 @@ export function evaluatePortugal(
           ? Math.max(last, extension.through)
           : last;
       };
+      /**
+       * A card that ended in that range was valid to the same day or, when that
+       * came sooner, to its next title.
+       */
+      const { acceptedUntil } = expiredPermitRenewal.value;
+      const extendedTo = (p: PtPermit) => {
+        if (!p.to || !extended(p.to)) return undefined;
+        const next = ptNextTitle(permits, p);
+        return next && next <= acceptedUntil
+          ? addDays(next, -1)
+          : acceptedUntil;
+      };
       // Each permit entered with its end is one. A row without an end, or that
       // projections or a comparison take as renewed, stands for its renewals
       // too, which began on days not known: it is one permit for certain only
       // to `first`.
-      const rows = permits.filter(ptIsRenewed).flatMap((p) => {
+      interface Row {
+        p: PtPermit;
+        from: IsoDate;
+        to: IsoDate;
+        first: IsoDate;
+        /** The last day a decree kept a card entered with its end valid. */
+        through?: IsoDate;
+      }
+      const rows = permits.filter(ptIsRenewed).flatMap((p): Row[] => {
         const to = lastDay(p);
         const open = (from: IsoDate, renewal: boolean) => ({
           p,
@@ -1678,7 +1698,7 @@ export function evaluatePortugal(
           ];
         // It is a renewal itself where one of its kind runs up to it.
         return p.to && !p.assumed && to < end
-          ? [{ p, from: p.from, to, first: to }]
+          ? [{ p, from: p.from, to, first: to, through: extendedTo(p) }]
           : [
               open(
                 p.from,
@@ -1694,7 +1714,7 @@ export function evaluatePortugal(
       // Checked with trips up to the simulation date; planned trips that
       // would reach a limit later are a forecast.
       const cards = rows.map((row) => {
-        const { p, from, to, first } = row;
+        const { p, from, to, first, through } = row;
         const start = toDay(from);
         const renewed = to > first;
         const alone = away.nth(most, start);
@@ -1719,13 +1739,31 @@ export function evaluatePortugal(
           ? any!.most
           : away.count(start, toDay(earlier(to, sim)));
         const over = !!breach && breach <= sim;
-        return {
+        const near = !over && absent >= fewest;
+        const card = {
           ...row,
           breach,
           unsure,
           absent,
           over,
-          near: !over && absent >= fewest,
+          near,
+          /** Set where it is only too long with the time a decree added. */
+          decree: undefined as
+            { through: IsoDate; onCard: number; single: boolean } | undefined,
+        };
+        if (over || near || !through) return card;
+        // Within the limits by the date on the card. Whether the time it was
+        // valid for after that counts too, the decree does not say.
+        const until = earlier(through, sim);
+        const days = away.count(start, toDay(until));
+        const single = !!awayFor(from, v.temporaryAbsenceMonths.value, until);
+        if (!single && days < fewest) return card;
+        return {
+          ...card,
+          absent: days,
+          over: single || days >= most,
+          near: !single && days < most,
+          decree: { through, onCard: absent, single },
         };
       });
       const flagged = cards.filter((x) => x.over || x.near);
@@ -1743,7 +1781,7 @@ export function evaluatePortugal(
               )
             : '';
       const over = flagged.filter((x) => x.over);
-      const certain = over.find((x) => !unclear(x.p) && !x.unsure);
+      const certain = over.find((x) => !unclear(x.p) && !x.unsure && !x.decree);
       const worst = certain ?? over[0] ?? flagged[0];
       const planned = cards
         .filter((x) => x.breach && x.breach > sim)
@@ -1760,6 +1798,7 @@ export function evaluatePortugal(
         ...terms(p).sources,
         ...(from <= expiredUntil ? [extension.source] : []),
       ]);
+      const decree = worst?.decree;
       const aside = (p: PtPermit) =>
         L(
           `（不自动失效，不改变最早递交日${unclear(p)}）。`,
@@ -1811,15 +1850,20 @@ export function evaluatePortugal(
       const absences = sentences(
         !worst
           ? ''
-          : worst.unsure
+          : decree
             ? L(
-                `${worst.from} 起的许可到模拟日可能已经换过卡，哪天换的没有填。按不同的换卡日算，一张许可期内最多可能出境 ${worst.absent} 天，许可可能被注销${aside(worst.p)}填上续期卡的起止日，换卡的日子就确定了；没有换过的，填上这张的到期日。`,
-                `The permit from ${worst.from} may have been renewed by the simulation date, on a day you have not entered. Depending on that day, you may have been abroad up to ${worst.absent} days during one permit, which may then be cancelled${aside(worst.p)} Enter the start and end of each renewed card, and the days of renewal are known; if it was not renewed, enter the date it ends.`,
+                `${worst.from} 起的许可，按卡面日期（${worst.to} 到期）算，期内出境 ${decree.onCard} 天，没有达到上限；法令延长了它的效力（DL 85-B/2025），算到${decree.through === acceptedUntil ? '延长的止日' : '新卡开始前一天'}（${decree.through}）是 ${worst.absent} 天${decree.single ? `，其中一次满 ${v.temporaryAbsenceMonths.value} 个月` : ''}，许可可能被注销${aside(worst.p)}延长的时间算不算许可的有效期，法律没有写（PD-146）。`,
+                `By the date on the card (${worst.to}), you were abroad ${plural(decree.onCard, 'day')} during the permit from ${worst.from}, within the limits. A decree kept it valid for longer (DL 85-B/2025): counted to ${decree.through === acceptedUntil ? 'the end of that time' : 'the day before your next card'} (${decree.through}), it is ${plural(worst.absent, 'day')}${decree.single ? `, ${v.temporaryAbsenceMonths.value} months of them in a row` : ''}, and the permit may then be cancelled${aside(worst.p)} The law does not say whether that time is part of the permit’s validity (PD-146).`,
               )
-            : L(
-                `${worst.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销`,
-                `During the permit from ${worst.from} you were abroad ${worst.absent} days in all, so the permit may be cancelled`,
-              ) + aside(worst.p),
+            : worst.unsure
+              ? L(
+                  `${worst.from} 起的许可到模拟日可能已经换过卡，哪天换的没有填。按不同的换卡日算，一张许可期内最多可能出境 ${worst.absent} 天，许可可能被注销${aside(worst.p)}填上续期卡的起止日，换卡的日子就确定了；没有换过的，填上这张的到期日。`,
+                  `The permit from ${worst.from} may have been renewed by the simulation date, on a day you have not entered. Depending on that day, you may have been abroad up to ${worst.absent} days during one permit, which may then be cancelled${aside(worst.p)} Enter the start and end of each renewed card, and the days of renewal are known; if it was not renewed, enter the date it ends.`,
+                )
+              : L(
+                  `${worst.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销`,
+                  `During the permit from ${worst.from} you were abroad ${worst.absent} days in all, so the permit may be cancelled`,
+                ) + aside(worst.p),
         !planned
           ? ''
           : later
@@ -1882,6 +1926,7 @@ export function evaluatePortugal(
               ...v.temporaryAbsenceMonths.sources,
               ...v.temporaryAbsenceTotalMonths.sources,
               ...new Set(unknownDays),
+              ...(decree ? [extension.source] : []),
               ...(ofProtection ? protectionScope : []),
             ],
           },

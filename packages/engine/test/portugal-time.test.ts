@@ -2118,6 +2118,111 @@ describe('time abroad across renewals', () => {
     ).toMatchObject(none);
   });
 
+  // Task 293: DL 85-B/2025 kept cards that ended in its range valid to
+  // 2025-10-15, but does not say whether art. 85 n.º 2 counts that time.
+  describe('after the date on a card a decree extended', () => {
+    const today = '2026-12-30';
+    // Nine weeks away every summer.
+    const summers = [2021, 2022, 2023, 2024, 2025, 2026].map((year) =>
+      trip(`${year}-07-01`, `${year}-09-02`),
+    );
+    const old = temporary('2021-06-01', '2024-05-31');
+
+    test('counts only perhaps, and both sums are told', () => {
+      const next = temporary('2025-09-10', '2028-09-09');
+      const open = risk(today, [old, next], ...summers);
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        explanation:
+          '2021-06-01 起的许可，按卡面日期（2024-05-31 到期）算，期内出境 186 天，没有达到上限；法令延长了它的效力（DL 85-B/2025），算到新卡开始前一天（2025-09-09）是 310 天，许可可能被注销（不自动失效，不改变最早递交日）。延长的时间算不算许可的有效期，法律没有写（PD-146）。 (PD-146)',
+      });
+      expect(cited(open)).toContain('DL 85-B/2025 art. 2(1), p2');
+      // Without a newer card, to the day the decree set.
+      const alone = check(B, 'PT-B01-CANCELLATION-RISK', {
+        simulationDate: today,
+        permits: [old],
+        trips: summers,
+        locale: 'en',
+      })!;
+      expect(alone.explanation).toBe(
+        'By the date on the card (2024-05-31), you were abroad 186 days during the permit from 2021-06-01, within the limits. A decree kept it valid for longer (DL 85-B/2025): counted to the end of that time (2025-10-15), it is 310 days, and the permit may then be cancelled (it does not lapse by itself, and the earliest application date is unchanged). The law does not say whether that time is part of the permit’s validity (PD-146). (PD-146)',
+      );
+      // Between the fewest and the most days eight months can have.
+      const band = trip('2024-07-01', '2024-08-28');
+      expect(risk(today, [old], ...summers.slice(0, 3), band)).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining('是 243 天，许可可能被注销'),
+      });
+      // Renewed soon after, nothing is added.
+      expect(
+        risk(today, [old, temporary('2024-06-20')], ...summers),
+      ).toMatchObject(none);
+      // Too long by the card alone, the permit may be cancelled all the same.
+      const long = risk(today, [old, next], trip('2022-01-01', '2022-10-01'));
+      expect(long.status).toBe('NOT_MET');
+      expect(cited(long)).not.toContain('DL 85-B/2025 art. 2(1), p2');
+    });
+
+    test('six months away at once are named as such', () => {
+      const away = trip('2024-10-01', '2025-05-20');
+      expect(risk(today, [old], away)).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(
+          '期内出境 0 天，没有达到上限；法令延长了它的效力（DL 85-B/2025），算到延长的止日（2025-10-15）是 230 天，其中一次满 6 个月，许可可能被注销',
+        ),
+      });
+      // Only so far as the simulation date, and to 2025-10-15.
+      expect(risk('2025-03-31', [old], away)).toMatchObject(none);
+      expect(risk('2025-04-01', [old], away).status).toBe('UNKNOWN');
+      const after = (returned: string) =>
+        risk(today, [old], trip('2025-04-15', returned)).status;
+      expect(after('2025-10-16')).toBe('UNKNOWN');
+      expect(after('2025-10-15')).toBe('MET');
+    });
+
+    test('for cards that ended in its range alone', () => {
+      const early = trip('2020-03-10', '2020-10-01');
+      const late = trip('2025-03-01', '2025-09-20');
+      for (const [to, away, status] of [
+        ['2020-02-21', early, 'MET'],
+        ['2020-02-22', early, 'UNKNOWN'],
+        ['2025-06-30', late, 'UNKNOWN'],
+        ['2025-07-01', late, 'MET'],
+      ] as const)
+        expect(
+          risk(today, [temporary(`${+to.slice(0, 4) - 2}-08-01`, to)], away)
+            .status,
+          to,
+        ).toBe(status);
+      // Nor for one a comparison takes as renewed on that day, or to one.
+      const renewed = { ...old, recordedTo: old.to };
+      for (const to of [undefined, '2025-05-31'])
+        expect(
+          risk(
+            '2025-09-30',
+            [{ ...renewed, to }],
+            trip('2024-03-01', '2024-08-20'),
+            trip('2025-06-10', '2025-09-20'),
+          ),
+          to,
+        ).toMatchObject(none);
+      expect(
+        risk('2025-06-30', [old], trip('2024-03-01', '2024-09-20')).status,
+      ).toBe('UNKNOWN');
+    });
+
+    test('a golden visa keeps its own doubt', () => {
+      const { explanation } = risk(
+        today,
+        [golden('2021-06-01', '2023-05-31')],
+        trip('2023-06-10', '2024-06-10'),
+      );
+      expect(explanation).toContain(
+        '（不自动失效，不改变最早递交日；这一上限对黄金签证是否适用不明，PD-146）。延长的时间算不算',
+      );
+    });
+  });
+
   // How long a permit lasts at most, and where that is read.
   test.each<[PtPermitKind, string | undefined, string, string]>([
     ['temporary', undefined, '2027-12-31', 'Lei 23/2007 art. 75(1), p65'],
