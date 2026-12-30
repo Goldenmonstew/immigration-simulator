@@ -1456,7 +1456,11 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const inWindow =
     opens && deadline ? date >= opens && date <= deadline : undefined;
   const late = deadline && date > deadline;
-  const lateAccepted = late ? e?.lateSubmissionAccepted : false;
+  // Only what has been filed can be turned down. A late renewal still to be
+  // filed is for AIMA to decide, as with a golden visa (PD-149).
+  const filed = !!(e?.filedOn || (card && ptFiledInTime(e, card.from, at, at)));
+  const answer = e?.lateSubmissionAccepted;
+  const lateAccepted = answer || filed ? answer : undefined;
   const permitUsable = all(
     permitKept(req),
     e?.servingSentence ? compare(e.expulsionOrdered, (value) => !value) : true,
@@ -1609,50 +1613,82 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       ({ kind }) =>
         kind === 'protection-pending' || kind === 'international-protection',
     );
-  // The card held is overdue and nothing says it was accepted. AIMA names where
-  // to apply by the date on the card.
-  const overdue =
-    late &&
-    !lateAccepted &&
-    permitUsable !== false &&
-    currentTemporaryCard(req) === card;
-  const toFile =
-    overdue && end! >= expired.expiredFrom && !cardUnderRenewal(req);
+  const sentences = (...parts: string[]) =>
+    parts.filter(Boolean).join(L('', ' '));
+  // Where AIMA takes the renewal of the card held, by the date on it, while it
+  // is still to be filed.
+  const held = permitUsable !== false && currentTemporaryCard(req) === card;
+  const overdue = late && held;
   const announced = p.endedPermitRenewalAnnounced;
-  const whereToFile = !toFile
-    ? ''
-    : (inRange
+  const where =
+    !overdue || !end || filed
+      ? ''
+      : end > expired.expiredUntil
         ? L(
-            `${expired.expiredFrom} 至 ${expired.expiredUntil} 到期的居留许可，AIMA 后来在 ${announced.value} 公告：收到它的续期通知的，按通知办理；还没有收到的，在 services.aima.gov.pt/RAR/reqrenew 申请。`,
-            `For a permit that ended between ${expired.expiredFrom} and ${expired.expiredUntil}, AIMA announced later, on ${announced.value}: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew. `,
-          )
-        : L(
             `${expired.expiredUntil} 以后到期的居留许可，AIMA 在 ${announced.value} 公告：在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）申请。`,
-            `For a permit that ends after ${expired.expiredUntil}, AIMA announced on ${announced.value}: apply on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt). `,
-          )) +
+            `For a permit that ends after ${expired.expiredUntil}, AIMA announced on ${announced.value}: apply on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt).`,
+          )
+        : inRange
+          ? L(
+              `${expired.expiredFrom} 至 ${expired.expiredUntil} 到期的居留许可，AIMA 后来在 ${announced.value} 公告：收到它的续期通知的，按通知办理；还没有收到的，在 services.aima.gov.pt/RAR/reqrenew 申请。`,
+              `For a permit that ended between ${expired.expiredFrom} and ${expired.expiredUntil}, AIMA announced later, on ${announced.value}: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew.`,
+            )
+          : '';
+  const whereToFile =
+    where &&
+    sentences(
+      where,
       L(
         '葡语国家共同体（CPLP）居留许可另在 services.aima.gov.pt/CPLP 办理。',
-        'CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP. ',
-      );
-  const lateNote = overdue
-    ? (e?.filedOn
-        ? L(
-            `所填的递交日期 ${e.filedOn} 晚于这一期限。`,
-            `The filing date you entered, ${e.filedOn}, is later. `,
-          )
-        : L('这一期限已过。', 'That has passed. ')) +
+        'CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP.',
+      ),
+    );
+  const fine = L(
+    '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。',
+    'The law allows a fine for a late application and does not say that it is refused (art. 201).',
+  );
+  const filingNote = !overdue
+    ? whereToFile ||
       L(
-        '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。',
-        'The law allows a fine for a late application and does not say that it is refused (art. 201). ',
-      ) +
-      whereToFile +
-      L(
-        '能不能续，以 AIMA 的决定为准。',
-        'Whether it is renewed is for AIMA to decide.',
-      )
-    : L(
         '逾期或例外请核对正式受理。',
         'Verify formal acceptance for late filings and exceptions.',
+      )
+    : sentences(
+        e?.filedOn
+          ? L(
+              `所填的递交日期 ${e.filedOn} 晚于这一期限。`,
+              `The filing date you entered, ${e.filedOn}, is later.`,
+            )
+          : L('这一期限已过。', 'That has passed.'),
+        ...(lateAccepted
+          ? [
+              L(
+                '按所填答案，AIMA 已经受理这份逾期递交的申请。',
+                'By your answer, AIMA has accepted this late application.',
+              ),
+            ]
+          : lateAccepted === false
+            ? [
+                L(
+                  '按所填答案，AIMA 没有受理这份逾期递交的申请。',
+                  'By your answer, AIMA did not accept this late application.',
+                ),
+                fine,
+              ]
+            : [
+                fine,
+                answer === false
+                  ? L(
+                      '没有填递交日期，按还没有递交算。',
+                      'No filing date is entered, so it is taken as not filed yet.',
+                    )
+                  : '',
+                whereToFile,
+                L(
+                  '能不能续，以 AIMA 的决定为准。',
+                  'Whether it is renewed is for AIMA to decide.',
+                ),
+              ]),
       );
   const window = check(
     'E01',
@@ -1676,8 +1712,8 @@ export function ordinaryRenewal(ctx: PtFullContext) {
           ]
         : []),
       ...(displaced ? time.temporaryProtectionUntil.sources : []),
-      ...(overdue ? [foreignLaw('art. 201 (p130)')] : []),
-      ...(toFile ? announced.sources : []),
+      ...(overdue && !lateAccepted ? [foreignLaw('art. 201 (p130)')] : []),
+      ...(whereToFile ? announced.sources : []),
     ],
     ['PD-145', 'PD-149'],
     displaced
@@ -1691,15 +1727,18 @@ export function ordinaryRenewal(ctx: PtFullContext) {
             'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–3), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
           )
         : opens && deadline
-          ? (opens > deadline
-              ? L(
-                  `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
-                  `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
-                )
-              : L(
-                  `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
-                  `The ordinary window for this card is ${opens} to ${deadline}. `,
-                )) + lateNote
+          ? sentences(
+              opens > deadline
+                ? L(
+                    `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
+                    `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time.`,
+                  )
+                : L(
+                    `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
+                    `The ordinary window for this card is ${opens} to ${deadline}.`,
+                  ),
+              filingNote,
+            )
           : undefined,
   );
   return pathway(

@@ -3063,7 +3063,14 @@ export function evaluatePortugal(
           `${plural(p.stayed, 'day')} in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}`,
         );
       const portal = v.goldenVisaPortalFrom;
-      const onPortal = expiry >= expiredFrom;
+      // Where to file, while it is still to be done.
+      const onPortal = !filed && expiry >= expiredFrom;
+      const portalNote = onPortal
+        ? L(
+            `黄金签证的续期申请和缴费，AIMA 从 ${portal.value} 起只在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）办理。`,
+            `From ${portal.value} AIMA takes golden visa renewals, and the fees for them, only on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt).`,
+          )
+        : '';
       const windowNote = inTime
         ? L(
             `按所填日期 ${inTime}，续期已在期限内递交（${opens} 至 ${deadline}，到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
@@ -3081,12 +3088,7 @@ export function evaluatePortugal(
                     `A decree kept this card valid until ${expiredPermitRenewal.value.acceptedUntil}, and after that it is accepted with proof that the renewal has been paid for (DL 85-B/2025 art. 2).`,
                   )
                 : '',
-              onPortal
-                ? L(
-                    `黄金签证的续期申请和缴费，AIMA 从 ${portal.value} 起只在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）办理。`,
-                    `From ${portal.value} AIMA takes golden visa renewals, and the fees for them, only on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt).`,
-                  )
-                : '',
+              portalNote,
               L(
                 '能不能续，以 AIMA 的决定为准。',
                 'Whether it is renewed is for AIMA to decide.',

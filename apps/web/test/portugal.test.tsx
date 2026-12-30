@@ -3151,6 +3151,34 @@ test('an investment renewal asks when it was filed, and reads the answer (task 2
   ).toBe('MET');
 });
 
+// Task 296: "No" is for a late renewal AIMA did not accept, not for one still
+// to be filed.
+test('the question on a late renewal says who leaves it blank, and "No" needs a filing', () => {
+  const draft = (renewal: PortugalDraft['renewal'] = {}): PortugalDraft => ({
+    ...pt.createDraft(),
+    step: 6,
+    completed: true,
+    simulationDate: '2026-12-30',
+    route: 'other',
+    targets: ['renewal'],
+    permits: [{ kind: 'temporary', from: '2023-06-01', to: '2025-05-31' }],
+    trips: [],
+    renewal,
+  });
+  const html = step(draft());
+  expect(html).toContain('逾期递交的续期申请，AIMA 是否已经受理');
+  expect(html).toContain('还没有递交的，请留空。');
+  const window = (renewal: PortugalDraft['renewal']) =>
+    pathway(
+      decodeDraft(pt, encodeDraft(pt, draft(renewal)))!,
+      'PT-TEMPORARY-RENEWAL',
+    ).checks.find(({ id }) => id === 'PT-E01')!.status;
+  expect(window({ lateSubmissionAccepted: false })).toBe('UNKNOWN');
+  expect(window({ filedOn: '2025-11-03', lateSubmissionAccepted: false })).toBe(
+    'NOT_MET',
+  );
+});
+
 // Task 264: whether a longer gap between two cards may count depends on the
 // renewal being processed throughout, which nothing else in the form tells.
 test('the residence routes ask about the renewal between two cards only where it left a longer gap', () => {

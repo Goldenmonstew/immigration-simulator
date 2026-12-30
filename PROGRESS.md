@@ -3701,3 +3701,9 @@
 | 4709 | 重算三份葡萄牙基线。来源链接（`source-page-links.test.ts.snap`）多出 14 条：任务 293 新引的 SRC-123 art. 125 与 art. 201、SRC-481 第 21 问、SRC-542 两份决定，以及新登记的 SRC-873 至 SRC-878。旧草稿与旧分享（`ie-pt-task174-compat.test.ts.snap`、`portugal-task164-compat.test.ts.snap`）共 15 行，都是 `PT-E01`，只多了续期说明里的日期 2025-06-30 和条号 201，状态与 PD 编号不变 | `apps/web/test/__snapshots__/{source-page-links,ie-pt-task174-compat,portugal-task164-compat}.test.ts.snap` |
 | 4773 | 葡萄牙来源登记的两处改正（Codex 审 `fb60d20c` 第 1、2 条）：SRC-877 的保护对象按 gov.pt 原文分成四组写，补上"在乌克兰享有国际保护的人"的家属，"不能回原籍国"只写在住在乌克兰的那一组；DL 41/2023 改写的 Lei 67/2003 art. 10 n.º 1，证件式样由主管移民与主管行政现代化的政府成员共同核准，SRC-873 与 SRC-485 两处备注都补上后一方 | `docs/SOURCES.md` |
 | 4774 | 葡萄牙逾期续期的说明写明申请渠道从哪天起（Codex 审 `fb60d20c` 第 3、4 条）：模拟日期早于渠道启用时，以前读起来像当时就有。普通许可写"AIMA 后来在 2025-09-26 公告"（参数 `endedPermitRenewalAnnounced`），黄金签证写"AIMA 从 2026-02-16 起只在它的续期平台办理"（参数 `goldenVisaPortalFrom`）。英文"The law fines"改为"The law allows a fine"，与中文"可以罚款"和 art. 201 一致，两处都改。状态不变；旧草稿与旧分享的两份葡萄牙基线共 15 行重算，都是 `PT-E01`，只多了公告日期，状态与 PD 编号不变 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/engine/src/{portugal,portugal-full-residence}.ts`、`packages/engine/test/{portugal,portugal-full}.test.ts`、`apps/web/test/__snapshots__/{ie-pt-task174-compat,portugal-task164-compat}.test.ts.snap`、`docs/{SOURCES,pending-details,questionnaire-machine}.md` |
+
+## 2026-12-30 任务 296（葡萄牙）
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4763 | 葡萄牙普通居留许可逾期、还没有递交续期的，一律为待确认，与黄金签证一致，说明写"能不能续，以 AIMA 的决定为准"；以前这样的人答了"逾期递交是否已获受理：否"会判不满足。引擎按这张卡自己有没有递交记录（递交日、回执或缴费凭证）区分：递交了没被受理的才判不满足，说明写明是按所填答案；没有记录又答"否"的，写明按还没有递交算。题目改为"逾期递交的续期申请，AIMA 是否已经受理"，加提示：在期限内递交的、还没有递交的留空，已经逾期递交、没有受理的选"否"并填递交日期。题目 ID 与取值不变。黄金签证已经递交的，说明不再写去哪里申请，与普通许可一致 | `packages/engine/src/{portugal,portugal-full-residence}.ts`、`packages/engine/test/{portugal,portugal-full}.test.ts`、`apps/web/lib/portugal-fields.ts`、`apps/web/i18n/countries/portugal-form.ts`、`apps/web/test/portugal.test.tsx`、`docs/{pending-details,questionnaire-machine}.md` |

@@ -1826,26 +1826,27 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
       'SRC-878 Portal de Renovações: AIMA disponibiliza renovação de ARI',
       'SRC-481 FAQ 21',
     ];
-    // From the first and last day of the decree to the day beyond each.
+    // Filed late already: not where to file.
     const early = renewal('2025-06-30', '2026-03-02');
     expect(early.note).toMatch(
-      /^许可到期日是 2025-06-30，须在到期前 30 天（2025-05-31）前申请续期，所填的递交日期 2026-03-02 晚于这一期限。逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。这张卡的效力由法令延长到 2025-10-15，之后凭续期缴费凭证继续接受（DL 85-B\/2025 art. 2）。黄金签证的续期申请和缴费，AIMA 从 2026-02-16 起只在它的续期平台（Portal de Renovações，portal-renovacoes\.aima\.gov\.pt）办理。能不能续，以 AIMA 的决定为准。投资须/,
+      /^许可到期日是 2025-06-30，须在到期前 30 天（2025-05-31）前申请续期，所填的递交日期 2026-03-02 晚于这一期限。逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。这张卡的效力由法令延长到 2025-10-15，之后凭续期缴费凭证继续接受（DL 85-B\/2025 art. 2）。能不能续，以 AIMA 的决定为准。投资须/,
     );
-    expect(early.sources).toEqual(
-      expect.arrayContaining([fine, decree, ...portal]),
-    );
-    for (const [to, onPortal] of [
-      ['2020-02-21', false],
-      ['2020-02-22', true],
-      ['2025-07-01', true],
-      ['2027-01-01', true],
+    expect(early.sources).toEqual(expect.arrayContaining([fine, decree]));
+    expect(early.sources).not.toContain(portal[0]);
+    // From the first and last day of the decree to the day beyond each.
+    for (const [to, onPortal, byDecree] of [
+      ['2020-02-21', false, false],
+      ['2020-02-22', true, true],
+      ['2025-06-30', true, true],
+      ['2025-07-01', true, false],
+      ['2027-01-01', true, false],
     ] as const) {
       const { note, sources } = renewal(to);
       expect(note).toContain('这一期限已过。逾期申请的，法律规定可以罚款');
-      expect(note.includes('法令'), to).toBe(to === '2020-02-22');
+      expect(note.includes('法令'), to).toBe(byDecree);
       expect(note.includes('续期平台'), to).toBe(onPortal);
       expect(sources).toContain(fine);
-      expect(sources.includes(decree), to).toBe(to === '2020-02-22');
+      expect(sources.includes(decree), to).toBe(byDecree);
       expect(
         sources.filter((source) => portal.includes(source)),
         to,
