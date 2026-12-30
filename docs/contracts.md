@@ -120,7 +120,7 @@ What-if、前向推算的结构化假设，都等用到时再加字段，不提�
   - 10 年：强制 + `ES-BREACH` + `ES-PUBLIC-FUNDS` + `ES-EARNINGS-10Y`
   - 20 年：强制 + `ES-EARNINGS-10Y`（用过 public funds 或有 breach 时只剩这条）
   - 当前为 Family and Private Life 时只有 10 / 20 年（p23）。居留起点都是 `ES-RESIDENCE` 的合格期起点。
-- 现行法律：建模范围无法确定时，只输出 `CL-SCOPE` 的 `UNKNOWN`，结论为 `INSUFFICIENT_INFORMATION`。在建模范围内，适用境内申请的路线会显示申请日的位置判断，明确在境外为 `FAIL`，位置无法确定为 `UNKNOWN`。仍显示相关路线规则。出境当天递交时的位置不明：有返回日期、出发前本来也申请不了的，和已经在境外一样给以后的日期，结论是 `LIKELY_NOT_ELIGIBLE`（任务 296，`RuleContext.asIfAway`：把当天出发的行程都改成第二天出发，再算一遍来判断，主申请人的行程一起改）；出发前可能已经能申请的，或没有填返回日期的，结论为 `INSUFFICIENT_INFORMATION`。只能靠长居的临时签证也核对人在不在英国（SRC-005 LR 9.3），`CL-SCOPE` 照旧先写怎样才能定居。已知返英日且候选的其他要求都通过时，保留可确认的未来日期和对应路线，供随行申请在同一天核对双方。候选如 Skilled Worker 5 年（`CL-SW-SALARY`、`CL-SW-GOING-RATE`（2.5）、`CL-ENGLISH`、`CL-KOL`，起点为连续 Skilled Worker 段）与 Long Residence 10 年（`CL-ENGLISH`、`CL-KOL`，起点为连续合法居留段；英语按 LR 13.1 的等级单独核对，与当前路线的等级不同时只改该候选里的状态，`rules[]` 仍只显示按当前路线的一条，差异写进 `assumptions`（4.5））。候选与居留规则共用可申请日的计算。Long Residence 的 `CL-LR-RESIDENCE-10Y` 也显示 LR 9.3 的申请日位置判断。
+- 现行法律：建模范围无法确定时，只输出 `CL-SCOPE` 的 `UNKNOWN`，结论为 `INSUFFICIENT_INFORMATION`。在建模范围内，适用境内申请的路线会显示申请日的位置判断，明确在境外为 `FAIL`，位置无法确定为 `UNKNOWN`。仍显示相关路线规则。出境当天递交时的位置不明：有返回日期、出发前本来也申请不了的，和已经在境外一样给以后的日期，结论是 `LIKELY_NOT_ELIGIBLE`（任务 296，`RuleContext.asIfAway`：把当天出发的行程都改成第二天出发，再算一遍来判断，主申请人的行程一起改）；出发前可能已经能申请的，或没有填返回日期的，结论为 `INSUFFICIENT_INFORMATION`。现持 UK Ancestry 许可的，位置写在 `CL-ANCESTRY-RESIDENCE-5Y` 里（SRC-026 UKA 10.2(d)），同样处理。本人留在英国、只有主申请人当天出境的随行家属，有靠主申请人的以后日期的，看不出主申请人出发前有没有递交，结论同样为 `INSUFFICIENT_INFORMATION`，随行规则写成 `UNKNOWN`，说明写明是主申请人的行程；靠自己的条件今天就能申请的不受影响。这两种人与本人出境的一样，只有以后那天其他条件都通过、没有待确认的（主申请人待确认的随行规则除外），才保留那个日期（任务 297）。只能靠长居的临时签证也核对人在不在英国（SRC-005 LR 9.3），`CL-SCOPE` 照旧先写怎样才能定居。已知返英日且候选的其他要求都通过时，保留可确认的未来日期和对应路线，供随行申请在同一天核对双方。候选如 Skilled Worker 5 年（`CL-SW-SALARY`、`CL-SW-GOING-RATE`（2.5）、`CL-ENGLISH`、`CL-KOL`，起点为连续 Skilled Worker 段）与 Long Residence 10 年（`CL-ENGLISH`、`CL-KOL`，起点为连续合法居留段；英语按 LR 13.1 的等级单独核对，与当前路线的等级不同时只改该候选里的状态，`rules[]` 仍只显示按当前路线的一条，差异写进 `assumptions`（4.5））。候选与居留规则共用可申请日的计算。Long Residence 的 `CL-LR-RESIDENCE-10Y` 也显示 LR 9.3 的申请日位置判断。
 
 贡献规则（任务 33e）：
 
@@ -335,7 +335,7 @@ M = 强制要求；P = `ES-PROTECTION-PATHWAY`；+10 = 成年后非法入境且�
 | `CORE_PROTECTION` | M + P + `ES-ASYLUM-SUPPORT` | 20（+10） |
 
 - Article 31 声称时 P 为 `UNKNOWN`，候选年限按基础年限（不加 10）：未满期 → `LIKELY_NOT_ELIGIBLE` 投影到基础年限的日期；满期 → `POTENTIALLY_ELIGIBLE`。加 10 年的读法写在 P 的解释里。
-- PWS 只有在 `ES-BREACH` 或 `ES-PUBLIC-FUNDS` 确认为 `FAIL` 时才加入较长候选。若仅贡献不达标，资格和起点尚待澄清（PD-083，SRC-001 p38、p47 Table 2；SRC-038 Answer ¶2），在贡献规则解释中显示。
+- PWS 只有在 `ES-BREACH` 或 `ES-PUBLIC-FUNDS` 确认为 `FAIL` 时才加入较长候选。若仅贡献不达标，资格和起点尚待澄清（PD-083，SRC-001 p38、p47 Table 2；SRC-038 Answer ¶2），在贡献规则解释中显示。较长候选在它给出的申请日再核对一次（含非法入境加 10 年的，以及因别的条件晚于满期日的）：那天 `ES-PUBLIC-FUNDS`、`ES-BREACH` 都不再是 `FAIL`，而 `ES-PROTECTION-CONTRIBUTION` 是 `FAIL` 的，不给这个日期，原因写在贡献规则解释的开头（SRC-001 p39；任务 297）。
 - 判定按 §7 的 1–3 条，`routeGroup` 输出 `PROTECTION`。
 
 ### 11.5 短路（替换 §7 中关于 `PROTECTION` 与非法入境的部分）

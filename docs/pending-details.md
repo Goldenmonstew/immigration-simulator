@@ -248,7 +248,7 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 
 | ID | 事项 | 原文怎么说 | 出处 | 对引擎的影响 | 预计何时明确 |
 |---|---|---|---|---|---|
-| PD-083 | Protection Work and Study 仅贡献不达标时能否按较长期限定居 | Table 2 将持续贡献列为 Protection Work and Study 的要求。书面答复只确认非 Safe and Legal 难民的一般 20 年合格期，并说明工作或学习可缩短期限。两处均未说明仅贡献不达标时能否沿用 Protection Work and Study 的许可累计 20 年、需否转回 Core Protection，或应从哪一天起算。 | SRC-001 p38、p47 Table 2；SRC-038 Answer ¶2 | 贡献未满足时，其贡献规则维持 `FAIL`，并说明较长期限的资格与起算尚待明确。已确认的成年违规或 public funds 使用仍按 PD-065／PD-066 处理。 | 原文未提及 |
+| PD-083 | Protection Work and Study 仅贡献不达标时能否按较长期限定居 | Table 2 将持续贡献列为 Protection Work and Study 的要求。书面答复只确认非 Safe and Legal 难民的一般 20 年合格期，并说明工作或学习可缩短期限。两处均未说明仅贡献不达标时能否沿用 Protection Work and Study 的许可累计 20 年、需否转回 Core Protection，或应从哪一天起算。 | SRC-001 p38、p47 Table 2；SRC-038 Answer ¶2 | 贡献未满足时，其贡献规则维持 `FAIL`，并说明较长期限的资格与起算尚待明确。已确认的成年违规或 public funds 使用仍按 PD-065／PD-066 处理。按今天的 public funds 或违规推算出较长期限的日期，到那天只剩贡献不够的，不给日期（任务 297）。 | 原文未提及 |
 
 ## 十五、澳大利亚试点（第 17 阶段）
 
