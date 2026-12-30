@@ -745,14 +745,15 @@ function fiveYearChildPathway(
   const L = textFor(ctx);
   const adultAge = cl.values.settlementMinorAge.value;
   const minor = minorOn(timeline, simulationDate);
+  const earlier = heldOtherwise(timeline, simulationDate);
   const age = minor
     ? L(
         `申请日未满 ${adultAge} 岁（298(ii)(a)）`,
         `Under ${adultAge} on the date of application (para 298(ii)(a))`,
       )
     : L(
-        `申请日已满 ${adultAge} 岁，当前的 Appendix FM 子女许可按以定居为目的获批处理（298(ii)(b)）`,
-        `Aged ${adultAge} or over on the date of application, with the current Appendix FM child permission taken as granted with a view to settlement (para 298(ii)(b))`,
+        `申请日已满 ${adultAge} 岁，${earlier ? '以前' : '当前'}的 Appendix FM 子女许可按以定居为目的获批处理（298(ii)(b)）`,
+        `Aged ${adultAge} or over on the date of application, with the ${earlier ? 'earlier' : 'current'} Appendix FM child permission taken as granted with a view to settlement (para 298(ii)(b))`,
       );
   const assumptions = [
     settled
@@ -772,10 +773,19 @@ function fiveYearChildPathway(
           ),
         ]
       : [
-          L(
-            '298(ii)(b)：当前的 Appendix FM 子女许可视为以定居为目的获批。仅因英语或 Life in the UK 不满足 298(vii) 时，可按 298A 获限期许可，但仍不符合定居。',
-            'Para 298(ii)(b): the current Appendix FM child permission is taken as granted with a view to settlement. If only the English or Life in the UK requirement in para 298(vii) is not met, limited leave may be granted under para 298A, but settlement is not.',
-          ),
+          (earlier
+            ? L(
+                '298(ii)(b)、298(vii)：以前的 Appendix FM 子女许可视为以定居为目的获批，并视为凭它入境。',
+                'Para 298(ii)(b), 298(vii): the earlier Appendix FM child permission is taken as granted with a view to settlement, and as what this person was admitted to the UK on.',
+              )
+            : L(
+                '298(ii)(b)：当前的 Appendix FM 子女许可视为以定居为目的获批。',
+                'Para 298(ii)(b): the current Appendix FM child permission is taken as granted with a view to settlement.',
+              )) +
+            L(
+              '仅因英语或 Life in the UK 不满足 298(vii) 时，可按 298A 获限期许可，但仍不符合定居。',
+              ' If only the English or Life in the UK requirement in para 298(vii) is not met, limited leave may be granted under para 298A, but settlement is not.',
+            ),
         ]),
     L(
       '未独立生活、未婚、未另组家庭（298(iii)），由父母提供足够的住宿与生活费、不依赖 public funds（298(iv)–(v)），按满足处理。',
@@ -786,16 +796,22 @@ function fiveYearChildPathway(
   const years = cl.values.familyPartnerQualifyingYearsFive.value;
   const from = principalFrom(ctx);
   const application = from && firstWhileHeld(ctx, from, isChild);
-  // From 18 on only by Appendix FM permission of their own (298(ii)(b)).
+  // From 18 on it takes Appendix FM leave of their own, held now or before
+  // (298(ii)(b), 298(vii)); at what age it was granted does not matter.
   const applies = settled || !application ? simulationDate : application.day;
-  if (heldOtherwise(timeline, simulationDate) && !minorOn(timeline, applies))
+  const hadLeave = timeline.episodes.some(
+    (e) =>
+      e.validFrom <= applies &&
+      isChild({ ...e, route: e.heldAs?.route ?? e.route }),
+  );
+  if (!hadLeave && !minorOn(timeline, applies))
     return {
       years,
       result: {
         status: 'FAIL',
         explanation: L(
-          `随主申请人定居时已满 ${adultAge} 岁的，要持有 Appendix FM 的子女许可（298(ii)(b)、298(vii)），登记的不是。`,
-          `Aged ${adultAge} or over when settling with the principal applicant takes Appendix FM permission as a child (para 298(ii)(b), 298(vii)), which the permission recorded is not.`,
+          `随主申请人定居时已满 ${adultAge} 岁的，要持有或持有过 Appendix FM 的子女许可（298(ii)(b)、298(vii)），登记的许可里没有。`,
+          `Aged ${adultAge} or over when settling with the principal applicant takes Appendix FM permission as a child, held now or before (para 298(ii)(b), 298(vii)); none is recorded.`,
         ),
       },
     };

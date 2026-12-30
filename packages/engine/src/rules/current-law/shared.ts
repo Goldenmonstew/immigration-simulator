@@ -198,8 +198,8 @@ export function byPrincipalsRoute(ctx: RuleContext) {
       ) +
       (fiveYear
         ? L(
-            `，未满 ${adultAge} 岁的只要求有过限期许可，没有限定路线（para 298(ii)(a)），不用先换到主申请人的路线；已满 ${adultAge} 岁的要持有 Appendix FM 的子女许可（para 298(ii)(b)）。`,
-            `limited leave on whichever route for a child under ${adultAge} (para 298(ii)(a)), so there is no need to switch to theirs first, and Appendix FM permission as a child from ${adultAge} on (para 298(ii)(b)).`,
+            `，未满 ${adultAge} 岁的只要求有过限期许可，没有限定路线（para 298(ii)(a)），不用先换到主申请人的路线；已满 ${adultAge} 岁的要持有或持有过 Appendix FM 的子女许可（para 298(ii)(b)）。`,
+            `limited leave on whichever route for a child under ${adultAge} (para 298(ii)(a)), so there is no need to switch to theirs first, and Appendix FM permission as a child, held now or before, from ${adultAge} on (para 298(ii)(b)).`,
           )
         : L(
             `只要求最近一次获批的是作为其${partner ? '伴侣' : '子女'}的许可，没有限定路线（${source.locator}），所以不用先换到主申请人的路线。`,
