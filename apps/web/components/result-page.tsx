@@ -204,7 +204,9 @@ export function ResultPage<D extends CountryDraft, K>({
 
   const { draft, result, shared, backedUp, kept, mock, correction, notice } =
     page ?? {};
-  const principalResult = draft && country.principal?.(draft, locale);
+  // Not for answers still to be finished: theirs can be half filled in.
+  const principalResult =
+    draft && result && country.principal?.(draft, locale);
   const scenarioHash = draft
     ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
     : '';

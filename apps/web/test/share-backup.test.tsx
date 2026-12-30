@@ -4,7 +4,15 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest';
 import type { CountryResult } from '@uk-immigration/engine';
 import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
 import AustraliaSimulatePage from '../app/australia/simulate/page';
@@ -27,7 +35,7 @@ import { DateStep } from '../app/uk/simulate/steps/date';
 import { IncomeStep } from '../app/uk/simulate/steps/income';
 import { PrincipalStep } from '../app/uk/simulate/steps/principal';
 import { ResultPage } from '../components/result-page';
-import { ResultView } from '../components/result-view';
+import { PrincipalAssessment, ResultView } from '../components/result-view';
 import { QuestionnaireShell } from '../components/questionnaire-shell';
 import { SavedScenarios } from '../components/saved-scenarios';
 import { ShareLink } from '../components/share-link';
@@ -2701,6 +2709,92 @@ test.each(['zh-CN', 'en'] as const)(
         view.unmount();
       }
     }
+  },
+);
+
+// Task 296: a dependant today or from 2027-09-01, with the principal filled in.
+describe.each(['zh-CN', 'en'] as const)(
+  'the result page of a dependant’s unfinished answers (%s)',
+  (locale) => {
+    const partner = (validFrom: string): Draft['timeline']['episodes'][0] => ({
+      route: 'SKILLED_WORKER',
+      role: 'DEPENDANT',
+      dependantOf: 'PARTNER',
+      validFrom,
+      validTo: '2033-08-31',
+    });
+    const worker = { ...partner('2024-09-01'), role: 'MAIN' as const };
+    const student = {
+      ...worker,
+      route: 'STUDENT' as const,
+      validTo: '2027-08-31',
+    };
+    const blank = createDraft();
+    const adult = {
+      ...blank.timeline,
+      dateOfBirth: '1990-01-01',
+      nationality: 'IND',
+    };
+    const answers = (
+      episodes: Draft['timeline']['episodes'],
+      patch: Partial<Draft> = {},
+    ): Draft => ({
+      ...blank,
+      step: 8,
+      simulationDate: '2026-12-30',
+      screening: { criminality: 'no', breach: 'no', debt: 'no' },
+      timeline: { ...adult, episodes },
+      principal: { ...adult, episodes: [worker] },
+      principalScreening: { criminality: 'no', breach: 'no', debt: 'no' },
+      principalCompleted: true,
+      ...patch,
+    });
+    const later = [student, partner('2027-09-01')];
+
+    test.each<[string, Draft, TranslationKey]>([
+      [
+        'later, with the simulation date cleared',
+        answers(later, { simulationDate: '' }),
+        'step.date',
+      ],
+      [
+        'today, with the simulation date cleared',
+        answers([partner('2024-09-01')], { simulationDate: '' }),
+        'step.date',
+      ],
+      [
+        'today, with a visa of the principal’s half filled in',
+        answers([partner('2024-09-01')], {
+          step: 9,
+          principal: { ...adult, episodes: [{ ...worker, validTo: '' }] },
+          principalCompleted: false,
+        }),
+        'step.principal',
+      ],
+    ])('%s: only says where to go on', (_, draft, title) => {
+      language.locale = locale;
+      draftStorage(uk, draft);
+      const { page } = openResultPage('');
+      expect(
+        page
+          .find(({ type }) => type === 'p')
+          .map(({ props }) => props.children),
+      ).toContain(
+        t('result.returnToStep', locale).replace('{step}', t(title, locale)),
+      );
+      expect(page.find(({ type }) => type === PrincipalAssessment)).toEqual([]);
+      page.unmount();
+    });
+
+    test('once finished, the principal is assessed as well', () => {
+      language.locale = locale;
+      draftStorage(uk, answers(later, { completed: true }));
+      const { page } = openResultPage('');
+      expect(
+        page.find(({ type }) => type === PrincipalAssessment),
+      ).toHaveLength(1);
+      page.unmount();
+    });
   },
 );
 
