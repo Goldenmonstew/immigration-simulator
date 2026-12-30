@@ -3682,3 +3682,4 @@
 | # | 改动描述 | 涉及文件 |
 |---|---|---|
 | 4680 | 加拿大入籍居住天数：写明哪些期间不计。原来只让用户填“依法不计入的期间”，没有说是什么。现在“入籍居住：计入与排除”一节的说明写清在加拿大服刑、假释、缓刑的日子不计，首尾两天都算（Citizenship Act s.21），以及不用填的两类：附条件释放（conditional discharge）的缓刑已顺利完成，少年刑已顺利完成（SRC-077 FAQ A11–A12，SRC-262 f 写法相同）。结果页 `CA-R08` 对还没有确认“没有记录”或填了期间的人也写这一句。算法不变。基线（只有加拿大）：来源链接改 1 条定位；没有答这一栏的 4 个用例，`CA-R08` 的说明多出条文号 21 | `packages/engine/src/{canada,canada-full/residence}.ts`、`apps/web/lib/canada-machine.ts`、`apps/web/i18n/countries/canada.ts`、`packages/engine/test/canada-residence-full.test.ts`、`apps/web/test/canada-machine.test.ts`、`docs/{SOURCES,pending-details}.md` |
+| 4681 | PD-682：魁省担保递交后跨年还没有 MII 决定的，不再一律待确认。填的收入和资产与递交那年、评估日那年的担保收入表各核对一次：两年都够给满足，连递交那年都不够给不满足，只够递交那年的仍待确认，说明写出两年的数额。原来只要跨年、递交那年够，就是待确认。满足时提醒审查看的是审查前 12 个月的收入（SRC-834 art. 77）。评估日那年的表还没有公布的（2028 年起，PD-680），说明写明是哪一年。同一年内、已有决定的不变。基线无差异 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`docs/pending-details.md` |
