@@ -895,10 +895,10 @@ describe('the reform column, with a route outside the reform to come', () => {
     const { summary, earliestDate } = reform(switching);
     expect(earliestDate).toBeUndefined();
     expect(summary).toBe(
-      '你登记的 2027-01-31 起的香港英国国民（海外）许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求。日期见现行法律一栏。',
+      '你登记的 2027-01-31 起的香港英国国民（海外）许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求。按 BN(O) 推算，最早是 2028-07-04，那时还要满足那条路线的其他条件。',
     );
     expect(reform({ ...switching, locale: 'en' }).summary).toBe(
-      'The Hong Kong BN(O) permission you recorded from 2027-01-31 is outside the reform: once you hold it, you settle under the existing arrangements for that route, and the periods and income requirements in this column do not apply. See the current law column for the date.',
+      'The Hong Kong BN(O) permission you recorded from 2027-01-31 is outside the reform: once you hold it, you settle under the existing arrangements for that route, and the periods and income requirements in this column do not apply. On Hong Kong BN(O) the earliest day is 2028-07-04, when the other requirements of that route must be met too.',
     );
     expect(
       reform({
@@ -906,6 +906,77 @@ describe('the reform column, with a route outside the reform to come', () => {
         principal: then('HONG_KONG_BNO'),
       }).summary,
     ).toBe(summary);
+    // Its own day, where current law gives an earlier one as a Skilled Worker.
+    const later = person(
+      [
+        ep('SKILLED_WORKER', '2022-08-01', '2028-01-30', engineer),
+        ep('HONG_KONG_BNO', '2028-01-31', '2033-01-30'),
+      ],
+      { incomeYears: [] },
+    );
+    expect(assess(december, { timeline: later }).earliestDate).toBe(
+      '2027-07-04',
+    );
+    expect(reform({ timeline: later }).summary).toContain(
+      '按 BN(O) 推算，最早是 2028-01-31，',
+    );
+    // Not one that is over.
+    expect(
+      reform({
+        timeline: person(
+          [
+            ep('HONG_KONG_BNO', '2016-08-01', '2022-07-31'),
+            ep('SKILLED_WORKER', '2023-08-01', '2027-01-30', engineer),
+            ep('HONG_KONG_BNO', '2027-01-31', '2032-01-30'),
+          ],
+          { incomeYears: [] },
+        ),
+      }).summary,
+    ).toContain('按 BN(O) 推算，最早是 2028-07-04，');
+    // The first of two such grants: a child who can apply on their own
+    // permission before the parent can.
+    const child = person(
+      [
+        ep('SKILLED_WORKER', '2023-08-01', '2027-01-30', childOf),
+        ep('HONG_KONG_BNO', '2027-01-31', '2027-12-31', childOf),
+        ep('HONG_KONG_BNO', '2028-01-01', '2032-12-31'),
+      ],
+      { dateOfBirth: '2012-05-05' },
+    );
+    expect(
+      reform({
+        timeline: child,
+        principal: person([
+          ep('SKILLED_WORKER', '2026-01-01', '2027-01-30', engineer),
+          ep('HONG_KONG_BNO', '2027-01-31', '2032-01-30'),
+        ]),
+      }).summary,
+    ).toContain('按 BN(O) 推算，最早是 2028-07-04，');
+    // Another route outside the reform before it is named without a day.
+    expect(
+      reform({
+        timeline: person(
+          [
+            ep('SKILLED_WORKER', '2023-08-01', '2027-01-30', engineer),
+            ep('BEREAVED_PARTNER', '2027-01-31', '2027-12-31'),
+            ep('HONG_KONG_BNO', '2028-01-01', '2032-12-31'),
+          ],
+          { incomeYears: [] },
+        ),
+      }).summary,
+    ).toMatch(/丧偶伴侣许可.*不适用这一栏的年限和收入要求。$/);
+    // None where it ends before the five years are complete.
+    const short = person(
+      [
+        ep('SKILLED_WORKER', '2025-08-01', '2027-01-30', engineer),
+        ep('HONG_KONG_BNO', '2027-01-31', '2028-01-30'),
+        ep('STUDENT', '2028-01-31', '2031-01-30'),
+      ],
+      { incomeYears: [] },
+    );
+    expect(reform({ timeline: short }).summary).toMatch(
+      /不适用这一栏的年限和收入要求。$/,
+    );
     // Current law gives no date for the others.
     expect(reform({ timeline: then('BEREAVED_PARTNER') }).summary).toBe(
       '你登记的 2027-01-31 起的丧偶伴侣许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求。',

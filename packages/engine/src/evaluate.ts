@@ -235,12 +235,8 @@ function assessAll(
       shortCircuit?.reason === 'IMMIGRATION_BREACH');
   // Hong Kong BN(O) settles under current law, so the announced column judges
   // English on the day that column has for it, also when another route comes
-  // first there (contracts §23).
-  const filingDate =
-    !lawStopped &&
-    episodeOn(timeline, simulationDate)?.route === 'HONG_KONG_BNO'
-      ? bnoFilingDate(currentLaw, ctx)
-      : undefined;
+  // first there. Recorded for later, it is named with that day (contracts §23).
+  const filingDate = lawStopped ? undefined : bnoFilingDate(currentLaw, ctx);
   const byRuleSet: SimulationResult['byRuleSet'] = {};
   let principalSettles: IsoDate | undefined;
   let forDependants: ForDependants | undefined;

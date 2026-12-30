@@ -3293,6 +3293,7 @@ function assessCurrentLaw(
 function outsideFrameworkLater(
   ctx: RuleContext,
   { earliestDate, pathwayCompletionDate }: SettlementAssessment,
+  bnoDate?: IsoDate,
 ): string | undefined {
   const { timeline, simulationDate } = ctx;
   const next = permissionChanges(timeline).find((day) => {
@@ -3308,15 +3309,35 @@ function outsideFrameworkLater(
       `你登记的 ${next} 起的${spaced(name)}许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求。`,
       `The ${name} permission you recorded from ${next} is outside the reform: once you hold it, you settle under the existing arrangements for that route, and the periods and income requirements in this column do not apply.`,
     ) +
-    (route === 'HONG_KONG_BNO'
-      ? L('日期见现行法律一栏。', ' See the current law column for the date.')
+    (route === 'HONG_KONG_BNO' && bnoDate
+      ? L(
+          `按 BN(O) 推算，最早是 ${bnoDate}，那时还要满足那条路线的其他条件。`,
+          ` On Hong Kong BN(O) the earliest day is ${bnoDate}, when the other requirements of that route must be met too.`,
+        )
       : '')
   );
 }
 
-/** The day current law gives for settlement as Hong Kong BN(O) (contracts §23). */
-export const bnoFilingDate = (rules: Rule[], ctx: RuleContext) =>
-  assessCurrentLaw(ctx, rules).bnoDate;
+/**
+ * The day current law gives for settlement as Hong Kong BN(O): now, or the first
+ * on such permission recorded for later (contracts §23).
+ */
+export function bnoFilingDate(
+  rules: Rule[],
+  ctx: RuleContext,
+): IsoDate | undefined {
+  const { timeline, simulationDate } = ctx;
+  const onBno = (day: IsoDate) =>
+    episodeOn(timeline, day)?.route === 'HONG_KONG_BNO';
+  if (onBno(simulationDate)) return assessCurrentLaw(ctx, rules).bnoDate;
+  return permissionChanges(timeline)
+    .filter((day) => day > simulationDate && onBno(day))
+    .flatMap(
+      (day) =>
+        assessCurrentLaw(contextOn(ctx, rules, day), rules).bnoDate ?? [],
+    )
+    .sort()[0];
+}
 
 /**
  * Assesses `rules` the way rule sets of this `kind` are aggregated (contracts
@@ -3330,6 +3351,6 @@ export function assess(
 ): Pick<CurrentLaw, 'assessment' | 'principalSettles' | 'forDependants'> {
   if (kind !== 'ANNOUNCED') return assessCurrentLaw(ctx, rules);
   const assessment = assessEarnedSettlement(ctx, rules, filingDate);
-  const summary = outsideFrameworkLater(ctx, assessment);
+  const summary = outsideFrameworkLater(ctx, assessment, filingDate);
   return { assessment: { ...assessment, ...(summary && { summary }) } };
 }
