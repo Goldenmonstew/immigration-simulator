@@ -4838,10 +4838,11 @@ exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
               "locator": "p29"
             }
           ],
-          "status": "UNKNOWN",
-          "explanation": "2018-19 至 2024-25 这 7 个 tax year 中，有 1 年收入达到 £12,571，需要 5 年；6 年未填写收入。",
+          "status": "PASS",
+          "explanation": "按 10 年路径满期的 2031-03-01 判断：2023-24 至 2029-30 这 7 个 tax year 中，有 6 年收入达到 £12,571，需要 5 年；1 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+            "以后各税年的收入按 2024-25 税年推算：本人 £14,000，伴侣 £8,000。收入变了，日期也会变。",
             "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
@@ -5019,6 +5020,7 @@ exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+        "以后各税年的收入按 2024-25 税年推算：本人 £14,000，伴侣 £8,000。收入变了，日期也会变。",
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "routeGroup": "CORE_PERMISSION"
@@ -5760,7 +5762,7 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
           "status": "PASS",
           "explanation": "按 GT 11.1(b) 合格期 3 年；自 2023-11-04 起连续持可计入的许可（GT 11.3），已满 3 年。",
           "assumptions": [
-            "连续期合并 GT 11.3 列出的 Global Talent、Innovator Founder、Skilled Worker、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Tier 1 与 Representative of an Overseas Business 本工具无法填写，不计入。",
+            "连续期合并 GT 11.3 列出的 Global Talent、Innovator Founder、Skilled Worker、T2 Minister of Religion、International Sportsperson、Tier 1（Graduate Entrepreneur 除外）、Scale-up、Representative of an Overseas Business 主申请人许可。",
             "按背书未被撤回（GT 10.1）、上一段许可期间在背书或奖项领域有收入（GT 10.2）处理，本工具未核对。"
           ]
         },
@@ -5974,7 +5976,7 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
       "assumptions": [
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
-        "连续期合并 GT 11.3 列出的 Global Talent、Innovator Founder、Skilled Worker、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Tier 1 与 Representative of an Overseas Business 本工具无法填写，不计入。",
+        "连续期合并 GT 11.3 列出的 Global Talent、Innovator Founder、Skilled Worker、T2 Minister of Religion、International Sportsperson、Tier 1（Graduate Entrepreneur 除外）、Scale-up、Representative of an Overseas Business 主申请人许可。",
         "按背书未被撤回（GT 10.1）、上一段许可期间在背书或奖项领域有收入（GT 10.2）处理，本工具未核对。",
         "假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
@@ -6154,9 +6156,10 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
             }
           ],
           "status": "PASS",
-          "explanation": "2021-22 至 2025-26 这 5 个 tax year 中，有 3 年收入达到 £50,271，需要 3 年；2 年未填写收入。",
+          "explanation": "按预计申请日 2028-11-04 判断：2023-24 至 2027-28 这 5 个 tax year 中，有 5 年收入达到 £50,271，需要 3 年。",
           "assumptions": [
-            "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。"
+            "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+            "以后各税年的收入按 2025-26 税年推算：本人 £55,000。收入变了，日期也会变。"
           ]
         },
         {
@@ -6184,10 +6187,11 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
               "locator": "p29"
             }
           ],
-          "status": "UNKNOWN",
-          "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 3 年收入达到 £12,571，需要 5 年；4 年未填写收入。",
+          "status": "PASS",
+          "explanation": "按 10 年路径满期的 2033-11-04 判断：2026-27 至 2032-33 这 7 个 tax year 中，有 7 年收入达到 £12,571，需要 5 年。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+            "以后各税年的收入按 2025-26 税年推算：本人 £55,000。收入变了，日期也会变。",
             "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
@@ -6382,6 +6386,7 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
         "假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。",
         "现行规则按国籍认可英语，不分等级（EL 4.1）。Earned Settlement 只写了定居英语的等级、现有豁免保留（SRC-001 p21），没有提到按国籍认可；这里按它继续适用处理（PD-732）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+        "以后各税年的收入按 2025-26 税年推算：本人 £55,000。收入变了，日期也会变。",
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
         "这个日期按\\"自 2023-11-04 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
@@ -8591,7 +8596,7 @@ exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchang
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年；7 年未填写收入。",
+          "explanation": "按 10 年路径满期的 2031-07-01 判断：2024-25 至 2030-31 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年；7 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
             "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
@@ -9657,12 +9662,21 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-008",
               "locator": "CR 3.3"
+            },
+            {
+              "srcId": "SRC-055",
+              "locator": "s 3C(1)–(3)"
+            },
+            {
+              "srcId": "SRC-057",
+              "locator": "Time spent on 3C or 3D leave"
             }
           ],
           "status": "FAIL",
-          "explanation": "自 2021-09-01 起连续合法居留，预计 2031-09-01 满 10 年，按 CR 1.1 最早于 2031-09-01 满足申请的居留年限条件。",
+          "explanation": "自 2021-09-01 起连续合法居留，预计 2031-09-01 满 10 年，按 CR 1.1 最早于 2031-08-04 满足申请的居留年限条件。",
           "assumptions": [
-            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+            "此日期以在许可到期前有效递交定居申请为前提。假设你留在英国，申请在 2031-09-01 仍待决定且未撤回，原许可按 Immigration Act 1971 section 3C 延续至该参考日。"
           ]
         }
       ],
@@ -9671,7 +9685,8 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
         "按你在申请日仍是 Commonwealth citizen（UKA 10.3），且仍满足 UKA 4.1–6.1（祖父母之一生于 UK 或 Islands、能自给自足且不依赖 public funds、能工作并打算在英国工作，UKA 12.1）处理。",
         "假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。",
-        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+        "此日期以在许可到期前有效递交定居申请为前提。假设你留在英国，申请在 2031-09-01 仍待决定且未撤回，原许可按 Immigration Act 1971 section 3C 延续至该参考日。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -11400,9 +11415,10 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
             }
           ],
           "status": "PASS",
-          "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 7 年收入达到 £12,571，需要 5 年。",
+          "explanation": "按预计申请日 2035-06-01 判断：2028-29 至 2034-35 这 7 个 tax year 中，有 7 年收入达到 £12,571，需要 5 年。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+            "以后各税年的收入按 2025-26 税年推算：本人 £20,000。收入变了，日期也会变。",
             "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
@@ -11589,6 +11605,7 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
         "若不再领取所计入的 public funds，自 2028-10-01 起可按较短路径重新评估。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+        "以后各税年的收入按 2025-26 税年推算：本人 £20,000。收入变了，日期也会变。",
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
         "specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免。政府对内政委员会报告 Recommendation 12 的回应（HC 801）说，获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准（PD-013）。"
       ],
@@ -12505,7 +12522,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
           "status": "PASS",
           "explanation": "自 2021-04-06 起连续持可计入 Skilled Worker 定居的许可（SW 21.2），已满 5 年。",
           "assumptions": [
-            "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。"
+            "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.2(i) 的等待决定期间未建模。"
           ]
         },
         {
@@ -12784,7 +12801,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
       "assumptions": [
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
-        "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。",
+        "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.2(i) 的等待决定期间未建模。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
       ]
     },
@@ -14643,7 +14660,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "status": "PASS",
           "explanation": "自 2021-04-06 起连续持可计入 Skilled Worker 定居的许可（SW 21.2），已满 5 年。",
           "assumptions": [
-            "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。"
+            "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.2(i) 的等待决定期间未建模。"
           ]
         },
         {
@@ -14925,7 +14942,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
       "assumptions": [
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
-        "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。",
+        "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.2(i) 的等待决定期间未建模。",
         "最近一次许可未填 CoS 签发日。清单按 CoS 签发当时的版本判断，仅凭许可起始日 2024-04-06 不能确定适用的是 2024-04-04 前的 Appendix Shortage Occupation List（SRC-060 APP SOL1）还是 HC 590 插入的清单（SRC-060 APP ISL1），前者本工具未收录。请补填 CoS 签发日，或确认这段许可的岗位是否在当时的清单上。",
         "连续 Skilled Worker 许可的首段按过渡日前的规则获批，且申请日在过渡期限内（SW 4.2(b)(ii)）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
@@ -15831,10 +15848,11 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
               "locator": "p29"
             }
           ],
-          "status": "UNKNOWN",
-          "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 3 年收入达到 £12,571，需要 5 年；4 年未填写收入。",
+          "status": "PASS",
+          "explanation": "按预计申请日 2028-04-06 判断：2021-22 至 2027-28 这 7 个 tax year 中，有 5 年收入达到 £12,571，需要 5 年；2 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+            "以后各税年的收入按 2025-26 税年推算：本人 £20,000。收入变了，日期也会变。",
             "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
@@ -15925,6 +15943,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+        "以后各税年的收入按 2025-26 税年推算：本人 £20,000。收入变了，日期也会变。",
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
         "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
         "伴侣的收入要求按最低收入（个人 £12,571 或家庭合计 £25,142）判断，不按主申请人的加速门槛（PD-056）。",
@@ -18754,11 +18773,8 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-B default-locale output is unchanged 1`] = `
               "locator": "p47"
             }
           ],
-          "status": "UNKNOWN",
-          "explanation": "1 个完整 tax year 中有 1 个年收入达 £12,571（2028-29），需 3 个（p38、p47）。合格期到 2038-03-01 才满，在此之前仍可达到。计入自 2028-03-01 起的完整 tax year（起点所在 tax year 不计，因年收入无法拆出转入前的部分），截至申请日所在 tax year 之前。",
-          "pendingDetails": [
-            "PD-030"
-          ],
+          "status": "PASS",
+          "explanation": "按预计申请日 2038-03-01 判断：9 个完整 tax year 中有 9 个年收入达 £12,571（2028-29、2029-30、2030-31、2031-32、2032-33、2033-34、2034-35、2035-36、2036-37），需 3 个（p38、p47）。计入自 2028-03-01 起的完整 tax year（起点所在 tax year 不计，因年收入无法拆出转入前的部分），截至申请日所在 tax year 之前。",
           "assumptions": [
             "原文未定义 3 个 qualifying years 的观察窗口，本工具按 Protection Work and Study 合格期内任意 3 个 tax year 计算（PD-030）。"
           ]
@@ -19348,11 +19364,8 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-C default-locale output is unchanged 1`] = `
               "locator": "p47"
             }
           ],
-          "status": "UNKNOWN",
-          "explanation": "1 个完整 tax year 中有 1 个年收入达 £12,571（2028-29），需 3 个（p38、p47）。合格期到 2048-03-01 才满，在此之前仍可达到。计入自 2028-03-01 起的完整 tax year（起点所在 tax year 不计，因年收入无法拆出转入前的部分），截至申请日所在 tax year 之前。",
-          "pendingDetails": [
-            "PD-030"
-          ],
+          "status": "PASS",
+          "explanation": "按预计申请日 2048-03-01 判断：19 个完整 tax year 中有 19 个年收入达 £12,571（2028-29、2029-30、2030-31、2031-32、2032-33、2033-34、2034-35、2035-36、2036-37、2037-38、2038-39、2039-40、2040-41、2041-42、2042-43、2043-44、2044-45、2045-46、2046-47），需 3 个（p38、p47）。计入自 2028-03-01 起的完整 tax year（起点所在 tax year 不计，因年收入无法拆出转入前的部分），截至申请日所在 tax year 之前。",
           "assumptions": [
             "原文未定义 3 个 qualifying years 的观察窗口，本工具按 Protection Work and Study 合格期内任意 3 个 tax year 计算（PD-030）。"
           ]
@@ -20169,7 +20182,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
           "status": "FAIL",
           "explanation": "自 2023-04-06 起连续持可计入 Skilled Worker 定居的许可（SW 21.4），预计 2033-04-06 满 10 年，按 CR 1.1 最早于 2033-03-09 满足申请的居留年限条件。",
           "assumptions": [
-            "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.4(i) 的等待决定期间未建模。",
+            "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.4(i) 的等待决定期间未建模。",
             "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。"
           ]
         },
@@ -20460,7 +20473,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
         "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
         "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。",
         "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。",
-        "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.4(i) 的等待决定期间未建模。",
+        "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.4(i) 的等待决定期间未建模。",
         "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。",
         "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-060 APP ISL1、SRC-816 APP ISL1–ISL2、SRC-019）。",
         "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。",
@@ -21042,7 +21055,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             }
           ],
           "status": "FAIL",
-          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £20,000，低于一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入，经适用的调整后是否达到 £25,000 的要求待确认（SW 23A.5–23A.7）。",
+          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £20,000，低于一般薪资门槛 £25,000，低于 going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入，经适用的调整后是否达到 £25,000 的要求待确认（SW 23A.5–23A.7）。",
           "assumptions": [
             "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
             "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。"
@@ -21107,7 +21120,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "status": "FAIL",
           "explanation": "自 2023-04-06 起连续持可计入 Skilled Worker 定居的许可（SW 21.4），预计 2033-04-06 满 10 年，按 CR 1.1 最早于 2033-03-09 满足申请的居留年限条件。",
           "assumptions": [
-            "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.4(i) 的等待决定期间未建模。",
+            "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.4(i) 的等待决定期间未建模。",
             "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。"
           ]
         },
@@ -21397,7 +21410,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
         "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。",
         "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。",
-        "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.4(i) 的等待决定期间未建模。",
+        "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.4(i) 的等待决定期间未建模。",
         "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。",
         "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。",
         "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
@@ -21602,9 +21615,10 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             }
           ],
           "status": "PASS",
-          "explanation": "2021-22 至 2027-28 这 7 个 tax year 中，有 5 年收入达到 £12,571，需要 5 年；2 年未填写收入。",
+          "explanation": "按预计申请日 2033-04-06 判断：2026-27 至 2032-33 这 7 个 tax year 中，有 7 年收入达到 £12,571，需要 5 年。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+            "以后各税年的收入按 2027-28 税年推算：本人 £20,000。收入变了，日期也会变。",
             "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
@@ -21781,6 +21795,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "自 2023-04-06 起连续持 Skilled Worker 许可，早于 2024-04-04，属\\"2024 年 4 月前群体\\"：可按现有薪资条件续签至 2035 年（p44，具体日期未定，PD-040）；本工具按标准路径计算定居年限。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
+        "以后各税年的收入按 2027-28 税年推算：本人 £20,000。收入变了，日期也会变。",
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
         "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 HC 791 的 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
         "这个日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
@@ -21964,7 +21979,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
           "status": "PASS",
           "explanation": "自 2025-06-06 起连续持可计入 Skilled Worker 定居的许可（SW 21.4），已满 5 年。",
           "assumptions": [
-            "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.4(i) 的等待决定期间未建模。"
+            "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.4(i) 的等待决定期间未建模。"
           ]
         },
         {
@@ -22061,7 +22076,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
           "status": "PASS",
           "explanation": "自 2025-06-06 起连续持可计入 Skilled Worker 定居的许可（SW 21.4），已满 10 年。",
           "assumptions": [
-            "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.4(i) 的等待决定期间未建模。",
+            "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.4(i) 的等待决定期间未建模。",
             "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。"
           ]
         },
@@ -22349,7 +22364,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
       "assumptions": [
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
-        "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.4(i) 的等待决定期间未建模。",
+        "连续期合并 SW 21.4 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；SW 21.4(i) 的等待决定期间未建模。",
         "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
         "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。",
         "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。",
