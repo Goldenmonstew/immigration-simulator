@@ -1031,12 +1031,43 @@ describe('a route without a day does not hide the date of another', () => {
       status: 'UNKNOWN',
       title: 'Global Talent dependent partner / child 随主申请人定居',
     });
-    // Not complete: their own Long Residence has a date.
-    expect(family('2025-01-01', partnerOf)).toMatchObject({
-      earliestDate: '2027-12-04',
-      summary:
-        '按全球人才路线随主申请人定居，还排不出日期，原因见「Global Talent dependent partner / child 随主申请人定居」一项。',
+    // Not complete: their own day, resting on what the principal has to confirm,
+    // and before their Long Residence.
+    const later = family('2022-03-01', partnerOf);
+    expect(later).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2027-02-01',
     });
+    expect(later.decidedBy).toContain('CL-GT-DEPENDANT');
+    expect(later.rule('CL-GT-DEPENDANT')).toMatchObject({
+      status: 'UNKNOWN',
+      principalNeeds: [{ id: 'CL-KOL', status: 'UNKNOWN' }],
+    });
+    // The same day as asked while the principal’s own is still to come.
+    expect(family('2025-01-01', partnerOf).earliestDate).toBe('2027-12-04');
+  });
+
+  test('a child who is abroad while the parent has something to confirm', () => {
+    const law = assess(december, {
+      timeline: person(
+        [ep('HONG_KONG_BNO', '2024-01-01', '2032-12-31', childOf)],
+        {
+          dateOfBirth: '2015-01-01',
+          absences: [{ from: '2026-12-01', to: '2027-01-10' }],
+        },
+      ),
+      principal: person([ep('HONG_KONG_BNO', '2021-06-01', '2032-12-31')], {
+        lifeInTheUk: undefined,
+      }),
+    });
+    expect(law.earliestDate).toBe('2027-01-10');
+    expect(law.decidedBy).toContain('CL-HKBNO-DEPENDANT');
+    expect(law.rule('CL-HKBNO-DEPENDANT')!.principalNeeds).toMatchObject([
+      { id: 'CL-KOL', status: 'UNKNOWN' },
+    ]);
+    expect(law.assumptions.join()).toMatch(
+      /预计申请日 2027-01-10 仍待满足或确认：[^。]*前提是主申请人的「通过 Life in the UK 考试」得到满足或确认/,
+    );
   });
 
   test('a dependant is told of the principal’s route without a day', () => {

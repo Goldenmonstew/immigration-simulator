@@ -3701,6 +3701,7 @@
 | 4648 | 英国取主日期时，有日期的路线优先于排不出日期、或那天已知不成立的路线：Life in the UK、Global Talent 背书、伴侣许可种类没填，或随行的在等主申请人信息的，不再让整栏变成"信息不足"；技术工作者 10 年到那天薪资已知不够的，不再拿评估日的薪资当作待确认、挡住长居的日期。排不出日期的路线写进说明，指到写明原因的那一项；按最短年限今天已满、只差那个答案的，仍是"信息不足" | `packages/engine/src/aggregate.ts`、`packages/engine/src/rules/current-law/{skilled-worker,hong-kong-bno}.ts`、`packages/engine/test/{uk-293,uk-bno-285,residence-dates}.test.ts`、`docs/contracts.md` |
 | 4649 | 随行家属有日期、而主申请人有一条路线因为缺资料排不出日期的，说明里提醒补齐主申请人的信息以后日期可能更早；主申请人已经定居、只差当时许可种类的 Appendix FM 子女，算今天只剩待确认，不改给十年后的长居 | `packages/engine/src/{aggregate,types}.ts`、`packages/engine/src/rules/current-law/family.ts`、`packages/engine/test/uk-293.test.ts`、`docs/contracts.md` |
 | 4650 | 英国许可在满期以前几天到期的，日期不再推到到期次日，也不再因为到期后登记了学生等别的许可而落到长居：到期前递交的定居申请待决定期间，原许可延续（section 3C），那几天照样计入。原来只有 BN(O) 这样算，现在凡是按 Appendix Continuous Residence 计年限的路线都一样，家属和长居也一样；5 年家庭路线照 Appendix FM，不变。到期后离境的不适用，说明与出处只写在倚仗这一点的结果里 | `packages/engine/src/residence.ts`、`packages/engine/src/rules/index.ts`、`packages/engine/src/rules/current-law/{shared,skilled-worker,global-talent,hong-kong-bno,family}.ts`、`packages/engine/test/{uk-293,uk-bno-285,uk-hc791-215,residence-dates,renewal}.test.ts`、`docs/contracts.md` |
+| 4651 | 英国随行家属：主申请人今天年限已满、只剩一两项待确认（例如 Life in the UK 没填）的，家属自己的日子在以后的照样给日期，写明前提；原来没有日期，或落到几年后的长居，而早几天问反而有。人在境外、回来就能和主申请人一起递交的子女也一样 | `packages/engine/src/{aggregate,types}.ts`、`packages/engine/test/uk-293.test.ts`、`docs/contracts.md` |
 
 ## 2026-12-30 任务 294（线上小修复，英国说明文字）
 

@@ -1604,7 +1604,8 @@ const ifPrincipalCould = (
 
 /**
  * `ctx` where the principal could apply today but for the English, and so has
- * no date, or that of their exemption at 65 (contracts §23). For a dependant
+ * no date, or that of their exemption at 65, or where there is only something
+ * for them to confirm today (contracts §23). For a dependant
  * whose own day is still to come, they are taken as able to: what it takes is
  * then the premise of that date, as for a principal whose own day is to come.
  * On Hong Kong BN(O) the day of the exemption stays.
@@ -1614,8 +1615,9 @@ export function withHeldPrincipal(
   ctx: RuleContext,
 ): RuleContext {
   const { principal, simulationDate } = ctx;
-  const short = principal?.short;
-  if (!short || short.application.day > simulationDate) return ctx;
+  const short = principal?.short ?? principal?.waiting;
+  if (!principal || !short || short.application.day > simulationDate)
+    return ctx;
   const { timeline, result } = principal;
   const due = result.byRuleSet['current-law-2026-11']?.earliestDate;
   if (
@@ -2894,6 +2896,25 @@ function assessCurrentLaw(
         )
         .sort(byDay)
     : [];
+  const [today] =
+    notYet || date
+      ? []
+      : routes()
+          .filter((r) => r.day === ctx.simulationDate && !lacksLanguage(r))
+          .sort((a, b) => a.open.length - b.open.length);
+  const could = (r: FilingRoute): PrincipalShort => ({
+    law: {
+      ...assessment,
+      outcome:
+        r.day === ctx.simulationDate
+          ? 'LIKELY_ELIGIBLE'
+          : 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: r.candidate.years,
+      earliestDate: r.day,
+      decidedBy: basisOf(r.candidate),
+    },
+    application: applicationOf(L, r),
+  });
   // Without a date, the route with the least that has failed, then with the
   // least open; the residence itself only where nothing else is missing.
   const [closest] = date
@@ -2926,19 +2947,8 @@ function assessCurrentLaw(
         : undefined,
     forDependants: {
       applications: routes().map((r) => applicationOf(L, r)),
-      short: held && {
-        law: {
-          ...assessment,
-          outcome:
-            held.day === ctx.simulationDate
-              ? 'LIKELY_ELIGIBLE'
-              : 'LIKELY_NOT_ELIGIBLE',
-          pathwayYears: held.candidate.years,
-          earliestDate: held.day,
-          decidedBy: basisOf(held.candidate),
-        },
-        application: applicationOf(L, held),
-      },
+      short: held && could(held),
+      waiting: today && could(today),
       openOn: (residence, day) => {
         // One that waits has its rules as on its own day.
         const own = filingCandidates

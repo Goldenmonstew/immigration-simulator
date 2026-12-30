@@ -462,8 +462,8 @@ export interface PrincipalApplication extends PrincipalNeeds {
 
 /**
  * An earlier application of a principal's that is only known to fall short on
- * English or Life in the UK (contracts §23), for what it would give their
- * dependants.
+ * English or Life in the UK, or one today with only something to confirm
+ * (contracts §23), for what it would give their dependants.
  */
 export interface PrincipalShort {
   /** Their result if they met them. */
@@ -476,6 +476,8 @@ export interface ForDependants {
   /** On each route with a day for it, theirs being the earliest that is open. */
   applications?: PrincipalApplication[];
   short?: PrincipalShort;
+  /** Without a date: today, with only something left to confirm. */
+  waiting?: PrincipalShort;
   /** What an application on `date`, by that residence, still needs. */
   openOn?: (residence: RuleId, date: IsoDate) => PrincipalNeeds;
   /** Without a date: what the route that comes closest still needs. */

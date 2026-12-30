@@ -1182,10 +1182,11 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
      - 例：Global Talent、A2、2029-09-01 满 65 岁。日期是 2028-05-04，写"等到 2029-09-01 再递交的话，你已满 65 岁，免英语和 Life in the UK"。
   6. **随行家属的日期倚仗主申请人、他到那天英语已知不够的**：照第 4 条参加比较，不因此让位，也不能让别的路线让位。结果写明前提：依据的那条规则为 `UNKNOWN`，`principalNeeds` 里 `CL-ENGLISH` 为 `FAIL`，`summary` 写"主申请人达到某级的话，你某日就可以递交"。
      - 主申请人今天就只差英语的，他自己没有日期（第 3 条），或日期是他满 65 岁那天。家属自己的日子在以后的，仍给那个日子，写明同样的前提；算出来就是今天的不给，写"主申请人达到某级的话，你现在就可以递交"。
+     - 主申请人今天只剩待确认、因此没有日期的，同样处理：家属自己的日子在以后的，照给，写明前提是主申请人的哪几项得到确认；算出来就是今天的，仍是信息不足（第 2 条）。
   7. **当前许可是 BN(O) 的人（主申请人和随行）不同的地方**：
      - 第 5 条不适用：满 65 岁或满 15 年的那天算作"没有已知不够"，只差英语的时间条件日让位给它。主申请人是 BN(O)、日期是他满 65 岁那天的，第 6 条第二句也不适用，家属照旧随那天。
      - BN(O) 只要 B1，长居从 2027-03-26 起要 B2，所以按第 4 条比较时，只有 B1 的人常常是 BN(O) 优先于更早的长居。
-  - 实现：`firstSkilledWorkerFiling`（第 1 条的薪资）、`canProject`（第 1、3 条）、`undecidedDay` 与 `withShortestPeriods`（第 2、4 条说的排不出日期）、`settles` 与 `exemptByThen`（第 4、5 条）、`leavesOpen`（同一天）、`withHeldPrincipal`（第 6 条第二句），比较在 `decide`。结论、检查项的名称和取值不变。
+  - 实现：`firstSkilledWorkerFiling`（第 1 条的薪资）、`canProject`（第 1、3 条）、`undecidedDay` 与 `withShortestPeriods`（第 2、4 条说的排不出日期）、`settles` 与 `exemptByThen`（第 4、5 条）、`leavesOpen`（同一天）、`withHeldPrincipal`（第 6 条第二、三句，`ForDependants.short` 与 `waiting`），比较在 `decide`。结论、检查项的名称和取值不变。
 - **许可在满期以前到期的**（任务 293，`residence.ts` 的 `underSection3C`）：合格期可以从申请日后最多 28 天的任一天倒数（SRC-008 CR 1.1(b)）。在许可到期前递交的，申请待决定期间原许可照样延续（SRC-055 s 3C(1)–(2)），这段时间算作在相关路线上有许可的时间，不分哪条路线（SRC-057"Time spent on 3C or 3D leave"）。所以倒数的那天可以在到期日以后，日期不因为许可早几天到期而推后。
   - 适用于按 Appendix Continuous Residence 计年限的各条路线：Skilled Worker 5 年与 10 年（护工、Table 3 岗位单独计的合格期也一样）、Global Talent、BN(O)、UK Ancestry、Innovator Founder、Private Life、10 年家庭路线（SETF 4.1）、长居，以及 Skilled Worker、Global Talent 的伴侣和 BN(O) 的亲属。Appendix FM 5 年路线（E-ILRP.1.3）和难民保护各有自己的条文，不适用。
   - 递交日当天仍须持有这条路线的许可。到期日早于能递交的第一天的，照原来的假设：已经续期。
