@@ -775,7 +775,7 @@ export function familyMaintenancePrincipal(draft: Draft) {
     : undefined;
 }
 
-function simulationScreening(draft: Draft) {
+export function simulationScreening(draft: Draft) {
   const applicantRisk = screeningRisk(draft.screening);
   const principalRisk =
     needsPrincipal(draft) &&

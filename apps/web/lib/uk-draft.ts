@@ -10,14 +10,18 @@ import {
 import type { DraftReadMode } from './country-module';
 import { nationalityFromInput } from './country-names';
 import {
+  activePersonDraft,
   activeUkAnswers,
   type Draft,
   familyMaintenanceInputErrors,
   needsPrincipal,
   screeningKeys,
   shortCircuitKeys,
+  simulationScreening,
   steps,
+  stepSequence,
   ukStudentFundsInputErrors,
+  validateStep,
   validDate,
 } from './questionnaire';
 
@@ -53,6 +57,27 @@ function unansweredStep(draft: Draft) {
     (draft.principalCompleted !== true && !stoppedEarly(screening))
   )
     return 9;
+}
+
+/**
+ * Where to correct a finished draft with an amount or date it cannot be
+ * assessed on: the first step whose own check finds something, the
+ * applicant's before the principal's (within step 9).
+ */
+function faultyStep(
+  draft: Draft,
+): Pick<Draft, 'step' | 'principalStep'> | undefined {
+  if (!validDate(draft.simulationDate)) return { step: 8 };
+  const faulty = (person: Draft) =>
+    Object.keys(validateStep(person)).length > 0;
+  const own = { ...draft, principalStep: undefined };
+  const step = stepSequence(own).find((step) => faulty({ ...own, step }));
+  if (step !== undefined) return { step };
+  if (!draft.principal) return undefined;
+  const principalStep = stepSequence({ ...draft, principalStep: 0 }).find(
+    (principalStep) => faulty(activePersonDraft({ ...draft, principalStep })),
+  );
+  return principalStep === undefined ? undefined : { step: 9, principalStep };
 }
 
 // Until task 240 Safari did not match a typed name such as 中国 and stored
@@ -138,25 +163,35 @@ export function decodeUkDraft(
         !draft.principalScreening))
   )
     return undefined;
-  // A finished questionnaire is assessed on its simulation date, with the
-  // amounts in the answers it shows. Hidden ones were not checked.
-  if (draft.completed) {
-    if (!validDate(draft.simulationDate)) return undefined;
-    const { timeline, principal } = activeUkAnswers(draft);
-    if ([timeline, principal].some((person) => person && !validAmounts(person)))
-      return undefined;
-  }
-  const step = draft.completed ? unansweredStep(draft) : undefined;
   const read = readBack(draft);
-  if (step === undefined) return read;
+  const step = draft.completed ? unansweredStep(draft) : undefined;
+  if (step === undefined && (!draft.completed || assessable(draft)))
+    return read;
   if (mode !== 'show-correction') return undefined;
-  return {
-    ...read,
-    completed: false,
-    step,
-    principalStep: undefined,
-    ...(step === 9 && { principalCompleted: false }),
-  };
+  const at = step === undefined ? faultyStep(draft) : { step };
+  return (
+    at && {
+      ...read,
+      completed: false,
+      principalStep: undefined,
+      ...at,
+      ...(at.step === 9 && { principalCompleted: false }),
+    }
+  );
+}
+
+/**
+ * Whether a finished questionnaire can be assessed: on its simulation date,
+ * with the amounts in the answers it shows. Hidden ones were not checked, nor
+ * were those after an answer that ended it early, which nothing reads.
+ */
+function assessable(draft: Draft) {
+  if (simulationScreening(draft).blocked) return true;
+  if (!validDate(draft.simulationDate)) return false;
+  const { timeline, principal } = activeUkAnswers(draft);
+  return [timeline, principal].every(
+    (person) => !person || validAmounts(person),
+  );
 }
 
 type Row = Record<string, unknown>;
