@@ -711,7 +711,7 @@ test('security clearance and registration are reported independently, including 
   ).toBe('NOT_MET');
 });
 
-test('a documented return extension resolves retention while long-absence residence credit still needs review', () => {
+test('a documented return extension keeps the title and at most six months of the absence', () => {
   const trip = { departed: '2023-01-01', returned: '2023-08-01' };
   const details: Partial<DeFullRequest> = {
     trips: [trip],
@@ -734,9 +734,11 @@ test('a documented return extension resolves retention while long-absence reside
     },
   };
   expect(pathway('R00', details).status).toBe('MET');
-  const settlement = pathway('R01', details);
-  expect(settlement.status).toBe('UNKNOWN');
-  expect(settlement.checks[0].pendingDetails).toContain('PD-353');
+  // 30 days past the 6 months do not count (§ 9 Abs. 4 Nr. 2 AufenthG).
+  expect(pathway('R01', details)).toMatchObject({
+    status: 'FUTURE',
+    earliestDate: '2026-12-23',
+  });
   const card = pathway('R03', {
     permits: undefined,
     mobility: { blueCard: { cardHeldAtDecision: true } },
@@ -805,12 +807,13 @@ describe('a planned long trip and the dates around it (task 293)', () => {
     ];
     expect(dates(sooner, [held])).toEqual(lapsed);
     expect(dates(sooner, [held, { ...sooner, ...answered }])).toEqual(lapsed);
-    // Approved: retained, with the credit for the time away to be settled.
+    // Approved: 60 days past the 6 months do not count for settlement, and
+    // habitual residence goes on (§ 12b Abs. 1 Satz 2 StAG).
     const approved = { ...sooner, ...answered, approvedReturnBy: '2027-12-31' };
     for (const entered of [[held, approved], [approved]])
       expect(dates(sooner, entered)).toEqual([
-        ['UNKNOWN', undefined],
-        ['UNKNOWN', undefined],
+        ['NOT_MET', '2028-03-02'],
+        ['NOT_MET', '2028-01-01'],
       ]);
   });
 

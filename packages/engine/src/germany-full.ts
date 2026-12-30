@@ -15,6 +15,7 @@ import {
   type DePermit,
   type DePathway,
   type DePermitKind,
+  type TripReview,
 } from './germany';
 import {
   citizenshipChecks,
@@ -34,20 +35,22 @@ import {
   blueCardTimeInputs,
   blueTier,
   mobilityChecks,
-  naturalisationTitleLosses,
   openDetail,
+  residenceContinues,
   retainedTitle,
   titleTripRetained,
   tripReason,
+  tripRetained,
   type DeMobilityAnswers,
   type DocumentReviews,
+  type DocumentTrip,
   type TitleReview,
   type TitleTrip,
 } from './germany-mobility';
 import { commonChecks, type DeCommonAnswers } from './germany-full-common';
 import { feeChecks, type DeFeeAnswers } from './germany-fees';
 import { all, any, check, src } from './germany-full-shared';
-import { addMonths } from './dates';
+import { addDays, addMonths, daysBetween } from './dates';
 import { renewedCards } from './pilot';
 import { textFor } from './rule';
 import type { IsoDate } from './types';
@@ -138,10 +141,18 @@ function currentPermit(req: DeFullRequest) {
     .sort((a, b) => b.from.localeCompare(a.from))[0];
 }
 
+/** Permits a document's review says ended by another event (§ 51 Abs. 1 Nr. 2–5a). */
+const endedPermits = (req: DeFullRequest) =>
+  (req.permits ?? [])
+    .filter((p) => p.noOtherLossEvent === false)
+    .map((p) => p.from);
+
 // Reuse the same evaluation when several full routes request the same pilot timeline.
-function pilotReader(req: DeFullRequest) {
+function pilotReader(
+  req: DeFullRequest,
+  trips?: ReadonlyMap<IsoDate, TripReview>,
+) {
   const cache = new Map<string, ReturnType<typeof evaluateGermanyTimeline>>();
-  const titleLosses = naturalisationTitleLosses(req);
   const timeline = (
     route: PilotRoute,
     trained = req.trainedInGermany,
@@ -195,8 +206,8 @@ function pilotReader(req: DeFullRequest) {
         {
           employmentWindows: blue?.employmentWindows,
           countedResidenceSince: req.citizenship?.countedResidenceSince,
-          naturalisationTitleLosses:
-            naturalisationRoute === 'general' ? titleLosses : undefined,
+          trips,
+          ended: endedPermits(req),
         },
       );
       cache.set(key, result);
@@ -224,7 +235,7 @@ function pilotReader(req: DeFullRequest) {
 function timeCheck(
   route: PilotRoute,
   req: DeFullRequest,
-  { read, timeline }: ReturnType<typeof pilotReader>,
+  { read }: ReturnType<typeof pilotReader>,
   checks: CountryCheck[],
   unresolvedDocument: boolean,
 ) {
@@ -274,35 +285,6 @@ function timeCheck(
     changed = first !== confirmedCard;
     first = confirmedCard;
   }
-  // A title which survived under § 51 does not automatically supply residence days.
-  // Preserve the absence history until its credit under the route is established.
-  // A planned trip is judged as the timeline has it, unless a document keeps
-  // the title on it, and never reaches a date before it.
-  const reviewed = (test: (title: TitleReview, trip: TitleTrip) => boolean) =>
-    !!req.mobility?.titles?.some((title) =>
-      title.trips?.some((trip) => test(title, trip)),
-    );
-  const conflict =
-    route !== 'R03' &&
-    retention?.status === 'MET' &&
-    first !== true &&
-    timeline('R00')?.lapses.some(
-      ({ trip: { departed, returned }, ...lapse }) =>
-        departed <= req.simulationDate
-          ? reviewed((_, trip) => trip.departed <= req.simulationDate)
-          : lapse.late &&
-            !(old?.earliestDate && old.earliestDate <= departed) &&
-            reviewed(
-              (title, trip) =>
-                title.kind === lapse.kind &&
-                trip.departed === departed &&
-                titleTripRetained(title, trip, returned) === true,
-            ),
-    );
-  if (conflict) {
-    first = undefined;
-    changed = true;
-  }
   let override = citizenshipTimeOverride(route, req, first);
   if (override === 'pilot' && route === 'R06' && req.settlement?.euMobility)
     override = any(first, mobilityTime(req));
@@ -338,22 +320,17 @@ function timeCheck(
         '当前许可对应的文书及其存续事实仍需核实。',
         'The current permit must be linked to a document with confirmed retention facts.',
       )
-    : conflict && override === 'pilot'
+    : changed
       ? L(
-          '原计时按出境期限扣除了许可期间。当前文书仍有效，还须确认这次出境在本路径可计入的天数。',
-          'The baseline period excluded time after an absence deadline. The title was retained, but credit for that absence under this route needs confirmation.',
+          '按本路径的特殊期间、缩短档或版本核定。',
+          'Assessed using the special period, shortened tier or version for this route.',
         )
-      : changed
-        ? L(
-            '按本路径的特殊期间、缩短档或版本核定。',
-            'Assessed using the special period, shortened tier or version for this route.',
-          )
-        : (old?.checks[0]?.text ??
-          old?.summary ??
-          L(
-            '请填写首次入境日、完整许可记录及出境记录。',
-            'Enter first arrival and complete permit and absence histories.',
-          ));
+      : (old?.checks[0]?.text ??
+        old?.summary ??
+        L(
+          '请填写首次入境日、完整许可记录及出境记录。',
+          'Enter first arrival and complete permit and absence histories.',
+        ));
   const rule = check(
     req.locale,
     id,
@@ -390,7 +367,7 @@ function timeCheck(
       ...new Set([
         ...(rule.pendingDetails ?? []),
         ...(old?.pendingDetails ?? []),
-        ...(conflict || needsDocument ? ['PD-353'] : []),
+        ...(needsDocument ? ['PD-353'] : []),
       ]),
     ];
   // The override answers for the simulation date only. A confirmed counted
@@ -433,7 +410,8 @@ function currentTitleCheck(
   let kind: DePermitKind | undefined = currentPermit(req)?.kind;
   if (route === 'R03') kind = 'blue-card';
   if (route === 'R04') kind = 'german-family';
-  const document = reviews.current?.kind === kind ? reviews.current : undefined;
+  const document =
+    kind && reviews.current?.kind === kind ? reviews.current.review : undefined;
   return check(
     req.locale,
     'DE-C63-current',
@@ -556,89 +534,184 @@ function mergeDocumentFacts(permit: FullPermit, title: TitleReview) {
   };
 }
 
+/** The first day up to `last` on which `test` holds, as it does from then on. */
+function firstDay(
+  first: IsoDate,
+  last: IsoDate,
+  test: (day: IsoDate) => boolean,
+) {
+  while (first < last) {
+    const middle = addDays(first, Math.floor(daysBetween(first, last) / 2));
+    if (test(middle)) last = middle;
+    else first = addDays(middle, 1);
+  }
+  return last;
+}
+
 /**
- * Trips on which a document was renewed or switched to. The title is the one
- * held when leaving (§ 51 Abs. 1 Nr. 6, 7, SRC-100), so a trip entered under
- * the document that was replaced, or under none, counts for the new one too.
- * `open` are the trips whose effect on a document the law leaves unclear.
+ * What each trip did to the title held when leaving (§ 51 Abs. 1 Nr. 6, 7,
+ * SRC-100), worked out once for the documents and the timeline. A trip counts
+ * for the document of that title and those that renewed or replaced it while
+ * away, under whichever document it was entered, and not for a later new
+ * title. `conflicting` are documents it ended or not depending on which of two
+ * dates of return entered for it is right (PD-353).
  */
-function tripsAcross(
+function reviewTrips(
   permits: FullPermit[],
   documents: ReadonlyMap<FullPermit, TitleReview>,
-  trips: TitleTrip[],
-  reviewed: TitleTrip[],
+  reviewed: TitleReview[],
+  trips: readonly TitleTrip[],
   on: IsoDate,
-): Pick<DocumentReviews, 'shared' | 'open'> {
+) {
   const sorted = [...permits].sort((a, b) => a.from.localeCompare(b.from));
-  const shared = new Map<TitleReview, TitleTrip[]>();
-  const open = new Map<TitleTrip, 'PD-757' | 'PD-758'>();
-  const past = (trip: TitleTrip, kind: DePermitKind) =>
-    [trip.returned ?? on, on].sort()[0] >
-    addMonths(trip.departed, lapseMonths(kind));
+  const matched = new Set(documents.values());
   const entries: { trip: TitleTrip; under?: FullPermit }[] = [
     ...sorted.flatMap((under) =>
       (under.trips ?? []).map((trip) => ({ trip, under })),
     ),
-    ...trips
-      .filter((t) => !reviewed.some((r) => r.departed === t.departed))
-      .map((trip) => ({ trip })),
+    ...reviewed
+      .filter((title) => !matched.has(title))
+      .flatMap((title) => (title.trips ?? []).map((trip) => ({ trip }))),
   ];
-  for (const { trip, under } of entries) {
-    const held = sorted.filter((p) => p.from <= trip.departed).at(-1);
-    if (!held) continue;
+  // Titles can be held side by side, so a trip made after a document started
+  // stays with it even if the timeline has a later one by then.
+  const ofDocument = new Map<TitleReview, DocumentTrip[]>(
+    [...documents].map(([{ from }, document]) => [
+      document,
+      (document.trips ?? [])
+        .filter((trip) => trip.departed >= from)
+        .map((trip) => ({ trip })),
+    ]),
+  );
+  const conflicting = new Set<TitleReview>();
+  const ofTimeline = new Map<IsoDate, TripReview>();
+  // Permits ended by an earlier trip, and the first day without them.
+  const gone = new Map<FullPermit, IsoDate>();
+  for (const { departed, returned } of [...trips].sort((a, b) =>
+    a.departed.localeCompare(b.departed),
+  )) {
+    const held = sorted.filter((p) => p.from <= departed).at(-1);
+    const lost = held && gone.get(held);
+    if (!held || (lost && lost <= departed)) continue;
+    const back = returned ?? on;
+    const usual = (kind: DePermitKind) =>
+      addMonths(departed, lapseMonths(kind));
+    const entered = entries.filter((e) => e.trip.departed === departed);
+    const own = (permit: FullPermit) =>
+      entered.find((e) => e.under === permit)?.trip;
+    const known = own(held) ?? entered[0]?.trip;
     const { taken, switched } = followTitle(
       sorted,
-      trip,
+      { departed, returned },
       held.kind,
       // The later of the usual and an approved deadline.
       (kind) =>
-        trip.nonTemporary
-          ? trip.departed
-          : [
-              addMonths(trip.departed, lapseMonths(kind)),
-              trip.approvedReturnBy ?? '',
-            ].sort()[1],
-      [...trips, ...reviewed],
+        known?.nonTemporary
+          ? departed
+          : [usual(kind), known?.approvedReturnBy ?? ''].sort()[1],
+      trips,
     );
-    if (under && under !== held && !taken.includes(under)) continue;
-    for (const permit of taken) {
+    const title = [held, ...taken].map((permit) => {
       const document = documents.get(permit);
-      if (!document) continue;
       const other = !!switched && permit.from >= switched.from;
-      const own = document.trips?.find((t) => t.departed === trip.departed);
-      // Leaving for good ends the title then held, not one of another kind,
-      // and a trip entered under no document was not asked about its purpose.
-      const entry =
-        own ??
-        (under && !other
-          ? trip
-          : { ...trip, nonTemporary: trip.nonTemporary ?? false });
-      if (!own) shared.set(document, [...(shared.get(document) ?? []), entry]);
-      if (other && (entry.nonTemporary || past(trip, permit.kind)))
-        open.set(entry, 'PD-757');
-    }
-  }
-  for (const document of documents.values()) {
-    if (document.kind !== 'settlement') continue;
-    for (const trip of [
-      ...(document.trips ?? []),
-      ...(shared.get(document) ?? []),
-    ])
+      const facts = own(permit) ?? {
+        ...known,
+        // Leaving for good ends the title then held, not one of another kind,
+        // and a trip entered under no document was not asked about its purpose.
+        ...((other || !known) && {
+          nonTemporary: known?.nonTemporary ?? false,
+        }),
+      };
+      const entry: DocumentTrip = {
+        trip: { ...facts, departed, returned },
+        ...(!own(permit) && { shared: permit === held ? 'held' : 'renewed' }),
+      };
       if (
-        !open.has(trip) &&
-        !trip.nonTemporary &&
-        past(trip, 'settlement') &&
-        !past(trip, 'blue-card') &&
-        settledFromBlueCard(sorted, trip.departed)
+        document &&
+        facts.returned &&
+        titleTripRetained(document, { ...facts, departed }, on) !==
+          titleTripRetained(document, entry.trip, on)
       )
-        open.set(trip, 'PD-758');
+        conflicting.add(document);
+      if (other && (facts.nonTemporary || back > usual(permit.kind)))
+        entry.open = 'PD-757';
+      else if (
+        permit.kind === 'settlement' &&
+        !facts.nonTemporary &&
+        back > usual('settlement') &&
+        back <= usual('blue-card') &&
+        settledFromBlueCard(sorted, departed)
+      )
+        entry.open = 'PD-758';
+      return { permit, other, document, entry };
+    });
+    // A permit that starts on a later trip shares a loss, but decides nothing.
+    const last = title
+      .filter(({ permit }) => permit === held || permit.from < back)
+      .at(-1)!;
+    const retained = ({ permit, document, entry }: typeof last, day: IsoDate) =>
+      tripRetained(
+        document ?? { kind: permit.kind },
+        {
+          ...entry,
+          // Dates rest on a temporary trip where its purpose was not answered.
+          trip: {
+            ...entry.trip,
+            nonTemporary: entry.trip.nonTemporary ?? false,
+          },
+        },
+        day,
+      );
+    const decided: TripReview = {
+      nonTemporary: known?.nonTemporary,
+      approvedReturnBy: known?.approvedReturnBy,
+      resident: known && residenceContinues(known, back),
+    };
+    if (known?.nonTemporary && retained(title[0], departed) === false) {
+      decided.lost = departed;
+      decided.doubt = switched?.from;
+    } else if (back >= departed && retained(last, back) !== true) {
+      const sure = retained(last, back) === false;
+      const from = firstDay(departed, back, (day) =>
+        sure ? retained(last, day) === false : retained(last, day) !== true,
+      );
+      decided[sure ? 'lost' : 'doubt'] = from;
+    }
+    // A trip on which nothing was answered is open for a document. Without
+    // one the timeline takes the usual deadline as final.
+    const { kind } = last.permit;
+    const assumed =
+      !entered.length &&
+      (departed > on || !title.some(({ document }) => document));
+    const ended =
+      decided.lost ??
+      (assumed &&
+      decided.doubt &&
+      !last.entry.open &&
+      !['study', 'research', 'eu-long-term'].includes(kind)
+        ? addDays(usual(kind), 1)
+        : undefined);
+    for (const { permit, other, document, entry } of title) {
+      if (ended && !(other && known?.nonTemporary)) gone.set(permit, ended);
+      if (document && (permit.from < back || ended || decided.doubt))
+        ofDocument.set(document, [
+          ...ofDocument
+            .get(document)!
+            .filter(({ trip }) => trip.departed !== departed),
+          entry,
+        ]);
+    }
+    if (!assumed && (entered.length || back > usual(kind)))
+      ofTimeline.set(departed, decided);
   }
-  return { shared, open };
+  return { ofDocument, ofTimeline, conflicting };
 }
 
 function matchDocuments(req: DeFullRequest): {
   req: DeFullRequest;
   reviews: DocumentReviews;
+  /** The timeline's trips as the reviews have them, by departure. */
+  trips?: ReadonlyMap<IsoDate, TripReview>;
 } {
   const permits = req.permits;
   const current = currentPermit(req);
@@ -711,23 +784,43 @@ function matchDocuments(req: DeFullRequest): {
         ? mergeDocumentFacts(p, { kind: p.kind }).permit
         : p),
   );
+  // Every trip once. One entered only under a document is a trip all the same.
+  const trips: TitleTrip[] = [...(req.trips ?? [])];
+  for (const { departed, returned } of [...rows, ...reviewed].flatMap(
+    (t) => t.trips ?? [],
+  ))
+    if (!trips.some((t) => t.departed === departed))
+      trips.push({ departed, returned });
+  const { ofDocument, ofTimeline, conflicting } = reviewTrips(
+    rows,
+    documents,
+    reviewed,
+    trips,
+    req.simulationDate,
+  );
   return {
     req: {
       ...req,
       permits: rows,
+      trips:
+        req.trips &&
+        trips.flatMap((t) =>
+          t.returned || t.departed <= req.simulationDate
+            ? [{ ...t, returned: t.returned ?? req.simulationDate }]
+            : [],
+        ),
       ...(detailed && { mobility: { ...req.mobility, titles: reviewed } }),
     },
     reviews: {
-      current: currentReview,
-      unresolved: unresolved.size ? unresolved : undefined,
-      ...tripsAcross(
-        rows,
-        documents,
-        req.trips ?? [],
-        [...rows, ...reviewed].flatMap((t) => t.trips ?? []),
-        req.simulationDate,
-      ),
+      current: current &&
+        currentReview && { kind: current.kind, review: currentReview },
+      unresolved:
+        unresolved.size || conflicting.size
+          ? new Set([...unresolved, ...conflicting])
+          : undefined,
+      trips: ofDocument,
     },
+    trips: ofTimeline,
   };
 }
 
@@ -745,24 +838,30 @@ export const germanyPermitToRenew = (req: DeFullRequest) =>
  * ended the permit does not depend on the first arrival, which the routes
  * without a timeline leave optional.
  */
-function untimedCard(req: DeFullRequest) {
+function untimedCard(
+  req: DeFullRequest,
+  reviewed?: ReadonlyMap<IsoDate, TripReview>,
+) {
   const { permits = [], trips = [] } = req;
   const [firstEntry] = permits.map((p) => p.from).sort();
   if (!firstEntry) return undefined;
-  return evaluateGermanyTimeline({
-    ...req,
-    firstEntry,
-    permits,
-    trips,
-    settlementRoute: 'general',
-    naturalisationRoute: 'general',
-  }).renewedCard;
+  return evaluateGermanyTimeline(
+    {
+      ...req,
+      firstEntry,
+      permits,
+      trips,
+      settlementRoute: 'general',
+      naturalisationRoute: 'general',
+    },
+    { trips: reviewed, ended: endedPermits(req) },
+  ).renewedCard;
 }
 
 export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
-  const { req, reviews } = matchDocuments(input);
+  const { req, reviews, trips } = matchDocuments(input);
   const L = textFor(req);
-  const reader = pilotReader(req);
+  const reader = pilotReader(req, trips);
   const pathways = [...new Set(req.routes ?? DE_FULL_ROUTES)].map(
     (route): CountryPathway => {
       const national = ['R07', 'R08', 'R16', 'R17'].includes(route);
@@ -831,11 +930,15 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
         );
         months.sources.push(src(107, 'Nr. 18c.2.1.2, pp117–118'));
       }
-      const uncertainDeparture =
-        time?.old?.status === 'UNKNOWN' &&
-        time.old.pendingDetails?.includes('PD-353');
+      // Whether a trip ends the title is open, and the date rests on it.
+      const openTrips =
+        time?.old?.status === 'UNKNOWN'
+          ? (time.old.pendingDetails ?? []).filter((pd) =>
+              ['PD-353', 'PD-757', 'PD-758'].includes(pd),
+            )
+          : [];
       if (
-        ((time?.old?.status === 'FUTURE' && date) || uncertainDeparture) &&
+        ((time?.old?.status === 'FUTURE' && date) || openTrips.length) &&
         !time?.changed &&
         status === 'NOT_MET' &&
         checks.every(
@@ -845,12 +948,12 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
             (timeOnly.has(c.id) && c.status === 'NOT_MET'),
         )
       )
-        status = uncertainDeparture ? 'UNKNOWN' : 'FUTURE';
+        status = openTrips.length ? 'UNKNOWN' : 'FUTURE';
       checks.push(...feeChecks(route, req));
       const pendingDetails = [
         ...new Set([
           ...checks.flatMap((c) => c.pendingDetails ?? []),
-          ...(uncertainDeparture ? ['PD-353'] : []),
+          ...openTrips,
         ]),
       ];
       // Time conditions alone: the `timing` rule and the months the timeline
@@ -962,7 +1065,7 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
     ...renewedCards(
       reader.timelines.size
         ? [...reader.timelines.values()].map((time) => time.renewedCard)
-        : [relyOnPermit ? untimedCard(req) : undefined],
+        : [relyOnPermit ? untimedCard(req, trips) : undefined],
     ),
   };
 }

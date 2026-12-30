@@ -5,12 +5,7 @@ import {
 import type { CefrLevel } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import {
-  followTitle,
-  guidanceReason,
-  KIND_NAMES,
-  type DePermitKind,
-} from './germany';
+import { guidanceReason, KIND_NAMES, type DePermitKind } from './germany';
 import type { DeFullRequest } from './germany-full';
 import { all, any, check, src } from './germany-full-shared';
 import { afterYears, HORIZON_YEARS } from './pilot';
@@ -200,19 +195,27 @@ export interface TitleReview {
   visaDurationDays?: number;
 }
 
+/** A trip that counts for a document, with the facts entered on it. */
+export interface DocumentTrip {
+  trip: TitleTrip;
+  /**
+   * Not entered under this document: made on it, or on the one it renewed or
+   * replaced while away.
+   */
+  shared?: 'held' | 'renewed';
+  /**
+   * Whether it ended the document is not settled: it was switched to on the
+   * trip (PD-757), or is a settlement permit after a Blue Card (PD-758).
+   */
+  open?: 'PD-757' | 'PD-758';
+}
+
 export interface DocumentReviews {
-  current?: TitleReview;
+  /** The document of the permit held on the simulation date, and its kind. */
+  current?: { kind: DePermitKind; review: TitleReview };
   unresolved?: ReadonlySet<TitleReview>;
-  /**
-   * Trips on which a document was renewed or switched to, entered under the
-   * one it replaced: the title is one and the same (§ 51 Abs. 1 Nr. 6, 7).
-   */
-  shared?: ReadonlyMap<TitleReview, readonly TitleTrip[]>;
-  /**
-   * Trips that may or may not have ended a document: it was switched to on
-   * the trip (PD-757), or is a settlement permit after a Blue Card (PD-758).
-   */
-  open?: ReadonlyMap<TitleTrip, 'PD-757' | 'PD-758'>;
+  /** By document, whatever document a trip was entered under. */
+  trips?: ReadonlyMap<TitleReview, readonly DocumentTrip[]>;
 }
 
 export interface DeMobilityAnswers {
@@ -1429,39 +1432,68 @@ function individualTitle(
           t.validTo === undefined ? undefined : sim <= t.validTo,
           t.continuingUnder81,
         );
-  const retained = (trip: TitleTrip) => tripRetained(t, trip, sim, reviews);
   return all(
     t.noOtherLossEvent,
     unexpired,
-    t.trips && all(...t.trips.map(retained)),
-    ...(reviews?.shared?.get(t) ?? []).map(retained),
+    t.trips && true,
+    ...tripsOf(t, reviews).map((x) => tripRetained(t, x, sim)),
   );
 }
 
 /** With the loss left open where the law is not clear. */
-function tripRetained(
+export function tripRetained(
   t: TitleReview,
-  trip: TitleTrip,
+  { trip, open }: DocumentTrip,
   sim: IsoDate,
-  reviews?: DocumentReviews,
 ): Answer {
   const retained = titleTripRetained(t, trip, sim);
-  return retained === false && reviews?.open?.has(trip) ? undefined : retained;
+  return retained === false && open ? undefined : retained;
 }
 
-const tripsOf = (t: TitleReview | undefined, reviews?: DocumentReviews) =>
-  t ? [...(t.trips ?? []), ...(reviews?.shared?.get(t) ?? [])] : [];
+/**
+ * § 12b Abs. 1 Satz 2–3 StAG (SRC-101): habitual residence goes on through
+ * a longer absence when you are back by the date the authority set, or within
+ * the 3 months after compulsory military service (as § 51 Abs. 3 AufenthG).
+ */
+export const residenceContinues = (
+  { approvedReturnBy, exception, militaryDischargedOn }: TitleTrip,
+  returned: IsoDate,
+): Answer => {
+  const until =
+    exception === 'military' && militaryDischargedOn
+      ? addMonths(
+          militaryDischargedOn,
+          v.permanentTitleAbsence.value.returnMonths,
+        )
+      : undefined;
+  return any(
+    approvedReturnBy === null
+      ? false
+      : approvedReturnBy === undefined
+        ? undefined
+        : returned <= approvedReturnBy,
+    exception && exception !== 'military'
+      ? false
+      : until === undefined
+        ? undefined
+        : returned <= until,
+  );
+};
+
+const tripsOf = (
+  t: TitleReview | undefined,
+  reviews?: DocumentReviews,
+): readonly DocumentTrip[] =>
+  t
+    ? (reviews?.trips?.get(t) ?? (t.trips ?? []).map((trip) => ({ trip })))
+    : [];
 
 /** The open points behind a document. */
 export const openDetail = (
   t: TitleReview | undefined,
   reviews?: DocumentReviews,
 ) =>
-  [
-    ...new Set(
-      tripsOf(t, reviews).flatMap((trip) => reviews?.open?.get(trip) ?? []),
-    ),
-  ]
+  [...new Set(tripsOf(t, reviews).flatMap((x) => x.open ?? []))]
     .map((pd) => ' / ' + pd)
     .join('');
 
@@ -1471,13 +1503,15 @@ export function tripReason(
   sim: IsoDate,
   reviews?: DocumentReviews,
 ): readonly [string, string] | undefined {
-  const trip = tripsOf(t, reviews).find(
-    (x) =>
-      (!t!.trips?.includes(x) || reviews?.open?.has(x)) &&
-      tripRetained(t!, x, sim, reviews) !== true,
+  if (!t) return undefined;
+  const verdict = (x: DocumentTrip) => tripRetained(t, x, sim);
+  const against = tripsOf(t, reviews).filter(
+    (x) => (x.shared || x.open) && verdict(x) !== true,
   );
-  if (!t || !trip) return undefined;
-  const open = reviews?.open?.get(trip);
+  const found = against.find((x) => verdict(x) === false) ?? against[0];
+  if (!found) return undefined;
+  const { trip, shared, open } = found;
+  const ended = verdict(found) === false;
   if (open === 'PD-758')
     return guidanceReason(
       trip.departed,
@@ -1488,7 +1522,17 @@ export function tripReason(
       `这张许可是在 ${trip.departed} 开始的离境期间换的另一种许可，换之前的离境算不算到它上面，法条没有写（PD-757），所以不能确定它是否已经失效。`,
       `You changed to this kind of permit during the trip that began on ${trip.departed}, and the law does not say whether the time away before the change counts against it (PD-757), so whether it has lapsed is not certain.`,
     ];
-  return tripRetained(t, trip, sim, reviews) === false
+  if (shared === 'held')
+    return ended
+      ? [
+          `${trip.departed} 开始的离境已使这张许可失效（§ 51）。`,
+          `The trip that began on ${trip.departed} ended this permit (§ 51).`,
+        ]
+      : [
+          `${trip.departed} 开始的离境没有填在这份文书下面，它可能已使这张许可失效（§ 51）。请把它填到这份文书的出境记录里，写明是否属于非暂时性原因、外国人管理局是否批准过更长的返回期限、有没有适用的例外。`,
+          `The trip that began on ${trip.departed} is not entered under this document, and it may have ended the permit (§ 51). Add it to the trips of this document, and state whether you left for a reason that was not temporary, whether the immigration authority approved a later date for coming back and whether an exception applies.`,
+        ];
+  return ended
     ? [
         `这张许可是在 ${trip.departed} 开始的离境期间续期的，离境时持有的许可已因这次离境失效，它也一起失效（§ 51）。`,
         `This permit was renewed during the trip that began on ${trip.departed}, which ended the permit you held when you left, so it lapsed as well (§ 51).`,
@@ -1499,51 +1543,13 @@ export function tripReason(
       ];
 }
 
-/** SRC-100 § 51(1) no. 6: a non-temporary departure can end the document
- * on departure. A short return does not restore it, nor does a renewal while
- * away. */
-export function naturalisationTitleLosses(req: DeFullRequest) {
-  const permits = [...(req.permits ?? [])].sort((a, b) =>
-    a.from.localeCompare(b.from),
-  );
-  const trips = [
-    ...(req.trips ?? []),
-    ...permits.flatMap((permit) => permit.trips ?? []),
-  ];
-  return permits.flatMap((permit) =>
-    (permit.trips ?? []).flatMap((trip) => {
-      const held = permits.filter((p) => p.from <= trip.departed).at(-1);
-      if (!trip.nonTemporary || !held) return [];
-      const { taken, switched, next } = followTitle(
-        permits,
-        trip,
-        held.kind,
-        () => trip.departed,
-        trips,
-      );
-      if (permit !== held && !taken.includes(permit)) return [];
-      const retained = titleTripRetained(permit, trip, trip.departed);
-      if (retained === true) return [];
-      const to = next && addDays(next.from, -1);
-      return [
-        {
-          from: trip.departed,
-          to: switched ? addDays(switched.from, -1) : to,
-          uncertain: retained === undefined,
-        },
-        ...(switched ? [{ from: switched.from, to, uncertain: true }] : []),
-      ];
-    }),
-  );
-}
-
 export function retainedTitle(
   req: DeFullRequest,
   kind?: TitleKind,
   reviews?: DocumentReviews,
 ): Answer {
   if (kind && reviews?.current?.kind === kind)
-    return individualTitle(reviews.current, req.simulationDate, reviews);
+    return individualTitle(reviews.current.review, req.simulationDate, reviews);
   const titles = req.mobility?.titles;
   if (!titles) return undefined;
   return any(
