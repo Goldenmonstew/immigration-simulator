@@ -9,6 +9,8 @@ export const canadaSourcePages = {
     'https://www.quebec.ca/en/immigration/permanent/skilled-workers/skilled-worker-selection-program/requirements/knowledge-french',
   quebecFrenchFr:
     'https://www.quebec.ca/immigration/permanente/travailleurs-qualifies/programme-selection-travailleurs-qualifies/exigences/connaissance-francais',
+  quebecScales2025:
+    'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/npi/2025/NPI_2025-001.pdf',
 } as const;
 
 // Canada pilot (phase 18, task 61): Immigration and Refugee Protection Act
@@ -445,22 +447,24 @@ export const canadaFull2026_11 = {
       value: 8224,
       sources: [{ srcId: 'SRC-274', locator: 'IMM 1283: More than 7 persons' }],
     },
-    // The tables of the years before are not recorded, only how much this year's
-    // rose above them.
-    familyQuebecIncomeRise: {
-      value: { year: 2026, percent: 2.05 },
-      sources: [
-        {
-          srcId: 'SRC-856',
-          locator:
-            'NPI 2025-001 p.2: Annexes B, C and D raised by 2.05% from January 1, 2026',
-        },
-      ],
-    },
+    // The 2025 tables still apply to undertakings filed that year (PD-682).
     // Table B's amount for each further minor follows the Gazette notice, which
     // raises it by more than the 3.15% of the other 2027 amounts (SRC-830).
     familyQuebecIncome: {
       value: [
+        {
+          from: '2025-01-01',
+          to: '2025-12-31',
+          own: [29047, 39211, 48409, 55678, 61967],
+          ownExtra: 6289,
+          groups: [
+            [0, 10055, 15935],
+            [21246, 28546, 32234],
+            [31157, 34902, 37678],
+          ],
+          extraChild: [5313, 3684, 2766],
+          extraAdult: 9904,
+        },
         {
           from: '2026-01-01',
           to: '2026-12-31',
@@ -498,6 +502,11 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-830',
           locator:
             'Gazette officielle du Québec, December 26, 2026, Avis d’indexation: Annexes B and D (PDF pp.6–8, printed pp.929–931)',
+        },
+        {
+          srcId: 'SRC-856',
+          locator: 'NPI 2025-001 (2025 edition) p.3: Annexes B and D',
+          url: canadaSourcePages.quebecScales2025,
         },
       ],
     },

@@ -1860,6 +1860,12 @@ export const sourcePages: Record<
       'https://files.diariodarepublica.pt/1s/2024/06/12401/0000200007.pdf',
     ],
   ],
+  'SRC-856': [
+    [
+      undefined,
+      'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/npi/2025/NPI_2025-001.pdf',
+    ],
+  ],
   'SRC-858': [[undefined, 'https://certidao.aima.gov.pt/']],
   'SRC-862': [
     [
