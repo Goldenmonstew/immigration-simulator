@@ -610,6 +610,8 @@ describe('time on other routes to settlement counts towards the five years (HK 6
     'INNOVATOR_FOUNDER',
     'MINISTER_OF_RELIGION',
     'INTERNATIONAL_SPORTSPERSON',
+    'OVERSEAS_BUSINESS_REPRESENTATIVE',
+    'TIER_1',
     'UK_ANCESTRY',
     'FAMILY_PARTNER_OR_PARENT',
     'FAMILY_AND_PRIVATE_LIFE',

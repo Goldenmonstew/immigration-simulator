@@ -12,6 +12,7 @@ import {
   absenceAssumption,
   countsForSkilledWorker,
   globalTalentDependant,
+  olderRouteHint,
   onGlobalTalent,
 } from './shared';
 import { principalSettlesBy } from './skilled-worker';
@@ -133,9 +134,10 @@ export const clGtResidence = defineRule(
     }
     const assumptions = [
       L(
-        '连续期合并 GT 11.3 列出的 Global Talent、Innovator Founder、Skilled Worker、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Tier 1 与 Representative of an Overseas Business 本工具无法填写，不计入。',
-        'The continuous period combines main applicant permission on the routes listed in GT 11.3: Global Talent, Innovator Founder, Skilled Worker, T2 Minister of Religion, International Sportsperson and Scale-up. Tier 1 and Representative of an Overseas Business cannot be entered in this tool and are not counted.',
+        '连续期合并 GT 11.3 列出的 Global Talent、Innovator Founder、Skilled Worker、T2 Minister of Religion、International Sportsperson、Tier 1（Graduate Entrepreneur 除外）、Scale-up、Representative of an Overseas Business 主申请人许可。',
+        'The continuous period combines main applicant permission on the routes listed in GT 11.3: Global Talent, Innovator Founder, Skilled Worker, T2 Minister of Religion, International Sportsperson, Tier 1 (other than Graduate Entrepreneur), Scale-up and Representative of an Overseas Business.',
       ),
+      ...olderRouteHint(q.residence, ctx.simulationDate, L),
       L(
         '按背书未被撤回（GT 10.1）、上一段许可期间在背书或奖项领域有收入（GT 10.2）处理，本工具未核对。',
         'The endorsement is taken as not withdrawn (GT 10.1) and the applicant as having earned money in the field of their endorsement or prize during their last permission (GT 10.2); this tool does not check these.',

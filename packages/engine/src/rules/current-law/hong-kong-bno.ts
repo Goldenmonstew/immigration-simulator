@@ -54,6 +54,8 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   INNOVATOR_FOUNDER: 'YES',
   MINISTER_OF_RELIGION: 'YES',
   INTERNATIONAL_SPORTSPERSON: 'YES',
+  OVERSEAS_BUSINESS_REPRESENTATIVE: 'YES',
+  TIER_1: 'YES',
   UK_ANCESTRY: 'YES',
   FAMILY_PARTNER_OR_PARENT: 'YES',
   FAMILY_AND_PRIVATE_LIFE: 'YES',
@@ -81,8 +83,6 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   SEASONAL_WORKER: 'NO',
   UKRAINE_SCHEME: 'NO',
 
-  // Representative of an Overseas Business and Tier 1 are listed on p54 but
-  // have no entry of their own.
   OTHER: 'UNSURE',
   // HM Armed Forces leads to settlement, International Armed Forces does not.
   ARMED_FORCES: 'UNSURE',
@@ -140,8 +140,8 @@ const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
 /** What an UNSURE route can include that does lead to settlement. */
 const SETTLING_EXAMPLES: Partial<Record<Route, [string, string]>> = {
   OTHER: [
-    'Representative of an Overseas Business 或 Tier 1，SRC-861 p54',
-    'Representative of an Overseas Business or Tier 1, SRC-861 p54',
+    'Representative of an Overseas Business 或 Tier 1，SRC-861 p54；这两类有单独的选项，请改选',
+    'Representative of an Overseas Business or Tier 1, SRC-861 p54; both have an option of their own, so choose that instead',
   ],
   TEMPORARY_WORKER: [
     'International Agreement Worker，SRC-057',

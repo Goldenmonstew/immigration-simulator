@@ -344,6 +344,18 @@ export const clScope = defineRule(
         ),
       };
     }
+    if (
+      current.route === 'TIER_1' ||
+      current.route === 'OVERSEAS_BUSINESS_REPRESENTATIVE'
+    ) {
+      return {
+        status: 'UNKNOWN',
+        explanation: L(
+          `当前持${rn(current.route)}许可。现行法律栏只把这类许可作为以前的时间，计入 Skilled Worker、Global Talent、Hong Kong BN(O) 与 Long Residence 的年限；这条路线自己的定居条件没有建模，也不满足 Long Residence 的 10 年，所以无法判断。`,
+          `Currently holds ${rn(current.route)} permission. The current law column counts such permission only as earlier time, towards Skilled Worker, Global Talent, Hong Kong BN(O) and Long Residence; the settlement requirements of this route itself are not modelled, and the 10 years for Long Residence are not met, so this cannot be assessed.`,
+        ),
+      };
+    }
     const explanation = isSkilledWorkerDependant(current)
       ? partner || child
         ? L(
