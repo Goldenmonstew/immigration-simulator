@@ -75,8 +75,13 @@ function longTermYears(
   protection?: PtRequest['protection'],
 ) {
   const { timeResult, renewal } = timing(request);
+  const broken = request.longTerm?.protectionContinuityVerified === false;
   return timeResult(
-    { ...request, trips: ptLongTermTrips(request), protection },
+    {
+      ...request,
+      trips: ptLongTermTrips(request),
+      protection: protection && { ...protection, broken },
+    },
     renewal?.card,
   ).pathways[2];
 }
@@ -111,7 +116,8 @@ function nowOrLater(
  * Whether the years for EU long-term resident status can depend on the day of
  * the application that led to protection. No answer gives a sooner date than a
  * permit held all along, so not where the permits entered give that one
- * whatever the day. Only which of them began before it can make a difference.
+ * whatever the day. What can make a difference is which of them began before
+ * it, and which absences came after.
  */
 export const ptAsksProtectionApplication = (request: PtFullRequest) =>
   request.longTerm?.basis === 'international-protection' &&
@@ -122,11 +128,13 @@ export const ptAsksProtectionApplication = (request: PtFullRequest) =>
     const best = dates(
       longTermYears({ ...req, permits: [{ kind: 'temporary', from }] }),
     );
+    const [firstTrip] = req.trips.map(({ departed }) => departed).sort();
+    const days = [...req.permits.map((permit) => permit.from), firstTrip];
     return (
       !req.permits.length ||
-      req.permits.some(
-        (permit) =>
-          dates(longTermYears(req, { appliedOn: permit.from })) !== best,
+      days.some(
+        (appliedOn) =>
+          !!appliedOn && dates(longTermYears(req, { appliedOn })) !== best,
       )
     );
   });
@@ -176,7 +184,8 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     renewal && pending && pending < renewal.since
       ? timeResult(timed).pathways[0]
       : asOfNow;
-  const protection = ptProtection(request);
+  const claimMatters = ptAsksProtectionApplication(request);
+  const protection = claimMatters ? ptProtection(request) : undefined;
   const longTermTime =
     protection || request.longTerm?.acceptedWorkPostings?.length
       ? longTermYears(request, protection)
@@ -213,11 +222,7 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
         pathways: [
           naturalisation(ctx, nationality),
           permanentPath,
-          longTermResidence(
-            ctx,
-            longTermTime,
-            ptAsksProtectionApplication(request),
-          ),
+          longTermResidence(ctx, longTermTime, claimMatters),
           investmentPath,
           ordinaryRenewal(ctx),
           freeMovementResidence(ctx),

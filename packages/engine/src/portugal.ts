@@ -132,9 +132,10 @@ export interface PtRequest {
   /**
    * Set by the calculator, for EU long-term resident status: the application
    * that led to international protection, and the day it was granted. Whether
-   * the wait for it counts is not settled (PD-726).
+   * the wait for it counts is not settled (PD-726). `broken` is an answer that
+   * the residence since that application was.
    */
-  protection?: { appliedOn: IsoDate; grantedOn?: IsoDate };
+  protection?: { appliedOn: IsoDate; grantedOn?: IsoDate; broken?: boolean };
   /**
    * Set by the calculator: why the golden visa held cannot be renewed as
    * things stand.
@@ -2344,6 +2345,41 @@ export function evaluatePortugal(
         start,
         ...abroad.within(start, to),
       });
+      // A permit begun in the wait may be the one held for it. That makes no
+      // difference once the years since the application are complete too, with
+      // nothing known to have broken them: one of the wait counts in those, any
+      // other as a permit (art. 126 n.º 1 a). The days before a return hold the
+      // most absences.
+      const every = holding(FULL);
+      const everyFrom = halfCredit(every, holding(['study']));
+      const claimed =
+        protection && !protection.broken
+          ? toDay(protection.appliedOn)
+          : undefined;
+      const interrupted =
+        claimed &&
+        req.trips
+          .map(({ returned }) => toDay(returned))
+          .sort((a, b) => a - b)
+          .find((day) => {
+            const { long, absent } = abroad.within(
+              Math.max(claimed, yearsBefore(day, years)),
+              day - 1,
+            );
+            return long > 0 || absent > totalMin;
+          });
+      const eitherWay = new DaySet(
+        claimed
+          ? [
+              {
+                from: yearsFrom(claimed, years),
+                to: interrupted ?? finalDay,
+              },
+            ]
+          : [],
+      );
+      /** Whether a title held on `d` counts for certain. */
+      const heldOn = (d: number) => (eitherWay.at(d) ? every : full).at(d);
       // A trip entered for later that will reach the single absence limit.
       const breach = dateOf(
         abroad.long
@@ -2359,8 +2395,9 @@ export function evaluatePortugal(
         const to = d - 1;
         const need = 2 * (d - yearsBefore(d, years));
         // A study permit holder cannot apply (art. 125 n.º 2 a).
-        const holds = full.at(d);
-        const sureStart = holds && sureFrom(to, need);
+        const holds = heldOn(d);
+        const sureStart =
+          holds && (eitherWay.at(d) ? everyFrom : sureFrom)(to, need);
         // Nor can one whose claim for protection is still being decided.
         const maybeStart =
           holds || graceToApply.at(d) || (protection && waiting.at(d))
@@ -2406,7 +2443,7 @@ export function evaluatePortugal(
           d++
         ) {
           // Only a day on a permit to apply with can still be the sure one.
-          if (possibleDay && !full.at(d)) continue;
+          if (possibleDay && !heldOn(d)) continue;
           const answer = verdict(d);
           if (answer === 'yes') earliestDay = d;
           if (answer !== 'no') possibleDay ??= d;

@@ -1792,6 +1792,7 @@ describe('the day protection was granted', () => {
     set(field('qualifyingProtectionGranted'), 'yes'),
   ];
   const verified = set(field('protectionContinuityVerified'), 'yes');
+  const broken = set(field('protectionContinuityVerified'), 'no');
   const months: Trip[] = [['2024-02-01', '2024-09-01']];
   const since: Permit[] = [['temporary', '2023-06-01']];
   const draft = (permits: Permit[], trips: Trip[], ...actions: EditAction[]) =>
@@ -1815,10 +1816,8 @@ describe('the day protection was granted', () => {
         ),
       ),
     ).toBe(true);
-    expect(asked(draft(since, []))).toBe(true);
-    expect(
-      asked(draft(since, [], set(field('protectionContinuityVerified'), 'no'))),
-    ).toBe(true);
+    expect(asked(draft(since, []))).toBe(false);
+    expect(asked(draft(since, [], broken))).toBe(true);
     const before = (...later: Permit[]) =>
       asked(draft([['temporary', '2022-01-01', '2023-12-31'], ...later], []));
     expect(before(['temporary', '2023-12-01'])).toBe(true);
@@ -1828,9 +1827,9 @@ describe('the day protection was granted', () => {
     // The permit issued for protection tells it (task 290), unless a card
     // entered before it may have come after the grant.
     const own: Permit = ['international-protection', '2023-06-01'];
-    expect(asked(draft([own], []))).toBe(false);
+    expect(asked(draft([own], [], broken))).toBe(false);
     const earlier: Permit = ['temporary', '2023-03-10', '2023-05-31'];
-    expect(asked(draft([earlier, own], []))).toBe(true);
+    expect(asked(draft([earlier, own], [], broken))).toBe(true);
     // Not for others, nor for a card to replace.
     for (const action of [
       set(field('basis'), 'ordinary'),
@@ -1931,7 +1930,7 @@ describe('the day protection was granted', () => {
       ['temporary', '2023-03-10'],
       ['international-protection', '2023-06-01'],
     ];
-    const [late, lateEn] = hints(draft(own, [], set(id, '2023-06-10')));
+    const [late, lateEn] = hints(draft(own, [], broken, set(id, '2023-06-10')));
     expect(late).toMatch(
       /^请核对：这个日期晚于 2023-06-01 起的保护居留许可，而这种许可在获批以后才发。.*按这张许可的起始日计算。/,
     );
@@ -1940,7 +1939,7 @@ describe('the day protection was granted', () => {
       /^Please check: this date is later than the start of your permit for international protection of 2023-06-01,/,
     );
     expect(lateEn.endsWith(` ${plainEn}`)).toBe(true);
-    expect(hints(draft(own, [], set(id, '2023-06-01')))[0]).toBe(plain);
+    expect(hints(draft(own, [], broken, set(id, '2023-06-01')))[0]).toBe(plain);
   });
 
   test('lies between the application and the assessment', () => {
@@ -2133,6 +2132,22 @@ describe('the day protection was granted', () => {
     expect(machine.activeAnswers(answered)).toEqual(
       machine.activeAnswers(held),
     );
+    // Nor with ordinary permits, but where an absence before them may have
+    // interrupted the years since a claim.
+    const cards: Permit[] = [
+      ['temporary', '2020-06-01', '2022-05-31'],
+      ['temporary', '2022-06-01', '2025-05-31'],
+      ['temporary', '2025-06-01', '2028-05-31'],
+    ];
+    const ordinary = (trips: Trip[]) =>
+      filled(permanent, ...history(cards, trips), answers[0], answers[2]);
+    expect(shownOf(ordinary([]))).toEqual([]);
+    expect(checkOf(ordinary([]), 'PT-EU-LONG-TERM', 'PT-C01')?.status).toBe(
+      'MET',
+    );
+    const away = ordinary([['2019-01-01', '2019-10-01']]);
+    expect(shownOf(away)).toEqual(claim.map(field));
+    expect(checkOf(away, 'PT-EU-LONG-TERM', 'PT-C01')?.status).toBe('UNKNOWN');
     // Nor for a card to replace, whatever the permits, or for EU nationals.
     for (const action of [
       set(field('operation'), 'replace'),

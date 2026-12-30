@@ -972,8 +972,9 @@ describe('the date time alone gives, with nothing else answered', () => {
         { permits: [card('temporary', '2023-06-01')] },
         unchecked,
       ).explanation;
+      // Five years on the permit are certain, whichever it is.
       expect(early).toMatch(
-        /^最早可能是 2028-03-02，请补答居留连续性是否已核实，补答获得保护的日期。/,
+        /^满足欧盟长期居民时间条件的最早递交日是 2028-06-02。请补答居留连续性是否已核实，日期可能会提前。/,
       );
       expect(early).toContain(
         '从获得保护的那次申请（2023-03-01）算起，最早 2028-03-02 满 5 年，但要居留一直没有中断。',
@@ -1091,8 +1092,10 @@ describe('the date time alone gives, with nothing else answered', () => {
       // the permits end before.
       expect(asks(since)).toBe(false);
       expect(asks([card('temporary', '2023-06-01', '2025-07-31')])).toBe(false);
-      for (const protectionContinuityVerified of [undefined, false])
-        expect(asks(since, [], { protectionContinuityVerified })).toBe(true);
+      expect(asks(since, [], unverified)).toBe(true);
+      expect(asks(since, [], { protectionContinuityVerified: undefined })).toBe(
+        false,
+      );
       expect(asks(since, [trip('2024-02-01', '2024-09-01')])).toBe(true);
       // Nor for a trip after the five years, short enough; one that will
       // interrupt them matters to a later date.
@@ -1221,27 +1224,123 @@ describe('the date time alone gives, with nothing else answered', () => {
       });
     });
 
-    test('where a permit entered as temporary may be that of the wait', () => {
+    // An ordinary permit begun in the wait may be the one held for it. Either
+    // way five years on it are enough: as a permit, or since the application.
+    test('nor with five years on ordinary permits, unbroken since any claim', () => {
+      const cards = [
+        card('temporary', '2020-06-01', '2022-05-31'),
+        card('temporary', '2022-06-01', '2025-05-31'),
+        card('temporary', '2025-06-01', '2028-05-31'),
+      ];
+      const whole = [card('golden-visa', '2021-12-25')];
+      // Study counts at half, a year here, and the other permit in full.
+      const studied = [
+        card('study', '2020-06-01', '2022-05-31'),
+        card('temporary', '2022-06-01'),
+      ];
+      for (const permits of [cards, whole, studied]) {
+        expect(asks(permits)).toBe(false);
+        expect(check(C, 'PT-C01', claim(permits))).toMatchObject({
+          status: 'MET',
+          explanation: '模拟日已满足欧盟长期居民的时间条件。',
+        });
+        for (const protectionApplicationDate of [
+          '2019-05-01',
+          '2020-06-01',
+          '2023-01-01',
+        ])
+          expect(
+            pathway(C, claim(permits, { protectionApplicationDate })),
+          ).toEqual(pathway(C, claim(permits)));
+      }
+      // Absences are added up over the five years before each day alone.
+      const apart = ['2011', '2017', '2019'].map((year) =>
+        trip(`${year}-01-01`, `${year}-06-01`),
+      );
+      expect(asks(cards, {}, apart)).toBe(false);
+      // The date an absence moves is the same, and so is every word.
+      const since = { protectionApplicationDate: '2018-03-01' };
+      const away = [trip('2023-01-01', '2023-08-01')];
+      expect(pathway(C, claim(held, since, away))).toEqual(
+        pathway(C, claim(held, {}, away)),
+      );
+      // A day short of them, or with more study among them.
+      expect(asks([card('temporary', '2021-12-26')])).toBe(true);
+      expect(
+        asks([
+          card('study', '2020-06-01', '2025-05-31'),
+          card('temporary', '2025-06-01'),
+        ]),
+      ).toBe(true);
+    });
+
+    test('where one of those may be that of the wait, and makes a difference', () => {
       const temporary = [
-        card('temporary', '2017-06-01', '2023-05-31'),
+        card('temporary', '2020-06-01', '2023-05-31'),
         card('temporary', '2023-06-01'),
       ];
-      expect(asks(temporary)).toBe(true);
+      const status = (
+        longTerm: PtFullRequest['longTerm'],
+        trips: PtTrip[] = [],
+      ) => check(C, 'PT-C01', claim(temporary, longTerm, trips))?.status;
+      // An absence before the permits interrupts the years since a claim made
+      // before it, and leaves them to the permits.
+      const away = [trip('2019-01-01', '2019-10-01')];
+      expect(asks(temporary, {}, away)).toBe(true);
+      expect(status({}, away)).toBe('UNKNOWN');
+      expect(status({ protectionApplicationDate: '2018-12-01' }, away)).toBe(
+        'UNKNOWN',
+      );
+      expect(status({ protectionApplicationDate: '2019-11-01' }, away)).toBe(
+        'MET',
+      );
+      // Perhaps one of ten months in all does too: 304 days may be more.
+      const perhaps = [
+        trip('2018-01-10', '2018-06-12'),
+        trip('2018-07-01', '2018-12-01'),
+      ];
+      expect(asks(temporary, {}, perhaps)).toBe(true);
+      // So does an answer that the residence was broken.
+      const broken = { protectionContinuityVerified: false };
+      expect(asks(temporary, broken)).toBe(true);
       expect(
-        check(
-          C,
-          'PT-C01',
-          claim(temporary, { protectionApplicationDate: '2023-01-01' }),
-        )?.status,
+        status({ ...broken, protectionApplicationDate: '2019-11-01' }),
+      ).toBe('UNKNOWN');
+      expect(
+        status({ ...broken, protectionApplicationDate: '2020-06-02' }),
       ).toBe('MET');
-      // One begun after an earlier grant may be that of a second claim.
-      const second = card('temporary', '2019-06-01', '2023-05-31');
-      expect(
-        asks([own('2015-01-01', '2018-12-31'), second, temporary[1]]),
-      ).toBe(true);
+      // One begun beside a permit from before the claim, with less than five
+      // years since it.
+      const beside = card('temporary', '2023-05-01');
+      expect(asks([temporary[0], beside])).toBe(true);
       // Not once that of the wait is entered as such.
       const wait = card('protection-pending', '2022-01-01', '2023-05-31');
-      expect(asks([...temporary, wait])).toBe(false);
+      expect(asks([...temporary, wait], broken, away)).toBe(false);
+    });
+
+    test('and then give a certain date for later too', () => {
+      const permits = [card('temporary', '2023-06-01')];
+      const dated = (longTerm: PtFullRequest['longTerm'] = {}) =>
+        time(
+          C,
+          claim(permits, {
+            protectionApplicationDate: '2023-03-01',
+            ...longTerm,
+          }),
+        );
+      expect(dated()).toEqual(['FUTURE', '2028-06-02']);
+      expect(dated({ protectionContinuityVerified: false })).toEqual(none);
+      // On that day it is met whatever the claim, as said now.
+      const then = { ...claim(permits), simulationDate: '2028-06-02' };
+      expect(check(C, 'PT-C01', then)?.status).toBe('MET');
+      // An absence to come that interrupts them all moves it for all.
+      const trips = [trip('2027-01-10', '2027-08-01')];
+      expect(
+        time(
+          C,
+          claim(permits, { protectionApplicationDate: '2023-03-01' }, trips),
+        ),
+      ).toEqual(none);
     });
 
     test('time while a renewal is processed may count, as for anyone (PD-433)', () => {
