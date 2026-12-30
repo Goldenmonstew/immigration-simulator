@@ -1,8 +1,9 @@
-import type {
-  DecisionOutcome,
-  PersonTimeline,
-  RuleSetId,
-  SimulationResult,
+import {
+  adaptUkResult,
+  type DecisionOutcome,
+  type PersonTimeline,
+  type RuleSetId,
+  type SimulationResult,
 } from '@uk-immigration/engine';
 import * as ukGame from '@uk-immigration/game';
 import type {
@@ -15,6 +16,7 @@ import { AssessmentColumns } from '../../../components/result-view';
 import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
+import { pathwayDate } from '../../../lib/country-module';
 import { createDraft, type Draft } from '../../../lib/questionnaire';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
@@ -160,6 +162,12 @@ export const ukCountry: GameCountry<UkKinds> = {
   },
   progressDetail(state, id, t) {
     const assessment = state.result.byRuleSet[id]!;
+    // Named as on the result page: not an application date while the English
+    // falls short on it.
+    const date = pathwayDate(
+      adaptUkResult(state.result).columns.find((column) => column.id === id)!
+        .pathways[0],
+    )!;
     return (
       <>
         <p className={styles.lead}>{t(`outcome.${assessment.outcome}`)}</p>
@@ -173,8 +181,8 @@ export const ukCountry: GameCountry<UkKinds> = {
             </dd>
           </div>
           <div>
-            <dt>{t('result.earliest')}</dt>
-            <dd>{assessment.earliestDate ?? t('result.undetermined')}</dd>
+            <dt>{t(date.label)}</dt>
+            <dd>{date.date ?? t('result.undetermined')}</dd>
           </div>
         </dl>
       </>
