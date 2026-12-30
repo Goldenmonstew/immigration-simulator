@@ -1288,6 +1288,7 @@ export function longTermResidence(
 
 export function renewalCrime(ctx: PtFullContext, id: string) {
   const e = ctx.req.renewal;
+  const { expulsion } = ctx;
   return ctx.check(
     id,
     all(
@@ -1304,8 +1305,10 @@ export function renewalCrime(ctx: PtFullContext, id: string) {
     [
       ...p.renewalPrisonYears.sources,
       foreignLaw('arts. 77(3), 78(2)(d), (3)–(5), 79, pp66–67'),
+      ...(expulsion?.sources ?? []),
     ],
     ['PD-388'],
+    expulsion?.note,
   );
 }
 
@@ -1432,7 +1435,8 @@ export function familyRenewal(
 }
 
 export function ordinaryRenewal(ctx: PtFullContext) {
-  const { req, at, L, check, cancelled, pathway } = ctx;
+  const { req, at, L, check, pathway } = ctx;
+  const barred = ctx.cancelled ?? ctx.expulsion;
   const e = req.renewal;
   const r = req.residence;
   // The title for temporary protection is extended for all at once.
@@ -1716,7 +1720,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
           ]
         : []),
       ...(displaced ? time.temporaryProtectionUntil.sources : []),
-      ...(card && cancelled ? cancelled.sources : []),
+      ...(card && barred ? barred.sources : []),
       ...(overdue && !lateAccepted ? [foreignLaw('art. 201 (p130)')] : []),
       ...(whereToFile ? announced.sources : []),
     ],
@@ -1731,8 +1735,8 @@ export function ordinaryRenewal(ctx: PtFullContext) {
             '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–3），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
             'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–3), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
           )
-        : card && cancelled
-          ? cancelled.note
+        : card && barred
+          ? barred.note
           : opens && deadline
             ? sentences(
                 (opens > deadline

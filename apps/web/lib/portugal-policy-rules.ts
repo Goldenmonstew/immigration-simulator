@@ -915,6 +915,7 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-481', 'FAQ 21'),
       src('SRC-123', 'Lei 62/2026 art. 4 (art. 85 n.º 5, p9)'),
+      src('SRC-123', 'art. 79 n.º 1 (p67)'),
     ],
     ['PD-149'],
   ),
@@ -933,6 +934,7 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-123', 'Lei 23/2007 art. 78(2)(d), p66'),
       src('SRC-123', 'arts. 77(3), 78(2)(d), (3)–(5), 79, pp66–67'),
+      src('SRC-123', 'art. 79 n.º 1 (p67)'),
     ],
     ['PD-388'],
   ),
@@ -1006,6 +1008,7 @@ export const portugalRules: RuleMeta[] = [
         'SRC-878',
         'Autorizações de Residência válidas até 15 de outubro de 2025',
       ),
+      src('SRC-123', 'art. 79 n.º 1 (p67)'),
     ],
     ['PD-145', 'PD-149'],
   ),
@@ -1069,6 +1072,7 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-123', 'Lei 23/2007 art. 78(2)(d), p66'),
       src('SRC-123', 'arts. 77(3), 78(2)(d), (3)–(5), 79, pp66–67'),
+      src('SRC-123', 'art. 79 n.º 1 (p67)'),
     ],
     ['PD-388'],
   ),

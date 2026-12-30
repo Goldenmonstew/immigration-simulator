@@ -3207,7 +3207,7 @@ describe('the renewal period', () => {
     expect(renewal('2026-12-26', { route: 'eea' })).toBeUndefined();
   });
 
-  test('of a cancelled permit: none', () => {
+  test('of a permit that cannot be renewed: none', () => {
     const ordinary = [card('temporary', '2024-03-01', '2027-02-28')];
     const has = (request: Partial<PtFullRequest>) => [
       'renewalWindow' in pathway(D, { permits: goldenVisa, ...request }),
@@ -3216,66 +3216,115 @@ describe('the renewal period', () => {
     for (const request of [
       { renewal: { residencePermitCancelled: true } },
       { residence: { statusCancellation: 'barred' } },
+      { renewal: { servingSentence: true, expulsionOrdered: true } },
     ] as const)
       expect(has(request), JSON.stringify(request)).toEqual([false, false]);
-    expect(
-      has({
+    for (const request of [
+      {
         renewal: { residencePermitCancelled: false },
         residence: { statusCancellation: 'pending' },
-      }),
-    ).toEqual([true, true]);
+      },
+      { renewal: { servingSentence: true, expulsionOrdered: false } },
+      { renewal: { servingSentence: true } },
+    ] as const)
+      expect(has(request), JSON.stringify(request)).toEqual([true, true]);
   });
 });
 
 // Task 296: the summary of a result shows the first sentence alone.
+const cancelledPermit = {
+  zh: '按所填答案，许可已被注销，不能续期：注销后证件要收回（art. 85 n.º 5）。',
+  en: 'By your answer the permit has been cancelled, so it cannot be renewed: its card is seized (art. 85 n.º 5).',
+  cited: 'Lei 62/2026 art. 4 (art. 85 n.º 5, p9)',
+  ordinary: ['PT-E01'],
+  golden: 'PT-D08',
+};
 test.each([
   [
-    'the question on the renewal',
+    'cancelled, by the question on the renewal',
     { renewal: { residencePermitCancelled: true } },
+    cancelledPermit,
   ],
-  ['the finding', { residence: { statusCancellation: 'barred' } }],
-] as const)('a cancelled permit is said first to be so, by %s', (_, answer) => {
-  const note =
-    '按所填答案，许可已被注销，不能续期：注销后证件要收回（art. 85 n.º 5）。';
-  const cited = 'Lei 62/2026 art. 4 (art. 85 n.º 5, p9)';
-  // In the renewal window, and after it.
-  for (const [to, window] of [
-    ['2027-02-28', 'MET'],
-    ['2026-06-30', 'UNKNOWN'],
-  ]) {
-    const ordinary = { permits: [card('temporary', '2024-07-01', to)] };
-    const golden = { permits: [card('golden-visa', '2024-07-01', to)] };
-    for (const [id, rule, permits] of [
-      [E, 'PT-E01', ordinary],
-      [D, 'PT-D08', golden],
-    ] as const) {
-      expect(check(id, rule, { ...permits, ...answer })).toMatchObject({
-        status: 'NOT_MET',
-        explanation: note,
-        sources: expect.arrayContaining([{ srcId: 'SRC-123', locator: cited }]),
-      });
+  [
+    'cancelled, by the finding',
+    { residence: { statusCancellation: 'barred' } },
+    cancelledPermit,
+  ],
+  [
+    'of someone serving a sentence whose expulsion has been ordered',
+    { renewal: { servingSentence: true, expulsionOrdered: true } },
+    {
+      zh: '按所填答案，正在服刑并已被判附加驱逐，不能续期（art. 79 n.º 1）。',
+      en: 'By your answers you are serving a sentence and your expulsion has been ordered, so the permit cannot be renewed (art. 79 n.º 1).',
+      cited: 'art. 79 n.º 1 (p67)',
+      ordinary: ['PT-E01', 'PT-E05'],
+      golden: 'PT-D08-CRIME',
+    },
+  ],
+] satisfies [string, Partial<PtFullRequest>, typeof cancelledPermit][])(
+  'a permit %s is said first not to be renewed',
+  (_, answer, told) => {
+    // In the renewal window, and after it.
+    for (const [to, window] of [
+      ['2027-02-28', 'MET'],
+      ['2026-06-30', 'UNKNOWN'],
+    ]) {
+      const ordinary = { permits: [card('temporary', '2024-07-01', to)] };
+      const golden = { permits: [card('golden-visa', '2024-07-01', to)] };
+      for (const [id, rule, permits] of [
+        ...told.ordinary.map((rule) => [E, rule, ordinary] as const),
+        [D, told.golden, golden] as const,
+      ]) {
+        expect(check(id, rule, { ...permits, ...answer })).toMatchObject({
+          status: 'NOT_MET',
+          explanation: told.zh,
+          sources: expect.arrayContaining([
+            { srcId: 'SRC-123', locator: told.cited },
+          ]),
+        });
+        expect(
+          check(id, rule, { ...permits, ...answer, locale: 'en' })!.explanation,
+        ).toBe(told.en);
+        expect(check(id, rule, permits)!.explanation).not.toContain('不能续期');
+      }
+      // Ahead of the other conditions, for the summary folds the later ones.
+      const conditions = (request: Partial<PtFullRequest>) =>
+        pathway(D, request)
+          .checks.map(({ id }) => id)
+          .filter((id) => !id.startsWith('PT-D07-'));
+      const usual = conditions(golden);
+      expect(usual[0]).toBe('PT-D02');
+      expect(conditions({ ...golden, ...answer })).toEqual([
+        told.golden,
+        ...usual.filter((id) => id !== told.golden),
+      ]);
+      // The dates keep their status, and send no one to apply.
+      const dates = check(D, 'PT-D07-WINDOW', { ...golden, ...answer })!;
+      expect(dates.status).toBe(window);
+      expect(dates.explanation).toContain(`${told.zh}这一项只核对日期。`);
+      expect(dates.sources.map(({ srcId }) => srcId)).not.toContain('SRC-878');
       expect(
-        check(id, rule, { ...permits, ...answer, locale: 'en' })!.explanation,
-      ).toBe(
-        'By your answer the permit has been cancelled, so it cannot be renewed: its card is seized (art. 85 n.º 5).',
-      );
-      expect(check(id, rule, permits)!.explanation).not.toContain('注销');
+        check(D, 'PT-D07-STAY', { ...golden, ...answer })!.explanation,
+      ).not.toContain('不能续期');
     }
-    // Ahead of the other conditions, for the summary folds the later ones.
-    const first = (request: Partial<PtFullRequest>) =>
-      pathway(D, request).checks.find(({ id }) => !id.startsWith('PT-D07-'))!
-        .id;
-    expect(first({ ...golden, ...answer })).toBe('PT-D08');
-    expect(first(golden)).toBe('PT-D02');
-    // The dates keep their status, and send no one to apply.
-    const dates = check(D, 'PT-D07-WINDOW', { ...golden, ...answer })!;
-    expect(dates.status).toBe(window);
-    expect(dates.explanation).toMatch(/^按所填答案，.*。这一项只核对日期。/);
-    expect(dates.sources.map(({ srcId }) => srcId)).not.toContain('SRC-878');
-    expect(
-      check(D, 'PT-D07-STAY', { ...golden, ...answer })!.explanation,
-    ).not.toContain('注销');
-  }
+  },
+);
+
+test('a permit both cancelled and held by someone to be expelled is said to be cancelled', () => {
+  const both = {
+    renewal: {
+      residencePermitCancelled: true,
+      servingSentence: true,
+      expulsionOrdered: true,
+    },
+  };
+  const permits = [card('temporary', '2024-07-01', '2027-02-28')];
+  expect(check(E, 'PT-E01', { permits, ...both })!.explanation).toBe(
+    cancelledPermit.zh,
+  );
+  const golden = pathway(D, { permits: goldenVisa, ...both }).checks;
+  expect(golden[0].explanation).toContain(cancelledPermit.zh);
+  expect(golden.find(({ id }) => !id.startsWith('PT-D07-'))!.id).toBe('PT-D08');
 });
 
 describe('the conditions on a later day', () => {

@@ -366,6 +366,17 @@ export function fullContext(req: PtFullRequest) {
         sources: [src('SRC-123', 'Lei 62/2026 art. 4 (art. 85 n.º 5, p9)')],
       }
     : undefined;
+  /** The same, serving a sentence with an expulsion ordered. */
+  const expulsion =
+    req.renewal?.servingSentence && req.renewal.expulsionOrdered
+      ? {
+          note: L(
+            '按所填答案，正在服刑并已被判附加驱逐，不能续期（art. 79 n.º 1）。',
+            'By your answers you are serving a sentence and your expulsion has been ordered, so the permit cannot be renewed (art. 79 n.º 1).',
+          ),
+          sources: [src('SRC-123', 'art. 79 n.º 1 (p67)')],
+        }
+      : undefined;
 
   const pilotChecks = (pilot: PtPathway, ids: string[]) =>
     pilot.checks.map((c, index) =>
@@ -497,7 +508,8 @@ export function fullContext(req: PtFullRequest) {
             : undefined,
       ...timeAlone,
       ...(status !== 'NOT_APPLICABLE' &&
-        !permitCancelled(req) &&
+        !cancelled &&
+        !expulsion &&
         options.renewalWindow && { renewalWindow: options.renewalWindow }),
       assumptions: [
         ...(options.pilot?.assumptions ?? []),
@@ -507,7 +519,17 @@ export function fullContext(req: PtFullRequest) {
     };
   };
 
-  return { req, L, at, check, titleCheck, cancelled, pilotChecks, pathway };
+  return {
+    req,
+    L,
+    at,
+    check,
+    titleCheck,
+    cancelled,
+    expulsion,
+    pilotChecks,
+    pathway,
+  };
 }
 export type PtFullContext = ReturnType<typeof fullContext>;
 
