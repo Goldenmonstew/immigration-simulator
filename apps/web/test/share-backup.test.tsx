@@ -17,6 +17,7 @@ import UkSimulatePage from '../app/uk/simulate/page';
 import { UnitedStatesQuestions } from '../app/united-states/simulate/fields';
 import { Field } from '../app/simulate/field';
 import type { FormKit } from '../app/uk/simulate/form-kit';
+import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
 import { IncomeStep } from '../app/uk/simulate/steps/income';
 import { ResultPage } from '../components/result-page';
 import { ResultView } from '../components/result-view';
@@ -2689,6 +2690,80 @@ test.each(['zh-CN', 'en'] as const)(
         view.unmount();
       }
     }
+  },
+);
+
+test.each([
+  ['zh-CN', false],
+  ['zh-CN', true],
+  ['en', false],
+  ['en', true],
+] as const)(
+  'a short gap between two visas is explained beside the later one, and nothing is changed (%s, principal: %s)',
+  (locale, principal) => {
+    language.locale = locale;
+    const blank = createDraft();
+    const visas: Draft['timeline'] = {
+      ...blank.timeline,
+      episodes: [
+        ['2016-09-01', '2019-01-31'],
+        ['2022-06-01', '2025-05-31'],
+        ['2025-08-01', '2030-07-31'],
+      ].map(([validFrom, validTo]) => ({
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom,
+        validTo,
+      })),
+    };
+    draftStorage(uk, {
+      ...blank,
+      step: 2,
+      timeline: visas,
+      ...(principal && {
+        step: 9,
+        timeline: blank.timeline,
+        principal: visas,
+        principalScreening: blank.screening,
+        principalStep: 2,
+      }),
+    });
+    location.pathname = countryPath('uk', 'simulate');
+    location.hash = '';
+    const page = ukQuestionnaire();
+    page.settle();
+    const before = structuredClone(page.draft());
+    const form = () =>
+      page.find((element) => element.props.form !== undefined)[0].props
+        .form as FormKit;
+    /** What is said in each period, by its number. */
+    const said = () => {
+      const step = mount(() => EpisodesStep({ form: form() }));
+      step.settle();
+      return step
+        .find(({ type }) => type === 'fieldset')
+        .map((period) => {
+          const one = mount(() => period);
+          one.settle();
+          return one
+            .find(({ type, props }) => type === 'p' && props.role === 'status')
+            .map(({ props }) => props.children);
+        });
+    };
+    // Over three years lie between the first two.
+    expect(said()).toEqual([
+      [],
+      [],
+      [
+        locale === 'en'
+          ? 'Permission period 2 ended on 2025-05-31, leaving a gap of 61 days before this one starts. The years may have to be counted again from here. If an application to extend or switch was made in the UK before it expired, that permission stayed valid until the decision (Immigration Act 1971 s 3C): change “Valid to” in permission period 2 to 2025-07-31, the day before this one starts. If the application was made after it expired, or was for a visa from outside the UK after leaving, keep the dates on the documents.'
+          : '签证片段 2 到 2025-05-31 为止，与这一段之间空了 61 天，年限可能要从这一段重新算。如果在它到期以前、人在英国境内时递交了续签或换签申请，等决定期间原来的许可照样有效（Immigration Act 1971 s 3C），请把签证片段 2 的“有效期结束”改成 2025-07-31，也就是这一段开始的前一天。到期以后才递交的，或者离开英国、在境外申请入境签证的，照证件上的日期填。',
+      ],
+    ]);
+    expect(page.draft()).toEqual(before);
+    form().updateEpisode(1, { validTo: '2025-07-31' });
+    page.settle();
+    expect(said()).toEqual([[], [], []]);
   },
 );
 

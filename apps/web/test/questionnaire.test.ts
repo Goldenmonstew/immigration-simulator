@@ -4,6 +4,7 @@ import {
   activePersonDraft,
   createDraft,
   draftReducer,
+  gapBefore,
   runSimulation,
   shortCircuitKeys,
   stepSequence,
@@ -556,4 +557,72 @@ test('working on Protection Work and Study, every tax year its rule counts is as
   );
   // A mistyped start does not go back to before birth.
   expect(asked(person(on({ validFrom: '1019-01-10' }))).at(-1)).toBe('1988-89');
+});
+
+test('a gap before a visa is found where it may have been spent waiting for the decision', () => {
+  const on = (
+    validFrom: string,
+    validTo: string,
+  ): engine.ImmigrationEpisode => ({
+    route: 'SKILLED_WORKER',
+    role: 'MAIN',
+    validFrom,
+    validTo,
+    socCode: '2136',
+    salary: 60000,
+  });
+  const first = on('2022-06-01', '2025-05-31');
+  const from = (validFrom: string) =>
+    gapBefore([first, on(validFrom, '2030-05-31')], 1);
+  // Overlapping, or the day after.
+  expect(from('2025-05-01')).toBeUndefined();
+  expect(from('2025-06-01')).toBeUndefined();
+  expect(from('2025-06-02')).toEqual({
+    previous: 0,
+    validTo: '2025-05-31',
+    until: '2025-06-01',
+    days: 1,
+  });
+  // For a year at most.
+  expect(from('2026-06-01')).toMatchObject({ until: '2026-05-31', days: 365 });
+  expect(from('2026-06-02')).toBeUndefined();
+  // In whatever order they were entered, after the one that ended last.
+  const later = on('2025-08-01', '2030-05-31');
+  const episodes = [
+    later,
+    on('2023-01-01', '2024-12-31'),
+    first,
+    on('2019-06-01', '2022-05-31'),
+  ];
+  expect(episodes.map((_, index) => gapBefore(episodes, index))).toEqual([
+    { previous: 2, validTo: '2025-05-31', until: '2025-07-31', days: 61 },
+    undefined,
+    undefined,
+    undefined,
+  ]);
+  // Not while a date is missing.
+  expect(from('')).toBeUndefined();
+  expect(gapBefore([on('2022-06-01', ''), later], 1)).toBeUndefined();
+  // Filled in as the questionnaire then says, the five years go on.
+  const settles = (...history: engine.ImmigrationEpisode[]) => {
+    const draft = createDraft();
+    return runSimulation(
+      {
+        ...draft,
+        simulationDate: '2026-12-30',
+        timeline: {
+          ...draft.timeline,
+          dateOfBirth: '1990-01-01',
+          nationality: 'IND',
+          english: { cefrLevel: 'B2' },
+          lifeInTheUk: { passed: true },
+          episodes: history,
+        },
+      },
+      'en',
+    ).byRuleSet['current-law-2026-11']!.earliestDate;
+  };
+  expect(settles(first, later)).toBe('2030-07-04');
+  const { until } = gapBefore([first, later], 1)!;
+  expect(settles({ ...first, validTo: until }, later)).toBe('2027-05-04');
 });

@@ -3,6 +3,8 @@ import {
   activeSkilledWorkerFiveYear,
   activeSkilledWorkerRowE,
   activeUkStudentFunds,
+  addDays,
+  addMonths,
   bnoCriminalityText,
   conflictingSevereDisabilityPremiums,
   continuousRun,
@@ -88,6 +90,36 @@ export function currentEpisode(draft: Draft) {
         draft.simulationDate <= episode.validTo,
     )
     .sort((a, b) => (a.validFrom < b.validFrom ? 1 : -1))[0];
+}
+
+// An application takes six months in the example the official guidance gives
+// (SRC-057, Overstaying exceptions). Some take longer, so up to a year may
+// have been spent waiting; after that, the person has more likely been away.
+const LONGEST_WAIT_MONTHS = 12;
+
+/**
+ * The gap before an episode, where short enough to have been spent waiting for
+ * its decision. Applied for in time, the permission before it stays valid
+ * until then (Immigration Act 1971 s 3C, SRC-055), but its papers give the
+ * earlier date.
+ */
+export function gapBefore(episodes: ImmigrationEpisode[], index: number) {
+  const { validFrom } = episodes[index];
+  const previous = episodes
+    .filter((episode) => episode.validFrom < validFrom)
+    .sort((a, b) => (a.validTo < b.validTo ? 1 : -1))[0];
+  if (!validDate(validFrom) || !previous || !validDate(previous.validTo))
+    return undefined;
+  const { validTo } = previous;
+  const until = addDays(validFrom, -1);
+  if (until <= validTo || until > addMonths(validTo, LONGEST_WAIT_MONTHS))
+    return undefined;
+  return {
+    previous: episodes.indexOf(previous),
+    validTo,
+    until,
+    days: (Date.parse(until) - Date.parse(validTo)) / 86_400_000,
+  };
 }
 
 export function needsPrincipal(draft: Draft): boolean {

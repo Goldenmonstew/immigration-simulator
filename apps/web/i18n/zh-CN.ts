@@ -834,6 +834,8 @@ export const zhCN = {
   'episodes.from': '有效期开始',
   'episodes.to': '有效期结束',
   'episodes.role': '申请人身份',
+  'episodes.gap':
+    '签证片段 {previous} 到 {end} 为止，与这一段之间空了 {days} 天，年限可能要从这一段重新算。如果在它到期以前、人在英国境内时递交了续签或换签申请，等决定期间原来的许可照样有效（Immigration Act 1971 s 3C），请把签证片段 {previous} 的“有效期结束”改成 {until}，也就是这一段开始的前一天。到期以后才递交的，或者离开英国、在境外申请入境签证的，照证件上的日期填。',
   'episodes.takenAsRenewed':
     '这个日期不是你填的：这份答案来自情景实验室（What-if）的比较，那里把这段许可当作已按时续期，写进了一个更晚的日期。原来填的是 {date}。把模拟日期改回 {date} 或更早，或者在它后面另加一段许可，都会恢复原来的日期。',
   'episodes.roleHint':
