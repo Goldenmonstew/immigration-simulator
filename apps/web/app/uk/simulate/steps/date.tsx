@@ -1,7 +1,9 @@
 'use client';
 
 import {
+  activePrincipal,
   assessedPrincipal,
+  laterDependant,
   stepSequence,
   visibleIncomeYears,
 } from '../../../../lib/questionnaire';
@@ -9,6 +11,7 @@ import site from '../../../site.module.css';
 import type { FormKit } from '../form-kit';
 import type { QuestionKit } from '../question-kit';
 import { FamilyMaintenanceFields } from './family-maintenance';
+import { PrincipalQuestion } from './principal';
 import {
   SkilledWorkerChildBirthFields,
   SkilledWorkerFiveYearFields,
@@ -88,14 +91,21 @@ export function DateStep({ form }: { form: FormKit }) {
       <button type="button" className={site.secondary} onClick={() => goTo(4)}>
         {t('date.reviewIncome')}
       </button>
-      {stepSequence(draft).includes(9) && draft.principal && (
-        <button
-          type="button"
-          className={site.secondary}
-          onClick={() => goTo(9)}
-        >
-          {t('principal.edit')}
-        </button>
+      {/* The date set here can be the first to ask for the principal, who can
+          be left out all the same. */}
+      {laterDependant(draft) && !activePrincipal(draft) ? (
+        <PrincipalQuestion form={form} />
+      ) : (
+        stepSequence(draft).includes(9) &&
+        draft.principal && (
+          <button
+            type="button"
+            className={site.secondary}
+            onClick={() => goTo(9)}
+          >
+            {t('principal.edit')}
+          </button>
+        )
       )}
       <p className={site.notice}>{t('home.disclaimer')}</p>
     </>

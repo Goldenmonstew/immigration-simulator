@@ -6,7 +6,8 @@ import { laterDependant, screeningRisk } from '../../../../lib/questionnaire';
 import { SkilledWorkerChildBirthFields } from './skilled-worker-settlement';
 import { Field } from '../../../simulate/field';
 
-export function PrincipalStep({ form }: { form: FormKit }) {
+/** What the principal's answers are for, how far they are, and the way in. */
+export function PrincipalQuestion({ form }: { form: FormKit }) {
   const { t, draft, dispatch, errors, setErrors, fieldProps } = form;
   const later = laterDependant(draft);
   return (
@@ -46,6 +47,14 @@ export function PrincipalStep({ form }: { form: FormKit }) {
           {t(draft.principal ? 'principal.edit' : 'principal.start')}
         </button>
       </Field>
+    </>
+  );
+}
+
+export function PrincipalStep({ form }: { form: FormKit }) {
+  return (
+    <>
+      <PrincipalQuestion form={form} />
       <SkilledWorkerChildBirthFields form={form} />
     </>
   );

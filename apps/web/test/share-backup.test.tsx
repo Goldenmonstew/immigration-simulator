@@ -33,7 +33,7 @@ import type { FormKit } from '../app/uk/simulate/form-kit';
 import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
 import { DateStep } from '../app/uk/simulate/steps/date';
 import { IncomeStep } from '../app/uk/simulate/steps/income';
-import { PrincipalStep } from '../app/uk/simulate/steps/principal';
+import { PrincipalQuestion } from '../app/uk/simulate/steps/principal';
 import { ResultPage } from '../components/result-page';
 import { PrincipalAssessment, ResultView } from '../components/result-view';
 import { QuestionnaireShell } from '../components/questionnaire-shell';
@@ -55,6 +55,7 @@ import { portugalModule as pt } from '../lib/portugal-module';
 import { portugalStepList, type PortugalDraft } from '../lib/portugal-draft';
 import type { PortugalWhatIf } from '../lib/portugal-whatif';
 import {
+  activeUkAnswers,
   activePersonDraft,
   createDraft,
   draftReducer,
@@ -2850,7 +2851,7 @@ test.each(['zh-CN', 'en'] as const)(
       );
     /** What the step says of the principal. */
     const said = () => {
-      const step = mount(() => PrincipalStep({ form: form() }));
+      const step = mount(() => PrincipalQuestion({ form: form() }));
       step.settle();
       return step
         .find(({ type }) => type === 'p')
@@ -2899,6 +2900,120 @@ test.each(['zh-CN', 'en'] as const)(
     (edit.props.onClick as () => void)();
     page.settle();
     expect(draft().step).toBe(9);
+    page.unmount();
+  },
+);
+
+// Task 296 (Codex review): a dependant for a year, then on their own visa. Only
+// a simulation date before that year makes the principal's answers count.
+test.each([
+  ['zh-CN', false],
+  ['zh-CN', true],
+  ['en', false],
+  ['en', true],
+] as const)(
+  'the last step offers the principal its date is the first to ask for (%s, filled in: %s)',
+  (locale, fillIn) => {
+    language.locale = locale;
+    const blank = createDraft();
+    const visa = { route: 'SKILLED_WORKER', role: 'MAIN' } as const;
+    const adult = {
+      ...blank.timeline,
+      dateOfBirth: '1990-01-01',
+      nationality: 'IND',
+    };
+    const own = { ...visa, validFrom: '2025-09-01', validTo: '2030-08-31' };
+    draftStorage(uk, {
+      ...blank,
+      step: 2,
+      simulationDate: '2026-12-30',
+      screening: { criminality: 'no', breach: 'no', debt: 'no' },
+      timeline: {
+        ...adult,
+        episodes: [
+          {
+            ...visa,
+            route: 'STUDENT',
+            validFrom: '2023-09-01',
+            validTo: '2024-08-31',
+          },
+          {
+            ...visa,
+            role: 'DEPENDANT',
+            dependantOf: 'PARTNER',
+            validFrom: '2024-09-01',
+            validTo: '2025-08-31',
+          },
+          own,
+        ],
+      },
+    });
+    location.pathname = countryPath('uk', 'simulate');
+    location.hash = '';
+    push.mockClear();
+    const page = ukQuestionnaire();
+    page.settle();
+    const draft = () => page.draft() as Draft;
+    const form = () =>
+      page.find((element) => element.props.form !== undefined)[0].props
+        .form as FormKit;
+    const act = (change: () => void) => {
+      change();
+      page.settle();
+    };
+    const goOn = () =>
+      act(() =>
+        form().submit({ preventDefault: () => {} } as unknown as FormEvent),
+      );
+    /** The part on the principal on the last step, if it has one. */
+    const offered = () => {
+      const last = mount(() => DateStep({ form: form() }));
+      last.settle();
+      return last.find(({ type }) => type === PrincipalQuestion).length > 0;
+    };
+    // On today's date none is asked for on the way.
+    goOn();
+    expect(draft().step).toBe(3);
+    act(() => form().goTo(8));
+    expect(offered()).toBe(false);
+    page.edit({ simulationDate: '2024-06-01' });
+    expect(offered()).toBe(true);
+    if (fillIn) {
+      const part = mount(() => PrincipalQuestion({ form: form() }));
+      part.settle();
+      expect(
+        part
+          .find(({ type }) => type === 'p')
+          .map(({ props }) => props.children),
+      ).toEqual([
+        t('principal.laterHint', locale).replaceAll('{date}', '2024-09-01'),
+        t('principal.laterEmpty', locale),
+      ]);
+      const [start] = part.find(({ type }) => type === 'button');
+      expect(start.props.children).toBe(t('principal.start', locale));
+      act(() => (start.props.onClick as () => void)());
+      expect(draft().principalStep).toBe(0);
+      act(() =>
+        form().dispatch({
+          type: 'timeline',
+          patch: {
+            ...adult,
+            episodes: [{ ...own, validFrom: '2023-09-01' }],
+          },
+        }),
+      );
+      for (const key of ['criminality', 'breach', 'debt'] as const)
+        act(() => form().screen(key, 'no'));
+      act(() => form().dispatch({ type: 'principal-return', completed: true }));
+      // Back on the last step, which now leads to them like today's.
+      expect([draft().step, draft().principalStep]).toEqual([8, undefined]);
+      expect(offered()).toBe(false);
+    }
+    // Filled in or not, the result is one step away.
+    goOn();
+    expect(push).toHaveBeenCalledWith(countryPath('uk', 'result'));
+    expect(draftStorage(uk).draft?.completed).toBe(true);
+    expect(!!activeUkAnswers(draftStorage(uk).draft!).principal).toBe(fillIn);
     page.unmount();
   },
 );
