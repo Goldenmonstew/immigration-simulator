@@ -353,11 +353,11 @@ function principalDate(ctx: RuleContext): IsoDate | undefined {
   const language = [settlementEnglish, settlementKol].map(
     (requirement) => requirement(own, date).status,
   );
-  if (language.includes('FAIL')) {
-    const from = exemptAgeFrom(own);
-    return from && hongKongBnoResidence(own, from)?.applicationDate;
-  }
-  // As in P's own result, a missing answer matters once the day has come.
+  // As in P's own result: the exemption at 65 comes first, and what is missing
+  // or falls short leaves a day to come open.
+  const from = language.includes('FAIL') ? exemptAgeFrom(own) : undefined;
+  const exempt = from && hongKongBnoResidence(own, from)?.applicationDate;
+  if (exempt) return exempt;
   return date > askedOn(ctx) || language.every((status) => status === 'PASS')
     ? date
     : undefined;
