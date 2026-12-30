@@ -40,6 +40,7 @@ import {
   RULE_SET,
   absenceAssumption,
   completesFrom,
+  heldOtherwise,
   isFiveYearPartnerGrant,
   minorOn,
   onFamilyChild,
@@ -797,9 +798,24 @@ function fiveYearChildPathway(
       },
     };
   }
+  // From 18 on only by Appendix FM permission of their own (298(ii)(b)).
+  const held = heldOtherwise(timeline, simulationDate);
+  const tooOld = (day: IsoDate) => !!held && !minorOn(timeline, day);
   const p = principalLaw(ctx);
   const from = principalFrom(ctx);
   const application = from && firstWhileHeld(ctx, from, isChild);
+  if (tooOld(application ? application.day : simulationDate))
+    return {
+      years,
+      result: {
+        status: 'FAIL',
+        explanation: L(
+          `随主申请人定居时已满 ${adultAge} 岁的，要持有 Appendix FM 的子女许可（298(ii)(b)、298(vii)），登记的不是。`,
+          `Aged ${adultAge} or over when settling with the principal applicant takes Appendix FM permission as a child (para 298(ii)(b), 298(vii)), which the permission recorded is not.`,
+        ),
+        assumptions,
+      },
+    };
   if (application) {
     const { day, open, years } = application;
     return {

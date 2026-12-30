@@ -341,11 +341,11 @@ describe('what the main applicant can apply for, by the day it is used', () => {
     expect(assess(december, either).rule('CL-FAMILY-CHILD')).toMatchObject({
       status: 'PASS',
     });
-    // Nor once the child is on another route.
+    // Nor once the child is here on a visit.
     const left = person(
       [
         ep('FAMILY_PARTNER_OR_PARENT', '2029-11-12', '2031-12-31', childOf),
-        ep('STUDENT', '2032-01-01', '2039-12-31', childOf),
+        ep('VISIT', '2032-01-01', '2039-12-31', childOf),
       ],
       { dateOfBirth: '2020-03-03' },
     );
@@ -1323,6 +1323,302 @@ describe('on a route whose own settlement requirements are not covered here', ()
       [held('LEAVE_OUTSIDE_THE_RULES')],
     ])
       expect(reform(on(episodes)).summary ?? '').not.toContain('不计入定居');
+  });
+});
+
+describe('a dependant not on the route the main applicant is on', () => {
+  const kid = { dateOfBirth: '2014-03-03' };
+  const worker = (from: string, to: string) =>
+    ep('SKILLED_WORKER', from, to, engineer);
+  const talent = (from: string, to: string) =>
+    ep('GLOBAL_TALENT', from, to, prize);
+  const family = (
+    route: 'PARTNER_FIVE_YEAR' | 'PARTNER_TEN_YEAR',
+    from: string,
+  ) =>
+    ep('FAMILY_PARTNER_OR_PARENT', from, '2031-01-31', {
+      familyPermission: route,
+    });
+  const british = {
+    relationships: [
+      {
+        type: 'PARTNER' as const,
+        otherPartyStatus: 'BRITISH_CITIZEN' as const,
+      },
+    ],
+  };
+  const own = (
+    route: ImmigrationEpisode['route'],
+    as: Partial<ImmigrationEpisode>,
+    from = '2023-09-01',
+    to = '2028-08-31',
+  ) => person([ep(route, from, to, as)], as === childOf ? kid : {});
+  // Workers together, until the main applicant moves to Global Talent.
+  const [since, until] = ['2027-05-31', '2027-06-01'];
+  const moves = person([
+    worker('2023-09-01', since),
+    talent(until, '2032-05-31'),
+  ]);
+  const moved = person([
+    worker('2023-09-01', '2026-02-28'),
+    talent('2026-03-01', '2031-02-28'),
+  ]);
+  const student = person([
+    ep('STUDENT', '2021-09-01', '2023-12-31'),
+    worker('2024-01-01', '2029-12-31'),
+  ]);
+
+  test('settles with them on that one, by the permission held', () => {
+    for (const [timeline, principal, day, id, paragraph] of [
+      [
+        own('SKILLED_WORKER', partnerOf),
+        moved,
+        '2028-08-04',
+        'CL-GT-DEPENDANT',
+        'GT 27.2(a)',
+      ],
+      [
+        own('GLOBAL_TALENT', childOf),
+        student,
+        '2028-12-04',
+        'CL-SW-CHILD',
+        'SW 39.2(a)',
+      ],
+      // A child whatever the route, as they need no time of their own.
+      [
+        own('STUDENT', childOf),
+        student,
+        '2028-12-04',
+        'CL-SW-CHILD',
+        'SW 39.2(a)',
+      ],
+      [
+        own('SKILLED_WORKER', childOf),
+        person([family('PARTNER_TEN_YEAR', '2017-06-01')], british),
+        '2027-05-04',
+        'CL-FAMILY-CHILD',
+        'SETF 10.3',
+      ],
+      [
+        own('SKILLED_WORKER', childOf),
+        person([family('PARTNER_FIVE_YEAR', '2024-01-01')], british),
+        '2029-01-01',
+        'CL-FAMILY-CHILD',
+        'para 298(ii)(a)',
+      ],
+    ] as const) {
+      const people = { timeline, principal };
+      const law = assess(december, people);
+      expect(law.earliestDate, paragraph).toBe(day);
+      expect(law.decidedBy).toContain(id);
+      expect(law.rule(id)!.assumptions).toContainEqual(
+        expect.stringContaining(`没有限定路线（${paragraph}）`),
+      );
+      expect(law.rule('CL-SCOPE')).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining(`（${paragraph}）`),
+      });
+      if (id !== 'CL-FAMILY-CHILD') expectHolds(december, people);
+    }
+    const people = {
+      timeline: own('SKILLED_WORKER', partnerOf),
+      principal: moved,
+    };
+    expect(assess(december, people).rule('CL-SCOPE')?.explanation).toBe(
+      '登记的是技术工作者随行许可，主申请人持全球人才许可：随主申请人定居只要求最近一次获批的是作为其伴侣的许可，没有限定路线（GT 27.2(a)），所以不用先换到主申请人的路线。这里按主申请人的路线与 Appendix Long Residence 评估。',
+    );
+    expect(
+      assess(december, { ...people, locale: 'en' }).rule('CL-SCOPE')
+        ?.explanation,
+    ).toBe(
+      'The permission recorded as a dependant is on Skilled Worker, while the principal applicant holds Global Talent permission: settling with them takes permission last granted as their partner, without naming a route (GT 27.2(a)), so there is no need to switch to theirs first. Assessed on their route and under Appendix Long Residence.',
+    );
+  });
+
+  test('from the day the main applicant changes, named as theirs', () => {
+    const child = {
+      timeline: own('SKILLED_WORKER', childOf),
+      principal: moves,
+    };
+    const law = assess(december, child);
+    expect(law.earliestDate).toBe(until);
+    expect(law.summary).toBe(
+      '这个日期按主申请人登记的 2027-06-01 起的全球人才许可推算。',
+    );
+    expect(law.rule('CL-GT-DEPENDANT')!.explanation).toMatch(
+      /^主申请人登记的全球人才许可 2027-06-01 才开始，按那时判断：/,
+    );
+    expectHolds(december, child);
+    const en = assess(december, { ...child, locale: 'en' });
+    expect(en.summary).toBe(
+      'This date rests on the Global Talent permission recorded for the principal applicant from 2027-06-01.',
+    );
+    expect(en.rule('CL-GT-DEPENDANT')!.explanation).toMatch(
+      /^The Global Talent permission recorded for the principal applicant starts on 2027-06-01; assessed as of that day: /,
+    );
+    // Their own switch, where that comes before the date.
+    const follows = {
+      timeline: person([
+        ep('SKILLED_WORKER', '2023-09-01', '2027-08-31', partnerOf),
+        ep('GLOBAL_TALENT', '2027-09-01', '2032-05-31', partnerOf),
+      ]),
+      principal: moves,
+    };
+    expect(assess(december, follows)).toMatchObject({
+      earliestDate: '2028-08-04',
+      summary: '这个日期按你登记的 2027-09-01 起的全球人才许可推算。',
+    });
+    expectHolds(december, follows);
+  });
+
+  test('the last one recorded is taken as renewed, for both', () => {
+    for (const [[from, to], theirs, day] of [
+      // Both visas end together, and only the main applicant's next is recorded.
+      [
+        ['2024-09-01', '2028-08-31'],
+        [
+          worker('2024-09-01', '2028-08-31'),
+          talent('2028-09-01', '2033-08-31'),
+        ],
+        '2029-08-04',
+      ],
+      [
+        ['2024-09-01', '2028-03-31'],
+        [
+          worker('2024-09-01', '2028-08-31'),
+          talent('2028-09-01', '2033-08-31'),
+        ],
+        '2029-08-04',
+      ],
+      // Theirs ends first.
+      [
+        ['2025-09-01', '2033-08-31'],
+        [
+          worker('2025-09-01', '2026-02-28'),
+          talent('2026-03-01', '2028-02-28'),
+        ],
+        '2030-08-04',
+      ],
+    ] as const) {
+      const people = {
+        timeline: person([ep('SKILLED_WORKER', from, to, partnerOf)]),
+        principal: person([...theirs]),
+      };
+      const law = assess(december, people);
+      expect(law.earliestDate).toBe(day);
+      expect(law.decidedBy).toContain('CL-GT-DEPENDANT');
+      expectHolds(december, people);
+    }
+    // Not where theirs has run out today.
+    const expired = assess(december, {
+      timeline: own('SKILLED_WORKER', partnerOf),
+      principal: person([
+        worker('2023-09-01', '2025-02-28'),
+        talent('2025-03-01', '2026-11-30'),
+      ]),
+    });
+    expect(expired.rule('CL-SW-PARTNER-5Y')?.status).toBe('UNKNOWN');
+  });
+
+  test('also once they have settled there', () => {
+    const settled = {
+      timeline: own('GLOBAL_TALENT', partnerOf),
+      principal: {
+        ...person([
+          talent('2020-09-01', '2024-08-31'),
+          worker('2024-09-01', '2025-09-30'),
+        ]),
+        settled: { date: '2025-10-01', route: 'SKILLED_WORKER' as const },
+      },
+    };
+    const law = assess(december, settled);
+    expect(law.earliestDate).toBe('2028-08-04');
+    expect(law.rule('CL-SCOPE')?.explanation).toContain(
+      '主申请人定居时持技术工作者许可',
+    );
+    expectHolds(december, settled);
+  });
+
+  test('on their own route, where the main applicant could settle before', () => {
+    // From 2027-12-29 on Global Talent, which they leave in 2030. The partner's
+    // five years are complete after that.
+    const people = {
+      timeline: own('GLOBAL_TALENT', partnerOf, '2026-01-23', '2031-03-20'),
+      principal: person([
+        talent('2025-01-26', '2030-03-23'),
+        worker('2030-03-24', '2035-03-23'),
+      ]),
+    };
+    expect(assess(december, people)).toMatchObject({
+      earliestDate: '2030-12-26',
+      principalSettles: '2027-12-29',
+      decidedBy: expect.arrayContaining(['CL-GT-DEPENDANT']),
+    });
+    expectHolds(december, people);
+  });
+
+  test('not where the rules or the time ask for that route', () => {
+    // A partner's time as a Student's does not count (SRC-057).
+    const partner = assess(december, {
+      timeline: own('STUDENT', partnerOf),
+      principal: student,
+    });
+    expect(partner.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
+    // Hong Kong BN(O) asks for permission on that route (HK 57.2).
+    const bno = assess(december, {
+      timeline: own('SKILLED_WORKER', childOf),
+      principal: person([
+        worker('2020-09-01', '2022-08-31'),
+        ep('HONG_KONG_BNO', '2022-09-01', '2030-08-31'),
+      ]),
+    });
+    expect(bno.rule('CL-HKBNO-DEPENDANT')).toBeUndefined();
+    // From 18 on, para 298 takes Appendix FM permission.
+    const adult = (route: ImmigrationEpisode['route']) =>
+      assess(december, {
+        timeline: person([ep(route, '2023-09-01', '2030-08-31', childOf)], {
+          dateOfBirth: '2010-06-01',
+        }),
+        principal: person([family('PARTNER_FIVE_YEAR', '2024-01-01')], british),
+      });
+    expect(adult('FAMILY_PARTNER_OR_PARENT').earliestDate).toBe('2029-01-01');
+    expect(adult('SKILLED_WORKER').rule('CL-FAMILY-CHILD')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('298(ii)(b)'),
+    });
+  });
+
+  test('Long Residence and the reform go by their own permission', () => {
+    // Twelve months on the visa held (LR 11.3), which the main applicant's
+    // switch of 2026-04-01 does not touch.
+    const switched = person([
+      ep('INNOVATOR_FOUNDER', '2023-09-01', '2026-03-31'),
+      worker('2026-04-01', '2031-03-31'),
+    ]);
+    const scaleUp = (from: string, to: string) =>
+      ep('SCALE_UP', from, to, partnerOf);
+    for (const grants of [
+      [scaleUp('2016-12-01', '2030-08-31')],
+      [
+        scaleUp('2016-12-01', '2024-04-30'),
+        scaleUp('2024-05-01', '2030-08-31'),
+      ],
+    ]) {
+      const law = assess(december, {
+        timeline: person(grants),
+        principal: switched,
+      });
+      expect(law.rule('CL-LR-RESIDENCE-10Y')?.status).toBe('PASS');
+      expect(law.outcome).toBe('LIKELY_ELIGIBLE');
+    }
+    const reform = evaluate({
+      timeline: own('STUDENT', childOf),
+      principal: student,
+      simulationDate: december,
+    }).byRuleSet['earned-settlement-2026-11']!;
+    expect(reform.rules.find((r) => r.id === 'ES-RESIDENCE')?.status).toBe(
+      'FAIL',
+    );
   });
 });
 

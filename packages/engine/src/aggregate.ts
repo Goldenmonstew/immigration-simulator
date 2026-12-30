@@ -62,6 +62,8 @@ import {
 } from './rules/current-law';
 import {
   applicationPresence,
+  byPrincipalsRoute,
+  heldOtherwise,
   minorOn,
   protectionPermission,
   spaced,
@@ -164,6 +166,8 @@ interface Candidate {
   recorded?: {
     from: IsoDate;
     route: Route;
+    /** The principal's, not one the dependant takes up (onPrincipalsRoute). */
+    theirs: boolean;
     /** Its checks as on that day, without English and Life in the UK. */
     rules: RuleOutcome[];
   };
@@ -1901,6 +1905,21 @@ const applicationOf = (L: Lang, route: FilingRoute): PrincipalApplication => ({
   needs: lacksLanguage(route) ? needsOf(L, route) : undefined,
 });
 
+/** A permission recorded for later, as a sentence names it. */
+const recordedAs = (L: Lang, { recorded }: Candidate) => {
+  const { from, route, theirs } = recorded!;
+  const name = nameIn(L, routeNames[route]);
+  return theirs
+    ? L(
+        `主申请人登记的 ${from} 起的${spaced(name)}许可`,
+        `the ${name} permission recorded for the principal applicant from ${from}`,
+      )
+    : L(
+        `你登记的 ${from} 起的${spaced(name)}许可`,
+        `the ${name} permission you recorded from ${from}`,
+      );
+};
+
 /** Whether a regulated adviser has to look at the principal first. */
 const principalStopped = ({ principal }: RuleContext) =>
   principal?.result.byRuleSet['current-law-2026-11']?.outcome ===
@@ -1954,13 +1973,26 @@ function recordedRoutes(
           : !undecided || !isOpen(candidate) || known.length
       )
         continue;
+      // The principal's change of route, unless their own follows by that day.
+      const { heldAs } = next;
+      const own = heldAs
+        ? timeline.episodes.find(
+            (e) =>
+              !e.heldAs &&
+              e.route === next.route &&
+              e.validFrom > from &&
+              e.validFrom <= (day ?? from),
+          )
+        : undefined;
+      const theirs = !!heldAs && heldAs.from < from && !own;
       found.push({
         ...candidate,
         applicationDate: day,
         ctx: on,
         recorded: {
-          from,
-          route: next.route,
+          from: own?.validFrom ?? from,
+          route: heldAs && !own && !theirs ? heldAs.route : next.route,
+          theirs,
           rules: then.rules.filter(
             (r) => basisOf(candidate).includes(r.id) && !isLanguage(r),
           ),
@@ -1998,16 +2030,15 @@ function assessCurrentLaw(
     : [];
   const nothingToday = later && scopeOfLater(ctx, found);
   if (outside && !nothingToday) {
-    const route = later && nameIn(L, routeNames[later.recorded!.route]);
     const rules = [
       {
         ...found,
         explanation:
           found.explanation +
-          (route
+          (later
             ? L(
-                `按你登记的 ${later.recorded!.from} 起的${spaced(route)}许可推算，最早是 ${dueOf(later)}，那时还要满足那条路线的其他条件。`,
-                ` Projected on the ${route} permission you recorded from ${later.recorded!.from}, the earliest day is ${dueOf(later)}, when the other requirements of that route must be met too.`,
+                `按${recordedAs(L, later)}推算，最早是 ${dueOf(later)}，那时还要满足那条路线的其他条件。`,
+                ` Projected on ${recordedAs(L, later)}, the earliest day is ${dueOf(later)}, when the other requirements of that route must be met too.`,
               )
             : ''),
       },
@@ -2222,6 +2253,7 @@ function assessCurrentLaw(
                                   ? privateLife !== undefined
                                   : true);
   const routeToday = episodeOn(ctx.timeline, ctx.simulationDate)?.route;
+  const anyRoute = byPrincipalsRoute(ctx);
   const rules = [
     {
       ...scope,
@@ -2238,7 +2270,16 @@ function assessCurrentLaw(
     },
     ...others
       .filter((rule) => runs(rule.meta.id))
-      .map((rule) => runRule(rule, ctx)),
+      .map((rule) => runRule(rule, ctx))
+      .map((rule) =>
+        DEPENDANT_RULES.includes(rule.id) && anyRoute
+          ? {
+              ...rule,
+              assumptions: [...(rule.assumptions ?? []), anyRoute.text],
+              sources: [...rule.sources, ...anyRoute.sources],
+            }
+          : rule,
+      ),
   ];
   const pick = (...ids: string[]) =>
     ids.map((id) => rules.find((r) => r.id === id)!);
@@ -3141,8 +3182,6 @@ function assessCurrentLaw(
               : rules.filter((r) => r.id === residence);
           return why.some(awayToday) ? [] : [{ candidate, why }];
         });
-  const recordedName = ({ recorded }: Candidate) =>
-    nameIn(L, routeNames[recorded!.route]);
   // The checks of a route recorded for later, which is not held yet: of the one
   // the date rests on, of any that no date can be worked out for, and why
   // another is not open.
@@ -3163,16 +3202,16 @@ function assessCurrentLaw(
           ![c!.residence, ...DEPENDANT_RULES].includes(rule.id)
         )
           return assessedThen(then);
-        const { from } = c!.recorded!;
-        const name = recordedName(c!);
+        const { from, route, theirs } = c!.recorded!;
+        const name = nameIn(L, routeNames[route]);
         const today = displayed.find((r) => r.id === rule.id);
         return {
           ...then,
           status: then.status === 'UNKNOWN' ? then.status : ('FAIL' as const),
           explanation:
             L(
-              `你登记的${spaced(name)}许可 ${from} 才开始，按那时判断：${then.explanation}`,
-              `The ${name} permission you recorded starts on ${from}; assessed as of that day: ${then.explanation}`,
+              `${theirs ? '主申请人' : '你'}登记的${spaced(name)}许可 ${from} 才开始，按那时判断：${then.explanation}`,
+              `The ${name} permission ${theirs ? 'recorded for the principal applicant' : 'you recorded'} starts on ${from}; assessed as of that day: ${then.explanation}`,
             ) +
             (today
               ? L(
@@ -3216,15 +3255,17 @@ function assessCurrentLaw(
     const { name, bno } = nameOf(c);
     const joint = about.some(({ id }) => DEPENDANT_RULES.includes(id));
     const [zh, en] = c.recorded
-      ? [
-          `你登记的 ${c.recorded.from} 起的${spaced(recordedName(c))}许可`,
-          `on the ${recordedName(c)} permission you recorded from ${c.recorded.from}`,
-        ]
+      ? [recordedAs(L, c), `on ${recordedAs(L, c)}`]
       : [projected, ...undated.map((u) => u.candidate)].some((o) => o?.recorded)
-        ? [
-            `现在的${bno ? ' BN(O) ' : name}许可`,
-            `on your present ${name} permission`,
-          ]
+        ? heldOtherwise(ctx.timeline, ctx.simulationDate) && joint
+          ? [
+              `主申请人现在的${name}许可`,
+              `on the ${name} permission they hold now`,
+            ]
+          : [
+              `现在的${bno ? ' BN(O) ' : name}许可`,
+              `on your present ${name} permission`,
+            ]
         : [
             `${bno ? ' BN(O) ' : name}${name.endsWith('）') ? '' : '路线'}`,
             `under ${name}`,
@@ -3259,8 +3300,8 @@ function assessCurrentLaw(
       ),
     projected?.recorded &&
       L(
-        `这个日期按你登记的 ${projected.recorded.from} 起的${spaced(recordedName(projected))}许可推算。`,
-        `This date rests on the ${recordedName(projected)} permission you recorded from ${projected.recorded.from}.`,
+        `这个日期按${recordedAs(L, projected)}推算。`,
+        `This date rests on ${recordedAs(L, projected)}.`,
       ),
     byLongResidence &&
       L(

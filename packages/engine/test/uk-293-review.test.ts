@@ -346,15 +346,15 @@ describe('another route recorded for later that is open first', () => {
       decidedBy: ['CL-GT-DEPENDANT', 'CL-ENGLISH', 'CL-KOL'],
     });
     expectHolds(june, child);
-    // A partner who stays on the Skilled Worker route cannot follow either.
-    const stays = assess(december, {
+    // A partner does not have to follow (GT 27.2(a), task 296).
+    const stays = {
       timeline: person([
         ep('SKILLED_WORKER', '2023-08-01', '2029-01-30', partnerOf),
       ]),
       principal: person(switching),
-    });
-    expect(stays.earliestDate).toBe('2033-07-04');
-    expect(stays.rule('CL-SW-PARTNER-5Y')?.status).toBe('FAIL');
+    };
+    expect(assess(december, stays).earliestDate).toBe('2028-07-04');
+    expectHolds(december, stays);
     // What the principal lacks is on the routes they are on now.
     const paid = { socCode: '2136', salary: 20000 };
     expect(
@@ -1014,10 +1014,11 @@ describe('the five years of a dependent partner', () => {
 
   test('the principal settles while both hold the route itself', () => {
     // From 2027-05-04 under Long Residence, on too low a salary for the five
-    // years. The partner only moves to Skilled Worker on 2027-09-01.
+    // years. The partner only moves to Skilled Worker on 2027-09-01, from time
+    // that does not count for them.
     const family = {
       timeline: person([
-        ep('GLOBAL_TALENT', '2024-01-01', '2027-08-31', partnerOf),
+        ep('STUDENT', '2024-01-01', '2027-08-31', partnerOf),
         ep('SKILLED_WORKER', '2027-09-01', '2032-08-31', partnerOf),
       ]),
       principal: person([
@@ -1029,7 +1030,7 @@ describe('the five years of a dependent partner', () => {
       ]),
     };
     expect(assess(june, family)).toMatchObject({
-      earliestDate: '2028-12-04',
+      earliestDate: '2032-08-04',
       principalSettles: '2027-09-01',
     });
     expectHolds(june, family);

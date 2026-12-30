@@ -222,6 +222,12 @@ export interface ImmigrationEpisode {
    * Never asked for.
    */
   planned?: true;
+  /**
+   * A dependant's grant as recorded, where current law takes it by the route
+   * their main applicant is on (`onPrincipalsRoute`, contracts §23). Only set
+   * by `evaluate`.
+   */
+  heldAs?: { route: Route; from: IsoDate };
   /** Application evidence for a main Student grant, separate from settlement. */
   studentFunds?: UkStudentFundsAnswers;
   /** SOC 2020 code of the sponsored job, e.g. '6135' care worker. */

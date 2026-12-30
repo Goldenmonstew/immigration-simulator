@@ -32,6 +32,7 @@ import { RULES } from './rules';
 import { LR_EXCLUDED } from './rules/current-law/long-residence';
 import {
   hasSettledSkilledWorkerPartner,
+  onPrincipalsRoute,
   permissionWithPrincipal,
   settlesWithPrincipal,
   usesSkilledWorkerChildBirth,
@@ -199,33 +200,31 @@ function assessAll(
         ...leavingLater(request),
         ruleSetIds: ['current-law-2026-11'],
       }).byRuleSet['current-law-2026-11']!.outcome === 'LIKELY_NOT_ELIGIBLE');
-  const ctx = withHeldPrincipal(
+  // The principal is assessed as a main applicant: their own principal, if any,
+  // is not followed.
+  const theirs = principal &&
+    (dependant || permissionWithPrincipal(timeline, simulationDate)) && {
+      timeline: notePlanned(principal, simulationDate),
+      ...assessAll(
+        { timeline: principal, simulationDate, ruleSetIds: ids, locale },
+        registry,
+        asIfAway,
+      ),
+    };
+  const law = withHeldPrincipal(
     currentLaw,
     withSettling(currentLaw, {
-      timeline,
+      timeline: theirs
+        ? onPrincipalsRoute(timeline, theirs, simulationDate)
+        : timeline,
       simulationDate,
       locale,
       asIfAway,
-      // The principal is assessed as a main applicant: their own principal, if
-      // any, is not followed.
-      ...(principal &&
-        (dependant || permissionWithPrincipal(timeline, simulationDate)) && {
-          principal: {
-            timeline: notePlanned(principal, simulationDate),
-            ...assessAll(
-              {
-                timeline: principal,
-                simulationDate,
-                ruleSetIds: ids,
-                locale,
-              },
-              registry,
-              asIfAway,
-            ),
-          },
-        }),
+      ...(theirs && { principal: theirs }),
     }),
   );
+  // The reform counts time by their own permission.
+  const ctx = { ...law, timeline };
   // The dependant's own short circuit first, then the principal's, unless they
   // would only settle with them on a permission recorded for later.
   const ownRisk = shortCircuitOf(ctx);
@@ -233,7 +232,7 @@ function assessAll(
     ? ctx.principal?.result.shortCircuit
     : undefined;
   const assessChildIndependently = usesSkilledWorkerChildBirth(
-    timeline,
+    law.timeline,
     principal,
     simulationDate,
   );
@@ -243,7 +242,7 @@ function assessAll(
     ctx.principal &&
     (assessChildIndependently ||
       hasSettledSkilledWorkerPartner(
-        timeline,
+        law.timeline,
         ctx.principal.timeline,
         simulationDate,
       ));
@@ -276,28 +275,28 @@ function assessAll(
   // Hong Kong BN(O) settles under current law, so the announced column judges
   // English on the day that column has for it, also when another route comes
   // first there. Recorded for later, it is named with that day (contracts §23).
-  const filingDate = lawStopped ? undefined : bnoFilingDate(currentLaw, ctx);
+  const filingDate = lawStopped ? undefined : bnoFilingDate(currentLaw, law);
   const byRuleSet: SimulationResult['byRuleSet'] = {};
   let principalSettles: IsoDate | undefined;
   let forDependants: ForDependants | undefined;
   for (const id of ids) {
     const { kind } = registry.ruleSets[id];
     const stopped = kind === 'ANNOUNCED' ? shortCircuit : lawStopped;
-    const { assessment, ...law } = assess(
+    const { assessment, ...found } = assess(
       kind,
       registry.rules[id],
-      ctx,
+      kind === 'ANNOUNCED' ? ctx : law,
       filingDate,
       () => {
         const { earliestDate, decidedBy } =
           byRuleSet['current-law-2026-11'] ??
-          assess('LAW', currentLaw, ctx).assessment;
+          assess('LAW', currentLaw, law).assessment;
         return !!earliestDate && !!decidedBy?.includes('CL-LR-RESIDENCE-10Y');
       },
     );
     if (!stopped) {
-      principalSettles ??= law.principalSettles;
-      if (id === 'current-law-2026-11') forDependants = law.forDependants;
+      principalSettles ??= found.principalSettles;
+      if (id === 'current-law-2026-11') forDependants = found.forDependants;
     }
     if (stopped) {
       delete assessment.pathwayYears;

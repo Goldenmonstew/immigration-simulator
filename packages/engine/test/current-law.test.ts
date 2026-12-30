@@ -600,7 +600,7 @@ describe('Skilled Worker dependent partner (SW 38–SW 46)', () => {
     expect(missing.outcome).toBe('INSUFFICIENT_INFORMATION');
     const other = cl(
       { episodes: asDependant('PARTNER') },
-      { episodes: [episode({ route: 'GLOBAL_TALENT' })] },
+      { episodes: [episode({ route: 'INNOVATOR_FOUNDER' })] },
     );
     expect(
       other.rules.find((r) => r.id === 'CL-SW-PARTNER-5Y')?.explanation,
@@ -809,7 +809,7 @@ describe('principal already settled (SW 39.1(b))', () => {
   test('settled from another route, or overseas-born child joined after P settled, fails', () => {
     const other = cl(
       { episodes: dependantFrom('2021-11-04', 'PARTNER') },
-      settled('GLOBAL_TALENT'),
+      settled('INNOVATOR_FOUNDER'),
     );
     expect(ruleOf(other, 'CL-SW-PARTNER-5Y').status).toBe('FAIL');
     const joined = cl(

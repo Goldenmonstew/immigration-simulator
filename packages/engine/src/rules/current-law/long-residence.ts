@@ -13,7 +13,7 @@ import type { CurrentResidence } from '../../residence';
 import { defineRule, nameIn, textFor } from '../../rule';
 import type { Lang } from '../../rule';
 import type { Route, SourceRef } from '@uk-immigration/policy-data';
-import type { IsoDate, RuleContext } from '../../types';
+import type { ImmigrationEpisode, IsoDate, RuleContext } from '../../types';
 import {
   applicationPresence,
   crResidenceSources,
@@ -58,16 +58,20 @@ export function currentRouteFrom({
   timeline,
   simulationDate,
 }: RuleContext): { route: Route; since: IsoDate; from: IsoDate } | undefined {
-  const current = episodeOn(timeline, simulationDate);
+  // As granted, whichever route a dependant settles on (onPrincipalsRoute).
+  const grantOf = (e: ImmigrationEpisode) =>
+    e.heldAs ?? { route: e.route, from: e.validFrom };
+  const held = episodeOn(timeline, simulationDate);
+  const current = held && grantOf(held);
   if (
     !current ||
-    current.validFrom < cl.values.longResidenceCurrentRouteGrantedFrom.value
+    current.from < cl.values.longResidenceCurrentRouteGrantedFrom.value
   )
     return undefined;
   const since = continuousRun(
     timeline,
     simulationDate,
-    (e) => e.route === current.route,
+    (e) => grantOf(e).route === current.route,
   ).episodes[0].validFrom;
   return {
     route: current.route,

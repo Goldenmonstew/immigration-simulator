@@ -16,6 +16,7 @@ import {
   MAIN_ONLY_ROUTES,
   RULE_SET,
   applicationPresence,
+  byPrincipalsRoute,
   globalTalentDependant,
   hongKongBnoDependant,
   isSkilledWorkerDependant,
@@ -345,6 +346,18 @@ export const clScope = defineRule(
         ),
       };
     }
+    const anyRoute = byPrincipalsRoute(ctx);
+    if (anyRoute)
+      return {
+        status: 'PASS',
+        explanation:
+          anyRoute.text +
+          L(
+            '这里按主申请人的路线与 Appendix Long Residence 评估。',
+            ' Assessed on their route and under Appendix Long Residence.',
+          ),
+        sources: anyRoute.sources,
+      };
     const partner = onSkilledWorkerPartner(timeline, simulationDate);
     if (partner && ctx.principal) {
       return {
