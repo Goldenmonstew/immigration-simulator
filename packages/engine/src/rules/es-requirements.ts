@@ -580,7 +580,7 @@ export const esEnglishB2 = defineRule(
         status: 'UNKNOWN',
         explanation: L(
           `英语 ${english.cefrLevel} 达到英国安置计划（UKRS）的 ${es.values.ukrsEnglishLevel.value} 要求，其他指定 Safe and Legal 路线要求 ${required}。请补充安置计划。`,
-          `English at ${english.cefrLevel} meets the ${es.values.ukrsEnglishLevel.value} standard for the UK Resettlement Scheme. Other designated Safe and Legal routes require ${required}. Provide the resettlement scheme to assess this requirement.`,
+          `English at ${english.cefrLevel} meets the ${es.values.ukrsEnglishLevel.value} standard for the UK Resettlement Scheme, but other designated Safe and Legal routes require ${required}. Provide the resettlement scheme to assess this requirement.`,
         ),
         sources: [{ srcId: 'SRC-001', locator: 'p39, English language' }],
       };

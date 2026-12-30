@@ -132,7 +132,7 @@ function otherRoute(
       status: 'FAIL',
       explanation: L(
         `${held}不能定居，持有期间也不计入长居（Long Residence），以前的时间会因此断开（LR 11.1(a)）。换到计入的签证以后，再从那天起算。`,
-        `${held} does not lead to settlement. Time on it does not count towards Long Residence either, and breaks off the time before (LR 11.1(a)): the count starts on the day of a switch to a visa that counts.`,
+        `${held} does not lead to settlement, and time on it does not count towards Long Residence either, which breaks off the time before (LR 11.1(a)). The count starts on the day of a switch to a visa that counts.`,
       ),
       sources: [temporary, counted],
     };
@@ -163,7 +163,7 @@ function otherRoute(
       (!settles
         ? L(
             `${route === 'OTHER' ? '你选的是"其他"许可，' : held}能不能定居要看具体是哪一种，本工具判断不了。`,
-            `${route === 'OTHER' ? 'The permission given is “Other”. Whether it' : `Whether ${held}`} leads to settlement depends on the kind, which this tool cannot tell.`,
+            `${route === 'OTHER' ? 'The permission given is “Other”: whether it' : `Whether ${held}`} leads to settlement depends on the kind, which this tool cannot tell.`,
           )
         : dependant
           ? L(

@@ -961,7 +961,7 @@ export function familyChildPathway(
         ...restsOn(taken.open),
         explanation: L(
           `${age}；${takenAsSettledText(L, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；${none}。`,
-          `${age}. ${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${none}.`,
+          `${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${age}. ${none}.`,
         ),
         assumptions,
       },

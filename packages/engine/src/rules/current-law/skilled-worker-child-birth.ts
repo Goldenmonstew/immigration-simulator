@@ -56,7 +56,7 @@ export function skilledWorkerChildBirth(ctx: RuleContext): RuleResult {
       'UNKNOWN',
       L(
         '出生与主申请人定居在同一天，须核实出生是否在定居之前（SW 39.1(b)(ii)）。',
-        'Birth and the principal’s settlement share a date. Confirm whether the birth preceded the grant of settlement (SW 39.1(b)(ii)).',
+        'Birth and the principal’s settlement share a date, so confirm whether the birth preceded the grant of settlement (SW 39.1(b)(ii)).',
       ),
     );
   const fields = skilledWorkerChildBirthFields(
@@ -105,7 +105,7 @@ export function skilledWorkerChildBirth(ctx: RuleContext): RuleResult {
       'UNKNOWN',
       L(
         '近一次子女许可已超过 CHI 1.2(a) 的普通到期宽限期，须核实是否适用 Exceptions for Overstayers。',
-        'The last child permission expired outside the ordinary window in CHI 1.2(a). Check whether the Exceptions for Overstayers apply.',
+        'The last child permission expired outside the ordinary window in CHI 1.2(a), so check whether the Exceptions for Overstayers apply.',
       ),
     );
   if (filing?.otherParent === 'SERIOUS_AND_COMPELLING')

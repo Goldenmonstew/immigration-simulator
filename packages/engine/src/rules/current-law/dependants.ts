@@ -356,20 +356,21 @@ export function afterPrincipal(
     application.residence === residence
       ? L(
           `在本人可以递交的那天，主申请人不能同日按 ${zh}路线申请（${together}）`,
-          `They cannot apply on the ${name} route on the day this person can (${together})`,
+          `they cannot apply on the ${name} route on the day this person can (${together})`,
         )
       : L(
           `按这条路线定居，不算与本人同时按 ${zh}路线获批（${together}）`,
-          `Settling on that route is not being granted settlement on the ${name} route at the same time as this person (${together})`,
+          `settling on that route is not being granted settlement on the ${name} route at the same time as this person (${together})`,
         );
+  const start = age ? `${age}; the` : 'The';
   const text = now
     ? L(
         `主申请人${how}现在就可以申请定居；${apart}。主申请人定居时仍持有 ${zh}许可的，本人可以在其获批以后申请（${after}）`,
-        `The principal applicant can apply for settlement${how} now. ${apart}. Once they are settled, having held ${name} permission at that time, this person can apply (${after})`,
+        `${start} principal applicant can apply for settlement${how} now; ${apart}. Once they are settled, having held ${name} permission at that time, this person can apply (${after})`,
       )
     : L(
         `主申请人${how}最早可于 ${settles} 申请定居；${apart}。主申请人先定居、定居时仍持有 ${zh}许可，本人当时持其 ${permission} 许可的，可在主申请人获批以后申请，最早 ${date}（${after}）`,
-        `The principal applicant can apply for settlement${how} from ${settles}. ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
+        `${start} principal applicant can apply for settlement${how} from ${settles}; ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
       );
   return {
     ...restsOn(open),
@@ -377,7 +378,7 @@ export function afterPrincipal(
     ...(now && { status: 'UNKNOWN' }),
     explanation: L(
       `${age ? `${age}；` : ''}${text}${ifPrincipalMeets(L, open)}；${own}。`,
-      `${age ? `${age}. ` : ''}${text}${ifPrincipalMeets(L, open)}. ${own}.`,
+      `${text}${ifPrincipalMeets(L, open)}. ${own}.`,
     ),
     assumptions: [
       ...assumptions.filter((a) => a !== notYetSettledAssumption(L)),

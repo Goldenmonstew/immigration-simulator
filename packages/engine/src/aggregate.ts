@@ -714,11 +714,11 @@ function showOnTheDay(
         mine
           ? L(
               `按预计申请日 ${selected!.applicationDate} 判断：${then.explanation}`,
-              `Assessed for the projected application on ${selected!.applicationDate}. ${then.explanation}`,
+              `Assessed for the projected application on ${selected!.applicationDate}: ${then.explanation}`,
             )
           : L(
               `按 ${other!.years} 年路径满期的 ${other!.completion} 判断：${then.explanation}`,
-              `Assessed for ${other!.completion}, when the ${other!.years} years are complete. ${then.explanation}`,
+              `Assessed for ${other!.completion}, when the ${other!.years} years are complete: ${then.explanation}`,
             ),
         before?.status === 'FAIL' && then.status !== 'FAIL'
           ? L(
@@ -2873,7 +2873,7 @@ function assessCurrentLaw(
     ...rule,
     explanation: L(
       `按预计申请日 ${date} 判断：${rule.explanation}`,
-      `Assessed for the projected application on ${date}. ${rule.explanation}`,
+      `Assessed for the projected application on ${date}: ${rule.explanation}`,
     ),
   });
   const isPay = ({ id }: RuleOutcome) => SW_SALARY_RULES.includes(id);
@@ -2916,7 +2916,7 @@ function assessCurrentLaw(
       ...low,
       explanation: L(
         `按${name}最早的申请日 ${day} 判断：${low.explanation}`,
-        `Assessed for ${day}, the first day to apply as a ${name}. ${low.explanation}`,
+        `Assessed for ${day}, the first day to apply as a ${name}: ${low.explanation}`,
       ),
     };
   });
@@ -3172,7 +3172,7 @@ function assessCurrentLaw(
           explanation:
             L(
               `你登记的${spaced(name)}许可 ${from} 才开始，按那时判断：${then.explanation}`,
-              `The ${name} permission you recorded starts on ${from}. Assessed as of that day: ${then.explanation}`,
+              `The ${name} permission you recorded starts on ${from}; assessed as of that day: ${then.explanation}`,
             ) +
             (today
               ? L(
@@ -3545,11 +3545,11 @@ function onLaterBasis(
         e === held
           ? L(
               `你登记的${spaced(nameOf(e))}许可 ${e.validFrom} 才开始，按那时判断：`,
-              `The ${nameOf(e)} permission you recorded starts on ${e.validFrom}. Assessed as of that day: `,
+              `The ${nameOf(e)} permission you recorded starts on ${e.validFrom}; assessed as of that day: `,
             )
           : L(
               `主申请人登记的${spaced(nameOf(e))}许可 ${e.validFrom} 才开始，按那时判断：`,
-              `The ${nameOf(e)} permission recorded for the principal applicant starts on ${e.validFrom}. Assessed as of that day: `,
+              `The ${nameOf(e)} permission recorded for the principal applicant starts on ${e.validFrom}; assessed as of that day: `,
             );
       const together =
         mine &&

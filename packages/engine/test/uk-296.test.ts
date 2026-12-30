@@ -1325,3 +1325,66 @@ describe('on a route whose own settlement requirements are not covered here', ()
       expect(reform(on(episodes)).summary ?? '').not.toContain('不计入定居');
   });
 });
+
+// The page lists what is missing by the first sentence of each check.
+test('the first sentence in English says what is missing, as in Chinese', () => {
+  const first = (family: Family, id: string) => {
+    const { explanation } = assess(december, { ...family, locale: 'en' }).rule(
+      id,
+    )!;
+    const [sentence] = new Intl.Segmenter('en', {
+      granularity: 'sentence',
+    }).segment(explanation);
+    return sentence.segment.trim();
+  };
+  const on = (
+    route: ImmigrationEpisode['route'],
+    from: string,
+    extra: Partial<ImmigrationEpisode> = {},
+    person_: Partial<PersonTimeline> = {},
+  ) => ({ timeline: person([ep(route, from, '2032-08-31', extra)], person_) });
+  const worker = on('SKILLED_WORKER', '2024-09-01', engineer);
+  const longer = person([
+    ep('STUDENT', '2017-09-01', '2024-08-31'),
+    ep('SKILLED_WORKER', '2024-09-01', '2032-08-31', {
+      ...engineer,
+      salary: 30000,
+    }),
+  ]);
+  for (const [family, id, text] of [
+    [
+      { timeline: { ...worker.timeline, lifeInTheUk: undefined } },
+      'CL-KOL',
+      'Assessed for the projected application on 2029-08-04: You haven’t indicated whether you passed the Life in the UK test.',
+    ],
+    [
+      {
+        timeline: person([
+          ep('STUDENT', '2024-09-01', '2027-08-31'),
+          ep('GLOBAL_TALENT', '2027-09-01', '2032-08-31', prize),
+        ]),
+      },
+      'CL-GT-RESIDENCE',
+      'The Global Talent permission you recorded starts on 2027-09-01; assessed as of that day: 3-year qualifying period under GT 11.1(c); continuous qualifying permission (GT 11.3) since 2027-09-01: expected to complete 3 years on 2030-09-01; the earliest projected application date for the residence requirement is 2030-08-04 under CR 1.1.',
+    ],
+    [
+      {
+        timeline: on('SKILLED_WORKER', '2024-09-01', partnerOf).timeline,
+        principal: longer,
+      },
+      'CL-SW-PARTNER-5Y',
+      'The principal applicant can apply for settlement under Long Residence from 2027-08-04; settling on that route is not being granted settlement as a Skilled Worker at the same time as the partner (SW 39.1(a)).',
+    ],
+    [
+      on('OTHER', '2024-09-01'),
+      'CL-SCOPE',
+      'The permission given is “Other”: whether it leads to settlement depends on the kind, which this tool cannot tell.',
+    ],
+    [
+      on('VISIT', '2026-09-01'),
+      'CL-SCOPE',
+      'Visit permission does not lead to settlement, and time on it does not count towards Long Residence either, which breaks off the time before (LR 11.1(a)).',
+    ],
+  ] as const)
+    expect(first(family, id)).toBe(text);
+});
