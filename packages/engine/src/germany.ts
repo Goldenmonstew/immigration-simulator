@@ -448,6 +448,65 @@ export function grantGap(
     : 0;
 }
 
+/**
+ * Why the last asylum procedure is not joined to the first permit of the
+ * `granted` kinds after it, if it is not (PD-126). Where the count does go on
+ * from one to the other all the same, there is nothing to say.
+ */
+export function claimNotJoined(
+  { permits, trips, locale }: Pick<DeRequest, 'permits' | 'trips' | 'locale'>,
+  granted: readonly DePermitKind[],
+) {
+  const L = textFor({ locale });
+  const sorted = [...permits].sort((a, b) => (a.from < b.from ? -1 : 1));
+  const claim = sorted.filter((p) => p.kind === 'asylum').at(-1);
+  if (!claim) return undefined;
+  const after = sorted.filter((p) => p.from > claim.from);
+  const permit = after.find((p) => granted.includes(p.kind));
+  if (!permit) return undefined;
+  const { to } = claim;
+  const why: string[] = [];
+  if (after[0] !== permit) {
+    const [other] = after;
+    const [zh, en] = KIND_NAMES[other.kind];
+    why.push(
+      L(
+        `中间有别的许可（${zh}，${other.from} 起）`,
+        `there is another permit in between (${en} from ${other.from})`,
+      ),
+    );
+  } else if (to && !claim.renewing && addDays(to, 1) < permit.from) {
+    const days = daysBetween(addDays(to, 1), permit.from);
+    const years = v.protectionGapYears.value;
+    if (permit.from > addYears(addDays(to, 1), years))
+      why.push(
+        L(
+          `从结束日 ${to} 到签发隔了 ${days} 天，超过 ${years} 年`,
+          `${days} days lie between its end on ${to} and the permit, more than ${years} year`,
+        ),
+      );
+    const away = trips.find((t) => t.departed < permit.from && t.returned > to);
+    if (away)
+      why.push(
+        L(
+          `中间有 ${away.departed} 至 ${away.returned} 的离境`,
+          `you were abroad in between (${away.departed} to ${away.returned})`,
+        ),
+      );
+  }
+  return why.length
+    ? {
+        claimed: claim.from,
+        granted: permit.from,
+        text: (since: IsoDate) =>
+          L(
+            `${claim.from} 开始的庇护程序没有接上 ${permit.from} 签发的许可：${why.join('，而且')}。所以从 ${since} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`,
+            `The asylum procedure that began on ${claim.from} is not joined to the permit granted on ${permit.from}: ${why.join(', and ')}. So the count starts again on ${since} (PD-126). Check the end date of the asylum procedure and what you entered in between.`,
+          ),
+      }
+    : undefined;
+}
+
 const grantSources: SourceRef[] = [
   ...v.protectionGapYears.sources,
   {
@@ -749,6 +808,14 @@ export function evaluateGermanyTimeline(
     for (let i = end - gap; i < end; i++)
       granting[i] = days.date(i) >= req.firstEntry;
   });
+  const notJoined = claimNotJoined(req, ['protection', 'subsidiary']);
+  /** Where the stretch the permit is in does not go back to the procedure. */
+  const claimText = (run: number[]) => {
+    const since = notJoined ? run[days.index(notJoined.granted)] : -1;
+    return notJoined && since > days.index(notJoined.claimed)
+      ? notJoined.text(days.date(since))
+      : '';
+  };
   const gapDays = granting.filter(Boolean).length;
   const gapNote = gapDays
     ? [
@@ -1781,7 +1848,9 @@ export function evaluateGermanyTimeline(
             ...(gapDays && route === 'refugee' ? grantSources : []),
           ],
         },
-        [creditText, grantText].filter(Boolean).join(L('', ' ')),
+        [creditText, grantText, route === 'refugee' && claimText(c.run)]
+          .filter(Boolean)
+          .join(L('', ' ')),
       ),
     ];
     if (need !== undefined)
@@ -2419,7 +2488,12 @@ export function evaluateGermanyTimeline(
                       ...(creditText ? prior.sources : []),
                     ],
                   },
-                  creditText,
+                  [
+                    claimText(readingFor(NONE, sim, true).withTrips.run),
+                    creditText,
+                  ]
+                    .filter(Boolean)
+                    .join(L('', ' ')),
                 ),
               ],
       notChecked:
@@ -2763,7 +2837,7 @@ export function evaluateGermanyTimeline(
                 : []),
             ],
           },
-          [unapprovedText, awaitedText, creditText]
+          [unapprovedText, awaitedText, claimText(sureRuns.run), creditText]
             .filter(Boolean)
             .join(L('', ' ')),
         ),

@@ -2333,6 +2333,96 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     expect(on('R06', [claim, permit('other', '2024-08-01')]).date).toBe(broken);
   });
 
+  describe('where it is not joined, the reason is given', () => {
+    const away = {
+      departed: '2024-06-20',
+      returned: '2024-06-25',
+      foundWithoutRightElsewhere: false,
+    };
+    const late = permit('protection', '2025-07-20');
+    const seeking = permit('job-seeking', '2024-06-20', '2024-07-10');
+    const work = permit('skilled', '2024-06-20', '2024-07-31');
+    const said = (why: string, since: string, to = since) =>
+      `2022-01-01 开始的庇护程序没有接上 ${to} 签发的许可：${why}。所以从 ${since} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`;
+
+    test.each([
+      [
+        'a trip',
+        [claim, granted],
+        [away],
+        said('中间有 2024-06-20 至 2024-06-25 的离境', '2024-08-01'),
+      ],
+      [
+        'more than a year, and a trip',
+        [claim, late],
+        [away],
+        said(
+          '从结束日 2024-06-10 到签发隔了 404 天，超过 1 年，而且中间有 2024-06-20 至 2024-06-25 的离境',
+          '2025-07-20',
+        ),
+      ],
+      [
+        'another permit',
+        [claim, seeking, granted],
+        [],
+        said('中间有别的许可（求职许可，2024-06-20 起）', '2024-08-01'),
+      ],
+    ])('%s', (_, permits, trips, text) => {
+      for (const route of ['R05', 'R05-fast', 'R06', 'R07'] as const)
+        expect(
+          on(route, permits, {
+            trips,
+            simulationDate: '2025-11-01',
+          }).explanation.startsWith(text),
+        ).toBe(true);
+    });
+
+    test('from where the count does start again, in either language', () => {
+      // A work permit up to the grant counts for all but § 26 Abs. 3.
+      const rows = [claim, work, granted];
+      const why = '中间有别的许可（技术工人许可，2024-06-20 起）';
+      expect(on('R05', rows).explanation).toContain(said(why, '2024-08-01'));
+      expect(on('R06', rows).explanation).toContain(
+        said(why, '2024-06-20', '2024-08-01'),
+      );
+      expect(on('R05', rows, { locale: 'en' }).explanation).toMatch(
+        /^The asylum procedure that began on 2022-01-01 is not joined to the permit granted on 2024-08-01: there is another permit in between \(a skilled worker permit from 2024-06-20\)\. So the count starts again on 2024-08-01 \(PD-126\)\. Check the end date/,
+      );
+    });
+
+    test('for the last claim, not one before it', () => {
+      const failed = permit('asylum', '2020-01-01', '2021-10-01');
+      expect(on('R06', [failed, claim, late]).explanation).toMatch(
+        /^2022-01-01 开始的庇护程序没有接上 2025-07-20 签发的许可/,
+      );
+      expect(on('R06', [failed, claim, granted]).explanation).not.toContain(
+        '没有接上',
+      );
+    });
+
+    test('for § 26 Abs. 4 as well', () => {
+      const rows = [claim, permit('humanitarian', '2025-07-20')];
+      expect(on('R09', rows).explanation).toMatch(
+        /^2022-01-01 开始的庇护程序没有接上 2025-07-20 签发的许可：从结束日 2024-06-10 到签发隔了 404 天，超过 1 年。所以从 2025-07-20 重新起算（PD-126）。/,
+      );
+    });
+
+    test('nothing where it is joined, goes on without a gap, or is met', () => {
+      const next = { ...work, from: '2024-06-11' };
+      for (const [route, rows] of [
+        ['R05', [claim, granted]],
+        ['R06', [claim, granted]],
+        ['R06', [claim, next, granted]],
+        ['R07', [claim, next, granted]],
+        ['R09', [claim, permit('subsidiary', '2024-08-01')]],
+      ] as const)
+        expect(on(route, [...rows]).explanation).not.toContain('没有接上');
+      const met = on('R06', [claim, late], { simulationDate: '2030-07-20' });
+      expect(met.status).toBe('MET');
+      expect(met.explanation).not.toContain('没有接上');
+    });
+  });
+
   test('§ 26 Abs. 4 counts the procedure whatever came between (AVwV 26.4.8)', () => {
     for (const kind of ['subsidiary', 'humanitarian'] as const) {
       const rows = [claim, permit(kind, '2024-08-01')];

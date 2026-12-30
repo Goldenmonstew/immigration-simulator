@@ -5,7 +5,13 @@ import {
 } from '@uk-immigration/policy-data/germany';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween, fullYears } from './dates';
-import { equalTitles, grantGap, type DeResult } from './germany';
+import {
+  claimNotJoined,
+  equalTitles,
+  grantGap,
+  type DePermitKind,
+  type DeResult,
+} from './germany';
 import type { DeFullRequest } from './germany-full';
 import {
   all,
@@ -394,23 +400,21 @@ export function mobilityTime(req: DeFullRequest): boolean | undefined {
   return false;
 }
 
-function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
-  const a = req.settlement ?? {};
-  if (a.humanitarianCreditedSince)
-    return atLeastYears(
-      a.humanitarianCreditedSince,
-      req.simulationDate,
-      old.generalYears.value,
-    );
-  if (!req.permits || !req.firstEntry || !req.trips) return undefined;
+/**
+ * How far the Section 5 permits held go back without a break, to the asylum
+ * procedure before them if it is joined (§ 26 Abs. 4 Satz 3).
+ */
+function humanitarianSince(req: DeFullRequest) {
+  const { simulationDate, trips } = req;
+  if (!req.permits || !req.firstEntry || !trips) return undefined;
   const permits = req.permits
-    .filter((p) => p.from <= req.simulationDate)
+    .filter((p) => p.from <= simulationDate)
     .sort((a, b) => b.from.localeCompare(a.from));
-  let start = req.simulationDate;
+  let start = simulationDate;
   for (const [i, p] of permits.entries()) {
     // The procedure counts whatever interrupted it (AVwV 26.4.8), a gap up to
     // the permit does not.
-    const gap = grantGap(p, permits[i - 1], req.trips);
+    const gap = grantGap(p, permits[i - 1], trips);
     if (p.to && !p.renewing && addDays(p.to, 1) < start && !gap) break;
     if (p.kind === 'asylum') {
       start = addDays(p.from, gap);
@@ -419,11 +423,25 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
     if (!humanitarianKinds.includes(p.kind)) break;
     start = p.from;
   }
+  return { permits, trips, start };
+}
+
+function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
+  const a = req.settlement ?? {};
+  if (a.humanitarianCreditedSince)
+    return atLeastYears(
+      a.humanitarianCreditedSince,
+      req.simulationDate,
+      old.generalYears.value,
+    );
+  const held = humanitarianSince(req);
+  if (!held || !req.firstEntry) return undefined;
+  const { permits, trips, start } = held;
   // Ordinary short visits abroad leave the holding period intact, and so does
   // a trip over on the day it starts. A long absence or a disputed § 81
   // extension needs a verified credited period.
   if (
-    req.trips.some(
+    trips.some(
       (trip) =>
         trip.departed <= req.simulationDate &&
         trip.returned > start &&
@@ -451,7 +469,7 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
     prior,
   );
 }
-const humanitarianKinds = [
+const humanitarianKinds: readonly DePermitKind[] = [
   'subsidiary',
   'resettlement',
   'integration',
@@ -945,7 +963,20 @@ export function settlementChecks(
         src(108, 'Nr. 26.4.8 (p151)'),
       );
       // A start the authority has confirmed has it already.
-      if (!a.humanitarianCreditedSince) saysPrior(req.simulationDate);
+      if (!a.humanitarianCreditedSince) {
+        saysPrior(req.simulationDate);
+        const time = checks.at(-1)!;
+        const held = time.status !== 'MET' && humanitarianSince(req);
+        const why =
+          held &&
+          claimNotJoined(
+            { ...held, locale: req.locale },
+            humanitarianKinds,
+          )?.text(held.start);
+        if (why)
+          time.explanation =
+            why + (req.locale === 'en' ? ' ' : '') + time.explanation;
+      }
       item(
         'C32-discretion',
         '人道定居的主管机关裁量决定',
