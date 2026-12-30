@@ -88,6 +88,22 @@ export function esIncomeOf(
     : incomeOf(timeline, taxYear);
 }
 
+/** The earnings given for a tax year, as a sentence lists them. */
+export const earningsGiven = (
+  L: Lang,
+  { earnings, partnerEarnings }: IncomeYear,
+) =>
+  [
+    earnings !== undefined && L(`本人 ${gbp(earnings)}`, gbp(earnings)),
+    partnerEarnings !== undefined &&
+      L(
+        `伴侣 ${gbp(partnerEarnings)}`,
+        `${gbp(partnerEarnings)} for the partner`,
+      ),
+  ]
+    .filter((amount) => amount !== false)
+    .join(L('，', ', '));
+
 /** What later tax years are taken as (withIncomeCarried), where `years` has any. */
 function carriedAssumption(
   { timeline, locale }: RuleContext,
@@ -99,17 +115,8 @@ function carriedAssumption(
       row.assumed && row.earnings === undefined && years.includes(row.taxYear),
   )?.assumed;
   if (!assumed) return [];
-  const { taxYear, earnings, partnerEarnings } = assumed;
-  const amounts = [
-    earnings !== undefined && L(`本人 ${gbp(earnings)}`, gbp(earnings)),
-    partnerEarnings !== undefined &&
-      L(
-        `伴侣 ${gbp(partnerEarnings)}`,
-        `${gbp(partnerEarnings)} for the partner`,
-      ),
-  ]
-    .filter((amount) => amount !== false)
-    .join(L('，', ', '));
+  const { taxYear } = assumed;
+  const amounts = earningsGiven(L, assumed);
   const first = firstYearOf(timeline);
   if (isShortFirstYear(timeline, assumed))
     return [

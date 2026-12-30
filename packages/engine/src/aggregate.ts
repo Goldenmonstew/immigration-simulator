@@ -102,6 +102,7 @@ import {
   longResidenceCloses,
 } from './rules/current-law/long-residence';
 import {
+  earningsGiven,
   isShortFirstYear,
   publicFundsClearDate,
 } from './rules/es-contribution';
@@ -3682,8 +3683,29 @@ function onLaterBasis(
       ),
     };
   }
-  const undecided = !own && later.find(({ open }) => open);
-  if (!undecided) return now;
+  if (own) return now;
+  const undecided = later.find(({ open }) => open);
+  if (!undecided) {
+    // Today's checks do not show that the earnings stay below the minimum.
+    const [short] = later.flatMap(({ recorded, then }) =>
+      then.rules
+        .filter(
+          ({ id, status }) => id === 'ES-EARNINGS-10Y' && status === 'FAIL',
+        )
+        .map(({ title }) => ({ recorded, title })),
+    );
+    const income = lastIncome(timeline, simulationDate);
+    const given = income && earningsGiven(L, income);
+    return short
+      ? {
+          ...now,
+          summary: L(
+            `按${short.recorded}也没有日期：${given ? `以后各税年的收入按 ${income.taxYear} 税年推算（${given}），` : ''}不满足「${short.title}」。收入变了，结果也会变。`,
+            `There is no date on ${short.recorded} either: ${given ? `with earnings in later tax years taken as those of ${income.taxYear} (${given}), ` : ''}“${short.title}” is not met. If the earnings change, so does the result.`,
+          ),
+        }
+      : now;
+  }
   const { recorded, then, open } = undecided;
   const rule = then.rules.find(({ id }) => id === open)!;
   return {

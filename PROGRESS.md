@@ -3748,3 +3748,4 @@
 | 4818 | 英国现行栏：主申请人已按 5 年伴侣路线定居的，已满 18 岁、又没有 Appendix FM 子女许可的子女不能随他定居（第 298 段 (ii)(b)），改回长居的日期；4762 只在主申请人还没有定居时查了年龄。说明同时写明 18 岁前后的不同要求 | `packages/engine/src/rules/current-law/{family,shared}.ts`、`packages/engine/test/uk-296.test.ts`、`docs/contracts.md` |
 | 4819 | 英国现行栏：主日期靠长居的，那天持有的许可如果是 2024-04-11 以前获批的，写明不用满 12 个月（LR 11.4），原来一律写要满 12 个月。日期不变 | `packages/engine/src/aggregate.ts`、`packages/engine/src/rules/current-law/long-residence.ts`、`packages/engine/test/uk-296.test.ts`、`docs/contracts.md` |
 | 4820 | 契约里关于随行家属路线的几处改成一致：伴侣、子女比主申请人晚换签的，按主申请人那时的路线算（4762），不再写"按原来那条看"；另补一条已知限制，以后才以子女身份持学生等随行许可的不按这一点算 | `docs/contracts.md` |
+| 4821 | 英国改革栏：今天的许可不计入、登记了以后换到计入的许可，又因为最低收入没有日期的，说明补上原因：以后各税年按最近一个税年的收入推算，仍达不到最低收入。原来只写换签以后才起算。日期和检查项不变 | `packages/engine/src/aggregate.ts`、`packages/engine/src/rules/es-contribution.ts`、`packages/engine/test/uk-296.test.ts`、`docs/contracts.md` |

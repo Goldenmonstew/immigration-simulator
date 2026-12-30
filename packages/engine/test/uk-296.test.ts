@@ -1360,6 +1360,68 @@ describe('on a route whose own settlement requirements are not covered here', ()
     ])
       expect(reform(on(episodes)).summary ?? '').not.toContain('不计入定居');
   });
+
+  test('nor on a visa recorded for later, where the income stays too low', () => {
+    const graduate = [
+      ep('STUDENT', '2023-09-01', '2025-08-31'),
+      held('GRADUATE', '2025-09-01'),
+    ];
+    const reform = (
+      incomeYears: PersonTimeline['incomeYears'],
+      episodes = [...graduate, later],
+      locale: Family['locale'] = 'zh-CN',
+    ) =>
+      evaluate({
+        ...on(episodes, { incomeYears }),
+        simulationDate: december,
+        locale,
+      }).byRuleSet[REFORM]!;
+    const last = { taxYear: '2025-26', earnings: 5000 };
+    const start =
+      '毕业生许可的时间在改革后不计入定居，所以这一栏没有日期：换到计入的签证（例如技术工作者）以后，才从那天起算。';
+    const none = (why: string) =>
+      `${start}按你登记的 2027-09-01 起的技术工作者许可也没有日期：${why}不满足「最低收入：7 年中 5 年达到 £12,571（或家庭合计 £25,142）」。收入变了，结果也会变。`;
+    const low = reform([last]);
+    expect([low.earliestDate, low.summary]).toEqual([
+      undefined,
+      none('以后各税年的收入按 2025-26 税年推算（本人 £5,000），'),
+    ]);
+    // Only said there: the checks are those of today.
+    expect(low.rules.find(({ id }) => id === 'ES-EARNINGS-10Y')?.status).toBe(
+      'UNKNOWN',
+    );
+    expect(reform([last], undefined, 'en').summary).toBe(
+      'Time on Graduate permission does not count towards settlement after the reform, so this column has no date: the count only starts on the day of a switch to a visa that counts, such as Skilled Worker. There is no date on the Skilled Worker permission you recorded from 2027-09-01 either: with earnings in later tax years taken as those of 2025-26 (£5,000), “Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings)” is not met. If the earnings change, so does the result.',
+    );
+    expect(reform([{ ...last, partnerEarnings: 10000 }]).summary).toBe(
+      none(
+        '以后各税年的收入按 2025-26 税年推算（本人 £5,000，伴侣 £10,000），',
+      ),
+    );
+    // Too low in the years before, with the last one left blank.
+    const before = Array.from({ length: 6 }, (_, i) => ({
+      taxYear: `${2019 + i}-${20 + i}`,
+      earnings: 5000,
+    }));
+    for (const blank of [[], [{ taxYear: '2025-26' }]])
+      expect(reform([...before, ...blank]).summary).toBe(none(''));
+    // Not where it is enough, or something else is in the way, or nothing is
+    // recorded for later.
+    expect(reform([{ ...last, earnings: 13000 }])).toMatchObject({
+      earliestDate: '2037-09-01',
+      summary: '这个日期按你登记的 2027-09-01 起的技术工作者许可推算。',
+    });
+    const enough = [{ ...last, earnings: 60000 }];
+    const english = evaluate({
+      ...on([...graduate, later], {
+        incomeYears: enough,
+        english: { cefrLevel: 'A2' },
+      }),
+      simulationDate: december,
+    }).byRuleSet[REFORM]!;
+    expect([english.earliestDate, english.summary]).toEqual([undefined, start]);
+    expect(reform([last], graduate).summary).not.toContain('也没有日期');
+  });
 });
 
 describe('a dependant not on the route the main applicant is on', () => {
