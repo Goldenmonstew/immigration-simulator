@@ -303,7 +303,9 @@ export function followTitle<T extends DePermit>(
                 t.returned > addMonths(t.departed, lapseMonths(kind))),
           )));
     const replaced =
-      away && p.from <= limit(kind) && (before.renewing || unbroken);
+      away &&
+      p.from <= addDays(limit(kind), 1) &&
+      (before.renewing || unbroken);
     // The asylum procedure is no title, so none carries over from or to it.
     const asylum = (p.kind === 'asylum') !== (kind === 'asylum');
     if (p.visa || asylum || !(renewed || replaced)) {
@@ -716,6 +718,25 @@ export function evaluateGermanyTimeline(
           : e.euBy && e.trip.returned > e.euBy
             ? e.euBy
             : undefined;
+  /**
+   * The first day a title held in turn on a trip was past its months, and the
+   * start of the last one if you came back within its own.
+   */
+  const pastMonths = (
+    titles: { kind: DePermitKind; from: IsoDate }[],
+    returned: IsoDate,
+    limit: (kind: DePermitKind) => IsoDate,
+  ): TripReview => {
+    const last = titles.at(-1)!;
+    return {
+      doubt: titles.flatMap(({ kind, from }, i) => {
+        const to = titles[i + 1] ? addDays(titles[i + 1].from, -1) : returned;
+        const until = limit(kind);
+        return to > until ? [until < from ? from : addDays(until, 1)] : [];
+      })[0],
+      again: returned <= limit(last.kind) ? last.from : undefined,
+    };
+  };
   const ongoing = (trip: DeTrip) =>
     !!confirmed.trips?.get(trip.departed)?.ongoing;
   // Not over when a later permit starts, if no date of return is entered.
@@ -729,12 +750,12 @@ export function evaluateGermanyTimeline(
     const afterBlueCard = req.permits.some(
       (p) => p.kind === 'blue-card' && p.from < trip.departed,
     );
-    const review = confirmed.trips?.get(trip.departed);
-    const left = review?.lost === trip.departed;
+    const entered = confirmed.trips?.get(trip.departed);
+    const left = entered?.lost === trip.departed;
     const limit = (k: DePermitKind) => {
       const usual = addMonths(trip.departed, lapseMonths(k, afterBlueCard));
-      const approved = review?.approvedReturnBy ?? '';
-      return review?.nonTemporary
+      const approved = entered?.approvedReturnBy ?? '';
+      return entered?.nonTemporary
         ? trip.departed
         : approved > usual
           ? approved
@@ -753,6 +774,20 @@ export function evaluateGermanyTimeline(
     const inTime = [kind, after.kind].every((k) => trip.returned <= limit(k));
     const last = inTime ? kind : after.kind;
     const switched = inTime ? undefined : after.switched;
+    // Without a review the usual deadline is final, unless a permit started on
+    // the trip after the one held had run past its own: a later date may have
+    // been approved. One issued after a permanent title takes that as lost.
+    const started =
+      !!next && next.from < trip.returned && !DE_UNLIMITED_KINDS.includes(kind);
+    const review =
+      entered ??
+      (switched || started
+        ? pastMonths(
+            [{ kind, from: trip.departed }, ...taken],
+            trip.returned,
+            limit,
+          )
+        : undefined);
     // The trips do not show how much time was spent outside the EU; the
     // review of a trip over the limit does.
     const reviewed =
@@ -821,7 +856,12 @@ export function evaluateGermanyTimeline(
       const open = !!switched && !expires && late && !again;
       const guided = late && fromBlueCard === true;
       const unanswered =
-        late && !expires && !open && !guided && !!review?.doubt && !review.lost;
+        late &&
+        !expires &&
+        !guided &&
+        !!review?.doubt &&
+        !review.lost &&
+        (!open || review.doubt < switched.from);
       const lapses =
         late &&
         (!!review?.lost ||
@@ -904,7 +944,13 @@ export function evaluateGermanyTimeline(
     const from = e && doubtFrom(e);
     if (!e || !from) continue;
     doubtful.push(e);
-    days.mark(doubt, addDays(from, 1), e.next && addDays(e.next.from, -1));
+    const until = e.next && addDays(e.next.from, -1);
+    if (e.open && e.unanswered) {
+      // The one switched to is certain again within its own months.
+      const { from: start } = e.switched!;
+      days.mark(doubt, addDays(from, 1), addDays(start, -1));
+      days.mark(doubt, [start, addDays(e.limit!, 1)].sort()[1], until);
+    } else days.mark(doubt, addDays(from, 1), until);
   }
   const tripText = ({ trip }: { trip: DeTrip }) =>
     ongoing(trip)

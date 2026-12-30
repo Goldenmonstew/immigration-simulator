@@ -708,7 +708,7 @@ function reviewTrips(
       decided.doubt &&
       !last.entry.open &&
       !['study', 'research', 'eu-long-term'].includes(kind)
-        ? addDays(usual(kind), 1)
+        ? decided.doubt
         : undefined);
     for (const { permit, other, document, entry } of title) {
       if (ended && !other) gone.set(permit, ended);
