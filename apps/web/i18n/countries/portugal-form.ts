@@ -258,7 +258,7 @@ export const ptFormZh = {
   'pt.field.feePaid': '是否已缴费',
   'pt.field.longTermOperation': '手续',
   'pt.field.longTermBasis': '申请依据',
-  'pt.field.currentCategory': '申请时的居留类别',
+  'pt.field.currentCategory': '评估日的居留类别',
   'pt.field.protectionApplicationDate': '最终获保护的那次申请的日期',
   'pt.field.qualifyingProtectionGranted': '是否已获国际保护',
   'pt.field.protectionContinuityVerified': '居留连续性是否已核实',
@@ -940,7 +940,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.field.feePaid': 'Charges paid',
   'pt.field.longTermOperation': 'Procedure',
   'pt.field.longTermBasis': 'Basis of application',
-  'pt.field.currentCategory': 'Residence category when applying',
+  'pt.field.currentCategory': 'Residence category on the assessment date',
   'pt.field.protectionApplicationDate':
     'Date of the application that led to protection',
   'pt.field.qualifyingProtectionGranted': 'International protection granted',
