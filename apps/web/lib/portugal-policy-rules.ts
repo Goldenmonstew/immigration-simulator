@@ -909,6 +909,10 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-123', 'art. 90-A n.º 2 (p72)'),
       src('SRC-123', 'art. 201 (p130)'),
       src('SRC-546', 'DL 85-B/2025 art. 2(1), p2'),
+      src(
+        'SRC-878',
+        'Portal de Renovações: AIMA disponibiliza renovação de ARI',
+      ),
       src('SRC-481', 'FAQ 21'),
     ],
     ['PD-149'],

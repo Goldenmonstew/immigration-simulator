@@ -3478,7 +3478,7 @@ Portaria 183/2020 art. 9 与 Portaria 184/2022：PLA 证书；Portaria 176/2014 
 
 ## SRC-481 葡萄牙 · AIMA ARI 常见问题
 
-FAQ 11–13、23–29：健康、生计、材料、续期和投资类永居。第 24 问按每两年一期核对最低停留。第 21 问：2020-02-22 至 2026-12-31 到期的黄金签证，续期申请都在续期平台（Portal de Renovações）提出、缴费和交材料。参数 `goldenVisaPortalUntil` 取这个止日；它随 AIMA 更新后移，页面有变化时一起核对（PD-149，任务 293）。
+FAQ 11–13、23–29：健康、生计、材料、续期和投资类永居。第 24 问按每两年一期核对最低停留。第 21 问：2020-02-22 至 2026-12-31 到期的黄金签证，续期申请都在续期平台（Portal de Renovações）提出、缴费和交材料。这个止日不是平台受理的终点：AIMA 2026-01-29 的公告写明平台是唯一渠道，没有截止日（SRC-878），`PT-D07-WINDOW` 的说明按公告写（PD-149，任务 293）。
 
 - `policy-sources/2026-11-23-pt-aima-ari-faq.html` → <https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari>
 
@@ -3708,7 +3708,7 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 
 - 《Autorizações de Residência válidas até 15 de outubro de 2025》：没有日期，按正文"entrou em vigor ontem"是 DL 85-B/2025 施行次日。2025-06-30（含）以前到期的，由 Estrutura de Missão 办理，按到期先后发电子邮件通知；2025-07-01 起到期的，由 AIMA 办理，直接在 Portal das Renovações 申请。
 - 《Autorização de Residência expirada entre 22 de fevereiro de 2020 e 30 de junho de 2025》（2025-09-26）：这一段到期、还没有收到通知的，在 services.aima.gov.pt/RAR/reqrenew 自己申请；2025-07-01 起到期的，在 portal-renovacoes.aima.gov.pt 申请。CPLP 居留许可另有程序（services.aima.gov.pt/CPLP），黄金签证和欧盟公民及家属的卡不走前一个入口。
-- 《Portal de Renovações: AIMA disponibiliza renovação de ARI》（2026-01-29，2026-02-02 更新）：2026-02-16 起，黄金签证和随其团聚的家属的续期申请与缴费只在续期平台办理。
+- 《Portal de Renovações: AIMA disponibiliza renovação de ARI》（2026-01-29，2026-02-02 更新）：2026-02-16 起，黄金签证和随其团聚的家属的续期申请与缴费只在续期平台（portal-renovacoes.aima.gov.pt）办理，没有截止日；办事处只留作采集生物识别信息。
 - 三页都没有写会不会因为逾期不批（PD-149）。
 
 - `policy-sources/2026-12-30-pt-aima-renovacao-titulos-caducados.html` → <https://aima.gov.pt/pt/noticias/dskhf>（46,001 字节）

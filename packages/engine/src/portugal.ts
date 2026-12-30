@@ -264,6 +264,14 @@ const relativesPermit: SourceRef = {
 const protectionScope: SourceRef[] = [
   { srcId: 'SRC-123', locator: 'art. 4 n.º 2 b)–c) (p31)' },
 ];
+/** Golden visas, those that ended too, are renewed on AIMA's portal alone. */
+const goldenVisaPortal: SourceRef[] = [
+  {
+    srcId: 'SRC-878',
+    locator: 'Portal de Renovações: AIMA disponibiliza renovação de ARI',
+  },
+  { srcId: 'SRC-481', locator: 'FAQ 21' },
+];
 /** What the title for temporary protection is, and that it stands alone. */
 const temporaryProtectionTitle: SourceRef[] = [
   {
@@ -3062,8 +3070,7 @@ export function evaluatePortugal(
           `${p.from} 至 ${p.to} 截至模拟日在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，按之后一直在葡萄牙推算 ${p.date} 达到`,
           `${plural(p.stayed, 'day')} in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}`,
         );
-      const portal = v.goldenVisaPortalUntil;
-      const onPortal = expiry >= expiredFrom && expiry <= portal.value;
+      const onPortal = expiry >= expiredFrom;
       const windowNote = inTime
         ? L(
             `按所填日期 ${inTime}，续期已在期限内递交（${opens} 至 ${deadline}，到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
@@ -3083,8 +3090,8 @@ export function evaluatePortugal(
                 : '',
               onPortal
                 ? L(
-                    `AIMA 的常见问题写明，${expiredFrom} 至 ${portal.value} 到期的黄金签证，都在它的续期平台（Portal de Renovações）申请续期。`,
-                    `AIMA’s FAQ says that golden visas that ended between ${expiredFrom} and ${portal.value} are renewed on its renewals portal (Portal de Renovações).`,
+                    '黄金签证的续期申请和缴费，AIMA 说明只在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）办理。',
+                    'AIMA says that a golden visa is renewed, and the fees paid, only on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt).',
                   )
                 : '',
               L(
@@ -3161,7 +3168,7 @@ export function evaluatePortugal(
                       ? [{ srcId: 'SRC-123', locator: 'art. 201 (p130)' }]
                       : []),
                     ...(passed && extended(expiry) ? [extension.source] : []),
-                    ...(passed && onPortal ? portal.sources : []),
+                    ...(passed && onPortal ? goldenVisaPortal : []),
                   ],
                 },
                 {

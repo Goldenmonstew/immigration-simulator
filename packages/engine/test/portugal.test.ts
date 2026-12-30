@@ -1789,7 +1789,8 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
   });
 
   // Task 293: DL 85-B/2025 kept cards that ended by 2025-06-30 valid, and AIMA
-  // renews golden visas that have ended through its portal (FAQ n.º 21).
+  // renews golden visas on its portal alone, those that ended from 2020-02-22
+  // on too (FAQ n.º 21).
   test('past the deadline: a fine, and what AIMA says of cards that ended', () => {
     const renewal = (to: string, filedOn?: string, locale?: 'en') => {
       const p = pathway(
@@ -1816,31 +1817,37 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
     };
     const fine = 'SRC-123 art. 201 (p130)';
     const decree = 'SRC-546 DL 85-B/2025 art. 2(1), p2';
-    const portal = 'SRC-481 FAQ 21';
-    // From the archived decree and FAQ to the day after each.
+    const portal = [
+      'SRC-878 Portal de Renovações: AIMA disponibiliza renovação de ARI',
+      'SRC-481 FAQ 21',
+    ];
+    // From the first and last day of the decree to the day beyond each.
     const early = renewal('2025-06-30', '2026-03-02');
     expect(early.note).toMatch(
-      /^许可到期日是 2025-06-30，须在到期前 30 天（2025-05-31）前申请续期，所填的递交日期 2026-03-02 晚于这一期限。逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。这张卡的效力由法令延长到 2025-10-15，之后凭续期缴费凭证继续接受（DL 85-B\/2025 art. 2）。AIMA 的常见问题写明，2020-02-22 至 2026-12-31 到期的黄金签证，都在它的续期平台（Portal de Renovações）申请续期。能不能续，以 AIMA 的决定为准。投资须/,
+      /^许可到期日是 2025-06-30，须在到期前 30 天（2025-05-31）前申请续期，所填的递交日期 2026-03-02 晚于这一期限。逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。这张卡的效力由法令延长到 2025-10-15，之后凭续期缴费凭证继续接受（DL 85-B\/2025 art. 2）。黄金签证的续期申请和缴费，AIMA 说明只在它的续期平台（Portal de Renovações，portal-renovacoes\.aima\.gov\.pt）办理。能不能续，以 AIMA 的决定为准。投资须/,
     );
     expect(early.sources).toEqual(
-      expect.arrayContaining([fine, decree, portal]),
+      expect.arrayContaining([fine, decree, ...portal]),
     );
     for (const [to, onPortal] of [
       ['2020-02-21', false],
+      ['2020-02-22', true],
       ['2025-07-01', true],
-      ['2026-12-31', true],
-      ['2027-01-01', false],
+      ['2027-01-01', true],
     ] as const) {
       const { note, sources } = renewal(to);
       expect(note).toContain('这一期限已过。逾期申请的，法律规定可以罚款');
-      expect(note).not.toContain('法令');
+      expect(note.includes('法令'), to).toBe(to === '2020-02-22');
       expect(note.includes('续期平台'), to).toBe(onPortal);
       expect(sources).toContain(fine);
-      expect(sources).not.toContain(decree);
-      expect(sources.includes(portal), to).toBe(onPortal);
+      expect(sources.includes(decree), to).toBe(to === '2020-02-22');
+      expect(
+        sources.filter((source) => portal.includes(source)),
+        to,
+      ).toEqual(onPortal ? portal : []);
     }
     expect(renewal('2025-06-30', undefined, 'en').note).toMatch(
-      /^The permit expires on 2025-06-30 and renewal had to be applied for by 2025-05-31, 30 days before; that has passed\. The law fines a late application and does not say that it is refused \(art\. 201\)\. A decree kept this card valid until 2025-10-15, and after that it is accepted with proof that the renewal has been paid for \(DL 85-B\/2025 art\. 2\)\. AIMA’s FAQ says that golden visas that ended between 2020-02-22 and 2026-12-31 are renewed on its renewals portal \(Portal de Renovações\)\. Whether it is renewed is for AIMA to decide\./,
+      /^The permit expires on 2025-06-30 and renewal had to be applied for by 2025-05-31, 30 days before; that has passed\. The law fines a late application and does not say that it is refused \(art\. 201\)\. A decree kept this card valid until 2025-10-15, and after that it is accepted with proof that the renewal has been paid for \(DL 85-B\/2025 art\. 2\)\. AIMA says that a golden visa is renewed, and the fees paid, only on its renewals portal \(Portal de Renovações, portal-renovacoes\.aima\.gov\.pt\)\. Whether it is renewed is for AIMA to decide\./,
     );
   });
 
