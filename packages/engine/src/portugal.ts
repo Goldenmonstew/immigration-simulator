@@ -3063,8 +3063,9 @@ export function evaluatePortugal(
           `${plural(p.stayed, 'day')} in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}`,
         );
       const portal = v.goldenVisaPortalFrom;
-      // Where to file, while it is still to be done.
-      const onPortal = !filed && expiry >= expiredFrom;
+      // Filed at all, before its period too. Where to file is said until then.
+      const onFile = ptFiledInTime(req.renewal, current.from, sim, sim);
+      const onPortal = !onFile && expiry >= expiredFrom;
       const portalNote = onPortal
         ? L(
             `黄金签证的续期申请和缴费，AIMA 从 ${portal.value} 起只在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）办理。`,
@@ -3079,8 +3080,12 @@ export function evaluatePortugal(
         : passed
           ? sentences(
               L(
-                `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，${brief ? `而这张许可 ${current.from} 才生效，没有一天可以按时递交` : filed ? `所填的递交日期 ${filed} 晚于这一期限` : '这一期限已过'}。逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。`,
-                `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; ${brief ? `this permit only begins on ${current.from}, which leaves no day to apply in time` : filed ? `the filing date you entered, ${filed}, is later` : 'that has passed'}. The law allows a fine for a late application and does not say that it is refused (art. 201).`,
+                `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，${brief ? `而这张许可 ${current.from} 才生效，没有一天可以按时递交` : filed ? `所填的递交日期 ${filed} 晚于这一期限` : '这一期限已过'}${onFile ? '' : '；按所填答案还没有递交'}，能不能续以 AIMA 的决定为准。`,
+                `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; ${brief ? `this permit only begins on ${current.from}, which leaves no day to apply in time` : filed ? `the filing date you entered, ${filed}, is later` : 'that has passed'}${onFile ? '' : '; by your answers the renewal has not been filed yet'}, and whether it is renewed is for AIMA to decide.`,
+              ),
+              L(
+                '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。',
+                'The law allows a fine for a late application and does not say that it is refused (art. 201).',
               ),
               extended(expiry)
                 ? L(
@@ -3089,10 +3094,6 @@ export function evaluatePortugal(
                   )
                 : '',
               portalNote,
-              L(
-                '能不能续，以 AIMA 的决定为准。',
-                'Whether it is renewed is for AIMA to decide.',
-              ),
             )
           : sentences(
               L(

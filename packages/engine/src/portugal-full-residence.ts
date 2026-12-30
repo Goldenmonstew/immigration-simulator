@@ -1659,7 +1659,16 @@ export function ordinaryRenewal(ctx: PtFullContext) {
           ? ''
           : L('，这一期限已过', ', which has passed')) +
       (lateAccepted === undefined
-        ? ''
+        ? (filed
+            ? ''
+            : L(
+                '；按所填答案还没有递交',
+                '; by your answers the renewal has not been filed yet',
+              )) +
+          L(
+            '，能不能续以 AIMA 的决定为准',
+            ', and whether it is renewed is for AIMA to decide',
+          )
         : lateAccepted
           ? L(
               '，按所填答案 AIMA 已经受理这份续期申请',
@@ -1691,10 +1700,6 @@ export function ordinaryRenewal(ctx: PtFullContext) {
                     )
                   : '',
                 whereToFile,
-                L(
-                  '能不能续，以 AIMA 的决定为准。',
-                  'Whether it is renewed is for AIMA to decide.',
-                ),
               ]
             : []),
         );

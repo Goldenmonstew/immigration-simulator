@@ -3251,7 +3251,7 @@ test('the question on a late renewal says who leaves it blank, and "No" needs a 
   };
   expect(window({ lateSubmissionAccepted: false })).toEqual([
     'UNKNOWN',
-    '按卡面日期的常规窗口为 2025-03-02 至 2025-05-01，这一期限已过。',
+    '按卡面日期的常规窗口为 2025-03-02 至 2025-05-01，这一期限已过；按所填答案还没有递交，能不能续以 AIMA 的决定为准。',
   ]);
   expect(
     window({ filedOn: '2025-11-03', lateSubmissionAccepted: false }),

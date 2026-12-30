@@ -3192,7 +3192,7 @@ describe('the renewal period', () => {
       check(E, 'PT-E01', { simulationDate: '2027-02-02', permits: brief })
         ?.explanation,
     ).toContain(
-      '续期最晚 2027-01-21 递交，而这张许可 2027-02-01 才生效，没有一天可以按时递交。逾期申请的，',
+      '续期最晚 2027-01-21 递交，而这张许可 2027-02-01 才生效，没有一天可以按时递交；按所填答案还没有递交，能不能续以 AIMA 的决定为准。逾期申请的，',
     );
     expect(
       renewal('2026-12-26', {

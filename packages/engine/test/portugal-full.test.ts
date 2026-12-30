@@ -3239,7 +3239,8 @@ describe('E · ordinary temporary renewal', () => {
       };
     };
     const law = '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。';
-    const decides = '能不能续，以 AIMA 的决定为准。';
+    const decides = '能不能续以 AIMA 的决定为准。';
+    const unfiled = `按所填答案还没有递交，${decides}`;
     const cplp =
       '葡语国家共同体（CPLP）居留许可另在 services.aima.gov.pt/CPLP 办理。';
     const notice = `2020-02-22 至 2025-06-30 到期的居留许可，AIMA 后来在 2025-09-26 公告：收到它的续期通知的，按通知办理；还没有收到的，在 services.aima.gov.pt/RAR/reqrenew 申请。${cplp}`;
@@ -3254,11 +3255,11 @@ describe('E · ordinary temporary renewal', () => {
     ])
       expect(renewing(to)).toEqual({
         status: 'UNKNOWN',
-        text: `按卡面日期的常规窗口为 ${window}，这一期限已过。${law}${where}${decides}`,
+        text: `按卡面日期的常规窗口为 ${window}，这一期限已过；${unfiled}${law}${where}`,
         cited: where ? 3 : 1,
       });
     expect(renewing('2025-06-30', { locale: 'en' }).text).toBe(
-      'The ordinary window for this card is 2025-04-01 to 2025-05-31, which has passed. The law allows a fine for a late application and does not say that it is refused (art. 201). For a permit that ended between 2020-02-22 and 2025-06-30, AIMA announced later, on 2025-09-26: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew. CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP. Whether it is renewed is for AIMA to decide.',
+      'The ordinary window for this card is 2025-04-01 to 2025-05-31, which has passed; by your answers the renewal has not been filed yet, and whether it is renewed is for AIMA to decide. The law allows a fine for a late application and does not say that it is refused (art. 201). For a permit that ended between 2020-02-22 and 2025-06-30, AIMA announced later, on 2025-09-26: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew. CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP.',
     );
 
     // Before the announcement, its date shows that it came later.
@@ -3271,7 +3272,7 @@ describe('E · ordinary temporary renewal', () => {
       renewing('2025-06-30', { renewal: { filedOn: '2025-11-03' } }),
     ).toMatchObject({
       text: expect.stringMatching(
-        /，所填的递交日期 2025-11-03 晚于这一期限。逾期申请的，.*（art\. 201）。能不能续，/,
+        /，所填的递交日期 2025-11-03 晚于这一期限，能不能续以 AIMA 的决定为准。逾期申请的，[^。]*（art\. 201）。$/,
       ),
       cited: 1,
     });
@@ -3280,7 +3281,9 @@ describe('E · ordinary temporary renewal', () => {
       { paymentProofIssuedOn: '2025-11-03' },
     ])
       expect(renewing('2025-06-30', { renewal })).toMatchObject({
-        text: expect.stringContaining(`，这一期限已过。${law}${decides}`),
+        text: expect.stringMatching(
+          /，这一期限已过，能不能续以 AIMA 的决定为准。逾期申请的，[^。]*（art\. 201）。$/,
+        ),
         cited: 1,
       });
 
@@ -3294,7 +3297,7 @@ describe('E · ordinary temporary renewal', () => {
         {},
         {
           status: 'UNKNOWN',
-          text: `${window}这一期限已过。${law}没有填递交日期，按还没有递交算。${notice}${decides}`,
+          text: `${window}这一期限已过；${unfiled}${law}没有填递交日期，按还没有递交算。${notice}`,
           cited: 3,
         },
       ],

@@ -1508,16 +1508,35 @@ describe('the date on the last card (task 273)', () => {
         expect(renewal('2026-11-20', '2027-01-20').checks[0].met).toBe(true);
         // Too early or still to come: the simulation date decides. Too late is
         // open too, the law only fining it.
-        for (const [day, told] of [
-          ['2026-10-10', '，这一期限已过。'],
-          ['2026-12-11', '，所填的递交日期 2026-12-11 晚于这一期限。'],
-          ['2026-12-25', '，这一期限已过。'],
-        ])
-          expect(renewal(day), day).toMatchObject({
+        // Only what is still to come, or was filed for this card itself before
+        // it began, leaves its renewal still to be filed.
+        const decides = '能不能续以 AIMA 的决定为准。';
+        for (const [day, told, toFile] of [
+          [
+            '2024-12-01',
+            `，这一期限已过；按所填答案还没有递交，${decides}`,
+            true,
+          ],
+          ['2026-10-10', `，这一期限已过，${decides}`, false],
+          [
+            '2026-12-11',
+            `，所填的递交日期 2026-12-11 晚于这一期限，${decides}`,
+            false,
+          ],
+          [
+            '2026-12-25',
+            `，这一期限已过；按所填答案还没有递交，${decides}`,
+            true,
+          ],
+        ] as const) {
+          const path = renewal(day);
+          expect(path, day).toMatchObject({
             status: 'UNKNOWN',
             renewalWindow: undefined,
             summary: expect.stringContaining(told),
           });
+          expect(path.summary.includes('续期平台'), day).toBe(toFile);
+        }
         expect(
           pathway(
             {
@@ -1848,7 +1867,7 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
     // Filed late already: not where to file.
     const early = renewal('2025-06-30', '2026-03-02');
     expect(early.note).toMatch(
-      /^许可到期日是 2025-06-30，须在到期前 30 天（2025-05-31）前申请续期，所填的递交日期 2026-03-02 晚于这一期限。逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。这张卡的效力由法令延长到 2025-10-15，之后凭续期缴费凭证继续接受（DL 85-B\/2025 art. 2）。能不能续，以 AIMA 的决定为准。投资须/,
+      /^许可到期日是 2025-06-30，须在到期前 30 天（2025-05-31）前申请续期，所填的递交日期 2026-03-02 晚于这一期限，能不能续以 AIMA 的决定为准。逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。这张卡的效力由法令延长到 2025-10-15，之后凭续期缴费凭证继续接受（DL 85-B\/2025 art. 2）。投资须/,
     );
     expect(early.sources).toEqual(expect.arrayContaining([fine, decree]));
     expect(early.sources).not.toContain(portal[0]);
@@ -1861,7 +1880,9 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
       ['2027-01-01', true, false],
     ] as const) {
       const { note, sources } = renewal(to);
-      expect(note).toContain('这一期限已过。逾期申请的，法律规定可以罚款');
+      expect(note).toContain(
+        '这一期限已过；按所填答案还没有递交，能不能续以 AIMA 的决定为准。逾期申请的，法律规定可以罚款',
+      );
       expect(note.includes('法令'), to).toBe(byDecree);
       expect(note.includes('续期平台'), to).toBe(onPortal);
       expect(sources).toContain(fine);
@@ -1876,7 +1897,7 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
       renewal('2026-02-14', undefined, undefined, '2026-02-15').note,
     ).toContain('AIMA 从 2026-02-16 起只在它的续期平台');
     expect(renewal('2025-06-30', undefined, 'en').note).toMatch(
-      /^The permit expires on 2025-06-30 and renewal had to be applied for by 2025-05-31, 30 days before; that has passed\. The law allows a fine for a late application and does not say that it is refused \(art\. 201\)\. A decree kept this card valid until 2025-10-15, and after that it is accepted with proof that the renewal has been paid for \(DL 85-B\/2025 art\. 2\)\. From 2026-02-16 AIMA takes golden visa renewals, and the fees for them, only on its renewals portal \(Portal de Renovações, portal-renovacoes\.aima\.gov\.pt\)\. Whether it is renewed is for AIMA to decide\./,
+      /^The permit expires on 2025-06-30 and renewal had to be applied for by 2025-05-31, 30 days before; that has passed; by your answers the renewal has not been filed yet, and whether it is renewed is for AIMA to decide\. The law allows a fine for a late application and does not say that it is refused \(art\. 201\)\. A decree kept this card valid until 2025-10-15, and after that it is accepted with proof that the renewal has been paid for \(DL 85-B\/2025 art\. 2\)\. From 2026-02-16 AIMA takes golden visa renewals, and the fees for them, only on its renewals portal \(Portal de Renovações, portal-renovacoes\.aima\.gov\.pt\)\. The investment/,
     );
   });
 
