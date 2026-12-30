@@ -3893,3 +3893,4 @@
 | 4825 | 学生以后转随行、没填主申请人的，现在按长居给日期（任务 296 英国部分），网页测试的断言跟着改 | `apps/web/test/family.test.tsx` |
 | 4828 | 德国表单：庇护那一行的结束日期提示补一句（Codex 看合并版）。前一次申请被拒、次日另行申请并获准的，两行相接，和同一次申请的两张证明分不出来，会连起来算、时间偏早。提示写明：申请过不止一次的，只填最后获准的那一次，以前没有获准的不用填（持其他人道许可的，填签发许可之前的最后一次，SRC-108 Nr. 26.4.8）；同一次申请换过证明的，可以填一行，也可以分行填。中英文都改，契约记一句 | `apps/web/i18n/countries/germany-form.ts`、`docs/questionnaire-machine.md` |
 | 4826 | 英国现行栏：已满 18 岁的子女以前持有过 Appendix FM 子女许可、后来换成别的随行许可的，可以随按 5 年伴侣路线定居的父母走第 298 段（(ii)(b)、(vii) 看的是持有或曾持有）；从来没有过的仍不能。契约另记一条已知限制：LR 11.4 按获批日豁免，问卷只有许可起始日 | `packages/engine/src/rules/current-law/{family,shared}.ts`、`packages/engine/test/uk-296.test.ts`、`docs/contracts.md` |
+| 4830 | 英国现行栏：随按 5 年伴侣路线定居的父母走第 298 段的子女，说明里的年龄按预计申请那天写，原来按评估日，到那天已满 18 岁的会误写成未满。日期、状态和英语要求不变 | `packages/engine/src/rules/current-law/family.ts`、`packages/engine/test/uk-296.test.ts`、`docs/contracts.md` |

@@ -1755,19 +1755,36 @@ describe('a dependant not on the route the main applicant is on', () => {
       expect(
         aged('2006-06-01', undefined, [other]).rule('CL-FAMILY-CHILD')?.status,
       ).toBe('FAIL');
-    // The parent not settled yet: from the day they can be.
-    expect(
-      assess(december, {
-        timeline: person(
-          [
-            came(childOf),
-            ep('SKILLED_WORKER', '2023-09-01', '2030-08-31', childOf),
-          ],
-          { dateOfBirth: '2010-06-01' },
-        ),
+    // The parent not settled yet: from the day they can be, by the age then.
+    const switched = [
+      came(childOf),
+      ep('SKILLED_WORKER', '2023-09-01', '2030-08-31', childOf),
+    ];
+    const stays = [
+      ep('FAMILY_PARTNER_OR_PARENT', '2023-09-01', '2030-08-31', childOf),
+    ];
+    for (const [dateOfBirth, episodes, age] of [
+      [
+        '2010-06-01',
+        switched,
+        '申请日已满 18 岁，以前的 Appendix FM 子女许可按以定居为目的获批处理（298(ii)(b)）',
+      ],
+      [
+        '2010-06-01',
+        stays,
+        '申请日已满 18 岁，当前的 Appendix FM 子女许可按以定居为目的获批处理（298(ii)(b)）',
+      ],
+      ['2012-06-01', switched, '申请日未满 18 岁（298(ii)(a)）'],
+    ] as const) {
+      const law = assess(december, {
+        timeline: person([...episodes], { dateOfBirth }),
         principal: person([family('PARTNER_FIVE_YEAR', '2024-01-01')], british),
-      }).earliestDate,
-    ).toBe('2029-01-01');
+      });
+      expect(law.earliestDate).toBe('2029-01-01');
+      expect(law.rule('CL-FAMILY-CHILD')?.explanation).toContain(
+        `${age}；随主申请人定居：主申请人 2029-01-01 可获批定居`,
+      );
+    }
   });
 
   test('Long Residence and the reform go by their own permission', () => {

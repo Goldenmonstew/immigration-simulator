@@ -744,7 +744,10 @@ function fiveYearChildPathway(
   const { timeline, simulationDate } = ctx;
   const L = textFor(ctx);
   const adultAge = cl.values.settlementMinorAge.value;
-  const minor = minorOn(timeline, simulationDate);
+  const from = principalFrom(ctx);
+  const application = from && firstWhileHeld(ctx, from, isChild);
+  const applies = settled || !application ? simulationDate : application.day;
+  const minor = minorOn(timeline, applies);
   const earlier = heldOtherwise(timeline, simulationDate);
   const age = minor
     ? L(
@@ -794,17 +797,14 @@ function fiveYearChildPathway(
     settled ? lastFamilyPermissionAssumption(L) : notYetSettledAssumption(L),
   ];
   const years = cl.values.familyPartnerQualifyingYearsFive.value;
-  const from = principalFrom(ctx);
-  const application = from && firstWhileHeld(ctx, from, isChild);
   // From 18 on it takes Appendix FM leave of their own, held now or before
   // (298(ii)(b), 298(vii)); at what age it was granted does not matter.
-  const applies = settled || !application ? simulationDate : application.day;
   const hadLeave = timeline.episodes.some(
     (e) =>
       e.validFrom <= applies &&
       isChild({ ...e, route: e.heldAs?.route ?? e.route }),
   );
-  if (!hadLeave && !minorOn(timeline, applies))
+  if (!hadLeave && !minor)
     return {
       years,
       result: {
