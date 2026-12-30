@@ -380,6 +380,12 @@ export interface PtSectionDraft {
   partner: PtPartnerEvidence;
 }
 
+/** A date that is incomplete or out of range is blank when choosing questions. */
+export const portugalQuestionDraft = (draft: PtSectionDraft) =>
+  draft.simulationDate && !enteredDate(draft.simulationDate)
+    ? { ...draft, simulationDate: '' }
+    : draft;
+
 const has = (target: PtTarget) => (draft: PtSectionDraft) =>
   draft.targets.includes(target);
 
@@ -390,7 +396,8 @@ const has = (target: PtTarget) => (draft: PtSectionDraft) =>
  */
 export const ariProcedure = (draft: PtSectionDraft) =>
   draft.investment.operation ??
-  (draft.scope && ptInvestmentProcedure(draft).operation);
+  (draft.scope &&
+    ptInvestmentProcedure(portugalQuestionDraft(draft)).operation);
 const ariProcedureIs =
   (...procedures: PtInvestmentEvidence['operation'][]) =>
   (draft: PtSectionDraft) =>

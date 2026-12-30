@@ -1055,6 +1055,46 @@ test('a cleared assessment date is kept blank and unanswered, and the draft stil
   });
 });
 
+test.each(['2101-01-01', '9999-12-31'])(
+  'a simulation date of %s leaves the same questions as a blank date',
+  (date) => {
+    const draft = plain(
+      ['PT-PERMANENT', 'PT-NATURALISATION', 'PT-PARTNER-NATIONALITY'],
+      {
+        permits: [{ kind: 'temporary', from: '2025-01-01', to: '2028-01-01' }],
+        nationality: { declaration: 'completed' },
+        partner: { kind: 'marriage' },
+      },
+    );
+    const blank = edit(draft, set('pt-simulationDate', null));
+    const wrong = edit(draft, set('pt-simulationDate', date));
+    for (const step of [1, 2, 8])
+      expect(shown(wrong, step), `step ${step}`).toEqual(shown(blank, step));
+    expect(question(wrong, 0, 'pt-simulationDate')).toHaveProperty(
+      'value',
+      date,
+    );
+    const lapsed = edit(draft, set('pt-simulationDate', '2028-01-02'));
+    expect(question(lapsed, 1, 'pt-renewal-receiptIssuedOn')).toBeDefined();
+    expect(
+      question(lapsed, 2, 'pt-nationality-declarationReadAloud'),
+    ).toBeDefined();
+    expect(question(lapsed, 8, 'pt-partner-marriageRegistered')).toBeDefined();
+
+    const cards: PortugalDraft = {
+      ...draft,
+      permits: [...draft.permits!, { kind: 'temporary', from: '2029-01-01' }],
+    };
+    expect(shown(edit(cards, set('pt-simulationDate', date)), 1)).toEqual(
+      shown(edit(cards, set('pt-simulationDate', null)), 1),
+    );
+    const renewed = edit(cards, set('pt-simulationDate', '2029-01-02'));
+    expect(
+      question(renewed, 1, 'pt-renewal-processedBetweenCards'),
+    ).toBeDefined();
+  },
+);
+
 test('active answers drop the step, completion and hidden answers, with sorted keys', () => {
   const draft: PortugalDraft = {
     ...create(['PT-PERMANENT', 'PT-TEMPORARY-RENEWAL']),

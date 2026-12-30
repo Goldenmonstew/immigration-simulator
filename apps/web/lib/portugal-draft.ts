@@ -13,6 +13,7 @@ import {
   ariProcedure,
   categoryNow,
   fieldShown,
+  portugalQuestionDraft,
   portugalSteps,
   ptPathwayByTarget,
   type PortugalField,
@@ -121,8 +122,9 @@ export function createPortugalDraft(
 }
 
 export function portugalStepList(draft: PortugalDraft) {
+  const answers = portugalQuestionDraft(draft);
   return portugalSteps.flatMap(({ title, show }, step) =>
-    show(draft) ? [{ step, title }] : [],
+    show(answers) ? [{ step, title }] : [],
   );
 }
 
@@ -153,15 +155,16 @@ export function visibleSections(
   step: number,
   editing = false,
 ) {
+  const answers = portugalQuestionDraft(draft);
   return portugalSteps[step].sections.flatMap((section) => {
-    if (section.show && !section.show(draft)) return [];
-    const evidenceDate = section.evidenceDate?.(draft);
+    if (section.show && !section.show(answers)) return [];
+    const evidenceDate = section.evidenceDate?.(answers);
     if (section.evidenceDate && evidenceDate === undefined) return [];
     return [
       {
         ...section,
         evidenceDate,
-        fields: sectionFields(section, draft, editing),
+        fields: sectionFields(section, answers, editing),
       },
     ];
   });

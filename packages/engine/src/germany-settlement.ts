@@ -17,6 +17,7 @@ import {
   waitingText,
   waitingTrips,
   wholeProcedure,
+  type DePermit,
   type DePermitKind,
   type DeResult,
 } from './germany';
@@ -427,25 +428,32 @@ function humanitarianSince(req: DeFullRequest, after?: IsoDate) {
   const permits = req.permits
     .filter((p) => p.from <= simulationDate && (!after || p.from > after))
     .sort((a, b) => b.from.localeCompare(a.from));
+  const procedureOptions = (p: DePermit) => {
+    const claim = procedure(p, permits);
+    const whole = wholeProcedure(p, permits);
+    return {
+      claim,
+      /** An earlier one without a decision, which may be the same. */
+      same:
+        whole.from < claim.from
+          ? { from: whole.from, claim: claim.from }
+          : undefined,
+    };
+  };
   let since = simulationDate;
   for (const [i, p] of permits.entries()) {
     // The procedure counts whatever interrupted it (AVwV 26.4.8), a gap up to
     // the permit does not.
     if (p.kind === 'asylum') {
-      const claim = procedure(p, permits);
+      const { claim, same } = procedureOptions(p);
       const next = permits[i - 1];
       const gap = grantGap(claim, next);
-      const whole = wholeProcedure(p, permits);
       return {
         permits,
         trips,
         since: claim.from,
         gap,
-        /** An earlier one without a decision, which may be the same. */
-        same:
-          whole.from < claim.from
-            ? { from: whole.from, claim: claim.from }
-            : undefined,
+        same,
         /** Shorter trips while waiting for the permit, back without one. */
         waited: waitingTrips(claim, next, trips).filter(
           (trip) => !interrupts(trip) && next && trip.returned < next.from,
@@ -467,10 +475,8 @@ function humanitarianSince(req: DeFullRequest, after?: IsoDate) {
   // With another permit or a break in between, the procedure may count all the
   // same (AVwV 26.4.8).
   const at = permits.findIndex((p) => p.kind === 'asylum' && p.from < since);
-  const claim =
-    at > 0 && since < simulationDate
-      ? procedure(permits[at], permits)
-      : undefined;
+  const { claim, same } =
+    at > 0 && since < simulationDate ? procedureOptions(permits[at]) : {};
   const open = claim && {
     from: claim.from,
     // Until the decision, whatever else was held by then; without its date at
@@ -486,7 +492,7 @@ function humanitarianSince(req: DeFullRequest, after?: IsoDate) {
       .filter((p) => !humanitarianKinds.includes(p.kind))
       .at(-1),
   };
-  return { permits, trips, since, gap: 0, waited: [], open };
+  return { permits, trips, since, gap: 0, waited: [], open, same };
 }
 
 /** The days of the procedure before the latest row, when it was pending. */
@@ -537,7 +543,7 @@ function humanitarianTime(
   prior?: PriorSettlement,
 ) {
   if (!held || !req.firstEntry || unclear(req, held)) return undefined;
-  const { since, gap, blank } = held;
+  const { since, gap, blank, open, same } = held;
   const startOf = (from: IsoDate) =>
     addDays(from > req.firstEntry! ? from : req.firstEntry!, gap);
   const start = startOf(since);
@@ -547,10 +553,13 @@ function humanitarianTime(
   const sure = blank
     ? met(blank.granted, certainDays(blank.claim))
     : met(start);
-  const most = held.same ? met(startOf(held.same.from)) : sure;
-  return sure === met(start, held.open?.days) && sure === most
-    ? sure
-    : undefined;
+  const credited = met(start, open?.days);
+  const most = same
+    ? open
+      ? met(start, open.days + daysBetween(same.from, same.claim))
+      : met(startOf(same.from))
+    : credited;
+  return sure === credited && sure === most ? sure : undefined;
 }
 const humanitarianKinds: readonly DePermitKind[] = [
   'subsidiary',
@@ -783,12 +792,7 @@ export function settlementChecks(
   const sorted = [...(req.permits ?? [])].sort((x, y) =>
     x.from.localeCompare(y.from),
   );
-  // An asylum procedure is no permit, but a start the authority confirmed can
-  // be that of the one before the next humanitarian permit (PD-126).
-  const titles =
-    route === 'R09' && a.humanitarianCreditedSince
-      ? sorted
-      : sorted.filter((p) => p.kind !== 'asylum');
+  const titles = sorted.filter((p) => p.kind !== 'asylum');
   const lost = titles
     .filter((p) => p.from <= req.simulationDate && p.noOtherLossEvent === false)
     .at(-1);
@@ -1086,6 +1090,22 @@ export function settlementChecks(
       );
       const confirmed = a.humanitarianCreditedSince;
       const awaitingPermit = lost && (!next || next.from > req.simulationDate);
+      // The confirmed start can include the procedure before the new permit.
+      const confirmedProcedure =
+        confirmed &&
+        lost &&
+        next &&
+        sorted.some(
+          (p) =>
+            p.kind === 'asylum' &&
+            p.from > lost.from &&
+            p.from < next.from &&
+            p.from <= confirmed,
+        );
+      const nextPermitStarts: [string, string] = [
+        `下一张许可的生效日为 ${next?.from}。`,
+        `The next permit starts on ${next?.from}.`,
+      ];
       const held =
         !confirmed && !awaitingPermit
           ? humanitarianSince(req, lost?.from)
@@ -1095,23 +1115,25 @@ export function settlementChecks(
         'C32-time',
         '持证年限达到要求，计入符合条件的先前庇护程序',
         'Required permit period including the qualifying preceding asylum procedure',
-        confirmed
-          ? fromStart(confirmed, (from) =>
-              either(
-                atLeastYears(from, req.simulationDate, years),
+        awaitingPermit
+          ? false
+          : confirmed
+            ? either(
+                atLeastYears(
+                  confirmedProcedure ? confirmed : start(confirmed),
+                  req.simulationDate,
+                  years,
+                ),
                 atLeastYears(confirmed, req.simulationDate, years),
-              ),
-            )
-          : awaitingPermit
-            ? false
+              )
             : withPrior((x) => humanitarianTime(req, held, x)),
         '§§ 26 Abs. 4 Sätze 1, 3, 9 Abs. 2 Satz 1 Nr. 1',
         'PD-126',
         src(108, 'Nr. 26.4.8 (p151)'),
       );
       // A start the authority has confirmed has it already.
-      if (!confirmed && gone) {
-        saysLost();
+      if (awaitingPermit) {
+        saysLost(lost.from, nextPermitStarts);
       } else if (!confirmed) {
         saysPrior(req.simulationDate);
         const time = checks.at(-1)!;
@@ -1136,14 +1158,18 @@ export function settlementChecks(
         const same = held?.same;
         const creditedFrom = (from: IsoDate) =>
           addDays(from > req.firstEntry! ? from : req.firstEntry!, held!.gap);
-        const startOf = (from: IsoDate) => complete(creditedFrom(from));
+        const startOf = (from: IsoDate) =>
+          open
+            ? complete(held!.since, open.days + daysBetween(from, open.from))
+            : complete(creditedFrom(from));
         const asOne =
           same &&
           time.status === 'UNKNOWN' &&
           startOf(same.from) <= req.simulationDate &&
+          (!open || startOf(same.claim) > req.simulationDate) &&
           (req.locale === 'en'
-            ? `You left the date of the decision on the asylum procedure that began on ${same.from} blank, so whether it was not granted or is the same as the one that began on ${same.claim} cannot be told. The last asylum procedure before the permit was granted counts, and an earlier one that was not granted does not (§ 26 Abs. 4 Satz 3, Nr. 26.4.8, PD-126): if they are the same, the ${years} years are complete on ${startOf(same.from)}; if the first was not granted, on ${startOf(held.since)}. Enter the date of the first decision; if they are the same, enter them in one row.`
-            : `你没有填 ${same.from} 开始的庇护程序的决定日期，看不出它是没有获准，还是和 ${same.claim} 开始的是同一次。签发许可以前的最后一次庇护程序计入，更早、没有获准的不计（§ 26 Abs. 4 Satz 3，Nr. 26.4.8，PD-126）：是同一次的，${startOf(same.from)} 满 ${years} 年；前一次没有获准的，${startOf(held.since)} 才满。请补填前一次的决定日期；是同一次的，请填成一行。`);
+            ? `You left the date of the decision on the asylum procedure that began on ${same.from} blank, so whether it was not granted or is the same as the one that began on ${same.claim} cannot be told. The last asylum procedure before the permit was granted counts, and an earlier one that was not granted does not (§ 26 Abs. 4 Satz 3, Nr. 26.4.8, PD-126): if they are the same, the ${years} years are complete on ${startOf(same.from)}; if the first was not granted, on ${startOf(same.claim)}. Enter the date of the first decision; if they are the same, enter them in one row.`
+            : `你没有填 ${same.from} 开始的庇护程序的决定日期，看不出它是没有获准，还是和 ${same.claim} 开始的是同一次。签发许可以前的最后一次庇护程序计入，更早、没有获准的不计（§ 26 Abs. 4 Satz 3，Nr. 26.4.8，PD-126）：是同一次的，${startOf(same.from)} 满 ${years} 年；前一次没有获准的，${startOf(same.claim)} 才满。请补填前一次的决定日期；是同一次的，请填成一行。`);
         const notWithIt =
           open &&
           time.status === 'NOT_MET' &&
@@ -1154,8 +1180,8 @@ export function settlementChecks(
         const over = held?.overBerlin && time.status !== 'UNKNOWN';
         if (over) time.sources.push(...berlin.sources);
         time.explanation = [
-          why,
           asOne,
+          why,
           noDate,
           notWithIt || time.explanation,
           held?.waited.length && waitingText(held.waited, req.locale),
@@ -1183,13 +1209,10 @@ export function settlementChecks(
                   `从 ${from} 起算，${complete(from)} 满 ${years} 年。`,
                   `The count starts on ${from}, and the ${years} years are complete on ${complete(from)}.`,
                 ]
-              : [
-                  `下一张许可的生效日为 ${next.from}。`,
-                  `The next permit starts on ${next.from}.`,
-                ],
+              : nextPermitStarts,
           );
         }
-      } else {
+      } else if (!confirmedProcedure) {
         const since = confirmed;
         saysLost(since, [
           `主管机关确认的起算日 ${since} 早于 ${next?.from} 开始的下一张许可，失效以前的时间不计入。这个起算日如果只计入了下一张许可以前的庇护程序（§ 26 Abs. 4 Satz 3），可以照用；从现有答案看不出，请主管机关按下一张许可重新确认起算日。`,

@@ -309,21 +309,22 @@ const timeHeld = [
  * was withdrawn or revoked, or ended by an expulsion (AufenthG § 51 Abs. 1
  * Nr. 2–5a, SRC-100).
  */
-const lastPermitEnded = (draft: GermanyDraft) =>
-  [...(germanyDocumentPermits(activeGermanyAnswers(draft)) ?? [])].sort(
-    (a, b) => b.from.localeCompare(a.from),
-  )[0]?.noOtherLossEvent === false;
+const lastPermitEnded = (draft: GermanyDraft, through?: string) =>
+  (germanyDocumentPermits(activeGermanyAnswers(draft)) ?? [])
+    .filter((permit) => through === undefined || permit.from <= through)
+    .sort((a, b) => b.from.localeCompare(a.from))[0]?.noOtherLossEvent ===
+  false;
 // Whether the permit is still held, which no trip decides then.
 const endedHeld = ['DE-C63-current', 'DE-C64-settlement'];
 
 export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
   focusControls: germanyFocusControls,
   focusForRule(id, _pathwayId, draft) {
-    // Neither another date nor no trips change it then.
     if (
-      (timeHeld.includes(id) || endedHeld.includes(id)) &&
       draft &&
-      lastPermitEnded(draft)
+      ((timeHeld.includes(id) && lastPermitEnded(draft)) ||
+        (endedHeld.includes(id) &&
+          lastPermitEnded(draft, draft.simulationDate)))
     )
       return undefined;
     if (id.startsWith('DE-C63-') || id.startsWith('DE-C64-')) return 'trips';

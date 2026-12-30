@@ -602,6 +602,44 @@ describe('ended by another event: the other settlement routes (§ 51 Abs. 1 Nr. 
     ).toEqual(check);
   });
 
+  test('humanitarian settlement: a confirmed start after withdrawal still needs a later permit', () => {
+    const check = (since: string, later: Row[], to = '2024-06-30') => {
+      const subsidiary = permit('subsidiary', '2019-07-01', to);
+      return time([subsidiary, ...later], [document(subsidiary, [], ended)], {
+        firstEntry: '2019-01-01',
+        settlement: { humanitarianCreditedSince: since },
+      }).R09;
+    };
+    const start = '2019-01-01';
+    expect(
+      check(start, [permit('asylum', '2025-01-01')], '2024-12-31'),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        '后面没有录入新的许可，所以这一条现在不满足。',
+      ),
+    });
+    const future = permit('humanitarian', '2027-03-01');
+    const claim = permit('asylum', '2024-07-01', '2025-03-31');
+    for (const later of [[future], [claim, future]]) {
+      expect(check(start, later)).toMatchObject({
+        status: 'NOT_MET',
+        explanation: expect.stringContaining(
+          '下一张许可的生效日为 2027-03-01。',
+        ),
+      });
+    }
+    expect(check(start, [permit('humanitarian', '2024-07-01')]).status).toBe(
+      'UNKNOWN',
+    );
+    const confirmed = check(claim.from, [
+      claim,
+      permit('humanitarian', '2025-04-01'),
+    ]);
+    expect(confirmed.status).toBe('NOT_MET');
+    expect(confirmed.explanation).not.toContain('撤回');
+  });
+
   test('humanitarian settlement: a new permit and the procedure preceding it', () => {
     const claim = permit('asylum', '2018-01-01', '2019-06-30');
     const subsidiary = permit('subsidiary', '2019-07-01', '2024-06-30');
@@ -2884,6 +2922,34 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
         status: 'UNKNOWN',
         explanation: expect.stringContaining(said),
       });
+    });
+
+    test('an earlier undated procedure may be the same across other permits', () => {
+      const first = permit('asylum', '2019-01-01');
+      const latest = permit('asylum', '2022-01-01', '2022-12-31');
+      const skilled = permit('skilled', '2021-01-01', '2021-12-31');
+      const later = [
+        permit('skilled', '2023-01-01', '2023-12-31'),
+        permit('humanitarian', '2024-01-01'),
+      ];
+      const rows = [first, skilled, latest, ...later];
+      const today = '2026-12-30';
+      expect(at(today, rows)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-126'],
+        explanation: expect.stringContaining(
+          '是同一次的，2025-01-01 满 5 年；前一次没有获准的，2028-01-01 才满。请补填前一次的决定日期',
+        ),
+      });
+      expect(at(today, rows, { locale: 'en' }).explanation).toContain(
+        'if they are the same, the 5 years are complete on 2025-01-01; if the first was not granted, on 2028-01-01. Enter the date of the first decision',
+      );
+      const merged = [{ ...first, to: latest.to }, skilled, ...later];
+      expect(at(today, merged).status).toBe('UNKNOWN');
+      const dated = [{ ...first, to: '2020-12-31' }, ...rows.slice(1)];
+      expect(at(today, dated).status).toBe('NOT_MET');
+      expect(at('2024-12-31', rows).status).toBe('NOT_MET');
+      expect(at('2028-01-01', rows).explanation).not.toContain('是同一次的');
     });
 
     test('the procedure counts up to the decision', () => {
