@@ -29,7 +29,15 @@ export function withIncomeCarried(
   from: IsoDate,
   date: IsoDate,
 ): PersonTimeline {
-  const assumed = incomeOf(person, taxYearsBefore(from, 1)[0]);
+  const [year] = taxYearsBefore(from, 1);
+  const row = person.incomeYears.find(({ taxYear }) => taxYear === year);
+  // Carried before, it stays that of the tax year it was filled in for.
+  const assumed =
+    row?.assumed &&
+    row.earnings === undefined &&
+    row.partnerEarnings === undefined
+      ? row.assumed
+      : incomeOf(person, year);
   const [first, last] = [from, date].map((day) =>
     Number(taxYearOf(day).slice(0, 4)),
   );

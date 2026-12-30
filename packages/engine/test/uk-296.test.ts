@@ -625,6 +625,30 @@ describe('the reform column, by the permission held by then', () => {
     });
   });
 
+  test('income goes on as that of the year it was filled in for', () => {
+    const later = worker('2027-09-01', '2039-12-31');
+    const { earliestDate, assumptions } = reform(december, {
+      timeline: paid([student, later], {
+        incomeYears: ['2024-25', '2025-26'].map((taxYear) => ({
+          taxYear,
+          earnings: 60000,
+        })),
+      }),
+    });
+    expect(earliestDate).toBe('2032-09-01');
+    expect(assumptions.filter((text) => text.includes('税年推算'))).toEqual([
+      '以后各税年的收入按 2025-26 税年推算：本人 £60,000。收入变了，日期也会变。',
+    ]);
+    // Left open where that was not a full year here.
+    const arrived = reform(december, {
+      timeline: paid([ep('STUDENT', '2025-10-01', '2027-08-31'), later], {
+        incomeYears: [{ taxYear: '2025-26', earnings: 5000 }],
+      }),
+    });
+    expect(arrived.earliestDate).toBeDefined();
+    expect(arrived.rule('ES-EARNINGS-10Y')?.status).toBe('UNKNOWN');
+  });
+
   test('says nothing of a renewal', () => {
     // Too little to earn by, and time before that is not settled (PD-022).
     const { earliestDate, summary, rule } = reform(december, {
