@@ -307,9 +307,11 @@ export const portugalRules: RuleMeta[] = [
         'Lei 62/2026 art. 4 (art. 85, p8)',
         'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
       ),
-      // How long a permit lasts at most: ordinary, for study, golden visa, for
-      // protection, and as the last decree extended it.
-      src('SRC-123', 'art. 75 n.º 1 (p65)'),
+      // How long a permit lasts at most: ordinary, a relative's, for study,
+      // golden visa, for protection, and as the last decree extended it.
+      src('SRC-123', 'Lei 23/2007 art. 75(1), p65'),
+      src('SRC-123', 'art. 107 n.º 1 (p82)'),
+      src('SRC-123', 'art. 92 n.º 2 (p76)'),
       src('SRC-123', 'art. 91 n.º 2 (p73)'),
       src('SRC-123', 'art. 90-A n.º 2 (p72)'),
       src('SRC-690', 'Lei 27/2008 art. 67 n.º 1 (p29)'),

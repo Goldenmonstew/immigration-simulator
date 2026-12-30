@@ -1841,7 +1841,8 @@ describe('time abroad across renewals', () => {
   const golden = (from: string, to?: string) => card('golden-visa', from, to);
   const cited = ({ sources }: { sources: { locator: string }[] }) =>
     sources.map(({ locator }) => locator);
-  const settle = '填上续期卡的起止日就能判断有没有超过上限。';
+  const settle =
+    '填上续期卡的起止日，换卡的日子就确定了；没有换过的，填上这张的到期日。';
 
   test('across the renewal of a first card left without its end', () => {
     // Two years at most (art. 75 n.º 1), so it was renewed by 2026-01-01.
@@ -1853,14 +1854,19 @@ describe('time abroad across renewals', () => {
       pendingDetails: ['PD-146'],
     });
     expect(open.explanation).toContain(
-      `2024-01-01 起的许可到模拟日已经换过卡，哪天换的没有填。按不同的换卡日算，一张许可期内最多可能出境 183 天，许可可能被注销（不自动失效，不改变最早递交日）。${settle}`,
+      `2024-01-01 起的许可到模拟日可能已经换过卡，哪天换的没有填。按不同的换卡日算，一张许可期内最多可能出境 183 天，许可可能被注销（不自动失效，不改变最早递交日）。${settle}`,
     );
     expect(cited(open)).toEqual(
       expect.arrayContaining([
-        'art. 75 n.º 1 (p65)',
+        'Lei 23/2007 art. 75(1), p65',
+        'art. 107 n.º 1 (p82)',
         'DL 85-B/2025 art. 2(1), p2',
       ]),
     );
+    // So does the end of the card, where it was not renewed.
+    expect(
+      risk('2026-06-01', [temporary('2024-01-01', '2026-12-31')], away).status,
+    ).toBe('NOT_MET');
     // Entered, the renewal settles it either way.
     for (const [renewal, status] of [
       ['2026-01-01', 'MET'],
@@ -1948,11 +1954,13 @@ describe('time abroad across renewals', () => {
 
   // How long a permit lasts at most, and where that is read.
   test.each<[PtPermitKind, string | undefined, string, string]>([
-    ['temporary', undefined, '2027-12-31', 'art. 75 n.º 1 (p65)'],
+    ['temporary', undefined, '2027-12-31', 'Lei 23/2007 art. 75(1), p65'],
     // A renewal, where another runs up to it, but not after a gap.
-    ['temporary', '2025-12-31', '2028-12-31', 'art. 75 n.º 1 (p65)'],
-    ['temporary', '2025-12-30', '2027-12-31', 'art. 75 n.º 1 (p65)'],
-    ['study', undefined, '2028-12-31', 'art. 91 n.º 2 (p73)'],
+    ['temporary', '2025-12-31', '2028-12-31', 'Lei 23/2007 art. 75(1), p65'],
+    ['temporary', '2025-12-30', '2027-12-31', 'Lei 23/2007 art. 75(1), p65'],
+    // A secondary school student's, new or renewed: the form has one kind.
+    ['study', undefined, '2026-12-31', 'art. 92 n.º 2 (p76)'],
+    ['study', '2025-12-31', '2026-12-31', 'art. 92 n.º 2 (p76)'],
     ['golden-visa', undefined, '2027-12-31', 'art. 90-A n.º 2 (p72)'],
     [
       'international-protection',
@@ -1972,10 +1980,41 @@ describe('time abroad across renewals', () => {
     );
     const next = risk(addDays(end, 1), permits, away);
     expect(next.status).toBe('UNKNOWN');
-    expect(next.explanation).toContain('2026-01-01 起的许可到模拟日已经换过卡');
+    expect(next.explanation).toContain(
+      '2026-01-01 起的许可到模拟日可能已经换过卡',
+    );
     expect(cited(next)).toContain(source);
     if (kind === 'temporary' || kind === 'study')
       expect(last.status).toBe('NOT_MET');
+  });
+
+  test('a permit may last longer than the first of its kind does for certain', () => {
+    // In higher education three years, and so may a relative's first permit.
+    const [one, two] = [
+      trip('2026-03-01', '2026-07-10'),
+      trip('2028-08-01', '2028-12-10'),
+    ];
+    for (const kind of ['study', 'temporary'] as const) {
+      const open = [card(kind, '2026-01-01')];
+      expect(risk('2030-01-01', open, one, two).status, kind).toBe('UNKNOWN');
+      expect(
+        risk('2030-01-01', open, one, trip('2029-07-15', '2029-11-23')),
+        kind,
+      ).toMatchObject(none);
+    }
+    // From its first day, here one abroad: 11, 169 and 62 days.
+    expect(
+      risk(
+        '2029-06-01',
+        [temporary('2026-01-01')],
+        trip('2025-12-21', '2026-01-12'),
+        trip('2028-02-01', '2028-07-20'),
+        trip('2028-10-01', '2028-12-03'),
+      ),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('最多可能出境 242 天'),
+    });
   });
 
   const astride = trip('2026-10-01', '2027-04-03');
@@ -1993,6 +2032,7 @@ describe('time abroad across renewals', () => {
     const long = trip('2027-06-01', '2028-01-20');
     for (const [day, ...trips] of [
       ['2032-04-04', astride],
+      ['2027-12-20', astride, long],
       ['2028-11-01', astride, long],
       ['2033-04-04', astride, long],
     ] as [string, ...PtTrip[]][])
@@ -2000,7 +2040,7 @@ describe('time abroad across renewals', () => {
         risk(day, entered, ...trips),
       );
     expect(risk('2032-04-04', [renewed], astride)).toMatchObject(none);
-    expect(risk('2028-11-01', [renewed], astride, long).explanation).toContain(
+    expect(risk('2027-12-20', [renewed], astride, long).explanation).toContain(
       '2027-01-01 起的许可期内出境合计',
     );
     // The projections add the renewal as a permit of its own.
@@ -2043,9 +2083,9 @@ describe('time abroad across renewals', () => {
     );
     expect(after.status).toBe('MET');
     expect(after.explanation).toBe(
-      '按已录入的计划出境，到 2031-05-08 一张许可期内的出境可能达到上限，许可可能被注销（不自动失效，不改变最早递交日）。2027-01-01 起的许可到时已经换过卡，要看是哪天换的。',
+      '按已录入的计划出境，到 2031-05-08 一张许可期内的出境可能达到上限，许可可能被注销（不自动失效，不改变最早递交日）。2027-01-01 起的许可到时可能已经换过卡，要看是哪天换的。',
     );
-    expect(cited(after)).toContain('art. 75 n.º 1 (p65)');
+    expect(cited(after)).toContain('Lei 23/2007 art. 75(1), p65');
     // Both at once, each told for its own day.
     expect(
       risk(

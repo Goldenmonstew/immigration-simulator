@@ -106,14 +106,13 @@ export const portugal2026_11 = {
       value: 8,
       sources: [{ srcId: 'SRC-123', locator: 'art. 85 n.º 2 a) (p69)' }],
     },
-    // How many years a permit lasts at most: a temporary one, the first and
-    // each renewal...
-    temporaryPermitYears: {
-      value: { first: 2, renewal: 3 },
-      sources: [{ srcId: 'SRC-123', locator: 'art. 75 n.º 1 (p65)' }],
+    // How many years a student's permit lasts at most, new or renewed: at a
+    // secondary school, and in higher education...
+    secondaryStudyPermitYears: {
+      value: 1,
+      sources: [{ srcId: 'SRC-123', locator: 'art. 92 n.º 2 (p76)' }],
     },
-    // ...a student's, new or renewed...
-    studyPermitYears: {
+    higherStudyPermitYears: {
       value: 3,
       sources: [{ srcId: 'SRC-123', locator: 'art. 91 n.º 2 (p73)' }],
     },

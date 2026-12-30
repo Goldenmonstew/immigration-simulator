@@ -210,8 +210,12 @@ export interface PtResult extends PilotResult<PtPathwayId> {
 }
 
 const v = pt.values;
-const { expiredPermitRenewal, pendingRenewalCardFrom } =
-  portugalFull2026_11.values;
+const {
+  expiredPermitRenewal,
+  pendingRenewalCardFrom,
+  temporaryPermitYears,
+  temporaryRenewalYears,
+} = portugalFull2026_11.values;
 type Verdict = 'yes' | 'maybe' | 'no';
 /** Why time after a card or visa ended may count: see `accepted` below. */
 type Ground = 'months' | 'extended' | 'renewal' | 'visa';
@@ -251,6 +255,11 @@ const provisionalPermit: SourceRef[] = [
 const protectionPermit: SourceRef[] = [
   { srcId: 'SRC-690', locator: 'Lei 27/2008 arts. 65, 67 (pp29–30)' },
 ];
+/** A relative's permit lasts as long as that of the resident. */
+const relativesPermit: SourceRef = {
+  srcId: 'SRC-123',
+  locator: 'art. 107 n.º 1 (p82)',
+};
 /** The foreigners law applies to its holders only to fill gaps. */
 const protectionScope: SourceRef[] = [
   { srcId: 'SRC-123', locator: 'art. 4 n.º 2 b)–c) (p31)' },
@@ -1616,19 +1625,32 @@ export function evaluatePortugal(
       // Art. 85 n.º 2 a: within each temporary permit's validity, and that of
       // the permit for international protection in case it is one.
       const [fewest, most] = monthSpan(v.temporaryAbsenceTotalMonths.value);
-      // How many years a permit lasts at most, the first and a renewal.
+      // How many years a row without an end is one permit for certain, the
+      // first and a renewal, and how many any permit of its kind can last. A
+      // student may be at a secondary school or in higher education, and a
+      // relative's first permit lasts as long as the resident's.
       const terms = ({ kind }: PtPermit) => {
+        const secondary = v.secondaryStudyPermitYears;
+        const higher = v.higherStudyPermitYears;
         const { value, sources } =
           kind === 'golden-visa'
             ? v.goldenVisaRenewalYears
-            : kind === 'study'
-              ? v.studyPermitYears
-              : kind === 'international-protection'
-                ? v.protectionPermitYears
-                : v.temporaryPermitYears;
-        return typeof value === 'number'
-          ? { first: value, renewal: value, sources }
-          : { ...value, sources };
+            : v.protectionPermitYears;
+        return kind === 'temporary'
+          ? {
+              first: temporaryPermitYears.value,
+              renewal: temporaryRenewalYears.value,
+              longest: temporaryRenewalYears.value,
+              sources: [...temporaryRenewalYears.sources, relativesPermit],
+            }
+          : kind === 'study'
+            ? {
+                first: secondary.value,
+                renewal: secondary.value,
+                longest: higher.value,
+                sources: [...secondary.sources, ...higher.sources],
+              }
+            : { first: value, renewal: value, longest: value, sources };
       };
       /**
        * The last day a permit can be valid: for that long or, where it may have
@@ -1643,7 +1665,7 @@ export function evaluatePortugal(
       // Each permit entered with its end is one. A row without an end, or that
       // projections or a comparison take as renewed, stands for its renewals
       // too, which began on days not known: it is one permit for certain only
-      // while the first can still be valid.
+      // to `first`.
       const rows = permits.filter(ptIsRenewed).flatMap((p) => {
         const to = lastDay(p);
         const open = (from: IsoDate, renewal: boolean) => ({
@@ -1685,8 +1707,7 @@ export function evaluatePortugal(
           ? inAnyPermit(
               away,
               { from: start, to: toDay(to) },
-              (day) =>
-                day === start ? toDay(first) : validTo(day, terms(p).renewal),
+              (day) => validTo(day, terms(p).longest),
               simDay,
               most,
             )
@@ -1697,7 +1718,7 @@ export function evaluatePortugal(
             alone && alone <= toDay(earlier(first, to)) ? alone : any?.reached,
           ),
         );
-        // Renewed by now: how the time abroad falls to each is not known.
+        // It may have been renewed by now, and then on a day not known.
         const unsure = renewed && sim > first;
         const absent = unsure
           ? any!.most
@@ -1797,8 +1818,8 @@ export function evaluatePortugal(
           ? ''
           : worst.unsure
             ? L(
-                `${worst.from} 起的许可到模拟日已经换过卡，哪天换的没有填。按不同的换卡日算，一张许可期内最多可能出境 ${worst.absent} 天，许可可能被注销${aside(worst.p)}填上续期卡的起止日就能判断有没有超过上限。`,
-                `The permit from ${worst.from} has been renewed by the simulation date, on a day you have not entered. Depending on that day, you may have been abroad up to ${worst.absent} days during one permit, which may then be cancelled${aside(worst.p)} Enter the start and end of each renewed card to settle whether the limit was reached.`,
+                `${worst.from} 起的许可到模拟日可能已经换过卡，哪天换的没有填。按不同的换卡日算，一张许可期内最多可能出境 ${worst.absent} 天，许可可能被注销${aside(worst.p)}填上续期卡的起止日，换卡的日子就确定了；没有换过的，填上这张的到期日。`,
+                `The permit from ${worst.from} may have been renewed by the simulation date, on a day you have not entered. Depending on that day, you may have been abroad up to ${worst.absent} days during one permit, which may then be cancelled${aside(worst.p)} Enter the start and end of each renewed card, and the days of renewal are known; if it was not renewed, enter the date it ends.`,
               )
             : L(
                 `${worst.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销`,
@@ -1808,8 +1829,8 @@ export function evaluatePortugal(
           ? ''
           : later
             ? L(
-                `按已录入的计划出境，到 ${planned.breach} 一张许可期内的出境可能达到上限，许可可能被注销${aside(planned.p)}${planned.from} 起的许可到时已经换过卡，要看是哪天换的。`,
-                `With the trips you plan, time abroad during one permit may reach the limit by ${planned.breach}, and that permit may then be cancelled${aside(planned.p)} The permit from ${planned.from} will have been renewed by then, so it depends on the day.`,
+                `按已录入的计划出境，到 ${planned.breach} 一张许可期内的出境可能达到上限，许可可能被注销${aside(planned.p)}${planned.from} 起的许可到时可能已经换过卡，要看是哪天换的。`,
+                `With the trips you plan, time abroad during one permit may reach the limit by ${planned.breach}, and that permit may then be cancelled${aside(planned.p)} The permit from ${planned.from} may have been renewed by then, so it depends on the day.`,
               )
             : L(
                 `按已录入的计划出境，${planned.from} 起的许可期内出境在 ${planned.breach} 达到上限，许可可能被注销`,
