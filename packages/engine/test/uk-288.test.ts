@@ -1130,3 +1130,90 @@ describe('a Hong Kong BN(O) child whose parent still has something to meet (HK 5
     expect(law.rule('CL-HKBNO-RESIDENCE-5Y')).toBeUndefined();
   });
 });
+
+describe('a principal on another route by the dependant’s day (§24)', () => {
+  // The dependant is only back, or complete, after the principal has moved on.
+  const away = { absences: [{ from: '2027-07-20', to: '2027-08-20' }] };
+  const minor = { dateOfBirth: '2014-05-01', ...away };
+  const main = (
+    route: ImmigrationEpisode['route'],
+    from: string,
+    extra: Partial<ImmigrationEpisode>,
+    next: ImmigrationEpisode,
+  ) =>
+    person([
+      ep('STUDENT', '2017-09-01', addDays(from, -1)),
+      ep(route, from, '2027-08-14', extra),
+      next,
+    ]);
+  const worker = ep('SKILLED_WORKER', '2027-08-15', '2032-08-14', engineer);
+  const family = (next: ImmigrationEpisode) => ({
+    timeline: person(
+      [ep('FAMILY_PARTNER_OR_PARENT', '2020-09-01', '2030-08-31', childOf)],
+      minor,
+    ),
+    principal: {
+      ...main('FAMILY_PARTNER_OR_PARENT', '2020-09-01', tenYears, next),
+      relationships: [
+        {
+          type: 'PARTNER' as const,
+          otherPartyStatus: 'BRITISH_CITIZEN' as const,
+        },
+      ],
+    },
+  });
+
+  test.each<[string, string, Family]>([
+    ['CL-FAMILY-CHILD', 'to Skilled Worker', family(worker)],
+    [
+      'CL-FAMILY-CHILD',
+      'to the 5-year family route',
+      family(
+        ep('FAMILY_PARTNER_OR_PARENT', '2027-08-15', '2030-02-14', {
+          familyPermission: 'PARTNER_FIVE_YEAR',
+        }),
+      ),
+    ],
+    [
+      'CL-SW-CHILD',
+      'to Innovator Founder',
+      {
+        timeline: person(
+          [ep('SKILLED_WORKER', '2022-09-01', '2030-08-31', childOf)],
+          minor,
+        ),
+        principal: main(
+          'SKILLED_WORKER',
+          '2022-09-01',
+          engineer,
+          ep('INNOVATOR_FOUNDER', '2027-08-15', '2030-08-14'),
+        ),
+      },
+    ],
+    [
+      'CL-GT-DEPENDANT',
+      'to Skilled Worker',
+      {
+        timeline: person(
+          [ep('GLOBAL_TALENT', '2024-09-01', '2030-08-31', childOf)],
+          minor,
+        ),
+        principal: main('GLOBAL_TALENT', '2024-09-01', prize, worker),
+      },
+    ],
+  ])('%s: the principal moves %s', (id, _, people) => {
+    const law = assess(december, people);
+    expect(law).toMatchObject({
+      earliestDate: '2027-08-20',
+      principalSettles: '2027-08-04',
+    });
+    const then = onDay('2027-08-20', december, people);
+    expect(then.outcome).toBe('LIKELY_ELIGIBLE');
+    expect(then.rule(id)).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining(
+        '按主申请人已于 2027-08-04 先定居计算',
+      ),
+    });
+  });
+});
