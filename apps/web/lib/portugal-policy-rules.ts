@@ -43,14 +43,29 @@ const provisionalPermit = [
 // The one issued once it is granted, and what the foreigners law is to it.
 const protectionPermit = src('SRC-690', 'Lei 27/2008 arts. 65, 67 (pp29–30)');
 const protectionScope = src('SRC-123', 'art. 4 n.º 2 b)–c) (p31)');
-// How long the title for temporary protection is valid.
-const temporaryProtectionUntil = src(
-  'SRC-542',
-  'Decisión 2025/1460 art. 1 (p2)',
-  'https://www.boe.es/doue/2025/1460/L00001-00003.pdf',
+// How long the title for temporary protection is valid, what it is, and the
+// residence permit that comes with it.
+const temporaryProtectionUntil = [
+  src('SRC-874', 'RCM 53-A/2026 n.º 1 (p1)'),
+  src(
+    'SRC-873',
+    'Lei 20-A/2025 art. 2 (Lei 67/2003 art. 7 n.º 2), p1',
+    'https://files.diariodarepublica.pt/1s/2025/02/04001/0000200002.pdf',
+  ),
+  src(
+    'SRC-542',
+    'Decisión 2025/1460 art. 1 (p2)',
+    'https://www.boe.es/doue/2025/1460/L00001-00003.pdf',
+  ),
+];
+const temporaryProtectionPermit = src(
+  'SRC-875',
+  'Portaria 105-A/2022, preâmbulo e art. 2 (p1)',
 );
 const temporaryProtection = [
-  temporaryProtectionUntil,
+  src('SRC-873', 'Lei 67/2003 arts. 7, 10 (p3), 21 n.º 1 (p5)'),
+  src('SRC-876', 'Pergunta 9'),
+  ...temporaryProtectionUntil,
   src(
     'SRC-542',
     'Decisión 2026/1912 arts. 1, 3 (pp4–5)',
@@ -117,6 +132,7 @@ export const portugalRules: RuleMeta[] = [
       ...provisionalPermit,
       protectionPermit,
       ...temporaryProtection,
+      temporaryProtectionPermit,
     ],
     [
       'PD-140',
@@ -150,6 +166,7 @@ export const portugalRules: RuleMeta[] = [
       ...provisionalPermit,
       protectionPermit,
       ...temporaryProtection,
+      temporaryProtectionPermit,
     ],
     [
       'PD-140',
@@ -322,6 +339,8 @@ export const portugalRules: RuleMeta[] = [
       protectionScope,
       protectionPermit,
       ...temporaryProtection,
+      temporaryProtectionPermit,
+      src('SRC-877', 'Regime de proteção temporária'),
     ],
     ['PD-142', 'PD-145', 'PD-146', 'PD-433', 'PD-744', 'PD-755'],
   ),
@@ -970,7 +989,7 @@ export const portugalRules: RuleMeta[] = [
         'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
       ),
       src('SRC-690', 'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–3 (pp21, 29–30)'),
-      temporaryProtectionUntil,
+      ...temporaryProtectionUntil,
     ],
     ['PD-145', 'PD-149'],
   ),

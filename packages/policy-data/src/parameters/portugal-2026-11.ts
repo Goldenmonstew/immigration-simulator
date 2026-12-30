@@ -234,6 +234,12 @@ export const portugal2026_11 = {
     temporaryProtectionUntil: {
       value: '2027-03-04',
       sources: [
+        { srcId: 'SRC-874', locator: 'RCM 53-A/2026 n.º 1 (p1)' },
+        {
+          srcId: 'SRC-873',
+          locator: 'Lei 20-A/2025 art. 2 (Lei 67/2003 art. 7 n.º 2), p1',
+          url: 'https://files.diariodarepublica.pt/1s/2025/02/04001/0000200002.pdf',
+        },
         {
           srcId: 'SRC-542',
           locator: 'Decisión 2025/1460 art. 1 (p2)',

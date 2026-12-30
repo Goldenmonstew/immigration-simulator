@@ -2398,6 +2398,13 @@ describe('the title for temporary protection', () => {
     expect(told(A, 'PT-A02', changed)).toContain(
       '也可能提前到 2032-04-02，要看持临时保护证件的时间算不算。国籍法说的合法居留，',
     );
+    // A residence permit comes with it, under two names.
+    expect(told(A, 'PT-A02', changed)).toContain(
+      '给予临时保护就给予居留许可（Portaria 105-A/2022），都没有写这段时间算不算（PD-755）。',
+    );
+    expect(told(B, 'PT-B01', changed)).toContain(
+      '部令（Portaria 105-A/2022）称为 autorização de residência provisória，gov.pt 称为 autorização de residência temporária；永久居留要求的是后一种（art. 80 n.º 1 a）。',
+    );
     for (const [id, rule, law] of [
       [B, 'PT-B01', '外国人法不适用于临时保护受益人（art. 4 n.º 2 b）'],
       [C, 'PT-C01', '持这种证件的人不能申请（art. 125 n.º 2 b）'],
