@@ -19,7 +19,7 @@ import {
   absenceAssumption,
   countsForSkilledWorker,
   globalTalentDependant,
-  mayCountForPartner,
+  countsForPartner,
   olderRouteHint,
   onGlobalTalent,
   partnerPeriodAssumption,
@@ -37,6 +37,7 @@ import {
   needsPrincipal,
   notYetSettledAssumption,
   principalFrom,
+  principalNext,
   principalNotReady,
   principalOpen,
   principalOpenOn,
@@ -214,6 +215,7 @@ const isDependant =
 /** GT 27.1, GT 29A.1, GT 30.1: a dependent partner or child. */
 export function globalTalentDependantPathway(
   ctx: RuleContext,
+  from = principalFrom(ctx),
 ): DependantPathway | undefined {
   const { timeline, simulationDate, principal } = ctx;
   const kind = globalTalentDependant(timeline, simulationDate);
@@ -254,9 +256,10 @@ export function globalTalentDependantPathway(
         appliesOn: holds,
         notBefore,
       });
+    const counts = countsForPartner(principal.timeline, true);
     return soonerPeriod(
-      period(mayCountForPartner),
-      period((e) => e.route === 'GLOBAL_TALENT' && mayCountForPartner(e)),
+      period(counts),
+      period((e) => e.route === 'GLOBAL_TALENT' && counts(e)),
     );
   };
   const ownFrom = (notBefore: IsoDate) =>
@@ -359,7 +362,6 @@ export function globalTalentDependantPathway(
       },
     };
   }
-  const from = principalFrom(ctx);
   const onRoute = principalSettlesBy(ctx, 'CL-GT-RESIDENCE');
   // Where P settles on this route, as on that day: a grant recorded for later
   // can need other years than the present one.
@@ -440,6 +442,10 @@ export function globalTalentDependantPathway(
       }),
     };
   }
+  // Or from the next day on which P can apply, if that is before.
+  const next = principalNext(ctx, from, joint?.applicationDate);
+  const sooner = next ? globalTalentDependantPathway(ctx, next) : undefined;
+  if (sooner?.applicationDate) return sooner;
   if (!joint?.applicationDate || !period) {
     return {
       years:

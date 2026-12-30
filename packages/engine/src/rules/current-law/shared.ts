@@ -57,18 +57,32 @@ const PARTNER_QUALIFYING_ROUTES: Route[] = SW_QUALIFYING_ROUTES.filter(
   (route) => route !== 'OVERSEAS_BUSINESS_REPRESENTATIVE',
 );
 
-/**
- * Time towards the 5 years of a dependent partner, whichever of those routes
- * the main applicant was on (SW 42.1, GT 30.1): also where it was left out
- * whether it was as a partner.
- */
-export const mayCountForPartner = (e: ImmigrationEpisode) =>
-  e.role === 'DEPENDANT' &&
-  (e.dependantOf ?? 'PARTNER') === 'PARTNER' &&
-  PARTNER_QUALIFYING_ROUTES.includes(e.route);
+/** They could sponsor a partner under Appendix FM on `date` (E-LTRP.1.2). */
+const canSponsorPartner = (person: PersonTimeline, date: IsoDate) => {
+  const held = episodeOn(person, date);
+  return (
+    !!settledBy(person, date) ||
+    (!!held &&
+      (isProtection(held) ||
+        (held.role === 'MAIN' && held.route === 'STATELESS')))
+  );
+};
 
-export const countsForPartner = (e: ImmigrationEpisode) =>
-  e.dependantOf === 'PARTNER' && mayCountForPartner(e);
+/**
+ * Time towards the 5 years of a dependent partner of `principal`, whichever of
+ * those routes they were on (SW 42.1, GT 30.1), or on Appendix FM as their
+ * spouse (SRC-790), if their record shows that they could sponsor it. `unsaid`:
+ * also where it was left out whether it was as a partner.
+ */
+export const countsForPartner =
+  (principal: PersonTimeline, unsaid = false) =>
+  (e: ImmigrationEpisode): boolean =>
+    e.role === 'DEPENDANT'
+      ? PARTNER_QUALIFYING_ROUTES.includes(e.route) &&
+        (e.dependantOf ? e.dependantOf === 'PARTNER' : unsaid)
+      : e.route === 'FAMILY_PARTNER_OR_PARENT' &&
+        (e.familyPermission ? e.familyPermission !== 'PARENT' : unsaid) &&
+        canSponsorPartner(principal, e.validFrom);
 
 /**
  * A long trip across a switch of routes restarts the period over both. The
@@ -89,6 +103,7 @@ export const partnerPeriodSources = [
     locator: 'Qualifying period, Dependent Partners',
   },
   { srcId: 'SRC-790', locator: '5-year permission requirement: partners' },
+  { srcId: 'SRC-024', locator: 'E-LTRP.1.2' },
 ];
 
 /** What a dependent partner's 5 years are taken to be. */
@@ -99,8 +114,8 @@ export const partnerPeriodAssumption = (
 ) => {
   const names = PARTNER_QUALIFYING_ROUTES.map((r) => nameIn(L, routeNames[r]));
   return L(
-    `只计连续的 dependent partner 许可：主申请人在${names.join('、')}路线上时的都合并计入（${period}，SRC-057），假设都是作为同一主申请人的伴侣。以前作为其配偶持有的家庭路线许可也可以计入（SRC-790），这里没有计。Appendix Relationship with Partner（${relationship}）未核对。`,
-    `Only continuous dependent partner permission is counted, with the main applicant on any of these routes: ${names.join(', ')} (${period}, SRC-057). All of it is assumed to be as the same main applicant’s partner. Earlier family route permission as their spouse can count too (SRC-790) but is not counted here. Appendix Relationship with Partner (${relationship}) is not checked.`,
+    `只计连续的 dependent partner 许可：主申请人在${names.join('、')}路线上时的都合并计入（${period}，SRC-057），假设都是作为同一主申请人的伴侣。以前作为其配偶或伴侣持有的 Appendix FM 许可也计入（SRC-790），但主申请人的记录要显示他当时可以担保：已经定居，或持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。Appendix Relationship with Partner（${relationship}）未核对。`,
+    `Only continuous dependent partner permission is counted, with the main applicant on any of these routes: ${names.join(', ')} (${period}, SRC-057). All of it is assumed to be as the same main applicant’s partner. Earlier Appendix FM permission as their spouse or partner counts too (SRC-790), if their record shows that they could sponsor it then: settled, or with protection status or permission as a stateless person (SRC-024 E-LTRP.1.2). Appendix Relationship with Partner (${relationship}) is not checked.`,
   );
 };
 
