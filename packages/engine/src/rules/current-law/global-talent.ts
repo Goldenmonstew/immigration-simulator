@@ -362,7 +362,7 @@ export function globalTalentDependantPathway(
       )?.residence,
   );
   const pending = joint?.applicationDate
-    ? principalOpenOn(ctx, 'CL-GT-RESIDENCE', joint.applicationDate)
+    ? principalOpenOn(ctx, 'CL-GT-RESIDENCE', joint.applicationDate).open
     : [];
   // Together with P where P can apply on this route that day too; otherwise
   // after P has settled, on whichever route comes first (GT 27.1(b)).
@@ -382,7 +382,7 @@ export function globalTalentDependantPathway(
       years,
       start: kind === 'PARTNER' ? alone.start : addYears(day, -years),
       applicationDate: day,
-      settlesOn: first.settlesOn,
+      ...first,
       alsoTogether: together,
       togetherOn: joint?.applicationDate,
       result: afterPrincipal(ctx, shared, first.application, day, {

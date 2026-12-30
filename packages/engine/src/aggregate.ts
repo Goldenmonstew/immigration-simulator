@@ -63,6 +63,7 @@ import {
   usesSkilledWorkerChildBirth,
   selectsSkilledWorkerSettledChild,
 } from './rules/current-law/shared';
+import { principalOpenOn } from './rules/current-law/dependants';
 import { familyFiveYearFiling } from './rules/current-law/family';
 import { adultChildResidence } from './rules/current-law/hong-kong-bno';
 import {
@@ -95,6 +96,7 @@ import type {
   IsoDate,
   PersonTimeline,
   PrincipalApplication,
+  PrincipalNeeds,
   Rule,
   RuleContext,
   RuleId,
@@ -863,6 +865,12 @@ interface FilingRoute {
   settlesFirst?: IsoDate;
 }
 
+/** The level it needs, below every level where it needs none. */
+const rank = (r: FilingRoute) => CEFR_ORDER.indexOf(r.level()!);
+
+const byDay = (a: FilingRoute, b: FilingRoute) =>
+  a.day.localeCompare(b.day) || rank(a) - rank(b);
+
 const lacksLanguage = ({ language }: FilingRoute) =>
   language.some((rule) => rule.status === 'FAIL');
 
@@ -906,6 +914,21 @@ const testForAll = (L: Lang, routes: FilingRoute[]) => {
   );
 };
 
+/** What the principal and they still take for them to apply on the day of `route`. */
+const ifBothMeet = (
+  L: Lang,
+  theirs: string,
+  route: FilingRoute,
+  day: string,
+  rest = '',
+) => {
+  const own = needsOf(L, route);
+  return L(
+    `主申请人${theirs}${own && `、你${own}`} 的话，你${day}就可以递交${ifSettledFirst(L, route)}${rest}。`,
+    `If the principal applicant has ${theirs}${own && ` and you have ${own}`}, you could apply ${day}${ifSettledFirst(L, route)}${rest}.`,
+  );
+};
+
 /** The end of a sentence on a route open once the principal has settled. */
 const ifSettledFirst = (L: Lang, { settlesFirst }: FilingRoute) =>
   settlesFirst
@@ -921,15 +944,19 @@ const ifSettledFirst = (L: Lang, { settlesFirst }: FilingRoute) =>
  * are about. `then` is on an exemption or a route that is not affected by the
  * English level expected on Hong Kong BN(O): what is said of that comes before.
  * `selected` is undefined where the result has no date, `routesFrom` gives the
- * routes as seen on a later day.
+ * routes as seen on a later day. With nothing better, `onDate`: what the date
+ * itself takes, unless it takes the principal's as well (`withTheirs`).
  */
 function otherRouteNote(
   ctx: RuleContext,
   selected: FilingRoute | undefined,
-  others: FilingRoute[],
+  unsorted: FilingRoute[],
   onBno: boolean,
   routesFrom: (date: IsoDate) => FilingRoute[],
-): { text: string; then?: string; routes: FilingRoute[] } | undefined {
+  withTheirs: boolean,
+):
+  | { text: string; then?: string; routes: FilingRoute[]; onDate?: true }
+  | undefined {
   const { timeline, simulationDate } = ctx;
   const L = textFor(ctx);
   const age = cl.values.settlementExemptionAge.value;
@@ -938,11 +965,7 @@ function otherRouteNote(
   const gap = ({ name }: FilingRoute) => (/^\w/.test(name) ? ' ' : '');
   const dated = ({ name, day }: FilingRoute) =>
     `${name}${name.endsWith('）') ? '' : ' '}${day}`;
-  // Below every level where no English is needed.
-  const rank = (r: FilingRoute) => CEFR_ORDER.indexOf(r.level()!);
-  others.sort((a, b) =>
-    a.day === b.day ? rank(a) - rank(b) : a.day < b.day ? -1 : 1,
-  );
+  const others = [...unsorted].sort(byDay);
   const premise = (r: FilingRoute) => ifSettledFirst(L, r);
   // What the principal has to confirm is in the premise, and what the result
   // leaves open on the selected route is said there.
@@ -951,7 +974,8 @@ function otherRouteNote(
     const titles = r.unconfirmed.filter(
       (title) =>
         !r.settlesFirst &&
-        !(isSelected(r) && selected!.unconfirmed.includes(title)),
+        (r === selected ||
+          !(isSelected(r) && selected!.unconfirmed.includes(title))),
     );
     return titles.length
       ? L(
@@ -961,36 +985,41 @@ function otherRouteNote(
       : '';
   };
   // Earlier routes, known to fall short, that gave way to the selected one or
-  // to none.
-  const earlier =
-    selected && lacksLanguage(selected)
-      ? []
-      : others.filter(
-          (r) => lacksLanguage(r) && (!selected || r.day < selected.day),
-        );
-  if (earlier.length) {
-    // A later route is worth naming only if it needs a lower level.
-    const useful = earlier.filter((r, i) =>
-      earlier.slice(0, i).every((o) => rank(r) < rank(o)),
-    );
-    const test = testForAll(L, [...useful, ...(selected ? [selected] : [])]);
-    const options = useful.map((r, i) => {
+  // to none. A later one is worth naming only if it needs a lower level.
+  const useful = others
+    .filter((r) => lacksLanguage(r) && (!selected || r.day < selected.day))
+    .filter((r, i, all) => all.slice(0, i).every((o) => rank(r) < rank(o)));
+  /** What it takes to apply on each of `routes`, which come in order. */
+  const choices = (routes: FilingRoute[], test: string) => {
+    const options = routes.map((r, i) => {
       const open = premise(r) + confirm(r);
-      if (i)
+      const step = i && rank(r) - rank(routes[i - 1]);
+      if (step < 0)
         return L(
           `只到 ${r.level()} 的话，${dated(r)} 起可以递交${open}`,
           `with only ${r.level()}, under ${r.name} from ${r.day}${open}`,
         );
+      if (i && !step)
+        return L(
+          `${dated(r)} 也可以递交${open}`,
+          `under ${r.name}, from ${r.day}${open}`,
+        );
       const now = r.day === simulationDate;
       return L(
         `${needsOf(L, r, !!test)} 的话，${now ? `${r.name}${gap(r)}现在` : `${dated(r)} `}就可以递交${open}`,
-        `With ${needsOf(L, r, !!test)} you could apply under ${r.name} ${now ? 'now' : `from ${r.day}`}${open}`,
+        i
+          ? `with ${needsOf(L, r, !!test)}, under ${r.name} from ${r.day}${open}`
+          : `With ${needsOf(L, r, !!test)} you could apply under ${r.name} ${now ? 'now' : `from ${r.day}`}${open}`,
       );
     });
+    return `${test}${options.join(L('；', '; '))}${L('。', '.')}`;
+  };
+  if (useful.length && !(selected && lacksLanguage(selected))) {
+    const test = testForAll(L, [...useful, ...(selected ? [selected] : [])]);
     const { english } = timeline;
     const level = selected?.level();
     const years = cl.values.settlementEnglishExceptionYears.value;
-    const text = `${test}${options.join(L('；', '; '))}${L('。', '.')}`;
+    const text = choices(useful, test);
     if (!selected) return { routes: useful, text };
     const exempt = ageExempt(timeline, selected.day);
     if (
@@ -1059,7 +1088,17 @@ function otherRouteNote(
   const [first] = [met, easier, aged]
     .filter((r) => r !== undefined)
     .sort((a, b) => a.day.localeCompare(b.day));
-  if (!first) return undefined;
+  if (!first) {
+    if (!lacksLanguage(selected)) return undefined;
+    const routes = withTheirs ? useful : [...useful, selected];
+    return routes.length
+      ? {
+          routes: useful,
+          text: choices(routes, testForAll(L, routes)),
+          onDate: true,
+        }
+      : undefined;
+  }
   if (first === easier)
     return {
       routes: [easier],
@@ -1175,9 +1214,11 @@ function principalNote(
   const now = met.day === simulationDate;
   const age = cl.values.settlementExemptionAge.value;
   return (
-    L(
-      `主申请人${short.needs}${own && `、你${own}`} 的话，你${now ? '现在' : ` ${met.day} `}就可以递交${ifSettledFirst(L, met)}。`,
-      `If the principal applicant has ${short.needs}${own && ` and you have ${own}`}, you could apply ${now ? 'now' : `from ${met.day}`}${ifSettledFirst(L, met)}.`,
+    ifBothMeet(
+      L,
+      short.application.needs!,
+      met,
+      now ? L('现在', 'now') : L(` ${met.day} `, `from ${met.day}`),
     ) +
     (selected && rests && ageExempt(timeline, selected.day)
       ? L(
@@ -1265,7 +1306,7 @@ export function withSettling(rules: Rule[], ctx: RuleContext): RuleContext {
   )
     .routes()
     .filter(({ day }) => day <= simulationDate)
-    .map(applicationOf)
+    .map((route) => applicationOf(textFor(ctx), route))
     .sort(
       (a, b) =>
         a.day.localeCompare(b.day) ||
@@ -1275,11 +1316,13 @@ export function withSettling(rules: Rule[], ctx: RuleContext): RuleContext {
   return settling ? { ...ctx, principal: { ...principal, settling } } : ctx;
 }
 
-const applicationOf = ({
-  day,
-  candidate: { years, residence },
-  open,
-}: FilingRoute): PrincipalApplication => ({ day, years, residence, open });
+const applicationOf = (L: Lang, route: FilingRoute): PrincipalApplication => ({
+  day: route.day,
+  years: route.candidate.years,
+  residence: route.candidate.residence,
+  open: route.open,
+  needs: lacksLanguage(route) ? needsOf(L, route) : undefined,
+});
 
 function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   const L = textFor(ctx);
@@ -1400,6 +1443,27 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   const afterPrincipal = {
     settlesFirst: withPrincipal?.takenAsSettledOn ?? withPrincipal?.settlesOn,
     alsoTogether: withPrincipal?.alsoTogether,
+  };
+  /** What the principal still needs on the day that one on `date` rests on. */
+  const principalNeeds = (date: IsoDate): PrincipalNeeds | undefined => {
+    const { principal, simulationDate } = ctx;
+    if (!principal || settledBy(principal.timeline, simulationDate))
+      return undefined;
+    if (withPrincipal?.takenAsSettledOn) return principal.settling;
+    if (withPrincipal?.application) return withPrincipal.application;
+    const worker = swPartnerResidence ?? swChildFiling;
+    const needs = principalOpenOn(
+      ctx,
+      worker
+        ? `CL-SW-RESIDENCE-${worker.principalYears}Y`
+        : gtDependant
+          ? 'CL-GT-RESIDENCE'
+          : familyChild
+            ? 'CL-FAMILY-RESIDENCE'
+            : 'CL-HKBNO-RESIDENCE-5Y',
+      date,
+    );
+    return worker ? { ...needs, open: pendingOnJointDay(ctx, worker) } : needs;
   };
   const theirDate =
     ctx.principal?.result.byRuleSet['current-law-2026-11']?.earliestDate;
@@ -2157,10 +2221,49 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   const route = projected && filingRoute(projected);
   const otherRoutes = routes(filingCandidates.filter((c) => c !== projected));
   const notYet = decision.outcome === 'LIKELY_NOT_ELIGIBLE';
-  const other =
-    route || notYet
-      ? otherRouteNote(ctx, route, otherRoutes, onBno, routesFrom)
+  // What the principal still needs, where a dependant's date rests on them.
+  const theirs =
+    projected &&
+    !projected.waits &&
+    decision.decidedBy?.some((id) => DEPENDANT_RULES.includes(id))
+      ? principalNeeds(date!)
       : undefined;
+  // Five years of a BN(O) child's own, once an adult, are no candidate where
+  // the English falls short; what it takes still belongs in the note.
+  const asAdult =
+    !adultBack && adultChecks?.some((r) => r.status === 'FAIL')
+      ? [
+          filingRoute({
+            years: cl.values.hongKongBnoQualifyingYears.value,
+            applicationDate: afterMajority!.applicationDate,
+            rules: adultChecks,
+            residence: 'CL-HKBNO-RESIDENCE-5Y',
+          }),
+        ]
+      : [];
+  const onPrincipal =
+    notYet &&
+    principalNote(
+      ctx,
+      ruleList,
+      route,
+      otherRoutes,
+      date === theirDate &&
+        !!decision.decidedBy?.some((id) => DEPENDANT_RULES.includes(id)),
+    );
+  const note =
+    route || notYet
+      ? otherRouteNote(
+          ctx,
+          route,
+          [...otherRoutes, ...asAdult],
+          onBno,
+          routesFrom,
+          !!theirs?.needs,
+        )
+      : undefined;
+  // What the date itself takes gives way to an earlier day with the principal.
+  const other = note?.onDate && onPrincipal ? undefined : note;
   // CL-ENGLISH shows the Hong Kong BN(O) level unless another route decided;
   // the note can also be about BN(O).
   const restsOnBno =
@@ -2190,15 +2293,26 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     .map((day) => bnoB2Reminder(ctx, day))
     .find(Boolean);
   const settledFirst = withPrincipal?.takenAsSettledOn;
-  const onPrincipal =
-    notYet &&
-    principalNote(
-      ctx,
-      ruleList,
-      route,
-      otherRoutes,
-      date === theirDate &&
-        !!decision.decidedBy?.some((id) => DEPENDANT_RULES.includes(id)),
+  // With no other note, that the date itself takes the principal's English.
+  const theirTitles = route?.settlesFirst
+    ? []
+    : (theirs?.open ?? [])
+        .filter((r) => !isLanguage(r))
+        .map((r) => L(`「${r.title}」`, `“${r.title}”`));
+  const onTheirs =
+    theirs?.needs &&
+    (!other || other.onDate) &&
+    ifBothMeet(
+      L,
+      theirs.needs,
+      route!,
+      L(` ${date} `, `from ${date}`),
+      theirTitles.length
+        ? L(
+            `；还要确认：主申请人的${theirTitles.join('')}`,
+            `. Still to confirm for the principal applicant: ${theirTitles.join(', ')}`,
+          )
+        : '',
     );
   const summary = [
     settledFirst &&
@@ -2217,7 +2331,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     // Next to the level it is about, not after an exemption from it.
     ...(other?.then
       ? [reminder, other.then, onPrincipal]
-      : [onPrincipal, reminder]),
+      : [onPrincipal || onTheirs, reminder]),
   ]
     .filter(Boolean)
     .join(L('', ' '));
@@ -2240,7 +2354,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
             (!date || r.day < date) &&
             (r.day > ctx.simulationDate || !r.unconfirmed.length),
         )
-        .sort((a, b) => a.day.localeCompare(b.day))
+        .sort(byDay)
     : [];
   // Without a date, the route with the least that has failed, then with the
   // least open; the residence itself only where nothing else is missing.
@@ -2273,9 +2387,8 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
         ? projected.settlesFirst
         : undefined,
     forDependants: {
-      applications: routes().map(applicationOf),
+      applications: routes().map((r) => applicationOf(L, r)),
       short: held && {
-        needs: needsOf(L, held),
         law: {
           ...assessment,
           outcome:
@@ -2286,7 +2399,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
           earliestDate: held.day,
           decidedBy: basisOf(held.candidate),
         },
-        application: applicationOf(held),
+        application: applicationOf(L, held),
       },
       openOn: (residence, day) => {
         // One that waits has its rules as on its own day.
@@ -2294,7 +2407,9 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
           .filter((c) => c.residence === residence && dueOf(c)! <= day)
           .sort((a, b) => dueOf(a)!.localeCompare(dueOf(b)!))
           .at(-1);
-        return own ? openOn(own, day) : [];
+        return own
+          ? applicationOf(L, filingRoute({ ...own, applicationDate: day }))
+          : { open: [] };
       },
       lacks: closest?.open.length ? closest.open : closest?.residence,
     },

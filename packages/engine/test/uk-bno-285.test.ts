@@ -365,7 +365,7 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
     expect(law.earliestDate).toBe('2028-08-04');
     expect(law.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
     expect(law.rule('CL-ENGLISH')?.status).toBe('FAIL');
-    expect(law).not.toHaveProperty('summary');
+    expect(law.summary).toBe('达到 B2 的话，长居 2028-08-04 就可以递交。');
   });
 
   test('nor does its English requirement cite the expected change', () => {
