@@ -5280,13 +5280,13 @@ test.each(['zh-CN', 'en'] as const)(
     const html = renderStep(lateJointDraft(last), 5, locale);
     for (const text of locale === 'en'
       ? [
-          'enter the dates of the last posting that began on or before the original filing deadline',
+          'enter postings that follow on from each other as one. Otherwise enter the dates of the last posting that began on or before the original filing deadline',
           'Other postings may also suspend the Form I-751 filing period',
           'keep the orders and travel records',
           'If the result says you are late, check with USCIS',
         ]
       : [
-          '请填写在原递交期截止当天或以前开始的最后一段派驻的起止日期',
+          '前后相接的请合成一段填写；不相接的，请填写在原递交期截止当天或以前开始的最后一段的起止日期',
           '其他派驻也可能使 I-751 的递交期暂停',
           '请保留派驻命令和行程证明',
           '如果结果显示逾期，请先向 USCIS 核实',
