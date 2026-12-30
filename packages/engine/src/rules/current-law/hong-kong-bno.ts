@@ -20,6 +20,7 @@ import {
   lastPermissionBefore,
   minorOn,
   onHongKongBno,
+  spaced,
 } from './shared';
 import { exemptAgeFrom, settlementEnglish, settlementKol } from './english';
 import {
@@ -310,7 +311,7 @@ export const clHkbnoResidence5Y = defineRule(
     ];
     const held = others.length
       ? L(
-          `自 ${start} 起连续持可以定居的路线的许可（Hong Kong BN(O)，并计入${names}）`,
+          `自 ${start} 起连续持可以定居的路线的许可（Hong Kong BN(O)，并计入${spaced(names)}）`,
           `Continuous permission since ${start} on routes that lead to settlement (Hong Kong BN(O), with ${names} counted as well)`,
         )
       : L(

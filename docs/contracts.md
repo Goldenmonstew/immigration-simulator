@@ -74,7 +74,7 @@ const threshold = es.values.earningsThreshold5Year.value; // 50271, SRC-001 p15/
   - `TIER_1`（Entrepreneur、Investor、General）与 `OVERSEAS_BUSINESS_REPRESENTATIVE`（Representative of an Overseas Business）是给**以前的**许可用的（任务 293）。Tier 1 (Exceptional Talent) 仍填 `GLOBAL_TALENT`，Tier 1 (Graduate Entrepreneur) 不计入，仍填 `OTHER`。
     - 现行法律：以主申请人身份持有的，计入 Skilled Worker（SRC-004 SW 21.2(f)–(g)；HC 791 起 SW 21.4(f)–(g)）与 Global Talent（SRC-021 GT 11.3(f)、(h)）的连续期，条文写明 "not as a dependant"；计入 BN(O) 的连续期，不论身份（SRC-861 p54）；Long Residence 按合法居留计入。Innovator Founder、UK Ancestry、难民保护、5 年家庭路线的条文没有列，不计入；10 年家庭路线与 Private Life 照其他可定居路线的写法，只在假设里提醒（PD-069）。
     - 改革方案：两份清单（SRC-001 p23、p24）都没有列，`ROUTE_GROUPS` 为空。紧接在工作或家庭许可之前的，`ES-RESIDENCE` 为 `UNKNOWN`（PD-747），与 LOTR 同一做法：日期不计入这段时间，写在 `pathwayCompletionDate`。之后转到人权或保护类路线的，本来就不能合并（p25）。
-    - 评估日仍持这两类许可的：`CL-SCOPE` 为 `UNKNOWN`，说明写这条路线自己的定居条件没有建模。
+    - 评估日仍持这两类许可的：`CL-SCOPE` 为 `UNKNOWN`，说明写本工具还没有收录这条路线自己的定居条件。
     - 原来选 `OTHER` 的含义不变，这几条路线仍不计入（长居照样计入，SRC-005 LR 11.1(a) 没有排除）；紧接其前、年限又还没满的，`CL-SW-RESIDENCE-5Y`、`CL-GT-RESIDENCE`、`CL-HKBNO-RESIDENCE-5Y` 的假设提醒可以改选。
   - 旧签证在问卷里怎么填，写在签证列表上方一处默认收起的说明里（`episodes.olderVisas`，本人和主申请人的问卷各出现一次；主申请人定居时所持的路线另用 `principal.settledRouteHint`，不写短期英语课程和是否计入）。Tier 2 (General) 填 `SKILLED_WORKER`（SRC-050 §22.1），Tier 1 (Exceptional Talent) 填 `GLOBAL_TALENT`，Innovator 填 `INNOVATOR_FOUNDER`，Tier 1 (Entrepreneur／Investor／General) 填 `TIER_1`，Representative of an Overseas Business 填 `OVERSEAS_BUSINESS_REPRESENTATIVE`（任务 293 起）。Short-term Student (English language) 及其前身填 `VISIT`：Long Residence 不计这段时间（SRC-005 LR 11.1(a)），填 `STUDENT` 或 `OTHER` 会让长居的日期偏早；普通 Student 签证的短期课程仍填 `STUDENT`。
 - 数据表在 `policy-data/src/data/`，从包入口导出：

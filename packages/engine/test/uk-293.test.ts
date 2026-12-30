@@ -231,14 +231,18 @@ describe('earlier Tier 1 or overseas business representative permission', () => 
     }
   });
 
-  test('a current holder is on a route that is not modelled', () => {
+  test('a current holder is on a route this tool does not cover yet', () => {
     for (const route of older) {
       const timeline = person([ep(route, '2023-07-01', '2028-06-30')]);
       const law = assess(december, { timeline });
       expect(law.outcome).toBe('INSUFFICIENT_INFORMATION');
       expect(law.rule('CL-SCOPE')).toMatchObject({
         status: 'UNKNOWN',
-        explanation: expect.stringContaining('只把这类许可作为以前的时间'),
+        explanation: expect.stringMatching(
+          route === 'TIER_1'
+            ? /^当前持 Tier 1（企业家、投资者、普通类）许可。.*本工具还没有收录这条路线自己的定居条件/
+            : /^当前持海外企业代表许可。.*本工具还没有收录这条路线自己的定居条件/,
+        ),
       });
       const reform = evaluate({ timeline, simulationDate: december }).byRuleSet[
         'earned-settlement-2026-11'

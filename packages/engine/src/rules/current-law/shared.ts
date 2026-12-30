@@ -256,6 +256,10 @@ export const MAIN_ONLY_ROUTES: Route[] = [
   'FAMILY_AND_PRIVATE_LIFE',
 ];
 
+/** In Chinese text, a name that starts with a Latin letter takes a space. */
+export const spaced = (name: string) =>
+  /^[A-Za-z]/.test(name) ? ` ${name}` : name;
+
 // A Skilled Worker's dependant: the run of such permissions counts towards
 // settlement as a dependent partner (SW 42.1).
 export const isSkilledWorkerDependant = (e: ImmigrationEpisode) =>

@@ -20,6 +20,7 @@ import {
   residenceCompleted,
   residencePending,
   RULE_SET,
+  spaced,
 } from './shared';
 
 // LR 11.1(a): permission on any route counts except these. Short-term Student
@@ -145,7 +146,7 @@ export const clLrResidence10Y = defineRule(
       laterRoute.from > complete!
         ? [
             L(
-              `只看 ${years} 年的话 ${complete} 就可以申请，但登记的许可自 ${laterRoute.since} 起是${rn(laterRoute.route)}，须在那条路线满 ${cl.values.longResidenceCurrentRouteMonths.value} 个月，即 ${laterRoute.from} 起才可申请（LR 11.3）。`,
+              `只看 ${years} 年的话 ${complete} 就可以申请，但登记的许可自 ${laterRoute.since} 起是${spaced(rn(laterRoute.route))}，须在那条路线满 ${cl.values.longResidenceCurrentRouteMonths.value} 个月，即 ${laterRoute.from} 起才可申请（LR 11.3）。`,
               `On the ${years} years alone an application could be made from ${complete}, but the recorded permission is on ${rn(laterRoute.route)} from ${laterRoute.since}, and ${cl.values.longResidenceCurrentRouteMonths.value} months on that route are needed: applications from ${laterRoute.from} (LR 11.3).`,
             ),
           ]
