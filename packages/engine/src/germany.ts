@@ -459,6 +459,38 @@ export const takenOff = (trips: DeTrip[]) => {
 /** No date of the decision, so when the wait for the permit began is open. */
 export const undated = (claim: DePermit) => !claim.to || !!claim.renewing;
 
+/**
+ * The asylum procedure that `last`, the latest row entered for it, belongs to.
+ * The certificate is renewed every few months, so rows that follow on or
+ * overlap are one. Before a gap it was another, which does not count (AVwV
+ * 26.4.8).
+ */
+export const procedure = (last: DePermit, permits: DePermit[]) => {
+  const rows = [...permits].sort((a, b) => (a.from < b.from ? 1 : -1));
+  let { from, to } = last;
+  rows.forEach((p, i) => {
+    if (p.kind !== 'asylum' || p.from >= from) return;
+    const end = undated(p) ? addDays(rows[i - 1].from, -1) : p.to!;
+    if (addDays(end, 1) < from) return;
+    from = p.from;
+    if (to && end > to) to = end;
+  });
+  return { ...last, from, to, latest: last.from };
+};
+type Procedure = ReturnType<typeof procedure>;
+
+/** What counts for certain without the date of the decision. */
+export const certainText = ({ from, latest }: Procedure, locale?: Locale) =>
+  latest > from
+    ? textFor({ locale })(
+        `只计 ${latest} 以前的程序和签发以后的`,
+        `counting only the procedure before ${latest} and the time since the grant`,
+      )
+    : textFor({ locale })(
+        '只从签发日算的',
+        'counting only the time since the grant',
+      );
+
 /** Trips with a day abroad while waiting for the permit. */
 export const waitingTrips = (
   claim: DePermit,
@@ -792,9 +824,9 @@ export function evaluateGermanyTimeline(
     kind === 'protection' || kind === 'subsidiary';
   const claims = sorted.filter(protection).flatMap((grant) => {
     const before = sorted.filter((p) => p.from < grant.from);
-    const claim = before.filter((p) => p.kind === 'asylum').at(-1);
-    return claim && !before.some((p) => protection(p) && p.from > claim.from)
-      ? [{ claim, grant }]
+    const latest = before.filter((p) => p.kind === 'asylum').at(-1);
+    return latest && !before.some((p) => protection(p) && p.from > latest.from)
+      ? [{ claim: procedure(latest, before), grant }]
       : [];
   });
   /** When protection was granted, before the permit on it. */
@@ -804,8 +836,9 @@ export function evaluateGermanyTimeline(
     const decided = end - grantGap(claim, grant);
     recognisedFrom.set(grant, days.date(decided));
     const from = claim.from > req.firstEntry ? claim.from : req.firstEntry;
+    const open = undated(claim) ? days.index(claim.latest) : end;
     for (let i = days.index(from); i < end; i++)
-      phase[i] = undated(claim) ? 'open' : i < decided ? 'claim' : 'wait';
+      phase[i] = i >= open ? 'open' : i < decided ? 'claim' : 'wait';
   }
   const last = claims.at(-1);
   const waiting = last ? waitingTrips(last.claim, last.grant, req.trips) : [];
@@ -1875,8 +1908,8 @@ export function evaluateGermanyTimeline(
       ? ''
       : noDate
         ? L(
-            `你没有填认定决定的日期，看不出 ${noDate.grant.from} 签发许可以前有多久是在等签发。等待的时间计不计入，联邦条文没有写，柏林外国人管理局计入（PD-126）。庇护程序和等待都计入${besides('grant', whyTime!) || '的，'}${complete(timeEarliest!, rule.years)}${sureOn ? `；只从签发日算的，最早 ${sureOn}` : ''}。填上认定决定的日期可以判断等了多久。`,
-            `You left the date of the decision on protection blank, so how much of the time before the permit was granted on ${noDate.grant.from} was spent waiting for it cannot be told. Whether the wait counts is not stated in federal law; the Berlin immigration office counts it (PD-126). If the procedure and the wait both count${besides('grant', whyTime!)}, ${complete(timeEarliest!, rule.years)}${sureOn ? `; if only the time since the grant does, from ${sureOn}` : ''}. Enter the date of the decision to settle how long it was.`,
+            `你没有填认定决定的日期，看不出 ${noDate.grant.from} 签发许可以前有多久是在等签发。等待的时间计不计入，联邦条文没有写，柏林外国人管理局计入（PD-126）。庇护程序和等待都计入${besides('grant', whyTime!) || '的，'}${complete(timeEarliest!, rule.years)}${sureOn ? `；${certainText(noDate.claim)}，最早 ${sureOn}` : ''}。填上认定决定的日期可以判断等了多久。`,
+            `You left the date of the decision on protection blank, so how much of the time before the permit was granted on ${noDate.grant.from} was spent waiting for it cannot be told. Whether the wait counts is not stated in federal law; the Berlin immigration office counts it (PD-126). If the procedure and the wait both count${besides('grant', whyTime!)}, ${complete(timeEarliest!, rule.years)}${sureOn ? `; ${certainText(noDate.claim, 'en')}, from ${sureOn}` : ''}. Enter the date of the decision to settle how long it was.`,
           )
         : L(
             `庇护程序的时间计入，没有因为等许可签发而中断。结束到签发之间的 ${gapDays} 天计不计入，联邦条文没有写，柏林外国人管理局计入（PD-126）：`,
@@ -2230,7 +2263,7 @@ export function evaluateGermanyTimeline(
       claims.some(
         ({ claim, grant }) =>
           undated(claim) &&
-          claim.from <= d &&
+          claim.latest <= d &&
           d < grant.from &&
           grant.internationalProtection !== false,
       );
