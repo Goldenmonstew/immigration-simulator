@@ -479,12 +479,13 @@ export const interrupts = ({ departed, returned }: DeTrip) =>
 /** How the shorter ones are taken, and what is open about them. */
 export const waitingText = (trips: DeTrip[], locale?: Locale) => {
   const months = v.naturalisationAbsenceMonths.value;
-  const [plural, were] = trips.length > 1 ? ['s', 'were'] : ['', 'was'];
+  const [plural, were, its] =
+    trips.length > 1 ? ['s', 'were', 'their'] : ['', 'was', 'its'];
   const zh = trips.map((t) => `${t.departed} 至 ${t.returned}`).join('、');
   const en = trips.map((t) => `${t.departed} to ${t.returned}`).join(', ');
   return textFor({ locale })(
-    `等许可签发期间有 ${zh} 的离境，没有超过 ${months} 个月，按不中断计。那时还没有许可，回来时有没有入境资格，从答案看不出（PD-126）。`,
-    `The trip${plural} ${en} while you waited for the permit ${were} no longer than ${months} months and taken as no interruption. You had no permit yet, and whether you were entitled to come back cannot be told from the answers (PD-126).`,
+    `等许可签发期间有 ${zh} 的离境，没有超过 ${months} 个月，单看时间长短不算中断。那时还没有许可，回来时有没有入境资格，从答案看不出（PD-126）。`,
+    `The trip${plural} ${en} while you waited for the permit ${were} no longer than ${months} months, so ${its} length does not interrupt the count. You had no permit yet, and whether you were entitled to come back cannot be told from the answers (PD-126).`,
   );
 };
 
@@ -808,14 +809,16 @@ export function evaluateGermanyTimeline(
   }
   const last = claims.at(-1);
   const waiting = last ? waitingTrips(last.claim, last.grant, req.trips) : [];
+  const backFromLong = new Set(
+    req.trips.filter(interrupts).map((t) => days.index(t.returned)),
+  );
   const noDate = claims.filter(({ claim }) => undated(claim)).at(-1);
   // Back without a permit.
   const waited = waiting.filter(
     (t) => !interrupts(t) && !kinds[days.index(t.returned)],
   );
-  const waitedText = waited.length
-    ? L('。', '. ') + waitingText(waited, req.locale)
-    : '';
+  const waitedText = (trips = waited) =>
+    trips.length ? L('。', '. ') + waitingText(trips, req.locale) : '';
   /** Where the stretch the permit is in does not go back to the procedure. */
   const claimText = (run: number[]) => {
     const long = waiting.find(interrupts);
@@ -1468,7 +1471,9 @@ export function evaluateGermanyTimeline(
         const wait = phase[i] === 'wait' || (strict && !claimed);
         if (n < 0 || !(breaks(n) || (wait && interrupts(req.trips[n])))) {
           const on = run[i - 1] ?? -1;
-          const starts = restarts.has(i) || (on < 0 && !phase[i - 1]);
+          const starts =
+            (restarts.has(i) && !(wait && backFromLong.has(i))) ||
+            (on < 0 && !phase[i - 1]);
           run[i] = starts ? i : on;
         }
         const counts =
@@ -1898,7 +1903,7 @@ export function evaluateGermanyTimeline(
               : L(
                   `${rule.what[0]}，当天仍持有可申请的许可`,
                   `${rule.what[1]}, still holding a permit you can apply on`,
-                )) + (route === 'refugee' ? waitedText : ''),
+                )) + (route === 'refugee' ? waitedText() : ''),
           met: now === 'yes' ? true : now === 'maybe' ? undefined : false,
           sources: [
             ...rule.sources,
@@ -2429,7 +2434,11 @@ export function evaluateGermanyTimeline(
     // Trips that certainly broke the count for an application on the
     // simulation date are named in the time check.
     const sureTrips = req.trips.filter(
-      (_, n) => sim >= foundFrom && foundState[n] === 'sure',
+      (t, n) =>
+        sim >= foundFrom &&
+        foundState[n] === 'sure' &&
+        // Then the count starts again on the grant (`claimText`).
+        !(interrupts(t) && waiting.includes(t)),
     );
     const pastTrips = sureTrips.filter(
       (t) => t.departed < sim || t.returned === sim,
@@ -2562,7 +2571,11 @@ export function evaluateGermanyTimeline(
                         `${years} years in Germany with a residence title (study or vocational training at half, time for a temporary purpose, § 20 job seeking, a § 20a opportunity card, temporary protection or a temporary stay not counted; absences of up to ${v.euSingleAbsenceMonths.value} months each and ${v.euTotalAbsenceMonths.value} months in all count), holding a permit for a lasting purpose on the application day`,
                       ) +
                       breakText +
-                      waitedText,
+                      waitedText(
+                        waited.filter(
+                          (t) => foundState[req.trips.indexOf(t)] !== 'sure',
+                        ),
+                      ),
                     met:
                       now === 'yes'
                         ? true
@@ -2907,7 +2920,7 @@ export function evaluateGermanyTimeline(
               L(
                 `入籍前 ${years} 年合法惯常居住不中断（单次出境不超过 ${v.naturalisationAbsenceMonths.value} 个月不中断），入籍时持 § 10 Abs. 1 Satz 1 Nr. 2 清单以外的许可`,
                 `${years} years of lawful habitual residence without interruption before naturalisation (absences of up to ${v.naturalisationAbsenceMonths.value} months do not interrupt it), holding a title not listed in § 10 Abs. 1 Satz 1 Nr. 2 when naturalised`,
-              ) + waitedText,
+              ) + waitedText(),
             met: now === 'yes' ? true : now === 'maybe' ? undefined : false,
             sources: [
               ...v.naturalisationYears.sources,

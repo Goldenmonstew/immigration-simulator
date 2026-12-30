@@ -2710,7 +2710,7 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     // A wait of a year and two days.
     const rows = [claim, permit('protection', '2025-06-12')];
     const note =
-      '等许可签发期间有 2024-06-20 至 2024-06-25 的离境，没有超过 6 个月，按不中断计。那时还没有许可，回来时有没有入境资格，从答案看不出（PD-126）。';
+      '等许可签发期间有 2024-06-20 至 2024-06-25 的离境，没有超过 6 个月，单看时间长短不算中断。那时还没有许可，回来时有没有入境资格，从答案看不出（PD-126）。';
 
     test('up to six months interrupt nothing; the return is an open point', () => {
       const trips = [away('2024-06-20', '2024-06-25', false)];
@@ -2732,7 +2732,7 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
       expect(met.status).toBe('MET');
       expect(met.explanation).toContain(note);
       expect(on('R06', rows, { trips, locale: 'en' }).explanation).toMatch(
-        / The trip 2024-06-20 to 2024-06-25 while you waited for the permit was no longer than 6 months and taken as no interruption\. You had no permit yet/,
+        / The trip 2024-06-20 to 2024-06-25 while you waited for the permit was no longer than 6 months, so its length does not interrupt the count\. You had no permit yet/,
       );
       // Six months to the day, also from before the decision or past the grant.
       for (const [departed, returned] of [
@@ -2786,6 +2786,84 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
       expect(inWait(false).date).toBe('2027-01-01');
     });
 
+    describe('and one on which you were found elsewhere', () => {
+      const refugee = {
+        ...permit('protection', '2027-06-01'),
+        internationalProtection: true,
+      };
+      const waiting = [{ ...claim, to: '2026-06-20' }, refugee];
+      const found = away('2026-07-01', '2026-07-20', true);
+      const at = (
+        route: 'R05' | 'R06' | 'R07',
+        trips: ReturnType<typeof away>[],
+        more: Partial<DeFullRequest> = {},
+      ) => on(route, waiting, { trips, simulationDate: '2027-07-01', ...more });
+      const restart = '从返回日重新起算（§ 9b Abs. 1 Satz 5）';
+      const listed = (dates: string) => `等许可签发期间有 ${dates} 的离境，`;
+
+      test('breaks the count for EU residence, and nothing else is said', () => {
+        const { date, explanation } = at('R06', [found]);
+        expect(date).toBe('2031-07-20');
+        expect(explanation.endsWith(restart)).toBe(true);
+        // It does not for the other routes.
+        for (const route of ['R05', 'R07'] as const)
+          expect(at(route, [found]).explanation).toContain(
+            listed('2026-07-01 至 2026-07-20'),
+          );
+        // Another trip is still named.
+        const other = away('2026-09-01', '2026-09-10', false);
+        const both = at('R06', [found, other]).explanation;
+        expect(both).toContain(restart);
+        expect(both).toContain(listed('2026-09-01 至 2026-09-10'));
+      });
+
+      test('unanswered, only the length is said to interrupt nothing', () => {
+        const open = at('R06', [
+          { ...found, foundWithoutRightElsewhere: undefined },
+        ]);
+        expect(open.status).toBe('UNKNOWN');
+        expect(open.explanation).toContain('单看时间长短不算中断');
+        expect(open.explanation).toContain('递交日是 2031-07-20');
+        const en = at(
+          'R06',
+          [
+            found,
+            away('2026-09-01', '2026-09-10', false),
+            away('2026-10-01', '2026-10-10', false),
+          ],
+          { locale: 'en' },
+        );
+        expect(en.explanation).toMatch(
+          / The trips 2026-09-01 to 2026-09-10, 2026-10-01 to 2026-10-10 while you waited for the permit were no longer than 6 months, so their length does not interrupt the count\./,
+        );
+      });
+
+      test('for more than six months: from the grant, not from the return', () => {
+        const long = away('2026-07-01', '2027-02-01', true);
+        for (const answer of [true, false]) {
+          const { date, explanation } = at('R06', [
+            { ...long, foundWithoutRightElsewhere: answer },
+          ]);
+          expect(date).toBe('2032-06-01');
+          expect(explanation).toContain('所以从 2027-06-01 重新起算');
+          expect(explanation).not.toContain('从返回日');
+        }
+        // Back after the grant it is the return in any case.
+        const past = at('R06', [away('2026-12-01', '2027-06-20', true)]);
+        expect(past.date).toBe('2032-06-20');
+      });
+    });
+
+    test('§ 26 Abs. 4: nothing on coming back after the grant', () => {
+      const four = [claim, permit('subsidiary', '2025-06-12')];
+      const said = (departed: string, returned: string) =>
+        on('R09', four, {
+          trips: [away(departed, returned, false)],
+        }).explanation.includes('等许可签发期间');
+      expect(said('2025-06-01', '2025-06-11')).toBe(true);
+      expect(said('2025-06-01', '2025-06-12')).toBe(false);
+    });
+
     test('more than six months interrupt the wait', () => {
       const trips = [away('2024-07-01', '2025-01-02', false)];
       const said = (since: string) =>
@@ -2794,7 +2872,7 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
         const { date, explanation } = on(route, rows, { trips });
         expect(date).toBe('2030-06-12');
         expect(explanation.startsWith(said('2025-06-12'))).toBe(true);
-        expect(explanation).not.toContain('按不中断计');
+        expect(explanation).not.toContain('等许可签发期间');
       }
       // Lawful residence starts again on the return (§ 12b Abs. 1 StAG).
       const { date, explanation } = on('R07', rows, { trips });

@@ -436,7 +436,10 @@ function humanitarianSince(req: DeFullRequest) {
         trips,
         since: p.from,
         gap,
-        waiting: waitingTrips(p, next, trips),
+        /** Shorter trips while waiting for the permit, back without one. */
+        waited: waitingTrips(p, next, trips).filter(
+          (trip) => !interrupts(trip) && next && trip.returned < next.from,
+        ),
         /** The grant, where the date of the decision before it is open. */
         granted: next && undated(p) ? next.from : undefined,
         // Berlin usually counts no more than that of the procedure.
@@ -471,7 +474,7 @@ function humanitarianSince(req: DeFullRequest) {
             .at(-1),
         }
       : undefined;
-  return { permits, trips, since, gap: 0, waiting: [], open };
+  return { permits, trips, since, gap: 0, waited: [], open };
 }
 
 /** What came between the procedure and the permits, and who decides. */
@@ -1030,7 +1033,6 @@ export function settlementChecks(
         saysPrior(req.simulationDate);
         const time = checks.at(-1)!;
         const held = humanitarianSince(req);
-        const short = held?.waiting.filter((trip) => !interrupts(trip));
         const open = time.status === 'MET' ? undefined : held?.open;
         const years = old.generalYears.value;
         const complete = (from: IsoDate) =>
@@ -1061,7 +1063,7 @@ export function settlementChecks(
           why,
           noDate,
           notWithIt || time.explanation,
-          short?.length && waitingText(short, req.locale),
+          held?.waited.length && waitingText(held.waited, req.locale),
           over &&
             (req.locale === 'en'
               ? `The time of the asylum procedure is counted in full (§ 26 Abs. 4 Satz 3). Practice can differ between the states: Berlin usually counts at most ${berlin.value} years of it (PD-761).`
