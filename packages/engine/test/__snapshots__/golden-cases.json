@@ -746,9 +746,9 @@
     "title": "Only visit visas, no qualifying residence",
     "columns": {
       "current-law-2026-11": {
-        "outcome": "INSUFFICIENT_INFORMATION",
+        "outcome": "LIKELY_NOT_ELIGIBLE",
         "rules": {
-          "CL-SCOPE": "UNKNOWN"
+          "CL-SCOPE": "FAIL"
         }
       },
       "earned-settlement-2026-11": {

@@ -44,8 +44,11 @@ exports[`baseline uk / task 175 assessment and student funds / en / STUDENT DEPE
 {
   "raw, stored, shared, legacy": {
     "current-law-2026-11": [
-      "current-law-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
-      "current-law-2026-11 / CL-SCOPE: UNKNOWN [298]",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04 [2031-08-04, 12] {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-ENGLISH: UNKNOWN [2031-08-04, 13.1]",
+      "current-law-2026-11 / CL-KOL: UNKNOWN [2031-08-04, 14.1]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-09-01, 2031-08-04, 2031-09-01]",
     ],
     "earned-settlement-2026-11": [
       "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
@@ -110,8 +113,11 @@ exports[`baseline uk / task 175 assessment and student funds / en / STUDENT MAIN
 {
   "raw, stored, shared, legacy": {
     "current-law-2026-11": [
-      "current-law-2026-11: INSUFFICIENT_INFORMATION",
-      "current-law-2026-11 / CL-SCOPE: UNKNOWN [298] {no kind}",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04 [2031-08-04, 12]",
+      "current-law-2026-11 / CL-SCOPE: MET {no kind}",
+      "current-law-2026-11 / CL-ENGLISH: UNKNOWN [2031-08-04, 13.1] {no kind}",
+      "current-law-2026-11 / CL-KOL: UNKNOWN [2031-08-04, 14.1] {no kind}",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-09-01, 2031-08-04, 2031-09-01] {no kind}",
       "current-law-2026-11 / UK-STUDENT-FUNDS-1: UNKNOWN {information}",
     ],
     "earned-settlement-2026-11": [
@@ -181,8 +187,11 @@ exports[`baseline uk / task 175 assessment and student funds / zh-CN / STUDENT D
 {
   "raw, stored, shared, legacy": {
     "current-law-2026-11": [
-      "current-law-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
-      "current-law-2026-11 / CL-SCOPE: UNKNOWN [298]",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04 [2031-08-04, 12] {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-ENGLISH: UNKNOWN [2031-08-04, 13.1]",
+      "current-law-2026-11 / CL-KOL: UNKNOWN [2031-08-04, 14.1]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-09-01, 2031-08-04, 2031-09-01]",
     ],
     "earned-settlement-2026-11": [
       "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
@@ -247,8 +256,11 @@ exports[`baseline uk / task 175 assessment and student funds / zh-CN / STUDENT M
 {
   "raw, stored, shared, legacy": {
     "current-law-2026-11": [
-      "current-law-2026-11: INSUFFICIENT_INFORMATION",
-      "current-law-2026-11 / CL-SCOPE: UNKNOWN [298] {no kind}",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04 [2031-08-04, 12]",
+      "current-law-2026-11 / CL-SCOPE: MET {no kind}",
+      "current-law-2026-11 / CL-ENGLISH: UNKNOWN [2031-08-04, 13.1] {no kind}",
+      "current-law-2026-11 / CL-KOL: UNKNOWN [2031-08-04, 14.1] {no kind}",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-09-01, 2031-08-04, 2031-09-01] {no kind}",
       "current-law-2026-11 / UK-STUDENT-FUNDS-1: UNKNOWN {information}",
     ],
     "earned-settlement-2026-11": [

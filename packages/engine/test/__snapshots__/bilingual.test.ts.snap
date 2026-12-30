@@ -3805,12 +3805,25 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
             {
               "srcId": "SRC-008",
               "locator": "CR 3.3"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p23"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p41–p44"
+            },
+            {
+              "srcId": "SRC-003",
+              "locator": "cols 1423–1424"
             }
           ],
           "status": "FAIL",
           "explanation": "自 2024-06-01 起连续合法居留，预计 2034-06-01 满 10 年，按 CR 1.1 最早于 2034-05-04 满足申请的居留年限条件。",
           "assumptions": [
-            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+            "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
           ]
         }
       ],
@@ -3823,6 +3836,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
         "假设历次申请均与同一伴侣有关，以最早一段已申报的 5 年伴侣许可生效日近似首次成功申请的递交日。若在 2024-04-11 前递交并于当日或之后获批，仍可适用过渡门槛（E-LTRP.3.5–3.6）。子女按“关系”里身份为其他的子女计。",
         "储蓄按申报的合计现金储蓄计；Appendix FM-SE 的持有期与证据规则、E-LTRP.3.2 的收入与储蓄来源种类未核对；伴侣领取的福利按申报；住宿要求（E-LTRP.3.4、E-LTRP.3.9）与 EX.1 未建模。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+        "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。",
         "这个日期按\\"自 2024-06-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "summary": "按家庭伴侣或父母路线定居，条件不满足，原因见「5 年伴侣路线的财务要求」一项。"
@@ -10437,19 +10451,33 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-008",
               "locator": "CR 3.3"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p23"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p41–p44"
+            },
+            {
+              "srcId": "SRC-003",
+              "locator": "cols 1423–1424"
             }
           ],
           "status": "PASS",
           "explanation": "自 2016-09-01 起连续合法居留，已满 10 年。",
           "assumptions": [
-            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+            "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
           ]
         }
       ],
       "assumptions": [
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
-        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+        "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -11218,12 +11246,25 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-008",
               "locator": "CR 3.3"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p23"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p41–p44"
+            },
+            {
+              "srcId": "SRC-003",
+              "locator": "cols 1423–1424"
             }
           ],
           "status": "PASS",
           "explanation": "自 2015-06-01 起连续合法居留，已满 10 年。",
           "assumptions": [
-            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+            "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
           ]
         }
       ],
@@ -11231,7 +11272,8 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
         "连续期合并 PL 14.3 列出的 Appendix FM 伴侣、父母及其子女许可与 Private Life 许可；PL 14.3(e) 基于 Article 8 的 Leave Outside the Rules 无法与其他 Leave Outside the Rules 区分，不计入。PL 13（英国出生、连续居住 7 年的儿童可直接定居）、PL 14.1A / PL 14.2(b) / PL 14.2A（2022-06-20 前 Appendix FM 或 Leave Outside the Rules 许可的过渡安排）与 PL 12.3–12.5（suitability 事由要求走 10 年）未建模。",
-        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+        "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -11969,19 +12011,33 @@ exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged
             {
               "srcId": "SRC-008",
               "locator": "CR 3.3"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p23"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p41–p44"
+            },
+            {
+              "srcId": "SRC-003",
+              "locator": "cols 1423–1424"
             }
           ],
           "status": "PASS",
           "explanation": "自 2016-04-06 起连续合法居留，已满 10 年。",
           "assumptions": [
-            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+            "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
           ]
         }
       ],
       "assumptions": [
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
-        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+        "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -17478,12 +17534,25 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-008",
               "locator": "CR 3.3"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p23"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p41–p44"
+            },
+            {
+              "srcId": "SRC-003",
+              "locator": "cols 1423–1424"
             }
           ],
           "status": "FAIL",
           "explanation": "自 2021-04-06 起连续合法居留，预计 2031-04-06 满 10 年，按 CR 1.1 最早于 2031-03-09 满足申请的居留年限条件。",
           "assumptions": [
-            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+            "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
           ]
         }
       ],
@@ -17494,6 +17563,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
         "只看申请日当天的 Skilled Worker dependent child 许可，假设是同一主申请人的子女；另一位家长须同时获批定居、已定居或为英国公民，除非主申请人负唯一抚养责任等（CHI 4.3，经 SW 39.4），本工具未核对。",
         "假设主申请人自 2031-03-09 起递交定居申请，在主申请人仍持有 Skilled Worker 许可、子女持有其 dependent child 许可期间获批，且早于子女递交（SW 39.1(b)）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+        "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。",
         "这个日期按\\"自 2021-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
     },
@@ -21431,12 +21501,25 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-008",
               "locator": "CR 3.3"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p23"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p41–p44"
+            },
+            {
+              "srcId": "SRC-003",
+              "locator": "cols 1423–1424"
             }
           ],
           "status": "FAIL",
           "explanation": "自 2023-04-06 起连续合法居留，预计 2033-04-06 满 10 年，按 CR 1.1 最早于 2033-03-09 满足申请的居留年限条件。",
           "assumptions": [
-            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+            "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
           ]
         }
       ],
@@ -21452,6 +21535,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。",
         "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+        "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。",
         "这个日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "summary": "按技术工作者（5 年）定居，条件不满足，原因见「Skilled Worker 5 年定居的依据与薪资（HC 791）」一项。"
@@ -22390,12 +22474,25 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-008",
               "locator": "CR 3.3"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p23"
+            },
+            {
+              "srcId": "SRC-001",
+              "locator": "p41–p44"
+            },
+            {
+              "srcId": "SRC-003",
+              "locator": "cols 1423–1424"
             }
           ],
           "status": "PASS",
           "explanation": "自 2024-06-06 起连续合法居留，已满 10 年。",
           "assumptions": [
-            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+            "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+            "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
           ]
         }
       ],
@@ -22410,7 +22507,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
         "SOC 6135 属 Health and Care ASHE 职业列表，按 SW A1.1(a)–(m) 假设其担保、雇用或服务安排符合要求。",
         "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。",
         "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
-        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
+        "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
+        "政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 10 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。"
       ]
     },
     "earned-settlement-2026-11": {
