@@ -566,16 +566,17 @@ describe('current law', () => {
       validTo,
       ...extra,
     });
-    // 18 on 2026-12-01; own BN(O) permission from 2026-11-20.
+    // 18 on 2026-12-01, five years complete on 2027-06-10; own BN(O)
+    // permission from 2026-12-20.
     const child = timeline({
       dateOfBirth: '2008-12-01',
       english: { cefrLevel: 'B1' },
       episodes: [
-        bno('2021-06-10', '2026-11-19', {
+        bno('2022-06-10', '2026-12-19', {
           role: 'DEPENDANT',
           dependantOf: 'PARENT',
         }),
-        bno('2026-11-20', '2031-11-09'),
+        bno('2026-12-20', '2031-11-09'),
       ],
     });
     const a = evaluate({
@@ -583,8 +584,10 @@ describe('current law', () => {
       principal: timeline({ episodes: [bno('2023-01-01', '2031-11-09')] }),
       simulationDate: '2026-11-01',
     }).byRuleSet['current-law-2026-11']!;
-    expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2026-12-01' });
+    expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2027-05-13' });
     expect(a.decidedBy).toContain('CL-HKBNO-RESIDENCE-5Y');
+    // On the pathway they are on now, not only on that permission.
+    expect(a.summary).toBeUndefined();
   });
 
   test('review33a-5 a trip across 6 April does not drop the five-year partner date for an unasked tax year', () => {

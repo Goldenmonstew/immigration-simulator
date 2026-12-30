@@ -1,6 +1,11 @@
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import { addYears } from '../../dates';
-import { episodeOn, currentResidence, settledBy } from '../../residence';
+import {
+  episodeOn,
+  currentResidence,
+  settledBy,
+  timelineAtFiling,
+} from '../../residence';
 import { defineRule, textFor } from '../../rule';
 import type { ImmigrationEpisode, IsoDate, RuleContext } from '../../types';
 import {
@@ -82,12 +87,13 @@ export function globalTalentQualifying(
     .sort((a, b) => a.validFrom.localeCompare(b.validFrom))[0];
   // GT 11.1(c) looks at the initial grant. A later episode can also
   // report the initial basis if the earlier episode has no declaration.
-  const basis =
+  const basisOf = (e: ImmigrationEpisode) =>
     initial?.globalTalentEndorsement &&
     (initial.globalTalentEndorsement === 'PRIZE' ||
-      current.globalTalentEndorsement === 'PRIZE')
+      e.globalTalentEndorsement === 'PRIZE')
       ? initial
-      : current;
+      : e;
+  const basis = basisOf(current);
   const period = globalTalentPeriod(basis);
   return {
     period,
@@ -100,7 +106,11 @@ export function globalTalentQualifying(
         countsForSkilledWorker,
         period.years,
         {
-          appliesOn: (e) => e.route === 'GLOBAL_TALENT' && e.role === 'MAIN',
+          // Not on a later grant known to need other years (contracts §23).
+          appliesOn: (e) =>
+            e.route === 'GLOBAL_TALENT' &&
+            e.role === 'MAIN' &&
+            (globalTalentPeriod(basisOf(e)) ?? period).years === period.years,
           notBefore,
         },
       ),
@@ -345,21 +355,29 @@ export function globalTalentDependantPathway(
       },
     };
   }
-  const theirs = { timeline: principal.timeline, simulationDate };
-  const known = globalTalentQualifying(theirs)?.period;
+  const from = principalFrom(ctx);
   const onRoute = principalSettlesBy(ctx, 'CL-GT-RESIDENCE');
+  // Where P settles on this route, as on that day: a grant recorded for later
+  // can need other years than the present one.
+  const theirs =
+    from && onRoute
+      ? {
+          timeline: timelineAtFiling(principal.timeline, from),
+          simulationDate: from,
+        }
+      : { timeline: principal.timeline, simulationDate };
+  const known = globalTalentQualifying(theirs)?.period;
   // P's day on this route can be by the shortest period, the endorsement or
   // prize still to be confirmed (contracts §23).
   const qualifying = (notBefore?: IsoDate) =>
     globalTalentQualifying(
       known || !onRoute
         ? theirs
-        : { ...theirs, timeline: withShortestPeriods(principal.timeline) },
+        : { ...theirs, timeline: withShortestPeriods(theirs.timeline) },
       notBefore,
     );
   const q = qualifying();
   const period = q?.period;
-  const from = principalFrom(ctx);
   if (!q || !from) {
     cite();
     return {

@@ -3711,3 +3711,9 @@
 |---|---|---|
 | 4700 | 英国现行法律栏 `summary` 的句子按所写条件都要成立。说"达到 B2 的话，某路线某日（或现在）就可以递交"时，那天另有待确认的一律写"还要确认"：原来所选的是同一条路线、也有这一项待确认的会漏写（快满 65 岁的 Skilled Worker 最多，5 年家庭伴侣和随行家属也有）；"主申请人达到……你某日就可以递交"补写主申请人别的待确认的。主申请人要到的一级，两人一同递交的改按那天算（原来写成他今天要的 B1）。日期、结论、检查项不变 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-294.test.ts`、`docs/contracts.md` |
 | 4701 | 英国现行法律栏的假设写明按哪一天核对：长居的英语以模拟日期为准，历史上的 UK Ancestry 许可以可以递交的那天为准。原来没写日期，和 `summary` 里"达到 B2 的话，长居某日就可以递交"看上去矛盾 | `packages/engine/src/aggregate.ts`、`packages/engine/test/{uk-294,aggregate,residence-dates}.test.ts`、`docs/contracts.md` |
+
+## 2026-12-30 任务 293 审核意见（英国引擎）
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 4742 | 英国现行法律栏：已经登记、还没有开始的许可换了路线（或换了年限依据）的，在它开始那天重新算一遍，和今天的路线一起取最早的日期。原来只看今天这条路线和长居，例如 2023-08-01 起的工签、已登记 2027-01-31 换成 Global Talent（奖项）的，给的是 2033-07-04 的长居，现在给 2027-01-31。`summary` 写明按登记的哪一段许可推算，那条路线的检查项也列出来；缺背书等资料、排不出日期的写明是哪一段。家属随主申请人一起换路线的同样处理；主申请人在一条路线上的申请，只算他还持有那条许可的日子 | `packages/engine/src/{aggregate,types}.ts`、`packages/engine/src/rules/current-law/{dependants,family,global-talent,private-life}.ts`、`packages/engine/test/{uk-293-review,uk-293,aggregate}.test.ts`、`docs/contracts.md` |

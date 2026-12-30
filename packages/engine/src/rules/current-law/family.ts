@@ -793,7 +793,7 @@ function fiveYearChildPathway(
   const p = principalLaw(ctx);
   const from = principalFrom(ctx);
   if (from && p?.pathwayYears) {
-    const [application] = principalApplications(ctx, from);
+    const [application] = principalApplications(ctx, from, true);
     const open = application?.open ?? [];
     return {
       years: p.pathwayYears,

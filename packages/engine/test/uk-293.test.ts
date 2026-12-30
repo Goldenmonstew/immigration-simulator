@@ -1476,11 +1476,11 @@ describe('a permission that ends just before the years are complete', () => {
   });
 
   test('not on a permission that is no basis for the application', () => {
-    // On Skilled Worker by then: no application as a Global Talent.
+    // On another route by then: no application as a Global Talent.
     const law = assess(day, {
       timeline: person([
         ep('GLOBAL_TALENT', '2023-08-01', '2027-12-31', talent),
-        ep('SKILLED_WORKER', '2028-01-01', '2028-07-31', engineer),
+        ep('GRADUATE', '2028-01-01', '2028-07-31'),
       ]),
     });
     expect(law).toMatchObject({

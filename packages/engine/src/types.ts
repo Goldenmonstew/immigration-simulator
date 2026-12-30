@@ -458,6 +458,11 @@ export interface PrincipalApplication extends PrincipalNeeds {
   years: number;
   /** The rule on the residence it rests on. */
   residence?: RuleId;
+  /**
+   * The permission they have to hold to make it. Absent where any will do:
+   * Long Residence, and UK Ancestry held before (CR 1.1(d)).
+   */
+  route?: Route;
 }
 
 /**
