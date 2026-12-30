@@ -202,9 +202,9 @@ export const lapseMonths = (kind: DePermitKind, afterBlueCard = false) =>
 
 /**
  * Whether the settlement permit held on `on` may rest on § 18c Abs. 2, which
- * is for holders of a Blue Card: the permit before it was one. A limited
- * permit after it shows that it was taken as lapsed. `permits` are sorted by
- * start.
+ * is for holders of a Blue Card: the permit before it was one, or unknown if
+ * none was entered. A limited permit after it shows that it was taken as
+ * lapsed. `permits` are sorted by start.
  */
 export const settledFromBlueCard = (
   permits: readonly DePermit[],
@@ -212,10 +212,9 @@ export const settledFromBlueCard = (
 ) => {
   const others = permits.filter((p) => p.kind !== 'settlement');
   const later = others.find((p) => p.from > on);
-  return (
-    others.filter((p) => p.from <= on).at(-1)?.kind === 'blue-card' &&
-    (!later || later.kind === 'eu-long-term')
-  );
+  if (later && later.kind !== 'eu-long-term') return false;
+  const before = others.filter((p) => p.from <= on).at(-1);
+  return before && before.kind === 'blue-card';
 };
 
 /** Why such a permit may or may not have outlasted a trip (PD-758). */
@@ -531,6 +530,8 @@ interface Exit {
    * law's months but within those of the ministry's guidance (PD-758).
    */
   guided?: boolean;
+  /** Lapsed within those months, with no permit entered before it. */
+  unlisted?: boolean;
   /** The first permit after those, a new title. */
   next?: DePermit;
   lapses: boolean;
@@ -744,12 +745,13 @@ export function evaluateGermanyTimeline(
         mobile && !expires && end && end < trip.returned ? end : undefined;
       const mobility = mobile && !expires && !studyEnd && late;
       const open = !!switched && !expires && late;
-      const guided =
+      const fromBlueCard =
         late &&
         !switched &&
         kind === 'settlement' &&
         trip.returned <= limit('blue-card') &&
         settledFromBlueCard(sorted, trip.departed);
+      const guided = fromBlueCard === true;
       exit = {
         trip,
         kind,
@@ -762,6 +764,7 @@ export function evaluateGermanyTimeline(
         switched,
         open,
         guided,
+        unlisted: fromBlueCard === undefined,
         next,
         lapses: late && !mobility && !open && !guided,
         unsure: (pendingRenewal && !late) || mobility || open || guided,
@@ -820,6 +823,7 @@ export function evaluateGermanyTimeline(
   );
   const switches = doubtful.filter((e) => e.open);
   const guided = doubtful.filter((e) => e.guided);
+  const unlisted = exits.flatMap((e) => (e?.unlisted ? [e] : []));
   const cards = lostRenewals.length > 0 || switches.length > 0;
   const approval = L(
     '外国人管理局批准过更长返回期限的，请在"逐份文书存续核查"的出境记录里填写批准的日期',
@@ -848,6 +852,12 @@ export function evaluateGermanyTimeline(
       ),
     ),
     ...guided.map((e) => N(guidanceReason(e.trip.departed, e.trip.returned))),
+    ...unlisted.map((e) =>
+      L(
+        `${tripText(e)} 离境超过 ${v.lapseMonths.value} 个月，定居许可按失效处理（§ 51）；它如果是由欧盟蓝卡转来的，请把之前的蓝卡也填进许可记录，结果可能不同（PD-758）。`,
+        `The trip ${tripText(e)} lasts more than ${v.lapseMonths.value} months, so the settlement permit is taken as lapsed (§ 51); if it replaced an EU Blue Card, enter that card in the permit history too, since the result may then differ (PD-758).`,
+      ),
+    ),
     ...(cards
       ? [
           L(
@@ -861,7 +871,9 @@ export function evaluateGermanyTimeline(
   ].join(L('', ' '));
   const awaySources: SourceRef[] = [
     aufenthG('§ 51 Abs. 1 Nr. 7, Abs. 9–10', '51'),
-    ...(guided.length ? [aufenthG('§ 18c Abs. 2', '18c')] : []),
+    ...(guided.length || unlisted.length
+      ? [aufenthG('§ 18c Abs. 2', '18c')]
+      : []),
     ...(cards
       ? [aufenthG('§ 71 Abs. 1–2', '71'), aufenthG('§ 81 Abs. 4 Satz 1', '81')]
       : []),
@@ -2344,6 +2356,7 @@ export function evaluateGermanyTimeline(
                       : v.lapseMonths.sources),
                   ...(e.open ||
                   e.guided ||
+                  e.unlisted ||
                   (e.lapses && !e.expires && e.taken.length)
                     ? awaySources
                     : []),

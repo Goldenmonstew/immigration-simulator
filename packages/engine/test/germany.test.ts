@@ -2497,6 +2497,43 @@ describe('trips abroad and loss of residence (§ 51)', () => {
     });
   });
 
+  test('a settlement permit entered alone: asks for the Blue Card before it', () => {
+    const settled: DePermit = { kind: 'settlement', from: '2021-01-01' };
+    const results = (permits: DePermit[], returned: string) =>
+      evaluateGermany({
+        ...base,
+        simulationDate: '2026-12-30',
+        firstEntry: '2016-01-01',
+        permits,
+        trips: [{ departed: '2025-03-01', returned }],
+      }).pathways;
+    const reminder = '请把之前的蓝卡也填进许可记录，结果可能不同（PD-758）';
+    const all = results([settled], '2025-11-01');
+    for (const p of all)
+      expect([p.status, p.earliestDate]).toEqual(['NOT_MET', undefined]);
+    for (const p of all.slice(0, 3))
+      expect(p.checks[0].text).toMatch(
+        /^2025-03-01 至 2025-11-01 离境超过 6 个月，定居许可按失效处理[^。]*结果可能不同（PD-758）。/,
+      );
+    expect(all[3].summary).toContain(reminder);
+    // Not where the Blue Card would change nothing: back in time, away for
+    // more than its 12 months too, another permit before or after it.
+    const skilled = (from: string, to: string): DePermit => ({
+      kind: 'skilled',
+      from,
+      to,
+    });
+    for (const [permits, returned] of [
+      [[settled], '2025-09-01'],
+      [[settled], '2026-03-02'],
+      [[skilled('2016-01-01', '2020-12-31'), settled], '2025-11-01'],
+      [[settled, skilled('2025-11-01', '2029-10-31')], '2025-11-01'],
+    ] as [DePermit[], string][])
+      expect(JSON.stringify(results(permits, returned))).not.toContain(
+        reminder,
+      );
+  });
+
   test('English text', () => {
     const p = evaluateGermany({ ...base, locale: 'en' }).pathways[0];
     expect(p.title).toBe('Settlement permit (Niederlassungserlaubnis)');
