@@ -678,7 +678,7 @@ export function decodeGreeceDraft(
   if (mode === true || draft.completed)
     for (const { step } of steps) {
       if (!Object.keys(checkStep(draft, step, true)).length) continue;
-      // A result link with a missing or invalid answer reopens the questionnaire there.
+      // A saved draft with a missing or invalid answer is reopened there.
       return mode === 'show-correction'
         ? { ...draft, completed: false, step }
         : undefined;

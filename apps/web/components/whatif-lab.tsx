@@ -674,16 +674,19 @@ export function WhatIfView<D extends CountryDraft, K>({
   const page = draft && readPageResult(country, locale, draft);
   const before = page?.result;
   const backHref = countryPath(country.id, 'result') + resultHash;
-  if (!page?.draft || !before)
+  if (!page?.draft || !before) {
+    // The answers in a share link are not loaded: none can be gone back to.
+    const correction = resultHash ? undefined : page?.correction;
+    const unreadable = notice === 'share.unreadable' && !correction;
     return (
       <div className={site.narrow}>
         <h1>{t('whatif.title')}</h1>
-        {notice && !page?.correction && (
+        {notice && !correction && (
           <p className={site.notice} role="status">
             {t(notice)}
           </p>
         )}
-        <p>{page?.correction ?? t('whatif.empty')}</p>
+        {!unreadable && <p>{correction ?? t('whatif.empty')}</p>}
         <Link
           className={site.button}
           href={countryPath(country.id, 'simulate')}
@@ -692,6 +695,7 @@ export function WhatIfView<D extends CountryDraft, K>({
         </Link>
       </div>
     );
+  }
   return (
     <>
       <PolicyStatus

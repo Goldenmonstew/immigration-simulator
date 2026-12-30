@@ -2637,11 +2637,12 @@ test.each(['zh-CN', 'en'] as const)(
         const page = mount(() => ResultPage({ country }));
         page.settle();
         expect(statuses(page)).toEqual([notice]);
+        // The notice says it all: there may well be a questionnaire saved.
         expect(
           page.find(
             (element) => element.props.children === t('result.empty', locale),
           ),
-        ).toHaveLength(1);
+        ).toHaveLength(0);
         page.unmount();
       }
       location.hash = '#s=' + encodeDraft(country, finished());
@@ -2673,7 +2674,7 @@ test.each(['zh-CN', 'en'] as const)(
             view.find(
               (element) => element.props.children === t('whatif.empty', locale),
             ),
-          ).toHaveLength(1);
+          ).toHaveLength(0);
           view.unmount();
         }
         location.hash = prefix + encodeDraft(country, finished());
@@ -2684,6 +2685,38 @@ test.each(['zh-CN', 'en'] as const)(
         expect(statuses(view)).not.toContain(notice);
         view.unmount();
       }
+    }
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'a #s link to an unfinished questionnaire is said not to be loaded, with nothing to go back to, and the saved one stays (UK, Japan, US, %s)',
+  (locale) => {
+    language.locale = locale;
+    for (const { country, finished } of noticeCountries) {
+      draftStorage(country, finished());
+      const saved = new Map(storage);
+      const link =
+        '#s=' + encodeDraft(country, { ...finished(), completed: false });
+      for (const [page, open] of [
+        ['result', () => mount(() => ResultPage({ country }))],
+        ['whatif', () => openComparisonView(country)],
+      ] as const) {
+        location.pathname = countryPath(country.id, page);
+        location.hash = link;
+        const view = open();
+        view.settle();
+        expect(statuses(view)).toEqual([t('share.unreadable', locale)]);
+        // One paragraph, the notice, then the way into the questionnaire.
+        expect(view.find((element) => element.type === 'p')).toHaveLength(1);
+        expect(
+          view.find(
+            (element) => element.props.children === t('home.start', locale),
+          ),
+        ).toHaveLength(1);
+        view.unmount();
+      }
+      expect(storage).toEqual(saved);
     }
   },
 );

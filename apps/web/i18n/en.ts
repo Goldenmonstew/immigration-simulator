@@ -589,9 +589,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'share.viewing':
     'Viewing a shared scenario. Your draft on this device is unchanged.',
   'share.unreadable':
-    'This share link could not be read. It may have been changed, or it may come from an incompatible version.',
+    'This share link could not be read, so its answers were not loaded. It may have been changed, or it may come from an incompatible version. Any questionnaire you saved before is unchanged.',
   'share.unreadableForm':
-    'This share link could not be read, so a blank questionnaire is shown instead. It may have been changed, or it may come from an incompatible version.',
+    'This share link could not be read, so a blank questionnaire is shown instead. It may have been changed, or it may come from an incompatible version. Any questionnaire you saved before is unchanged.',
   'share.backedUp':
     'Your previous draft was saved as “Draft before opening a link”; you can load it from Saved scenarios on this device.',
   'whatif.title': 'Scenario lab · What-if',

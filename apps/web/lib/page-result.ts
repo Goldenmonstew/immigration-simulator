@@ -34,13 +34,14 @@ export function readPageResult<D extends CountryDraft, K>(
     if (!draft) return {};
     // Only a finished questionnaire is assessed; a link is never completed here.
     if (draft.completed !== true) {
-      if (country.incompleteResultMessage) {
+      // The answers in a link are not loaded: there is nothing to go back to.
+      if (shared) return {};
+      if (country.incompleteResultMessage)
         return {
-          draft: shared ? undefined : draft,
+          draft,
           correction: country.incompleteResultMessage(draft, locale),
         };
-      }
-      if (country.stepTitle && !shared && mode !== 'preview')
+      if (country.stepTitle && mode !== 'preview')
         return {
           draft,
           correction: t('result.returnToStep', locale).replace(
@@ -51,7 +52,6 @@ export function readPageResult<D extends CountryDraft, K>(
       // UK comparison edits clear the completion flag. The comparison and
       // its saved card can preview them once they would pass as finished.
       if (
-        shared ||
         mode !== 'preview' ||
         country.id !== 'uk' ||
         !country.decodeDraft({ ...draft, completed: true })

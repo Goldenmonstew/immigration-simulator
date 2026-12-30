@@ -999,9 +999,10 @@ test('filing for an ordinary permit after its effective date returns field error
   expect(jp.whatif.validate(invalid, jp.whatif.initial(invalid)).date).toBe(
     'jp.error.filingAfterPermit',
   );
-  const shared = readPageResult(jp, 'en', encodeDraft(jp, invalid));
-  expect(shared.correction).toContain('filing date');
-  expect(shared.result).toBeUndefined();
+  const page = readPageResult(jp, 'en', invalid);
+  expect(page.correction).toContain('filing date');
+  expect(page.result).toBeUndefined();
+  expect(readPageResult(jp, 'en', encodeDraft(jp, invalid))).toEqual({});
   const corrected = { ...invalid, applicationDate: '2026-11-24' };
   expect(jp.validateStep(corrected)).toEqual({});
   const { result } = readPageResult(jp, 'en', encodeDraft(jp, corrected));

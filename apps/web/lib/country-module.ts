@@ -17,7 +17,7 @@ export interface CountryDraft {
   simulationDate: string;
 }
 
-// Result pages can explain an invalid share without importing it.
+// A saved draft can be reopened at the step with an answer to correct.
 export type DraftReadMode = boolean | 'show-correction';
 
 // One label for every pathway, or labels by pathway id.
