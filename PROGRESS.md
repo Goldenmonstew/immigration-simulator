@@ -3676,3 +3676,9 @@
 | 4577 | 技术工作者 10 年本来不晚于所给的日期（或没有日期可给），只因那天薪资已知不够才没有选的，两项薪资检查写那天的结果和金额，例如"按技术工作者（10 年）最早的申请日 2035-08-04 判断：……年薪 £36,000，低于要求"。原来没有日期时只写评估日的"达到"或"待确认"，看不出原因。契约第 22 节另写明居留年限、家属两类检查项的 `FAIL` 是什么意思，供 App 使用 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-288.test.ts`、`docs/contracts.md` |
 | 4578 | 第 2 条（4564）的补正：BN(O) 未成年子女，主申请人的英语或 Life in the UK 没填的，日期没有了，结论变成信息不足。原因是"家属检查项不是满足"被用来判断没有共同递交日，4564 起这种情形写待确认。改为按有没有共同递交日判断，日期恢复。随机样本里未成年子女太少，专门做的 16,000 份家庭样本才查出来，修复后没有一份失去日期或变晚 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-288.test.ts` |
 | 4579 | 第 13 条（4575）的补正：居留年限到评估日已满、日期等的只是薪资（例如 2027-01-01 起涨薪）的，两项薪资检查写预计申请日满足以后，再写评估日当天差在哪里。原来改成只写那天的结果后，每一项都是满足，看不出为什么今天不行；全包测试里 row E 那组查出来的，页面测试跟着改 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-288.test.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md` |
+
+## 2026-12-30 任务 293
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 4680 | 加拿大入籍居住天数：写明哪些期间不计。原来只让用户填“依法不计入的期间”，没有说是什么。现在“入籍居住：计入与排除”一节的说明写清在加拿大服刑、假释、缓刑的日子不计，首尾两天都算（Citizenship Act s.21），以及不用填的两类：附条件释放（conditional discharge）的缓刑已顺利完成，少年刑已顺利完成（SRC-077 FAQ A11–A12，SRC-262 f 写法相同）。结果页 `CA-R08` 对还没有确认“没有记录”或填了期间的人也写这一句。算法不变。基线（只有加拿大）：来源链接改 1 条定位；没有答这一栏的 4 个用例，`CA-R08` 的说明多出条文号 21 | `packages/engine/src/{canada,canada-full/residence}.ts`、`apps/web/lib/canada-machine.ts`、`apps/web/i18n/countries/canada.ts`、`packages/engine/test/canada-residence-full.test.ts`、`apps/web/test/canada-machine.test.ts`、`docs/{SOURCES,pending-details}.md` |

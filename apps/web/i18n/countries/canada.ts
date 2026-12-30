@@ -39,6 +39,8 @@ export const zhCN = {
     '每次离开加拿大填一行，计划中的出行也可以填。没有出境时请点“确认没有记录”，否则居住天数无法计算。',
   'ca.form.periodsHint':
     '在加拿大以访客、学生、工作者或受保护人身份合法停留的期间，每段一行。没有身份或等待难民申请决定的时间不要填。',
+  'ca.form.citizenshipDaysHint':
+    '“依法不计入的期间”填在加拿大服刑、假释或缓刑的日子，首尾两天都包括（Citizenship Act s.21）。有两种情形不用填：附条件释放（conditional discharge）的缓刑已顺利完成，期间没有被控违反缓刑令；按 Youth Criminal Justice Act 或以前的 Young Offenders Act 判的少年刑已顺利完成。哪一栏没有可填的，就在那一栏点“确认没有记录”，否则居住天数无法计算。',
   'ca.form.taxYearsHint':
     '按签署日（未填时按模拟日期）之前的计算期间列出日历年；签署日不是 1 月 1 日时也列出签署当年。未列出的年份不影响结果。',
   'ca.form.equityShareHint':
@@ -169,6 +171,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Add a row for each time you left Canada, including planned trips. If you have not left Canada, select “Confirm there are none”, otherwise your days cannot be counted.',
   'ca.form.periodsHint':
     'Add a row for each period you were in Canada lawfully as a visitor, student, worker or protected person. Do not include time without status or waiting on a refugee claim.',
+  'ca.form.citizenshipDaysHint':
+    'Under “Periods that do not count by law”, enter the time you were serving a term of imprisonment, on parole or on probation in Canada, first and last day included (Citizenship Act s.21). Leave out two kinds: probation under a conditional discharge that you completed without being charged with breaking it, and a youth sentence under the Youth Criminal Justice Act or the earlier Young Offenders Act that you completed. For each list with nothing to enter, select “Confirm there are none”, otherwise your days cannot be counted.',
   'ca.form.taxYearsHint':
     'Calendar years in the period before the signing date (or the simulation date if none), including the signing year unless you sign on 1 January. Years not listed do not affect the result.',
   'ca.form.equityShareHint':

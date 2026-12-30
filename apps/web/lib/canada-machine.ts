@@ -817,6 +817,7 @@ function startQuestions(ctx: Context): Question[] {
 const sectionHints: Partial<Record<CanadaSectionTitle, string>> = {
   trips: 'ca.form.tripsHint',
   temporaryPeriods: 'ca.form.periodsHint',
+  citizenshipDays: 'ca.form.citizenshipDaysHint',
   taxYears: 'ca.form.taxYearsHint',
   investment: 'ca.form.equityShareHint',
 };

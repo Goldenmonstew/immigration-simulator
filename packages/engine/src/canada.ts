@@ -287,8 +287,8 @@ export function evaluateCanada(req: CaRequest): CaResult {
               'Applicants aged 18 to 54 need to show language ability and pass the citizenship test (s5(1)(d)–(e))',
             ),
         L(
-          '没有未履行的永居条件、不在遣返令之下等禁止情形（s5(1)(c)、(f)，s22）；服刑、假释、缓刑期间不计（s21）',
-          'No unfulfilled conditions of permanent residence, no removal order or other prohibition (s5(1)(c), (f), s22); time in prison, on parole or on probation does not count (s21)',
+          '没有未履行的永居条件、不在遣返令之下等禁止情形（s5(1)(c)、(f)，s22）；服刑、假释、缓刑期间不计（s21），附条件释放的缓刑、少年刑已顺利完成的除外',
+          'No unfulfilled conditions of permanent residence, no removal order or other prohibition (s5(1)(c), (f), s22); time in prison, on parole or on probation does not count (s21), except probation under a conditional discharge and youth sentences that were completed successfully',
         ),
         L(
           '随公务员、军人配偶在境外视同在加拿大的日子（s5(1.01)–(1.03)）',

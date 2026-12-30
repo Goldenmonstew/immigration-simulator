@@ -165,6 +165,25 @@ test('steps give titles, sections and hints, and move forward, back and to a ste
     expect(t('ca.form.tripsHint', locale)).toContain(
       t('ca.form.noRecords', locale),
     );
+  // SRC-077 FAQ A11: which days under a sentence are left out of the answer.
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const [, presence] = machine.steps(
+      { ...draft, goals: ['CA-CITIZENSHIP'] },
+      locale,
+      today,
+    );
+    const { hint } = presence.sections.find(
+      ({ id }) => id === 'citizenshipDays',
+    )!;
+    for (const text of [
+      's.21',
+      'conditional discharge',
+      'Youth Criminal Justice Act',
+      t('ca.field.exclusions', locale),
+      t('ca.form.noRecords', locale),
+    ])
+      expect(hint).toContain(text);
+  }
   // Step 0 starts with the scenario date and routes, untitled.
   expect(steps[0].sections[0]).toEqual({ id: 'scenario', collapsible: false });
 
