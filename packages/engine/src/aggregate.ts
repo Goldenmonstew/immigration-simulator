@@ -3285,6 +3285,35 @@ function assessCurrentLaw(
   };
 }
 
+/**
+ * Where the reform gives no date, that a route recorded for later is outside its
+ * framework (SRC-001 p25–p26, ES-ROUTE-GROUP): from then on this column is not
+ * the one to look at (contracts §23).
+ */
+function outsideFrameworkLater(
+  ctx: RuleContext,
+  { earliestDate, pathwayCompletionDate }: SettlementAssessment,
+): string | undefined {
+  const { timeline, simulationDate } = ctx;
+  const next = permissionChanges(timeline).find((day) => {
+    const route = day > simulationDate && esRouteOn(timeline, day);
+    return route && groupsOf(route).includes('OUTSIDE_FRAMEWORK');
+  });
+  if (!next || earliestDate || pathwayCompletionDate) return undefined;
+  const L = textFor(ctx);
+  const route = esRouteOn(timeline, next)!;
+  const name = nameIn(L, routeNames[route]);
+  return (
+    L(
+      `你登记的 ${next} 起的${spaced(name)}许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求。`,
+      `The ${name} permission you recorded from ${next} is outside the reform: once you hold it, you settle under the existing arrangements for that route, and the periods and income requirements in this column do not apply.`,
+    ) +
+    (route === 'HONG_KONG_BNO'
+      ? L('日期见现行法律一栏。', ' See the current law column for the date.')
+      : '')
+  );
+}
+
 /** The day current law gives for settlement as Hong Kong BN(O) (contracts §23). */
 export const bnoFilingDate = (rules: Rule[], ctx: RuleContext) =>
   assessCurrentLaw(ctx, rules).bnoDate;
@@ -3299,7 +3328,8 @@ export function assess(
   ctx: RuleContext,
   filingDate?: IsoDate,
 ): Pick<CurrentLaw, 'assessment' | 'principalSettles' | 'forDependants'> {
-  return kind === 'ANNOUNCED'
-    ? { assessment: assessEarnedSettlement(ctx, rules, filingDate) }
-    : assessCurrentLaw(ctx, rules);
+  if (kind !== 'ANNOUNCED') return assessCurrentLaw(ctx, rules);
+  const assessment = assessEarnedSettlement(ctx, rules, filingDate);
+  const summary = outsideFrameworkLater(ctx, assessment);
+  return { assessment: { ...assessment, ...(summary && { summary }) } };
 }

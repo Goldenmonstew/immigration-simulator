@@ -1137,7 +1137,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 
 依据：审理指南 v15.0（SRC-861）与内政部 2026 年 11 月至 12 月的书面答复（SRC-862 至 864）。§12、§15 里与本节不同的，以本节为准。`evaluate`、`adaptUkResult` 的签名、`shortCircuit.reason` 与现行法律栏的 `earliestDate`、`decidedBy`、`checks[].id` 不变。
 
-- `SettlementAssessment.summary`（可选，只用于现行法律栏）：结论旁边要让人看到的话，每件事一句，不写 `SRC-`、`PD-` 编号（App 原样显示，出处在检查项里）。经 `adaptUkResult` 落到 `CountryPathway.summary`，网页显示在结论框里；没有要说的就没有这个字段，该栏被短路时也不带。
+- `SettlementAssessment.summary`（可选；改革栏只在下面写明的情况下有）：结论旁边要让人看到的话，每件事一句，不写 `SRC-`、`PD-` 编号（App 原样显示，出处在检查项里）。经 `adaptUkResult` 落到 `CountryPathway.summary`，网页显示在结论框里；没有要说的就没有这个字段，该栏被短路时也不带。
 - **预计的 B2**（PD-728）：
   - 两个月份是 Earned Settlement 参数 `hongKongBnoEnglishRulesChangeMonth`、`hongKongBnoEnglishB2FromMonth`（`YYYY-MM`，官方没有给到日）。
   - 现行法律栏照 HK 60.1 按 B1 判断。递交日在该月及以后、没有 B2 也没有豁免的，`CL-ENGLISH` 的说明加提醒并引 SRC-862；结论依据 BN(O)、或提醒里说到 BN(O) 的日期在该月及以后的，`summary` 写同一句（`bnoB2Reminder`）。英语不到 B1、因此没有日期的，按满 5 年那天看。长居等别的路线的英语不引 SRC-862。
@@ -1161,6 +1161,8 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   | 说不准，不计入，写明可能更早 | `ARMED_FORCES` | SRC-060 APP HMAF1：HM Armed Forces 可以定居，International Armed Forces 不可以，问卷分不出 |
   | 说不准，不计入，写明可能更早 | `TEMPORARY_WORKER`、`OVERSEAS_DOMESTIC_WORKER` | SRC-057 列有可以定居的 International Agreement Worker，以及按 2012-04-06 以前的规则入境的 Domestic Worker in a Private Household；问卷分不出 |
   | 说不准，不计入，写明可能更早 | `AFGHAN_SCHEMES`、`WINDRUSH`、`UNACCOMPANIED_ASYLUM_SEEKING_CHILD`、`CHILD_IN_LOCAL_AUTHORITY_CARE` | 存档的 Rules 里没有对应条款 |
+
+- **以后登记的路线不在改革框架内的**（`outsideFrameworkLater`，SRC-001 p25–p26）：今天在框架内的路线上，登记了以后换到 BN(O) 等框架外的路线，改革栏又没有日期（`earliestDate`、`pathwayCompletionDate` 都没有）的，该栏的 `summary` 写"你登记的 2027-01-31 起的香港英国国民（海外）许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求。日期见现行法律一栏"。末句只对 BN(O) 写，其他几条现行法律栏没有收录。取以后登记的第一条框架外的路线。结论不变；当前已经在框架外的照旧短路，不带 `summary`。
 
 - **伴侣的 5 年合并计算**（SRC-004 SW 42.1、SRC-021 GT 30.1）：两条原文都只要求连续 5 年持有作为同一人的 dependent partner 的许可，没有限定路线；SRC-790 写明以前的许可可以在另一条路线上，SRC-057 的合格期表列出计入哪些。`CL-SW-PARTNER-5Y`、`CL-GT-DEPENDANT` 共用 `countsForPartner`。
   - 计入：主申请人在 `SKILLED_WORKER`、`GLOBAL_TALENT`、`INNOVATOR_FOUNDER`、`MINISTER_OF_RELIGION`、`INTERNATIONAL_SPORTSPERSON`、`SCALE_UP`、`TIER_1` 上时的 dependent partner 许可。表里没有的（学生、BN(O)、UK Ancestry、海外企业代表等）不计。

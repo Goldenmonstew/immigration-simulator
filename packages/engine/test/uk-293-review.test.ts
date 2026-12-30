@@ -798,6 +798,93 @@ describe('the five years of a dependent partner', () => {
   });
 });
 
+describe('the reform column, with a route outside the reform to come', () => {
+  const reform = (family: Family, simulationDate = december) =>
+    evaluate({ ...family, simulationDate }).byRuleSet[
+      'earned-settlement-2026-11'
+    ]!;
+  const then = (
+    route: ImmigrationEpisode['route'],
+    kind: Partial<ImmigrationEpisode> = {},
+  ) =>
+    person([
+      ep('SKILLED_WORKER', '2023-08-01', '2027-01-30', {
+        ...engineer,
+        ...kind,
+      }),
+      ep(route, '2027-01-31', '2032-01-30', kind),
+    ]);
+
+  test('says so where it has no date (SRC-001 p25–p26)', () => {
+    const switching = { timeline: then('HONG_KONG_BNO') };
+    const { summary, earliestDate } = reform(switching);
+    expect(earliestDate).toBeUndefined();
+    expect(summary).toBe(
+      '你登记的 2027-01-31 起的香港英国国民（海外）许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求。日期见现行法律一栏。',
+    );
+    expect(reform({ ...switching, locale: 'en' }).summary).toBe(
+      'The Hong Kong BN(O) permission you recorded from 2027-01-31 is outside the reform: once you hold it, you settle under the existing arrangements for that route, and the periods and income requirements in this column do not apply. See the current law column for the date.',
+    );
+    expect(
+      reform({
+        timeline: then('HONG_KONG_BNO', partnerOf),
+        principal: then('HONG_KONG_BNO'),
+      }).summary,
+    ).toBe(summary);
+    // Current law gives no date for the others.
+    expect(reform({ timeline: then('BEREAVED_PARTNER') }).summary).toBe(
+      '你登记的 2027-01-31 起的丧偶伴侣许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求。',
+    );
+  });
+
+  test('not next to a date, for a route inside it, nor once on it', () => {
+    const income = Array.from({ length: 6 }, (_, i) => ({
+      taxYear: `${2020 + i}-${21 + i}`,
+      earnings: 60000,
+    }));
+    const dated = reform({
+      timeline: person(
+        [
+          ep('SKILLED_WORKER', '2022-08-01', '2028-01-30', engineer),
+          ep('HONG_KONG_BNO', '2028-01-31', '2033-01-30'),
+        ],
+        { incomeYears: income },
+      ),
+    });
+    expect(dated.earliestDate).toBe('2027-08-01');
+    expect(dated.summary).toBeUndefined();
+    // Nor one that only holds if the time on Tier 1 does not count (PD-747).
+    const completes = reform({
+      timeline: person(
+        [
+          ep('TIER_1', '2019-08-01', '2023-07-31'),
+          ep('SKILLED_WORKER', '2023-08-01', '2028-12-30', engineer),
+          ep('HONG_KONG_BNO', '2028-12-31', '2033-12-30'),
+        ],
+        { incomeYears: income },
+      ),
+    });
+    expect(completes.pathwayCompletionDate).toBe('2028-08-01');
+    expect(completes.earliestDate).toBeUndefined();
+    expect(completes.summary).toBeUndefined();
+    for (const timeline of [
+      then('GLOBAL_TALENT'),
+      person([
+        ep('HONG_KONG_BNO', '2019-08-01', '2023-07-31'),
+        ep('SKILLED_WORKER', '2023-08-01', '2028-07-31', engineer),
+      ]),
+    ]) {
+      const inside = reform({ timeline: { ...timeline, incomeYears: [] } });
+      expect(inside.outcome).toBe('INSUFFICIENT_INFORMATION');
+      expect(inside.earliestDate).toBeUndefined();
+      expect(inside.summary).toBeUndefined();
+    }
+    expect(
+      reform({ timeline: then('HONG_KONG_BNO') }, '2027-01-31').summary,
+    ).toBeUndefined();
+  });
+});
+
 describe('the fifteen years of the English exception', () => {
   test('one day without permission starts them again (EL 1.1(d)(i))', () => {
     // On Student permission from 2014-07-01, then Hong Kong BN(O).

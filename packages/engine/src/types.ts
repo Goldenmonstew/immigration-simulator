@@ -582,8 +582,8 @@ export interface SettlementAssessment {
    */
   decidedBy?: RuleId[];
   /**
-   * Current law only: what the reader should see next to the conclusion
-   * (contracts §23). Absent when there is nothing to add.
+   * What the reader should see next to the conclusion (contracts §23). Absent
+   * when there is nothing to add.
    */
   summary?: string;
   /** Every rule that ran, in order, with explanation and sources. */
