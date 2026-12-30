@@ -57,28 +57,44 @@ function pairById<T extends { id: string }>(before: T[], after: T[]) {
   }));
 }
 
-// The date of each side, named as it is after the change. Where that is an
-// application date, a side that only gives the day the time requirements are
-// met has none yet.
-function dateRow(
+const timeOnly = (date: ReturnType<typeof pathwayDate>) =>
+  date?.label === 'country.timeDate';
+
+// The date of each side under its own name, as [name, before, after]. The day
+// the time requirements alone are met is no application date, so it has a row
+// of its own, and with none on either side that is the only one.
+function dateRows(
   before: CountryPathway | undefined,
   after: CountryPathway | undefined,
   earliestLabel: EarliestLabel | undefined,
   t: (key: TranslationKey) => string,
 ) {
   const dates = [before, after].map((side) => pathwayDate(side, earliestLabel));
-  const label = (dates[1] ?? dates[0])?.label;
-  return (
-    label && [
-      t(label),
-      ...dates.map((side) => {
-        if (!side) return '—';
-        const timeOnly =
-          side.label === 'country.timeDate' && side.label !== label;
-        return (!timeOnly && side.date) || t('result.undetermined');
-      }),
-    ]
+  const other = [dates[1], dates[0]].find(
+    (date) => date && !timeOnly(date) && (date.date || !dates.some(timeOnly)),
   );
+  return [
+    ...(other
+      ? [
+          [
+            t(other.label),
+            ...dates.map((date) =>
+              date
+                ? (!timeOnly(date) && date.date) || t('result.undetermined')
+                : '—',
+            ),
+          ],
+        ]
+      : []),
+    ...(dates.some(timeOnly)
+      ? [
+          [
+            t('country.timeDate'),
+            ...dates.map((date) => (timeOnly(date) && date?.date) || '—'),
+          ],
+        ]
+      : []),
+  ];
 }
 
 function Comparison({
@@ -103,7 +119,6 @@ function Comparison({
     (group) =>
       group !== 'becameInapplicable' || diff.becameInapplicable.length > 0,
   );
-  const date = dateRow(before, after, earliestLabel, t);
   const years = (assessment?: CountryPathway) =>
     assessment?.pathwayYears === undefined
       ? t('result.undetermined')
@@ -125,7 +140,7 @@ function Comparison({
           (before && isDecisionOutcome(before.status))
             ? [[t('result.pathway'), years(before), years(after)]]
             : []),
-          ...(date ? [date] : []),
+          ...dateRows(before, after, earliestLabel, t),
           ...(before?.timeEarliestDate || after?.timeEarliestDate
             ? [
                 [
@@ -267,7 +282,12 @@ export function MobileSummary({
               <strong>{column.title}</strong>
               {paths.map((path) => {
                 const pathway = (path.after ?? path.before)!;
-                const date = dateRow(path.before, path.after, earliestLabel, t);
+                const dates = dateRows(
+                  path.before,
+                  path.after,
+                  earliestLabel,
+                  t,
+                );
                 return (
                   <p key={path.id}>
                     {(paths.length > 1 || pathway.title !== column.title) && (
@@ -277,17 +297,17 @@ export function MobileSummary({
                       </>
                     )}
                     {path.after ? pathwayTitle(path.after, t) : '—'}
-                    {date && (
-                      <>
+                    {dates.map(([label, from, to]) => (
+                      <Fragment key={label}>
                         <br />
-                        {date[0]}
+                        {label}
                         {p.colon}
                         {/* Both values and the arrow wrap as one unit. */}
                         <span className={styles.values}>
-                          {date[1]} → {date[2]}
+                          {from} → {to}
                         </span>
-                      </>
-                    )}
+                      </Fragment>
+                    ))}
                   </p>
                 );
               })}

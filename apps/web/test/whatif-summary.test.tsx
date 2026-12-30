@@ -1,12 +1,16 @@
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import type { CefrLevel, Locale } from '@uk-immigration/engine';
 import { esP31IndividualAPartnerArrivesTogether as together } from '../../../packages/policy-data/fixtures/es-p31-individual-a-partner-arrives-together';
 import { WhatIfView } from '../components/whatif-lab';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
+import { punct } from '../i18n/punctuation';
 import { createDraft } from '../lib/questionnaire';
 import { ukModule } from '../lib/uk-module';
+import type { WhatIf } from '../lib/uk-whatif';
+import type { WhatIfTarget } from '../lib/whatif';
 import { skilledWorkerWith } from './uk-skilled-worker';
 
 vi.mock('react', { spy: true });
@@ -99,39 +103,87 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
-const [undetermined, date] = [t('result.undetermined'), '2028-06-01'];
-test.each([
-  // Raised a level, as the link from the English requirement does.
-  ['A1', undefined, 'country.timeDate', date, date],
-  ['B1', undefined, 'result.earliest', undetermined, date],
-  ['B2', 'B1', 'country.timeDate', date, date],
-] as const)(
-  'English from %s to %s: the comparison and its phone summary name the date alike',
-  (level, lowered, label, before, after) => {
-    const country = lowered
-      ? {
+const date = '2028-06-01';
+// What the comparison and its phone summary say of the current law's dates.
+function dates(
+  locale: Locale,
+  level: CefrLevel,
+  target?: WhatIfTarget,
+  knobs?: Partial<WhatIf>,
+) {
+  const { initial } = ukModule.whatif;
+  const html = renderToStaticMarkup(
+    <LocaleContext value={{ locale, setLocale: () => {} }}>
+      <WhatIfView
+        country={{
           ...ukModule,
           whatif: {
             ...ukModule.whatif,
-            initial: (
-              draft: Parameters<typeof ukModule.whatif.initial>[0],
-            ) => ({
-              ...ukModule.whatif.initial(draft),
-              english: { cefrLevel: lowered },
-            }),
+            initial: (draft, focus) => ({ ...initial(draft, focus), ...knobs }),
           },
-        }
-      : ukModule;
-    const page = renderToStaticMarkup(
-      <WhatIfView
-        country={country}
+        }}
         draft={skilledWorkerWith(level)}
-        target={{ focus: 'english' }}
-      />,
-    ).replace(/<[^>]*>/g, '|');
-    const shown = (...parts: string[]) =>
-      page.replace(/[|\s]+/g, '|').includes(`|${parts.join('|')}|`);
-    expect(shown(`${t(label)}：`, before, '→', after)).toBe(true);
-    expect(shown(t(label), before, '→', after)).toBe(true);
+        target={target}
+      />
+    </LocaleContext>,
+  );
+  const column = html
+    .split('id="current-law-2026-11-heading"')[1]
+    .split('id="earned-settlement-2026-11-heading"')[0];
+  const names = (['result.earliest', 'country.timeDate'] as const).map((key) =>
+    t(key, locale),
+  );
+  const named = (rows: string[][]) =>
+    rows.filter(([label]) => names.includes(label));
+  const rows = (text: string, row: RegExp) =>
+    named([...text.matchAll(row)].map((match) => match.slice(1)));
+  const { colon } = punct(locale);
+  return {
+    comparison: rows(
+      column,
+      /<dt>([^<]*)<\/dt><dd[^>]*><span[^>]*>([^<]*)<\/span><span[^>]*>→<\/span><span>([^<]*)</g,
+    ),
+    // One item for each column, the current law first.
+    summary: rows(
+      html.split('id="whatif-summary"')[1].split('</li>')[0],
+      new RegExp(`<br/>([^<]*)${colon}<span[^>]*>([^<]*) → ([^<]*)<`, 'g'),
+    ),
+  };
+}
+
+test.each(['zh-CN', 'en'] as const)(
+  'a date with too little English for it stays, as when the time requirements are met, in %s',
+  (locale) => {
+    const [earliest, timeOnly, undetermined] = (
+      ['result.earliest', 'country.timeDate', 'result.undetermined'] as const
+    ).map((key) => t(key, locale));
+    const shows = (rows: string[][], ...change: Parameters<typeof dates>) =>
+      expect(dates(...change)).toEqual({ comparison: rows, summary: rows });
+    const onDate = { focus: 'date', assessment: { earliestDate: date } };
+    // From that date's own link, where the English is still missing.
+    shows([[timeOnly, date, '—']], locale, 'B1', onDate);
+    // From the link on English, which raises it a level: enough, or not yet.
+    shows(
+      [
+        [earliest, undetermined, date],
+        [timeOnly, date, '—'],
+      ],
+      locale,
+      'B1',
+      { focus: 'english' },
+    );
+    shows([[timeOnly, date, date]], locale, 'A1', { focus: 'english' });
+    shows(
+      [
+        [earliest, date, undetermined],
+        [timeOnly, '—', date],
+      ],
+      locale,
+      'B2',
+      undefined,
+      { english: { cefrLevel: 'B1' } },
+    );
+    // Enough all along: an application date, as before.
+    shows([[earliest, date, date]], locale, 'B2', onDate);
   },
 );
