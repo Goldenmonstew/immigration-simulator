@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import type { Locale } from '@uk-immigration/engine';
-import type { SourceRef } from '@uk-immigration/policy-data';
+import {
+  unitedStatesFull2026_11,
+  type SourceRef,
+} from '@uk-immigration/policy-data';
 import {
   isPdfSource,
   sourceDocumentUrl,
@@ -57,6 +60,24 @@ test('review185-1 cites the lodgement waiver provisions for dated visitor confir
   expect(confirmation).toContain('SRC-069 s 46(1A)(a)–(d)');
   expect(confirmation).toContain('SRC-681 的 *After you request a waiver*');
   expect(confirmation).not.toContain('1214C(2)');
+});
+
+test('SRC-652 links to the FAM passage that cites the reconsideration rule', () => {
+  const ref = unitedStatesFull2026_11.values.homeResidence.sources.find(
+    ({ srcId }) => srcId === 'SRC-652',
+  )!;
+  expect(ref.locator).toContain('504.11-4(A)–(C) (citing 22 CFR 42.81(e))');
+  expect(sourceLink(ref, sourceUrls)).toBe(
+    'https://fam.state.gov/FAM/09FAM/09FAM050411.html',
+  );
+  const register = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  )
+    .split('\n')
+    .find((line) => line.startsWith('| SRC-652 |'));
+  expect(register).toContain('504.11-4(A)–(C)');
+  expect(register).toContain('引 22 CFR 42.81(e)');
 });
 
 type AssessmentModule = Pick<
@@ -259,7 +280,9 @@ test.each(
   );
   const checks = machine
     .run(draft!, 'en', dates[1])
-    .columns.flatMap(({ pathways }) => pathways.flatMap(({ checks }) => checks));
+    .columns.flatMap(({ pathways }) =>
+      pathways.flatMap(({ checks }) => checks),
+    );
   expect(checks.length).toBeGreaterThan(0);
   for (const check of checks) {
     const cited = check.sources.map(

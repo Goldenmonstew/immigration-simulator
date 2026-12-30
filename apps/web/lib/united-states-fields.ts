@@ -716,8 +716,12 @@ export const marriageConditionFields: UsField[] = [
   review('waiverBasis'),
   review('interviewRequirement'),
   bool('overseasOrders', { hint: 'overseasOrders', when: missesFilingPeriod }),
-  date('overseasFrom', { when: wasPosted }),
-  date('overseasUntil', { alternatives: ['still-posted'], when: wasPosted }),
+  date('overseasFrom', { hint: 'overseasLastPosting', when: wasPosted }),
+  date('overseasUntil', {
+    hint: 'overseasLastPosting',
+    alternatives: ['still-posted'],
+    when: wasPosted,
+  }),
   review('lateFilingExcuse'),
 ];
 export const investorConditionFields: UsField[] = [

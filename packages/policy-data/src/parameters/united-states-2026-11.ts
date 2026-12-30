@@ -774,7 +774,10 @@ export const unitedStatesFullSources = {
     source('SRC-314', '8 CFR 209.2(b)'),
     pm('SRC-314', 7, 'L', 2),
     source('SRC-651', '89 FR 97693–97694 (pp1–2)'),
-    source('SRC-652', '9 FAM 504.11-2(A), 504.11-4(B)–(C); 22 CFR 42.81(e)'),
+    source(
+      'SRC-652',
+      '9 FAM 504.11-2(A), 504.11-4(A)–(C) (citing 22 CFR 42.81(e))',
+    ),
     source('SRC-654', '71 FR 34519, 34521 (pp1, 3), amendatory instruction 18'),
     source(
       'SRC-659',

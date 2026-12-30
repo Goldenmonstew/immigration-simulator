@@ -5263,6 +5263,33 @@ test('the I-751 posting question appears only once the joint period has passed (
   }
 });
 
+test.each(['zh-CN', 'en'] as const)(
+  'both I-751 date hints ask for the last posting and evidence of earlier ones (%s)',
+  (locale) => {
+    const first = {
+      overseasOrders: true,
+      overseasFrom: '2025-01-01',
+      overseasUntil: '2026-03-31',
+      lateFilingExcuse: 'barred',
+    } as const;
+    const last = {
+      ...first,
+      overseasFrom: '2026-04-06',
+      overseasUntil: '2026-09-30',
+    };
+    const html = renderStep(lateJointDraft(last), 5, locale);
+    for (const text of locale === 'en'
+      ? ['dates of your last posting', 'keep the orders and travel records']
+      : ['请填写最后一段的起止日期', '请另行保留派驻命令和行程证明'])
+      expect(html.split(text)).toHaveLength(3);
+    expect(filingPeriod(lateJointDraft(first), locale).status).toBe('NOT_MET');
+    expect(filingPeriod(lateJointDraft(last), locale).status).toBe('UNKNOWN');
+    expect(
+      filingPeriod(lateJointDraft(last, '2026-12-30'), locale).status,
+    ).toBe('NOT_MET');
+  },
+);
+
 test('posting answers travel in a link only while they are asked for (task 268)', () => {
   const draft = lateJointDraft(postingAnswers);
   expect(decodeDraft(us, encodeDraft(us, draft))).toEqual(draft);

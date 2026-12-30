@@ -592,8 +592,8 @@ const messages = {
     'Ministerial decision on outstanding contribution to Spain',
   ],
   'es.field.schooling': [
-    '受扶养义务教育学龄子女入学证明（L13）',
-    'Compulsory schooling evidence for dependent children (L13)',
+    '受扶养义务教育学龄子女入学证明',
+    'Compulsory schooling evidence for dependent children',
   ],
   'es.field.children': [
     '受扶养子女清单（无子女请点击“确认没有记录”）',
@@ -797,8 +797,8 @@ const messages = {
     'Principal holder’s qualifying insurance also covers this family member',
   ],
   'es.field.nonWorking': [
-    '非营利居留资金与住所（M02）',
-    'Non-working financial means and accommodation (M02)',
+    '非营利居留资金与住所',
+    'Non-working financial means and accommodation',
   ],
   'es.field.dependants': [
     '一同在西生活的受扶养家属人数',
@@ -829,8 +829,8 @@ const messages = {
     'Accommodation proof documented and accepted',
   ],
   'es.field.employment': [
-    '受雇工作合同与雇主条件（M04／M05）',
-    'Employment contract and employer requirements (M04/M05)',
+    '受雇工作合同与雇主条件',
+    'Employment contract and employer requirements',
   ],
   'es.field.minorConditionsAndConsent': [
     '满 16 未满 18 岁已满足未成年人劳动保护条件及法定监护人同意',
@@ -857,8 +857,8 @@ const messages = {
     'Contracted full-time equivalent annual gross salary (EUR/year)',
   ],
   'es.field.employer': [
-    '雇主税务社保与付薪能力（M05）',
-    'Employer tax/social security compliance and solvency (M05)',
+    '雇主税务社保与付薪能力',
+    'Employer tax/social security compliance and solvency',
   ],
   'es.field.taxAndSocialSecurityCurrent': [
     '雇主无欠缴税务及社会保险费记录',
@@ -877,8 +877,8 @@ const messages = {
     'Individual employer’s monthly household funds after gross salary (EUR/month)',
   ],
   'es.field.selfEmployment': [
-    '自雇创业许可、资质与投资（M06）',
-    'Self-employment licences, qualifications and investment (M06)',
+    '自雇创业许可、资质与投资',
+    'Self-employment licences, qualifications and investment',
   ],
   'es.field.businessPermits': [
     '已取得或申请开业及经营所需的行政许可与备案',
@@ -913,8 +913,8 @@ const messages = {
     'Specific performance exemption verified within day limits and non-continuous scope',
   ],
   'es.field.grant': [
-    '获批后入境、社保登记与申领 TIE（M09／F05）',
-    'Post-grant entry, social security alta and TIE application (M09/F05)',
+    '获批后入境、社保登记与申领 TIE',
+    'Post-grant entry, social security alta and TIE application',
   ],
   'es.field.notifiedOn': ['批准决定送达通知日期', 'Grant notification date'],
   'es.field.inSpainWhenNotified': [
@@ -958,12 +958,12 @@ const messages = {
     'Principal holder’s mobility application decision',
   ],
   'es.field.relationship': [
-    '随迁家属与主申请人的亲属关系（F02）',
-    'Family relationship with the principal holder (F02)',
+    '随迁家属与主申请人的亲属关系',
+    'Family relationship with the principal holder',
   ],
   'es.field.fmRelationship': [
-    '与欧盟或西班牙公民主申请人的家庭关系（U02／U03）',
-    'Family relationship with the EU or Spanish sponsor (U02/U03)',
+    '与欧盟或西班牙公民主申请人的家庭关系',
+    'Family relationship with the EU or Spanish sponsor',
   ],
   'es.field.soleGenuineUnseparatedSpouse': [
     '属于唯一、真实且未分居的合法配偶',
@@ -1250,8 +1250,8 @@ const messages = {
     'Start date of joint lawful residence with the sponsor in Spain',
   ],
   'es.field.history': [
-    '自由流动合资格居留历史阶段（U05）',
-    'Free-movement qualifying residence history periods (U05)',
+    '自由流动合资格居留历史阶段',
+    'Free-movement qualifying residence history periods',
   ],
   'es.field.documented': [
     '本阶段的工作、登记、资源或亲属凭证齐备',
@@ -1310,8 +1310,8 @@ const messages = {
     'Authority confirmed absences did not break free-movement continuity',
   ],
   'es.field.retainedEvent': [
-    '触发家属独立保留居留权的变更事由（U06）',
-    'Event triggering personal retention of residence right by family member (U06)',
+    '触发家属独立保留居留权的变更事由',
+    'Event triggering personal retention of residence right by family member',
   ],
   'es.field.eventDate': [
     '死亡、离婚生效或身份变更事件发生日期',
@@ -1370,8 +1370,8 @@ const messages = {
     'Deceased worker’s start date of continuous residence in Spain',
   ],
   'es.field.workerResidenceEvidence': [
-    '在职死亡工人本人的居留与出境记录（U11）',
-    'Deceased worker’s own residence history and travel evidence (U11)',
+    '在职死亡工人本人的居留与出境记录',
+    'Deceased worker’s own residence history and travel evidence',
   ],
   'es.field.pensionContributionsQualified': [
     '已满足领取西班牙法定退休养老金的最低缴费期要求',
@@ -1434,8 +1434,8 @@ const messages = {
     'Surviving spouse lost Spanish nationality by marriage to the worker',
   ],
   'es.field.noOfficialRestriction': [
-    '无基于公共秩序、公共安全或公共健康的限制决定（U12）',
-    'No restriction on grounds of public policy, public security or public health (U12)',
+    '无基于公共秩序、公共安全或公共健康的限制决定',
+    'No restriction on grounds of public policy, public security or public health',
   ],
   'es.field.acquiredOn': [
     '此前已取得自由流动永久居留权的日期',
@@ -1450,8 +1450,8 @@ const messages = {
     'Post-acquisition travel records outside Spain are complete',
   ],
   'es.field.document': [
-    '永久居留证明或 EX-19 家属永久居留卡申请（U13）',
-    'Permanent residence certificate or EX-19 family card application (U13)',
+    '永久居留证明或 EX-19 家属永久居留卡申请',
+    'Permanent residence certificate or EX-19 family card application',
   ],
   'es.field.validIdOrRenewal': [
     '持有有效护照／身份证，或已提交证件续期回执',

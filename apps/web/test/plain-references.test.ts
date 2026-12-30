@@ -8,6 +8,8 @@ import { fixtures } from '@uk-immigration/policy-data/fixtures';
 import { expect, test } from 'vitest';
 import { esP31IndividualDYoungAdultDependant as individualD } from '../../../packages/policy-data/fixtures/es-p31-individual-d-young-adult-dependant';
 import { esP31IndividualEDependantAt25 as individualE } from '../../../packages/policy-data/fixtures/es-p31-individual-e-dependant-at-25';
+import { t } from '../i18n';
+import { esFormEn, esFormZh } from '../i18n/countries/spain-form';
 import { australiaModule } from '../lib/australia-module';
 import { canadaModule } from '../lib/canada-module';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
@@ -318,6 +320,20 @@ const ukResults = (locale: Locale) =>
     evaluate({ ...request, locale }),
   );
 const locales = ['zh-CN', 'en'] as const;
+
+test.each(locales)(
+  'questionnaire and game labels omit internal numbers (%s)',
+  (locale) => {
+    // No Spanish question names the checks it is read for (L13, M04).
+    const spanish = Object.entries(locale === 'en' ? esFormEn : esFormZh);
+    expect(
+      spanish.filter(([, text]) =>
+        /[（(][A-Z]\d{2}(?:[／/][A-Z]\d{2})*[）)]/.test(text),
+      ),
+    ).toEqual([]);
+    expect(t('au.game.pendingResidence', locale)).not.toContain('PD-108');
+  },
+);
 
 test.each(countries)(
   '$id results keep SRC, PD and check numbers out of their sentences',
