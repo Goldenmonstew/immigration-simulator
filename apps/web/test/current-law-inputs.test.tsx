@@ -217,6 +217,12 @@ test.each(['zh-CN', 'en'] as const)(
       expect(others).toEqual([]);
       expect(html).not.toMatch(/<details[^>]* open/);
       expect(before).not.toContain('<fieldset');
+      // The box above it has its words beside it, as every box here does; as a
+      // text field it was drawn in the middle of the line.
+      if (!principal)
+        expect(before).toMatch(
+          /<div class="[^"]*checkboxes[^"]*"><label><input id="sw-settled-child" aria-describedby="sw-settled-child-hint" type="checkbox"\/><span>[^<]+<\/span><\/label><p id="sw-settled-child-hint"/,
+        );
       const [content, periods] = note.split('</details>');
       expect(content).toContain(
         `<summary>${t('episodes.olderVisas', locale)}</summary>`,
