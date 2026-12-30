@@ -3639,6 +3639,7 @@
 | 4623 | "主申请人先定居"的两句说明改成随行家属都适用（任务 288 以后，Skilled Worker 子女、Global Talent 伴侣与子女、10 年家庭路线的子女也会用到，主申请人还可以按长居先定居）。"假如"的勾选框上方写"结果页给随行家属的日期"，不再说"伴侣"。分享链接回到问卷时，写明主申请人按哪条居留年限先定居，例如"按"Long Residence 连续合法居留 10 年"先定居"；看不出的只写已先定居。"此前没有被拒过"和"那次申请需要回答的题在问卷最后一步"只在按 Skilled Worker 5 年定居、那天会问是否被拒过时写。随机 26,000 个家庭里用到这个假设的 2,745 个，写出的路线与引擎所用的全部一致，看不出的 275 个 | `apps/web/lib/questionnaire.ts`、`apps/web/app/uk/simulate/steps/basic.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/contracts.md` |
 | 4624 | 旧签证说明里的"5 年"改成统称（Codex 第 2 轮）：Global Talent 有一类背书只要 3 年（SRC-021 GT 11.1(a)），选"其他"的那句改写"模拟器先不计入定居所需的合格年限，实际日期可能更早"，英文用 qualifying period | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx` |
 | 4629 | 英国旧签证与短期英语课程怎么选的说明，由每段签证各重复一次（手机上每次约 12 行）改成签证列表上方只出现一次、默认收起的一处："以前的签证（Tier 1、Tier 2、Innovator、海外企业代表）或短期英语课程怎么选"。展开后每种签证一条，"先不计入定居所需的合格年限，实际日期可能更早"保留。主申请人的问卷同样出现一次；各段签证的下拉框不再带说明 | `apps/web/app/uk/simulate/steps/episodes.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/contracts.md` |
+| 4660 | 英国随行家属的日期，只差主申请人英语（或 Life in the UK）的，也不再叫"最早可申请日期"。主申请人到那天已知不够的，标题写"X 起满足时间条件（主申请人的"定居英语要求"还要另外满足……）"，日期叫"仅按时间条件推算的日期"；主申请人没有填的，叫法不变。例如 Global Talent 主申请人 B1、子女随行，原来标"最早可申请日期 2027-05-04"，摘要却写要主申请人达到 B2。依据引擎的 `principalNeeds`，只看日期所依据的那条家属规则 | `apps/web/lib/gap-summary.ts`、`apps/web/components/gap-summary.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/gap-summary.test.tsx`、`apps/web/test/uk-skilled-worker.ts`、`docs/contracts.md` |
 ## 2026-12-27 任务 290
 
 | # | 改动描述 | 涉及文件 |

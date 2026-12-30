@@ -57,7 +57,9 @@ export function GapSummary<D extends CountryDraft, K>({
     assessment.status === 'FUTURE'
       ? assessment.earliestDate
       : undefined;
-  const unmet = unmetOnDate(assessment).map(({ title }) => title);
+  const unmet = unmetOnDate(assessment).map(({ title, principal }) =>
+    t(principal ? 'gap.principalRule' : 'gap.ownRule').replace('{rule}', title),
+  );
   const wait =
     date && simulationDate ? remainingTime(simulationDate, date) : undefined;
   const visibleRules = 5 - (date ? 1 : 0);
