@@ -840,6 +840,30 @@ describe('the five years of a dependent partner', () => {
     expectHolds(june, family);
   });
 
+  test('a principal taken as settled first is not one who still waits', () => {
+    // They settle on Global Talent from 2029-04-17, before moving to Skilled
+    // Worker. On the partner's own day, what they have left to confirm as a
+    // Skilled Worker, a refusal, is no matter any more (§24).
+    const family = {
+      timeline: person([
+        ep('GLOBAL_TALENT', '2026-05-15', '2031-05-19', partnerOf),
+        ep('SKILLED_WORKER', '2031-05-20', '2036-05-19', partnerOf),
+      ]),
+      principal: person([
+        ep('GLOBAL_TALENT', '2026-05-15', '2031-02-27', research),
+        ep('SKILLED_WORKER', '2031-02-28', '2036-02-27', engineer),
+      ]),
+    };
+    expect(assess(december, family)).toMatchObject({
+      earliestDate: '2031-04-17',
+      principalSettles: '2029-04-17',
+    });
+    expectHolds(december, family);
+    const { outcome, decidedBy } = onDay('2031-04-17', december, family, {});
+    expect(outcome).toBe('LIKELY_ELIGIBLE');
+    expect(decidedBy).toContain('CL-GT-DEPENDANT');
+  });
+
   test('a couple who change route together', () => {
     const couple = (
       first: ImmigrationEpisode,

@@ -1702,7 +1702,13 @@ export function withHeldPrincipal(
 ): RuleContext {
   const { principal, simulationDate } = ctx;
   const short = principal?.short ?? principal?.waiting;
-  if (!principal || !short || short.application.day > simulationDate)
+  // One taken as settled first by a comparison waits for nothing (§24).
+  if (
+    !principal ||
+    principal.settling ||
+    !short ||
+    short.application.day > simulationDate
+  )
     return ctx;
   const { timeline, result } = principal;
   const due = result.byRuleSet['current-law-2026-11']?.earliestDate;
