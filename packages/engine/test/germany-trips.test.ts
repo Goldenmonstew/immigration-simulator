@@ -1216,6 +1216,63 @@ describe('which document a trip counts for', () => {
   });
 });
 
+describe('what a lapsed permanent title leaves of the time before', () => {
+  const work = permit('skilled', '2025-02-01', '2029-01-31');
+  const lapsed = { departed: '2024-01-01', returned: '2025-02-01' };
+  const all = '此前的时间不再计入定居许可与欧盟长期居留';
+  const after = (
+    kind: DePermitKind,
+    trips = [lapsed],
+    locale: DeFullRequest['locale'] = 'zh-CN',
+  ) =>
+    assess([permit(kind, '2016-01-01'), work], trips, undefined, {
+      simulationDate: '2025-06-01',
+      locale,
+    });
+
+  test('a settlement permit: up to four years, less the trip (§ 9 Abs. 4 Nr. 1)', () => {
+    const settled = after('settlement');
+    // One year on the new permit completes the five.
+    expect(settled.dates).toMatchObject({
+      R01: '2026-02-02',
+      R06: '2030-02-01',
+    });
+    const { explanation, sources } = settled.travel;
+    expect(explanation).toContain(
+      '2024-01-01 离境时持的是定居许可：再按 § 9 申请定居许可时，此前持许可的时间扣除这次离境后，最多可计 4 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算',
+    );
+    expect(explanation).not.toContain(all);
+    expect(sources).toContainEqual({
+      srcId: 'SRC-108',
+      locator: 'Nr. 9.4.1.3 (p69)',
+    });
+    expect(after('settlement', [lapsed], 'en').travel.explanation).toContain(
+      'less that trip, counts for up to 4 years (§ 9 Abs. 4 Nr. 1)',
+    );
+  });
+
+  test('any other permit, or another loss since: nothing', () => {
+    expect(after('other').travel.explanation).toContain(all);
+    const again = { departed: '2026-01-01', returned: '2026-10-01' };
+    // In whatever order the trips are entered.
+    for (const trips of [
+      [lapsed, again],
+      [again, lapsed],
+    ])
+      expect(after('settlement', trips).travel.explanation).toContain(all);
+  });
+
+  test('EU residence: the credit is named, but not worked out', () => {
+    const long = { departed: '2018-01-01', returned: '2025-02-01' };
+    const { explanation, sources } = after('eu-long-term', [long]).travel;
+    expect(explanation).toContain(
+      '法律允许欧盟长期居留的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去',
+    );
+    expect(explanation).not.toContain(all);
+    expect(JSON.stringify(sources)).toContain('§ 9b Abs. 1 Satz 1 Nr. 2');
+  });
+});
+
 test('a naturalisation date is certain only if it holds for both answers', () => {
   // Approved, the 26 months abroad count towards the half of § 12b Abs. 1
   // Satz 5, and the next trip goes over it. Not approved, the years start

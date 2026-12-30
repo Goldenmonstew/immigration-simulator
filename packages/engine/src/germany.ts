@@ -2554,6 +2554,37 @@ export function evaluateGermanyTimeline(
     } else {
       const trip = tripText;
       const overdue = lapsed.some((e) => ongoing(e.trip));
+      // Not all of the time before is lost where the title that lapsed last
+      // was a settlement permit or EU long-term residence.
+      const last = [...lapsed]
+        .sort((a, b) => (a.trip.departed < b.trip.departed ? -1 : 1))
+        .at(-1);
+      const credit = v.priorSettlementCreditYears;
+      const euCredit = aufenthG('§ 9b Abs. 1 Satz 1 Nr. 2', '9b');
+      const [remains, remainsSources]: [string, SourceRef[]] =
+        last?.kind === 'settlement'
+          ? [
+              L(
+                `回德须重新取得许可。${last.trip.departed} 离境时持的是定居许可：再按 § 9 申请定居许可时，此前持许可的时间扣除这次离境后，最多可计 ${credit.value} 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算，法律允许的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去。`,
+                `you need a new title to come back. You held a settlement permit when you left on ${last.trip.departed}: for another one under § 9, the time you held permits before, less that trip, counts for up to ${credit.value} years (§ 9 Abs. 4 Nr. 1). For EU long-term residence the years start again with the next permit; the credit the law allows (§ 9b Abs. 1 Satz 1 Nr. 2) is not worked out here.`,
+              ),
+              [...credit.sources, euCredit],
+            ]
+          : last?.kind === 'eu-long-term'
+            ? [
+                L(
+                  '回德须重新取得许可。定居许可与欧盟长期居留从下一张许可起重新计算，法律允许欧盟长期居留的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去。',
+                  'you need a new title to come back. For a settlement permit and EU long-term residence the years start again with the next permit; the credit the law allows for EU residence (§ 9b Abs. 1 Satz 1 Nr. 2) is not worked out here.',
+                ),
+                [euCredit],
+              ]
+            : [
+                L(
+                  '此前的时间不再计入定居许可与欧盟长期居留，回德须重新取得许可。',
+                  'earlier time no longer counts for a settlement permit or EU long-term residence, and you need a new title to come back.',
+                ),
+                [],
+              ];
       /** Instead, for a trip decided by the answers of the document review. */
       const reviewedText = (e: Exit) => {
         const text =
@@ -2582,8 +2613,8 @@ export function evaluateGermanyTimeline(
         earliestDate: lapsed.length || unsure.length ? undefined : sim,
         summary: lapsed.length
           ? L(
-              `${lapsed.map(trip).join('、')} 的出境${onLeaving ? '使所持许可失效' : `${overdue ? '超过了返回期限' : '返回日晚于期限'}，所持许可在期限届满后失效`}（§ 51）：此前的时间不再计入定居许可与欧盟长期居留，回德须重新取得许可。`,
-              `${onLeaving ? 'The' : 'For the'} trip${lapsed.length > 1 ? 's' : ''} ${lapsed.map(trip).join(', ')} ${onLeaving ? `end${lapsed.length > 1 ? '' : 's'} the title held` : `${overdue ? 'the deadline for coming back has passed' : 'the return is after the deadline'}, so the title lapses once the deadline has passed`} (§ 51): earlier time no longer counts for a settlement permit or EU long-term residence, and you need a new title to come back.`,
+              `${lapsed.map(trip).join('、')} 的出境${onLeaving ? '使所持许可失效' : `${overdue ? '超过了返回期限' : '返回日晚于期限'}，所持许可在期限届满后失效`}（§ 51）：${remains}`,
+              `${onLeaving ? 'The' : 'For the'} trip${lapsed.length > 1 ? 's' : ''} ${lapsed.map(trip).join(', ')} ${onLeaving ? `end${lapsed.length > 1 ? '' : 's'} the title held` : `${overdue ? 'the deadline for coming back has passed' : 'the return is after the deadline'}, so the title lapses once the deadline has passed`} (§ 51): ${remains}`,
             ) + (awayText && L(awayText, ` ${awayText}`))
           : unsure.length
             ? [
@@ -2636,6 +2667,7 @@ export function evaluateGermanyTimeline(
                 sources: [
                   ...v.euLapseMonths.sources,
                   ...v.euLapseYears.sources,
+                  ...(e === last ? remainsSources : []),
                 ],
               }
             : {
@@ -2712,6 +2744,7 @@ export function evaluateGermanyTimeline(
                         { srcId: 'SRC-108', locator: 'Nr. 51.1.6.7 (p236)' },
                       ]
                     : []),
+                  ...(e === last ? remainsSources : []),
                 ],
               },
         ),
