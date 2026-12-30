@@ -5,6 +5,7 @@ import {
   PT_PERMIT_KINDS,
   evaluatePortugalFull,
   ptAsksProtectionApplication,
+  ptAsksProtectionContinuity,
   ptAsksProtectionGrant,
   ptConditionsOn,
   ptLapsedCard,
@@ -1015,9 +1016,22 @@ describe('the date time alone gives, with nothing else answered', () => {
       expect(band).toContain('可能被离境打断：合计是不是超过 10 个月');
       expect(band).not.toContain('补答居留连续性');
       expect(band).toContain('没有打断的话，已经满 5 年。按居留许可算');
-      expect(applied('2021-12-01', { trips }, unchecked).explanation).toContain(
+      // Nor does a yes settle that, so it is asked only where a no would rule
+      // the date out: not while the wait may count as well.
+      const unsettled = applied('2021-12-01', { trips }, unchecked);
+      expect(unsettled.status).toBe('UNKNOWN');
+      expect(unsettled.explanation).not.toContain('补答居留连续性');
+      const ended = {
+        permits: [card('international-protection', '2023-06-01', '2024-05-31')],
+        trips,
+      };
+      expect(applied('2021-12-01', ended, unchecked).explanation).toContain(
         '请补答居留连续性是否已核实',
       );
+      expect(
+        applied('2021-12-01', ended, { protectionContinuityVerified: false })
+          .status,
+      ).toBe('NOT_MET');
       expect(
         applied('2021-05-01', { trips: away }, unchecked).explanation,
       ).not.toContain('居留连续性');
@@ -1353,6 +1367,68 @@ describe('the date time alone gives, with nothing else answered', () => {
       expect(check(C, 'PT-C01', { ...lapsed, renewal })?.status).toBe(
         'UNKNOWN',
       );
+    });
+
+    // Once the day of the claim is there, a yes or a no may give the same.
+    test('the continuity since it only where yes and no differ', () => {
+      const whole = (...args: Parameters<typeof claim>) =>
+        ptAsksProtectionContinuity(claim(...args));
+      const since = { protectionApplicationDate: '2021-05-01' };
+      const away = [trip('2022-02-01', '2022-10-05')];
+      const permit = [own('2023-06-01')];
+      expect(asks(permit, since, away)).toBe(true);
+      expect(whole(permit, since, away)).toBe(false);
+      for (const protectionContinuityVerified of [undefined, true, false])
+        expect(
+          time(
+            C,
+            claim(permit, { ...since, protectionContinuityVerified }, away),
+          ),
+        ).toEqual(['FUTURE', '2028-06-02']);
+      // Asked with the day of the claim while that is blank, and for one not
+      // interrupted. Where ten months of absence may interrupt it, a yes leaves
+      // that open, and a no matters only if nothing else keeps it so.
+      expect(whole(permit, {}, away)).toBe(true);
+      expect(whole(permit, since)).toBe(true);
+      const generous = [
+        trip('2022-04-30', '2022-10-01'),
+        trip('2023-01-31', '2023-07-04'),
+      ];
+      const december = { protectionApplicationDate: '2021-12-01' };
+      expect(whole(permit, december, generous)).toBe(false);
+      const ended = [own('2023-06-01', '2024-05-31')];
+      expect(whole(ended, december, generous)).toBe(true);
+      // Not where the permits are complete no later than the claim.
+      const before = [own('2022-01-01')];
+      const later = { protectionApplicationDate: '2022-03-01' };
+      expect(asks(before, later)).toBe(true);
+      expect(whole(before, later)).toBe(false);
+      // An absence to come can make it matter after its return.
+      const held = [card('temporary', '2021-01-01')];
+      const claimed = { protectionApplicationDate: '2020-12-01' };
+      expect(whole(held, claimed)).toBe(false);
+      // Nor is it where the day of the claim is not.
+      expect(whole([own('2021-12-25')], since)).toBe(false);
+      expect(whole(permit, { ...since, basis: 'ordinary' })).toBe(false);
+      // One to come that a yes would not make certain is not promised sooner.
+      const gap = {
+        ...claim(
+          [own('2023-06-01', '2025-07-31'), card('temporary', '2026-03-01')],
+          { protectionApplicationDate: '2022-03-01' },
+          generous.map(({ departed, returned }) =>
+            trip(addDays(departed, 60), addDays(returned, 60)),
+          ),
+        ),
+        renewal: { processedBetweenCards: false },
+      };
+      expect(time(C, gap)).toEqual(['FUTURE', '2031-03-02']);
+      expect(ptAsksProtectionContinuity(gap)).toBe(true);
+      expect(check(C, 'PT-C01', gap)!.explanation).not.toContain('补答');
+      // Then nothing says to answer it.
+      const told = (...args: Parameters<typeof claim>) =>
+        check(C, 'PT-C01', claim(...args))!.explanation;
+      expect(told(permit, since, away)).not.toContain('居留连续性');
+      expect(told(permit, since)).toContain('请补答居留连续性是否已核实');
     });
 
     test('for a first application on this basis alone', () => {

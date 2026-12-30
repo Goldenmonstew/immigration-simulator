@@ -28,6 +28,7 @@ import {
   partnerNationality,
 } from './portugal-full-nationality';
 import {
+  datesDiffer,
   eitherWay,
   longTermResidence,
   ordinaryRenewal,
@@ -141,6 +142,34 @@ export const ptAsksProtectionApplication = (request: PtFullRequest) =>
   });
 
 /**
+ * Whether they can depend on the residence since that application being
+ * unbroken: yes and no give different dates. Nothing tells that before the
+ * day of the application is entered, so until then it is asked with it, and
+ * never without it.
+ */
+export function ptAsksProtectionContinuity(
+  request: PtFullRequest,
+  asksApplication = ptAsksProtectionApplication(request),
+) {
+  if (!asksApplication) return false;
+  const protection = ptProtection(request);
+  return (
+    !protection ||
+    nowOrLater(request, (req) => {
+      const [yes, no] = [true, false].map((protectionContinuityVerified) => {
+        const longTerm = { ...req.longTerm, protectionContinuityVerified };
+        const answered = { ...req, longTerm };
+        return eitherWay(
+          longTermYears(answered, protection),
+          protectionYears(answered)!,
+        );
+      });
+      return datesDiffer(yes, no);
+    })
+  );
+}
+
+/**
  * Whether they can depend on the day protection was granted: its earliest day
  * and none give different dates.
  */
@@ -155,7 +184,7 @@ export function ptAsksProtectionGrant(request: PtFullRequest) {
         protectionYears(req)!,
       ),
     );
-    return known.sure !== unknown.sure || known.possible !== unknown.possible;
+    return datesDiffer(known, unknown);
   });
 }
 

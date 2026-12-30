@@ -16,6 +16,7 @@ export type {
 export {
   evaluatePortugalFull,
   ptAsksProtectionApplication,
+  ptAsksProtectionContinuity,
   ptAsksProtectionGrant,
   ptCategoryOn,
   ptConditionsOn,

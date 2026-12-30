@@ -1837,19 +1837,15 @@ describe('the day protection was granted', () => {
 
   test('is asked only where the years depend on it', () => {
     expect(asked(draft(since, [], verified))).toBe(false);
-    // An absence that interrupts them, or may; continuity not confirmed; a
+    // An absence that interrupts them, or may; a break in the residence; a
     // permit held before the application.
-    expect(asked(draft(since, months, verified))).toBe(true);
+    expect(asked(draft(since, months))).toBe(true);
     expect(
       asked(
-        draft(
-          since,
-          [
-            ['2023-04-30', '2023-10-01'],
-            ['2024-01-31', '2024-07-04'],
-          ],
-          verified,
-        ),
+        draft(since, [
+          ['2023-04-30', '2023-10-01'],
+          ['2024-01-31', '2024-07-04'],
+        ]),
       ),
     ).toBe(true);
     expect(asked(draft(since, []))).toBe(false);
@@ -1875,13 +1871,12 @@ describe('the day protection was granted', () => {
       set(field('protectionApplicationDate'), null),
       set(field('operation'), 'replace'),
     ])
-      expect(
-        asked(draft(since, months, verified, action)),
-        JSON.stringify(action),
-      ).toBe(false);
+      expect(asked(draft(since, months, action)), JSON.stringify(action)).toBe(
+        false,
+      );
     // It follows the question on continuity.
     expect(
-      shown(draft(since, months), 4).filter((item) =>
+      shown(draft(since, [], broken), 4).filter((item) =>
         item.startsWith('pt-longTerm-prot'),
       ),
     ).toEqual([
@@ -1920,7 +1915,7 @@ describe('the day protection was granted', () => {
   test('the question before it says what counts as checked', () => {
     const [zh, en] = (['zh-CN', 'en'] as const).map(
       (locale) =>
-        all(questions(draft(since, months), 4, locale)).find(
+        all(questions(draft(since, []), 4, locale)).find(
           (item) => item.id === field('protectionContinuityVerified'),
         )!.hint,
     );
@@ -1991,7 +1986,7 @@ describe('the day protection was granted', () => {
   });
 
   test('is kept while hidden, and left out of the assessment', () => {
-    const answered = draft(since, months, set(id, '2023-05-20'), verified);
+    const answered = draft(since, months, set(id, '2023-05-20'));
     const hidden = edit(answered, { type: 'removeRow', id: 'pt-trips-0' });
     expect(asked(hidden)).toBe(false);
     expect(hidden.longTerm.protectionGrantedOn).toBe('2023-05-20');
@@ -2042,7 +2037,7 @@ describe('the day protection was granted', () => {
       'a date before the status was held',
       '2026-01-10',
       edit(
-        draft(since, months, verified, set(id, '2023-05-20')),
+        draft(since, months, set(id, '2023-05-20')),
         { type: 'addRow', id: 'pt-permits' },
         set('pt-permits-1-kind', 'eu-long-term'),
         set('pt-permits-1-from', '2026-06-01'),
@@ -2080,7 +2075,7 @@ describe('the day protection was granted', () => {
   });
 
   test('a comparison before it says what is wrong with its own date', () => {
-    const answered = draft(since, months, set(id, '2023-05-20'), verified);
+    const answered = draft(since, months, set(id, '2023-05-20'));
     const simulationDate = '2023-05-19';
     const knobs = { ...whatif.initial(answered), simulationDate };
     expect(whatif.validate(whatif.apply(answered, knobs), knobs)).toEqual({
@@ -2089,7 +2084,7 @@ describe('the day protection was granted', () => {
   });
 
   test('a draft from before it opens as it was', () => {
-    const old = finished(draft(since, months, verified));
+    const old = finished(draft(since, months));
     expect(old.completed).toBe(true);
     expect(old.longTerm).not.toHaveProperty('protectionGrantedOn');
     const stored = JSON.parse(JSON.stringify(machine.encodeStoredDraft(old)));
@@ -2136,8 +2131,13 @@ describe('the day protection was granted', () => {
     const own = (from: string): Permit[] => [
       ['international-protection', from],
     ];
-    // Five years are complete on the day after the same date.
-    expect(shownOf(draft(own('2021-12-26'), []))).toEqual(claim.map(field));
+    // Five years are complete on the day after the same date. The continuity
+    // since the claim matters to one that serves sooner than the permit.
+    const short = draft(own('2021-12-26'), []);
+    expect(shownOf(short)).toEqual([field(claim[0])]);
+    expect(shownOf(edit(short, set(field(claim[0]), '2021-06-01')))).toEqual(
+      claim.map(field),
+    );
     const held = filled(
       permanent,
       ...history(own('2021-12-25'), []),
@@ -2157,12 +2157,17 @@ describe('the day protection was granted', () => {
     // Answered before the permit was, they stay in the draft and out of the
     // assessment.
     const answered = edit(
-      draft(own('2022-06-01'), [], verified),
+      draft(
+        own('2022-06-01'),
+        [],
+        set(field(claim[0]), '2021-06-01'),
+        verified,
+      ),
       set('pt-permits-0-from', '2021-12-25'),
     );
     expect(shownOf(answered)).toEqual([]);
     expect(answered.longTerm).toMatchObject({
-      protectionApplicationDate: '2023-03-01',
+      protectionApplicationDate: '2021-06-01',
       protectionContinuityVerified: true,
     });
     expect(machine.activeAnswers(answered)).toEqual(
@@ -2184,6 +2189,16 @@ describe('the day protection was granted', () => {
     const away = ordinary([['2019-01-01', '2019-10-01']]);
     expect(shownOf(away)).toEqual(claim.map(field));
     expect(checkOf(away, 'PT-EU-LONG-TERM', 'PT-C01')?.status).toBe('UNKNOWN');
+    // An absence that interrupts them for certain leaves the continuity out.
+    const interrupted = draft(
+      own('2023-06-01'),
+      [['2022-02-01', '2022-10-05']],
+      set(field(claim[0]), '2021-05-01'),
+    );
+    expect(shownOf(interrupted)).toEqual([field(claim[0])]);
+    expect(datesOf(interrupted, 'PT-EU-LONG-TERM')?.[0].date).toBe(
+      '2028-06-02',
+    );
     // Nor for a card to replace, whatever the permits, or for EU nationals.
     for (const action of [
       set(field('operation'), 'replace'),

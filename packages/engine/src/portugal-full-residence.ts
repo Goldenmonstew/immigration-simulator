@@ -655,6 +655,12 @@ export function eitherWay(
   };
 }
 
+/** Whether two answers give different dates. */
+export const datesDiffer = (
+  a: ReturnType<typeof eitherWay>,
+  b: ReturnType<typeof eitherWay>,
+) => a.sure !== b.sure || a.possible !== b.possible;
+
 /** The dates of the protection granted, where the application rests on it. */
 export function ptProtection({ longTerm: e }: Pick<PtFullRequest, 'longTerm'>) {
   return e?.basis === 'international-protection' &&
@@ -705,7 +711,7 @@ function protectionTime(
   pilot: PtPathway,
   counted: ProtectionYears,
 ) {
-  const { from, complete, until, unbroken, serve, long } = counted;
+  const { from, complete, unbroken, serve, long } = counted;
   const years = time.longTermYears.value;
   const single = time.longTermSingleAbsenceMonths.value;
   const total = time.longTermTotalAbsenceMonths.value;
@@ -742,12 +748,17 @@ function protectionTime(
     separator: string,
     ...parts: (string | false | undefined)[]
   ) => parts.filter((part) => !!part).join(separator);
+  const asksContinuity =
+    serve === undefined &&
+    verified === undefined &&
+    (open || unbroken) &&
+    datesDiffer(
+      eitherWay(pilot, { ...counted, serve: unbroken }),
+      eitherWay(pilot, { ...counted, serve: false }),
+    );
   const todo = listed(
     L('，', ' and '),
-    serve === undefined &&
-      !verified &&
-      sooner(until) &&
-      (open || unbroken) &&
+    asksContinuity &&
       L(
         '补答居留连续性是否已核实',
         'answer whether the continuity of residence has been verified',

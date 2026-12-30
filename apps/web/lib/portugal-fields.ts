@@ -3,6 +3,7 @@ import {
   PT_PERMIT_KINDS,
   ptAmendedNationalityRegulation,
   ptAsksProtectionApplication,
+  ptAsksProtectionContinuity,
   ptAsksProtectionGrant,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
@@ -514,6 +515,11 @@ function asked(asks: (request: PtFullRequest) => boolean) {
   };
 }
 const asksProtectionApplication = asked(ptAsksProtectionApplication);
+const besideApplication = asked((request) =>
+  ptAsksProtectionContinuity(request, true),
+);
+const asksProtectionContinuity = (draft: PtSectionDraft) =>
+  asksProtectionApplication(draft) && besideApplication(draft);
 const asksProtectionGrant = asked(ptAsksProtectionGrant);
 
 export interface PortugalStep {
@@ -790,7 +796,7 @@ export const portugalSteps: PortugalStep[] = [
           bool('protectionContinuityVerified', {
             hint: 'protectionContinuityVerified',
             when: protectionBasis,
-            show: asksProtectionApplication,
+            show: asksProtectionContinuity,
           }),
           date('protectionGrantedOn', {
             hint: 'protectionGrantedOn',
