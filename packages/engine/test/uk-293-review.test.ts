@@ -989,25 +989,25 @@ describe('the five years of a dependent partner', () => {
           '2032-01-03',
         ]);
         expect(rule(id)!.explanation).toContain(
-          '以前的 Appendix FM 许可没有计入：主申请人那时的许可选的是"其他"，看不出能不能担保。能担保的例如 EEA 国民本人按 Appendix EU 获批的有限许可（非 EEA 家属的不算）、Appendix ECAA 的工作者或经商人士许可（SRC-024 E-LTRP.1.2(d)–(e)、GEN.1.3(d)–(e)）。符合的话，日期可能更早。',
+          '以前的 Appendix FM 许可没有计入：主申请人那时的许可选的是"其他"，看不出能不能担保。那段许可属于 E-LTRP.1.2(d)–(e)、GEN.1.3(d)–(e)（SRC-024）所列、可以担保的种类的，日期可能更早。',
         );
       }
       expect(
         assess(june, { ...family, locale: 'en' }).rule(id)!.explanation,
       ).toContain(
-        ' Earlier Appendix FM permission is not counted: the main applicant’s permission then was entered as “Other”, which does not show whether they could sponsor it. They could, for example, with limited leave under Appendix EU granted to them as an EEA national (not as a non-EEA family member), or as a worker or business person under Appendix ECAA Extension of Stay (SRC-024 E-LTRP.1.2(d)–(e), GEN.1.3(d)–(e)). If so, the date may be earlier.',
+        ' Earlier Appendix FM permission is not counted: the main applicant’s permission then was entered as “Other”, which does not show whether they could sponsor it. If it was of a kind listed in E-LTRP.1.2(d)–(e) and GEN.1.3(d)–(e) (SRC-024), which can sponsor a partner, the date may be earlier.',
       );
       expectHolds(june, family);
       // Where the kind was left out too, that is to be confirmed as well.
       delete family.timeline.episodes[0].familyPermission;
       expect(assess(june, family).earliestDate).toBe('2032-01-03');
       expect(assess(june, family).rule(id)!.explanation).toContain(
-        'GEN.1.3(d)–(e)）。那段许可的种类也没有写明，还要确认是作为同一主申请人的伴侣持有的（SRC-790）。符合的话，日期可能更早。',
+        '日期可能更早。以前那段 Appendix FM 许可的种类也没有写明，还要确认是作为同一主申请人的伴侣持有的（SRC-790）。',
       );
       expect(
         assess(june, { ...family, locale: 'en' }).rule(id)!.explanation,
       ).toContain(
-        ' The type of that permission was left out too: check that it was as the same main applicant’s partner (SRC-790). If so, the date may be earlier.',
+        ' the date may be earlier. The type of the earlier Appendix FM permission was left out too: check that it was as the same main applicant’s partner (SRC-790).',
       );
       // Not as a parent, nor where they had another permission.
       family.timeline.episodes[0].familyPermission = 'PARENT';
