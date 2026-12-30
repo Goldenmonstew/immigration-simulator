@@ -324,7 +324,8 @@ describe('another route recorded for later that is open first', () => {
 
   test('a principal can only apply on a route while they hold it', () => {
     // Their five years for BN(O) are complete in 2029-07. From 2029-12-26 both
-    // are on Global Talent, where the principal needs five years of its own.
+    // are on Global Talent, where the principal needs five years of its own,
+    // or ten of Long Residence, which are complete first.
     const child = {
       timeline: person(
         [
@@ -340,7 +341,7 @@ describe('another route recorded for later that is open first', () => {
       ]),
     };
     expect(assess(june, child)).toMatchObject({
-      earliestDate: '2034-11-28',
+      earliestDate: '2034-07-10',
       decidedBy: ['CL-GT-DEPENDANT', 'CL-ENGLISH', 'CL-KOL'],
     });
     expectHolds(june, child);
@@ -550,6 +551,84 @@ describe('a permission recorded for later, where today’s is not covered', () =
       });
       expectHolds(december, family);
     }
+  });
+
+  test('Long Residence starts its 12 months again on a route recorded for later', () => {
+    // From 2027-02-01 as a student, which does not let a child settle with
+    // them. After the switch, not until 2028-09-01 (LR 11.3).
+    const [now, next] = [
+      ['2017-03-01', '2027-08-31'],
+      ['2027-09-01', '2032-08-31'],
+    ] as const;
+    const family = (
+      route: 'SKILLED_WORKER' | 'GLOBAL_TALENT',
+      from: string = next[0],
+    ) => ({
+      timeline: person(
+        [
+          student('2024-09-01', now[1], childOf),
+          ep(route, from, next[1], childOf),
+        ],
+        { dateOfBirth: '2018-01-01' },
+      ),
+      principal: person([
+        student(...now),
+        ep(
+          route,
+          from,
+          next[1],
+          route === 'SKILLED_WORKER' ? engineer : promise,
+        ),
+      ]),
+    });
+    for (const [route, rule] of [
+      ['SKILLED_WORKER', 'CL-SW-CHILD'],
+      ['GLOBAL_TALENT', 'CL-GT-DEPENDANT'],
+    ] as const) {
+      const law = assess(december, family(route));
+      expect(law).toMatchObject({
+        earliestDate: '2028-09-01',
+        principalSettles: '2028-09-01',
+        decidedBy: [rule, 'CL-ENGLISH', 'CL-KOL'],
+      });
+      expect(law.rule(rule)?.explanation).toContain(
+        '主申请人按长居（Long Residence）最早可于 2028-09-01 申请定居',
+      );
+      expectHolds(december, family(route));
+      // By then it takes B2 of them, where it took B1 in 2027-02 (LR 13.1).
+      const short = family(route);
+      expect(
+        assess(december, {
+          ...short,
+          principal: { ...short.principal, ...b1 },
+        }).summary,
+      ).toContain('主申请人达到 B2 的话，你 2028-09-01 就可以递交');
+      // Two weeks without permission start the ten years again as well: the
+      // five on the route itself are complete first.
+      const gap = family(route, '2027-09-15');
+      expect(assess(december, gap).earliestDate).toBe('2032-08-18');
+      expectHolds(december, gap);
+    }
+  });
+
+  test('but not when the route is only renewed', () => {
+    const paid = { ...engineer, salary: 30000 };
+    // The partner holds permission as theirs again after the renewal.
+    const partner = assess(december, {
+      timeline: person([
+        ep('SKILLED_WORKER', '2026-10-01', '2027-03-31', partnerOf),
+        ep('GLOBAL_BUSINESS_MOBILITY', '2027-04-01', '2028-05-31', partnerOf),
+        ep('SKILLED_WORKER', '2028-06-01', '2034-12-31', partnerOf),
+      ]),
+      principal: person([
+        ep('SKILLED_WORKER', '2017-06-01', '2027-12-31', paid),
+        ep('SKILLED_WORKER', '2028-01-01', '2032-12-31', paid),
+      ]),
+    });
+    expect(partner.earliestDate).toBe('2033-05-04');
+    expect(partner.rule('CL-SW-PARTNER-5Y')?.explanation).toContain(
+      '主申请人按长居（Long Residence）最早可于 2027-05-04 申请定居',
+    );
   });
 
   test('today can lead to settlement, or be unknown: only the check says when', () => {
