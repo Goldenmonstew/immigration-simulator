@@ -835,7 +835,10 @@ export const en: Record<keyof typeof zhCN, string> = {
   'benefits.asylumSupportRepayment':
     'Do you need to repay asylum support costs?',
   'result.olderVisaNotice':
-    'One of the permissions in the questionnaire is entered as “Other”, so it is not counted towards the qualifying period for settlement. If it was Tier 1 (Entrepreneur, Investor or General) or Representative of an Overseas Business, go back and choose that option: the date will be earlier.',
+    'Permission {periods} is entered in the questionnaire as “Other”, so it is not counted towards the qualifying period for settlement. If it was Tier 1 (Entrepreneur, Investor or General) or Representative of an Overseas Business, go back and choose that option: the date will be earlier.',
+  'result.period': 'from {from} to {to}',
+  'result.principalPeriod':
+    'held by the principal applicant from {from} to {to}',
   'result.protectionNotice':
     'Protection route conclusions reflect only the published policy framework. Article 31 safeguards, whether time before the routes launch will count, and repayment and public funds details have not yet been published. Read these conclusions alongside the pending details.',
   'result.swHc791Notice': `Under Statement of Changes HC 791, Skilled Worker settlement applications made on or after ${hc791From} are subject to its new requirements (SRC-814 Implementation, p6).`,

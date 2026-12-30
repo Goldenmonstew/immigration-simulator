@@ -62,6 +62,8 @@ export interface CountryModule<D extends CountryDraft, K> {
   ): {
     notices: TranslationKey[];
     dependant?: boolean;
+    /** The permissions a notice is about: its {periods}. */
+    periods?: { principal: boolean; from: string; to: string }[];
   };
   // Label for a pathway's earliestDate where it is not an application date.
   earliestLabel?: EarliestLabel;

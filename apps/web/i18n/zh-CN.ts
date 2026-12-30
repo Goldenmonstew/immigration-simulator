@@ -503,7 +503,9 @@ export const zhCN = {
   'gap.try': '去 What-if 试试',
   'result.intro': '以下展示可能相关的规则与信息缺口，请连同来源和假设阅读。',
   'result.olderVisaNotice':
-    '问卷里有一段许可选的是“其他”，没有计入定居所需的合格年限。如果它是 Tier 1（企业家、投资者、普通类）或海外企业代表签证，请回到问卷改选对应的一项，日期会提前。',
+    '{periods} 的许可在问卷里选的是“其他”，没有计入定居所需的合格年限。如果是 Tier 1（企业家、投资者、普通类）或海外企业代表签证，请回到问卷改选对应的一项，日期会提前。',
+  'result.period': '{from} 至 {to}',
+  'result.principalPeriod': '主申请人 {from} 至 {to}',
   'result.protectionNotice':
     '保护类路线的结论只反映已公布的政策框架；Article 31 保障、路线推出前已有时间是否计入、偿还与 public funds 细则等尚未公布，请连同待定事项阅读。',
   'result.swHc791Notice': `Statement of Changes HC 791 规定，${hc791From} 起递交的 Skilled Worker 定居申请适用其新条件（SRC-814 Implementation，p6）。`,

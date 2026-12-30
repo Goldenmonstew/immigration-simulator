@@ -47,32 +47,50 @@ export function ukResult(result: SimulationResult, locale: Locale) {
 }
 
 /**
- * Whether time entered as Other would bring the current-law date forward if it
- * was one of the two older visas that had no option of their own at first. The
- * engine says so too, among assumptions easily missed.
+ * The permissions entered as Other that would bring the current-law date
+ * forward if they were one of the two older visas that had no option of their
+ * own at first: the fewest that give the earliest date. The engine says so
+ * too, among assumptions easily missed.
  */
-function otherWouldCount(draft: Draft, result: CountryResult): boolean {
-  const people = [draft.timeline, draft.principal];
-  if (!people.some((p) => p?.episodes.some(({ route }) => route === 'OTHER')))
-    return false;
-  const asOlder = (person: PersonTimeline): PersonTimeline => ({
-    ...person,
-    episodes: person.episodes.map((episode) =>
-      episode.route === 'OTHER' ? { ...episode, route: 'TIER_1' } : episode,
-    ),
-  });
+function othersThatWouldCount(draft: Draft, result: CountryResult) {
   const law = currentLaw2026_11.ruleSetId;
-  const { earliestDate } =
-    runSimulation(
+  const now = result.columns.find(({ id }) => id === law)?.pathways[0]
+    ?.earliestDate;
+  const others = (['timeline', 'principal'] as const)
+    .flatMap((person) =>
+      (draft[person]?.episodes ?? []).map((episode) => ({ person, episode })),
+    )
+    .filter(({ episode }) => episode.route === 'OTHER')
+    .sort((a, b) => a.episode.validFrom.localeCompare(b.episode.validFrom))
+    // Every combination is tried: more than these would take too long.
+    .slice(-5);
+  if (!now) return [];
+  const dateWith = (changed: typeof others) => {
+    const asOlder = (person: PersonTimeline): PersonTimeline => ({
+      ...person,
+      episodes: person.episodes.map((episode) =>
+        changed.some((other) => other.episode === episode)
+          ? { ...episode, route: 'TIER_1' }
+          : episode,
+      ),
+    });
+    return runSimulation(
       activeUkAnswers({
         ...draft,
         timeline: asOlder(draft.timeline),
         ...(draft.principal && { principal: asOlder(draft.principal) }),
       }),
-    ).byRuleSet[law] ?? {};
-  const now = result.columns.find(({ id }) => id === law)?.pathways[0]
-    ?.earliestDate;
-  return !!earliestDate && !!now && earliestDate < now;
+    ).byRuleSet[law]?.earliestDate;
+  };
+  let best = { date: now, changed: [] as typeof others };
+  const combinations = Array.from({ length: 2 ** others.length }, (_, bits) =>
+    others.filter((_, i) => bits & (2 ** i)),
+  ).sort((a, b) => a.length - b.length);
+  for (const changed of combinations.slice(1)) {
+    const date = dateWith(changed);
+    if (date && date < best.date) best = { date, changed };
+  }
+  return best.changed;
 }
 
 export const ukModule: CountryModule<Draft, WhatIf> = {
@@ -101,8 +119,8 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
       ROUTE_GROUPS[episode.route].some((group) => group === 'PROTECTION')
     )
       notices.push('result.protectionNotice');
-    if (draft && result && otherWouldCount(draft, result))
-      notices.push('result.olderVisaNotice');
+    const others = draft && result ? othersThatWouldCount(draft, result) : [];
+    if (others.length) notices.push('result.olderVisaNotice');
     // A Skilled Worker main applicant's earliest filing under current law is
     // before HC 791 applies (SRC-814 Implementation, p6; review215-1).
     const reform =
@@ -119,7 +137,15 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
       )
     )
       notices.push('result.swHc791Notice');
-    return { notices, dependant: episode?.role === 'DEPENDANT' };
+    return {
+      notices,
+      dependant: episode?.role === 'DEPENDANT',
+      periods: others.map(({ person, episode }) => ({
+        principal: person === 'principal',
+        from: episode.validFrom,
+        to: episode.validTo,
+      })),
+    };
   },
   advice: {
     text: 'result.adviceText',

@@ -21,6 +21,7 @@ import { LocaleContext } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
 import {
   activePersonDraft,
+  activeUkAnswers,
   createDraft,
   draftReducer,
   needsPrincipal,
@@ -337,7 +338,7 @@ test('the older visas with an option of their own ask what other earlier visas d
     expect(asked(route)).toEqual(others);
 });
 
-test('time entered as Other is pointed out on the result page only where one of those would bring the date forward', () => {
+test('the result page names the permissions entered as Other that would bring the date forward as one of those, and no others', () => {
   type Episode = engine.ImmigrationEpisode;
   const earlier = (
     route: Episode['route'],
@@ -356,6 +357,11 @@ test('time entered as Other is pointed out on the result page only where one of 
     validTo: '2029-05-31',
     ...patch,
   });
+  const other = (validFrom: string, validTo: string): Episode => ({
+    ...earlier('OTHER'),
+    validFrom,
+    validTo,
+  });
   const worker = now('SKILLED_WORKER', { socCode: '2136', salary: 60000 });
   const base = createDraft();
   const person = (episodes: Episode[]): engine.PersonTimeline => ({
@@ -367,7 +373,12 @@ test('time entered as Other is pointed out on the result page only where one of 
     episodes,
   });
   const screening = { criminality: 'no', breach: 'no', debt: 'no' } as const;
-  const notices = (episodes: Episode[], principal?: Episode[]) => {
+  /** The start of the notice as shown, or nothing. */
+  const said = (
+    episodes: Episode[],
+    principal?: Episode[],
+    locale: engine.Locale = 'en',
+  ) => {
     const relationships = principal && [
       { type: 'PARTNER', otherPartyStatus: 'OTHER' } as const,
     ];
@@ -386,37 +397,82 @@ test('time entered as Other is pointed out on the result page only where one of 
         principalCompleted: true,
       }),
     };
-    return ukModule.resultNotes!(draft, ukModule.run(draft, 'zh-CN')).notices;
+    const html = renderToStaticMarkup(
+      <LocaleContext value={{ locale, setLocale: () => {} }}>
+        <ResultView
+          result={runSimulation(activeUkAnswers(draft), locale)}
+          draft={draft}
+        />
+      </LocaleContext>,
+    );
+    return html.match(
+      locale === 'en'
+        ? /<p class="[^"]*">Permission ([^<]*) is entered in the questionnaire as “Other”/
+        : /<p class="[^"]*">([^<]*) 的许可在问卷里选的是“其他”/,
+    )?.[1];
   };
-  const notice = 'result.olderVisaNotice';
-  expect(notices([earlier('OTHER'), worker])).toContain(notice);
+  const last = 'from 2022-06-01 to 2024-05-31';
+  expect(said([earlier('OTHER'), worker])).toBe(last);
   // The rules on Skilled Workers count a main applicant's time alone.
-  expect(notices([earlier('OTHER', 'DEPENDANT'), worker])).not.toContain(
-    notice,
+  expect(said([earlier('OTHER', 'DEPENDANT'), worker])).toBeUndefined();
+  expect(said([earlier('OTHER', 'DEPENDANT'), now('HONG_KONG_BNO')])).toBe(
+    last,
   );
-  expect(
-    notices([earlier('OTHER', 'DEPENDANT'), now('HONG_KONG_BNO')]),
-  ).toContain(notice);
   // Entered as what it was, not next to the rest, or with nothing left to wait.
-  expect(notices([earlier('TIER_1'), worker])).not.toContain(notice);
+  expect(said([earlier('TIER_1'), worker])).toBeUndefined();
   expect(
-    notices([
-      { ...earlier('OTHER'), validTo: '2023-05-31' },
+    said([
+      other('2022-06-01', '2023-05-31'),
       { ...earlier('STUDENT'), validFrom: '2023-06-01' },
       worker,
     ]),
-  ).not.toContain(notice);
+  ).toBeUndefined();
   expect(
-    notices([
-      { ...earlier('OTHER'), validTo: '2022-12-31' },
+    said([
+      other('2022-06-01', '2022-12-31'),
       { ...worker, validFrom: '2021-06-01' },
     ]),
-  ).not.toContain(notice);
+  ).toBeUndefined();
+  // Nor where the date would be a later one.
+  expect(
+    said([
+      other('2016-04-06', '2026-12-18'),
+      other('2026-12-19', '2027-02-19'),
+    ]),
+  ).toBeUndefined();
+  // Of two, one with a gap after it would still not count.
+  const old = other('2018-01-01', '2020-12-31');
+  expect(said([old, earlier('OTHER'), worker])).toBe(last);
+  // One right after the other, both do.
+  const two = [
+    other('2022-01-01', '2023-05-31'),
+    other('2023-06-01', '2024-05-31'),
+    worker,
+  ];
+  expect(said(two)).toBe(
+    'from 2022-01-01 to 2023-05-31, from 2023-06-01 to 2024-05-31',
+  );
+  expect(said(two, undefined, 'zh-CN')).toBe(
+    '2022-01-01 至 2023-05-31、2023-06-01 至 2024-05-31',
+  );
+  // With both, the five years are up and the job is asked for: no date at all.
+  expect(
+    said([
+      other('2017-08-23', '2022-06-16'),
+      other('2022-06-17', '2025-12-10'),
+      now('SKILLED_WORKER', { validFrom: '2025-12-11' }),
+    ]),
+  ).toBe('from 2022-06-17 to 2025-12-10');
   // A dependant's date waits for the principal's.
   const partner = { role: 'DEPENDANT', dependantOf: 'PARTNER' } as const;
   const wife = [{ ...now('SKILLED_WORKER', partner), validFrom: '2022-01-01' }];
-  expect(notices(wife, [earlier('OTHER'), worker])).toContain(notice);
-  expect(notices(wife, [earlier('TIER_1'), worker])).not.toContain(notice);
+  expect(said(wife, [old, earlier('OTHER'), worker])).toBe(
+    `held by the principal applicant ${last}`,
+  );
+  expect(said(wife, [earlier('OTHER'), worker], 'zh-CN')).toBe(
+    '主申请人 2022-06-01 至 2024-05-31',
+  );
+  expect(said(wife, [earlier('TIER_1'), worker])).toBeUndefined();
 });
 
 test.each([false, true])(
