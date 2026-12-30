@@ -3653,6 +3653,7 @@
 | 4615 | 葡萄牙离境上限（art. 85 n.º 2 a）改按"换卡日未知"的定义查：填了起止日的许可边界已知；到期日留空的，和由系统续下去的（推算的续卡、`recordedTo` 以后、续到某日的黄金签证），首张依法还可能有效时当一张，过了就把依法可能的换卡日都考虑进去，每张不超过最长期限（普通首张 2 年、续期 3 年，学习 3 年，黄金签证 2 年，国际保护 5 年），可能在 2020-02-22 至 2025-06-30 到期的延长到 2025-10-15。不论怎么换都达不到上限的满足，其余待确认，说明请用户填上续期卡的起止日。取代 4598 里按 3 年窗口合计、延期年代旧卡当一张的做法 | `packages/engine/src/portugal{,-days}.ts`、`packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/engine/test/portugal-{time,days}.test.ts`、`apps/web/lib/portugal-policy-rules.ts`、`apps/web/test/portugal.test.tsx`、`docs/{pending-details,questionnaire-machine}.md` |
 | 4616 | 葡萄牙离境上限收口：学习许可（首张和续期）到期日留空、满一年以后按换卡日未知处理，不再判未满足——中学的最长一年（art. 92 n.º 2），高等教育三年（art. 91 n.º 2），类型不分；普通首张可以随担保人到三年（art. 107 n.º 1），所以说明改写"可能已经换过卡"；说明不再承诺"就能判断"，改为"填上续期卡的起止日，换卡的日子就确定了；没有换过的，填上这张的到期日"。普通许可的 2 年、3 年改用原有参数 | `packages/engine/src/portugal.ts`、`packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/engine/test/portugal-time.test.ts`、`apps/web/lib/portugal-policy-rules.ts`、`docs/{pending-details,questionnaire-machine,SOURCES}.md` |
 | 4622 | 第三批（288–290、292 后几条）合并后重算基线：核对日期、说明文字、来源链接；一个 Skilled Worker 子女用例因主申请人可按长居先定居，由不满足改为满足；写任务报告 | `apps/web/test/__snapshots__/`、`packages/engine/test/__snapshots__/`、`docs/review/adviser-packet.md`、`docs/tasks/reports/288-third-batch.md` |
+| 4625 | 英国后到的伴侣：5 年一项由待确认改为到评估日还没满期（任务 288 的口径），网页测试的断言跟着改，日期不变 | `apps/web/test/whatif-focus.test.tsx` |
 ## 2026-12-27 任务 288（英国引擎的后续问题）
 
 | # | 改动描述 | 涉及文件 |

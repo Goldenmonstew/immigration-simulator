@@ -234,7 +234,7 @@ test.each([
       '2025-02-01',
     ]),
     'CL-SW-PARTNER-5Y',
-    'UNKNOWN',
+    'NOT_MET',
     '2030-01-04',
   ],
   // Met on the date itself, so not among what is missing.
