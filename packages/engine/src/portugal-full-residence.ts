@@ -1618,16 +1618,17 @@ export function ordinaryRenewal(ctx: PtFullContext) {
     currentTemporaryCard(req) === card;
   const toFile =
     overdue && end! >= expired.expiredFrom && !cardUnderRenewal(req);
+  const announced = p.endedPermitRenewalAnnounced;
   const whereToFile = !toFile
     ? ''
     : (inRange
         ? L(
-            `${expired.expiredFrom} 至 ${expired.expiredUntil} 到期的居留许可，AIMA 说明：收到它的续期通知的，按通知办理；还没有收到的，在 services.aima.gov.pt/RAR/reqrenew 申请。`,
-            `For a permit that ended between ${expired.expiredFrom} and ${expired.expiredUntil}, AIMA says to follow its renewal notice if you have received one, and otherwise to apply at services.aima.gov.pt/RAR/reqrenew. `,
+            `${expired.expiredFrom} 至 ${expired.expiredUntil} 到期的居留许可，AIMA 后来在 ${announced.value} 公告：收到它的续期通知的，按通知办理；还没有收到的，在 services.aima.gov.pt/RAR/reqrenew 申请。`,
+            `For a permit that ended between ${expired.expiredFrom} and ${expired.expiredUntil}, AIMA announced later, on ${announced.value}: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew. `,
           )
         : L(
-            `${expired.expiredUntil} 以后到期的居留许可，AIMA 说明在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）申请。`,
-            `For a permit that ends after ${expired.expiredUntil}, AIMA says to apply on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt). `,
+            `${expired.expiredUntil} 以后到期的居留许可，AIMA 在 ${announced.value} 公告：在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）申请。`,
+            `For a permit that ends after ${expired.expiredUntil}, AIMA announced on ${announced.value}: apply on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt). `,
           )) +
       L(
         '葡语国家共同体（CPLP）居留许可另在 services.aima.gov.pt/CPLP 办理。',
@@ -1642,7 +1643,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         : L('这一期限已过。', 'That has passed. ')) +
       L(
         '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。',
-        'The law fines a late application and does not say that it is refused (art. 201). ',
+        'The law allows a fine for a late application and does not say that it is refused (art. 201). ',
       ) +
       whereToFile +
       L(
@@ -1676,18 +1677,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         : []),
       ...(displaced ? time.temporaryProtectionUntil.sources : []),
       ...(overdue ? [foreignLaw('art. 201 (p130)')] : []),
-      ...(toFile
-        ? [
-            src(
-              'SRC-878',
-              'Autorização de Residência expirada entre 22 de fevereiro de 2020 e 30 de junho de 2025',
-            ),
-            src(
-              'SRC-878',
-              'Autorizações de Residência válidas até 15 de outubro de 2025',
-            ),
-          ]
-        : []),
+      ...(toFile ? announced.sources : []),
     ],
     ['PD-145', 'PD-149'],
     displaced
