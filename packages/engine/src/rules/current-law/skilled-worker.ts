@@ -80,7 +80,6 @@ import {
   isSkilledWorker,
   isSkilledWorkerDependant,
   isSkilledWorkerPartner,
-  mayCountForPartner,
   olderRouteHint,
   partnerPeriodAssumption,
   partnerPeriodSources,
@@ -3331,7 +3330,7 @@ function withoutPrincipalPathway(
  */
 export function skilledWorkerPartnerResidence(
   ctx: RuleContext,
-  counts = countsForPartner,
+  unsaid = false,
 ): (CurrentResidence & DependantFiling) | undefined {
   const { timeline, simulationDate } = ctx;
   if (!ctx.principal || !onSkilledWorkerPartner(timeline, simulationDate)) {
@@ -3339,6 +3338,7 @@ export function skilledWorkerPartnerResidence(
   }
   const settled = settledPrincipal(ctx);
   if (settled && !settled.met) return undefined;
+  const counts = countsForPartner(ctx.principal.timeline, unsaid);
   const onRoute = (e: ImmigrationEpisode) =>
     isSkilledWorkerDependant(e) && counts(e);
   const ownFrom = (notBefore?: IsoDate) => {
@@ -3583,7 +3583,7 @@ export const clSwPartner5Y = defineRule(
     ];
     const applicationDate = residence?.applicationDate;
     if (!applicationDate || applicationDate > simulationDate) {
-      const possible = skilledWorkerPartnerResidence(ctx, mayCountForPartner);
+      const possible = skilledWorkerPartnerResidence(ctx, true);
       if (
         possible?.applicationDate &&
         (!applicationDate || possible.applicationDate < applicationDate) &&
@@ -3592,8 +3592,8 @@ export const clSwPartner5Y = defineRule(
         return {
           status: 'UNKNOWN',
           explanation: L(
-            '较早的 dependant 许可未注明家属身份，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
-            'Earlier dependant permissions do not specify the relationship. Check whether they were as the same principal applicant’s partner (SW 42.1).',
+            '较早的许可没有填是不是以伴侣身份持有，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
+            'Earlier permissions do not say whether they were as a partner. Check whether they were as the same principal applicant’s partner (SW 42.1).',
           ),
           assumptions,
         };

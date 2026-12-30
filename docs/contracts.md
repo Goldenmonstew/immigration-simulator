@@ -1166,9 +1166,10 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 
 - **伴侣的 5 年合并计算**（SRC-004 SW 42.1、SRC-021 GT 30.1）：两条原文都只要求连续 5 年持有作为同一人的 dependent partner 的许可，没有限定路线；SRC-790 写明以前的许可可以在另一条路线上，SRC-057 的合格期表列出计入哪些。`CL-SW-PARTNER-5Y`、`CL-GT-DEPENDANT` 共用 `countsForPartner`。
   - 计入：主申请人在 `SKILLED_WORKER`、`GLOBAL_TALENT`、`INNOVATOR_FOUNDER`、`MINISTER_OF_RELIGION`、`INTERNATIONAL_SPORTSPERSON`、`SCALE_UP`、`TIER_1` 上时的 dependent partner 许可。表里没有的（学生、BN(O)、UK Ancestry、海外企业代表等）不计。
-  - 假设都是同一主申请人，不拿他的记录核对。以子女身份持有的不计；身份没填的，Global Talent 当作伴侣并写进假设，Skilled Worker 会因此提早的为 `UNKNOWN`。
+  - 也计入：以前作为他的配偶或伴侣持有的 Appendix FM 许可（SRC-790 "5-year permission requirement: partners"：Dependant partner can include time as a spouse on family routes），5 年、10 年路线都算，父母许可不算。要是同一个人：那段许可获批那天，主申请人的记录须显示他能担保，即已经定居，或以主申请人身份持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。他当时持工签、学生签等担保不了，记录里没有那段时间的也不算，不会是他的配偶许可。
+  - 随行许可假设都是同一主申请人，不拿他的记录核对。以子女身份持有的不计；身份没填的，Global Talent 当作伴侣并写进假设，Skilled Worker 会因此提早的为 `UNKNOWN`。
   - 长时间离境跨过换路线那天的，只算现在这条路线可能更早满 5 年，取较早的（`soonerPeriod`，BN(O) 也用）。BN(O) 的伴侣按上一条，可定居路线的时间不论身份都计入。
-  - 没有做：以前作为同一人的配偶持有的家庭路线许可（SRC-790 说可以计入），写进假设；伴侣、子女比主申请人晚换路线的，换以前按原来那条看，日期可能偏晚，而 SW 39.1(b)(i)、39.2(a) 与 GT 27.1(b)(i)、27.2(a) 只要求持有作为他的伴侣或子女的许可。
+  - 没有做：主申请人定居以后，伴侣从随行许可换成 Appendix FM 的，SRC-790 说不必换回来就可以按原路线定居，但问卷不问持 Appendix FM 许可的人的主申请人；伴侣、子女比主申请人晚换路线的，换以前按原来那条看，日期可能偏晚，而 SW 39.1(b)(i)、39.2(a) 与 GT 27.1(b)(i)、27.2(a) 只要求持有作为他的伴侣或子女的许可。
   - 例：夫妻 2023-08-01 起持 Skilled Worker 与伴侣许可，2027-01-31 一起换成 Global Talent（奖项）。主申请人 2027-01-31 就可以定居，伴侣 2028-07-04。反过来换的，两人都是 2028-07-04。
 
 - **主日期用哪一天**（现行法律栏的 `earliestDate`，任务 293 起的完整规则，按先后顺序；第 22、24 节只讲每条路线自己的日期怎么推算）：

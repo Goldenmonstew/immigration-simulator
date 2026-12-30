@@ -698,7 +698,7 @@ describe('the five years of a dependent partner', () => {
     );
     expectHolds(june, talent);
     expect(assess(june, talent).assumptions).toContain(
-      '只计连续的 dependent partner 许可：主申请人在技术工作者、全球人才、创新创始人、宗教人士、国际运动员、高增长企业工作者、Tier 1（企业家、投资者、普通类）路线上时的都合并计入（GT 30.1，SRC-057），假设都是作为同一主申请人的伴侣。以前作为其配偶持有的家庭路线许可也可以计入（SRC-790），这里没有计。Appendix Relationship with Partner（GT 27.4）未核对。',
+      '只计连续的 dependent partner 许可：主申请人在技术工作者、全球人才、创新创始人、宗教人士、国际运动员、高增长企业工作者、Tier 1（企业家、投资者、普通类）路线上时的都合并计入（GT 30.1，SRC-057），假设都是作为同一主申请人的伴侣。以前作为其配偶或伴侣持有的 Appendix FM 许可也计入（SRC-790），但主申请人的记录要显示他当时可以担保：已经定居，或持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。Appendix Relationship with Partner（GT 27.4）未核对。',
     );
   });
 
@@ -724,8 +724,83 @@ describe('the five years of a dependent partner', () => {
     ).toMatchObject({
       status: 'UNKNOWN',
       explanation:
-        '较早的 dependant 许可未注明家属身份，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
+        '较早的许可没有填是不是以伴侣身份持有，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
     });
+  });
+
+  test('on Appendix FM as their spouse, if they could sponsor it then', () => {
+    // The partner of a refugee, who later works here (SRC-790, E-LTRP.1.2).
+    const spouse = (
+      familyPermission?: 'PARTNER_FIVE_YEAR' | 'PARTNER_TEN_YEAR' | 'PARENT',
+    ) => ep('FAMILY_PARTNER_OR_PARENT', ...before, { familyPermission });
+    const couple = (
+      now: 'GLOBAL_TALENT' | 'SKILLED_WORKER',
+      theirs: ImmigrationEpisode[],
+      earlier = spouse('PARTNER_FIVE_YEAR'),
+      settled = '2027-04-01',
+    ) => {
+      const { timeline, principal } = own(now, earlier);
+      return {
+        timeline,
+        principal: {
+          ...principal!,
+          episodes: [...theirs, ...principal!.episodes],
+          settled: { date: settled, route: now },
+        },
+      };
+    };
+    const refugee = [
+      ep('CORE_PROTECTION', '2023-08-01', '2024-01-30'),
+      ep('SKILLED_WORKER', '2024-01-31', '2027-01-30', engineer),
+    ];
+    for (const now of ['GLOBAL_TALENT', 'SKILLED_WORKER'] as const) {
+      const family = couple(now, refugee);
+      expect(assess(june, family).earliestDate).toBe('2028-07-04');
+      expectHolds(june, family);
+      expect(
+        assess(june, couple(now, refugee, spouse('PARTNER_TEN_YEAR')))
+          .earliestDate,
+      ).toBe('2028-07-04');
+      for (const [theirs, date] of [
+        [[ep('STATELESS', ...before)], '2028-07-04'],
+        // Somebody else's spouse: they could not sponsor it on a work
+        // permission or as a dependant, or their record has nothing of then.
+        [[ep('SKILLED_WORKER', ...before, engineer)], '2032-01-03'],
+        [[ep('CORE_PROTECTION', ...before, childOf)], '2032-01-03'],
+        [[ep('STATELESS', ...before, childOf)], '2032-01-03'],
+        [[], '2032-01-03'],
+      ] as const)
+        expect(
+          assess(june, couple(now, [...theirs])).earliestDate,
+          `${theirs[0]?.route} before ${now}`,
+        ).toBe(date);
+      expect(
+        assess(june, couple(now, refugee, spouse('PARENT'))).earliestDate,
+      ).toBe('2032-01-03');
+    }
+    // Settled before it was granted, with permission as their partner then.
+    const switched = couple('GLOBAL_TALENT', [], undefined, '2023-07-15');
+    expect(
+      assess(june, {
+        ...switched,
+        timeline: {
+          ...switched.timeline,
+          episodes: [
+            ep('GLOBAL_TALENT', '2022-08-01', '2023-07-31', partnerOf),
+            ...switched.timeline.episodes,
+          ],
+        },
+      }).earliestDate,
+    ).toBe('2027-07-04');
+    // As for other permission: Global Talent assumes it, Skilled Worker asks.
+    expect(
+      assess(june, couple('GLOBAL_TALENT', refugee, spouse())).earliestDate,
+    ).toBe('2028-07-04');
+    expect(
+      assess(june, couple('SKILLED_WORKER', refugee, spouse())).rule(
+        'CL-SW-PARTNER-5Y',
+      )?.status,
+    ).toBe('UNKNOWN');
   });
 
   test('of the present route alone where a long trip runs across the switch', () => {

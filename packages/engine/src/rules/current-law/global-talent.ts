@@ -19,7 +19,7 @@ import {
   absenceAssumption,
   countsForSkilledWorker,
   globalTalentDependant,
-  mayCountForPartner,
+  countsForPartner,
   olderRouteHint,
   onGlobalTalent,
   partnerPeriodAssumption,
@@ -254,9 +254,10 @@ export function globalTalentDependantPathway(
         appliesOn: holds,
         notBefore,
       });
+    const counts = countsForPartner(principal.timeline, true);
     return soonerPeriod(
-      period(mayCountForPartner),
-      period((e) => e.route === 'GLOBAL_TALENT' && mayCountForPartner(e)),
+      period(counts),
+      period((e) => e.route === 'GLOBAL_TALENT' && counts(e)),
     );
   };
   const ownFrom = (notBefore: IsoDate) =>
