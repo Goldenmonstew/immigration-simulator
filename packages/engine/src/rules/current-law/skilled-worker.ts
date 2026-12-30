@@ -84,13 +84,16 @@ import {
   olderRouteHint,
   partnerPeriodAssumption,
   partnerPeriodSources,
+  partnerRoute,
   soonerPeriod,
+  withOpenTime,
   onSkilledWorker,
   onSkilledWorkerChild,
   onSkilledWorkerPartner,
   usesSkilledWorkerChildBirth,
   selectsSkilledWorkerSettledChild,
 } from './shared';
+import type { PartnerTime } from './shared';
 
 /**
  * Start of the continuous SW 21.2 period ending on the simulation date, while
@@ -3329,9 +3332,9 @@ function withoutPrincipalPathway(
  * Worker (SW 39.1(a)), or after P has settled on whichever route comes first
  * (SW 39.1(b)). Undefined where P has no such day.
  */
-export function skilledWorkerPartnerResidence(
+function skilledWorkerPartnerResidence(
   ctx: RuleContext,
-  unsaid = false,
+  time: PartnerTime,
 ): (CurrentResidence & DependantFiling) | undefined {
   const { timeline, simulationDate } = ctx;
   if (!ctx.principal || !onSkilledWorkerPartner(timeline, simulationDate)) {
@@ -3339,7 +3342,7 @@ export function skilledWorkerPartnerResidence(
   }
   const settled = settledPrincipal(ctx);
   if (settled && !settled.met) return undefined;
-  const counts = countsForPartner(ctx.principal.timeline, unsaid);
+  const counts = countsForPartner(ctx.principal.timeline, time);
   const onRoute = (e: ImmigrationEpisode) =>
     isSkilledWorkerDependant(e) && counts(e);
   const ownFrom = (notBefore?: IsoDate) => {
@@ -3361,6 +3364,11 @@ export function skilledWorkerPartnerResidence(
   }
   return withPrincipal(ctx, ownFrom, onRoute);
 }
+
+export const skilledWorkerPartnerRoute = (ctx: RuleContext) =>
+  partnerRoute(ctx, 'SW 42.1', (time) =>
+    skilledWorkerPartnerResidence(ctx, time),
+  );
 
 /**
  * A dependant's first day once P can settle. Together with P where P can apply
@@ -3539,6 +3547,98 @@ function settlesFirstTexts(
   };
 }
 
+/** Settling as P's partner, once their own 5 years are complete. */
+function partnerSettlement(
+  ctx: RuleContext,
+  residence: ReturnType<typeof skilledWorkerPartnerResidence>,
+): Omit<RuleResult, 'sources'> {
+  const { timeline, simulationDate } = ctx;
+  const principal = ctx.principal!;
+  const L = textFor(ctx);
+  const years = cl.values.skilledWorkerQualifyingYears.value;
+  const settled = settledPrincipal(ctx);
+  const assumptions = [
+    partnerPeriodAssumption(L, 'SW 42.1', 'SW 39.3'),
+    ...(settled || residence?.settlesOn ? [] : [settledPrincipalAssumption(L)]),
+    ...(timeline.absences.length > 0 ? [absenceAssumption(L)] : []),
+  ];
+  assumptions.push(
+    ...residenceAssumptions(timeline, simulationDate, residence, L),
+  );
+  if (settled) {
+    if (settled.met && !residence?.applicationDate) {
+      return {
+        status: 'FAIL',
+        explanation: residencePending(residence!, years, L),
+        assumptions,
+      };
+    }
+    const open = settled.open ?? [];
+    return settled.met
+      ? {
+          ...restsOn(open),
+          explanation: L(
+            `${settled.explanation}；伴侣本人的 dependent partner 合格期为 ${years} 年，可从 ${residence!.applicationDate} 起申请（SW 42.1）${ifPrincipalMeets(L, open)}。`,
+            `${settled.explanation}; the dependant partner can apply from ${residence!.applicationDate} based on their own ${years}-year qualifying period (SW 42.1)${ifPrincipalMeets(L, open)}.`,
+          ),
+          assumptions,
+        }
+      : {
+          status: settled.met === false ? 'FAIL' : 'UNKNOWN',
+          explanation: settled.explanation,
+          assumptions,
+        };
+  }
+  if (!residence) {
+    return principalHasDay(ctx)
+      ? noJointApplication(L, assumptions)
+      : withoutPrincipalPathway(ctx, 'dependent partner', assumptions);
+  }
+  assumptions.push(...principalNotRefused(ctx, residence));
+  if (isAfterPrincipal(residence)) {
+    const date = residence.applicationDate!;
+    const { open } = residence.application;
+    const { text, assumption } = settlesFirstTexts(ctx, residence, date);
+    assumptions.push(assumption);
+    return {
+      ...restsOn(open),
+      // Today the principal has not settled yet.
+      ...((residence.principalWider || isToday(ctx, date)) && {
+        status: 'UNKNOWN',
+      }),
+      explanation: `${text}${ifPrincipalMeets(L, open)}${L('。', '.')}`,
+      ...(residence.principalWider && { pendingDetails: ['PD-662'] }),
+      assumptions,
+    };
+  }
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, residence.principal, L, true),
+  );
+  const pending = pendingOnJointDay(ctx, residence);
+  if (pending.length)
+    return pendingJoint(L, residence.applicationDate!, pending, assumptions);
+  // The principal may be on the 10-year route (task 221, risk 2).
+  const principalYears = residence.principalYears!;
+  const periods =
+    principalYears === years
+      ? L(
+          `按本人与主申请人各自的 ${years} 年合格期`,
+          `based on their respective ${years}-year qualifying periods`,
+        )
+      : L(
+          `按本人 ${years} 年、主申请人 ${principalYears} 年的合格期`,
+          `based on their own ${years}-year and the principal applicant’s ${principalYears}-year qualifying periods`,
+        );
+  return {
+    status: 'PASS',
+    explanation: L(
+      `与主申请人一同定居：${periods}，可从 ${residence.applicationDate} 起一同申请（SW 39.1(a)、SW 42.1）。`,
+      `Settling with the principal applicant: they can apply from ${residence.applicationDate}, ${periods} (SW 39.1(a), SW 42.1).`,
+    ),
+    assumptions,
+  };
+}
+
 export const clSwPartner5Y = defineRule(
   {
     id: 'CL-SW-PARTNER-5Y',
@@ -3558,7 +3658,6 @@ export const clSwPartner5Y = defineRule(
   (ctx) => {
     const { timeline, simulationDate, principal } = ctx;
     const L = textFor(ctx);
-    const years = cl.values.skilledWorkerQualifyingYears.value;
     if (!onSkilledWorkerPartner(timeline, simulationDate)) {
       return {
         status: 'FAIL',
@@ -3577,108 +3676,8 @@ export const clSwPartner5Y = defineRule(
         ),
       };
     }
-    const settled = settledPrincipal(ctx);
-    const residence = skilledWorkerPartnerResidence(ctx);
-    const assumptions = [
-      partnerPeriodAssumption(L, 'SW 42.1', 'SW 39.3'),
-      ...(settled || residence?.settlesOn
-        ? []
-        : [settledPrincipalAssumption(L)]),
-      ...(timeline.absences.length > 0 ? [absenceAssumption(L)] : []),
-    ];
-    const applicationDate = residence?.applicationDate;
-    if (!applicationDate || applicationDate > simulationDate) {
-      const possible = skilledWorkerPartnerResidence(ctx, true);
-      if (
-        possible?.applicationDate &&
-        (!applicationDate || possible.applicationDate < applicationDate) &&
-        (!residence || possible.start < residence.start)
-      ) {
-        return {
-          status: 'UNKNOWN',
-          explanation: L(
-            '较早的许可没有填是不是以伴侣身份持有，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
-            'Earlier permissions do not say whether they were as a partner. Check whether they were as the same principal applicant’s partner (SW 42.1).',
-          ),
-          assumptions,
-        };
-      }
-    }
-    assumptions.push(
-      ...residenceAssumptions(timeline, simulationDate, residence, L),
-    );
-    if (settled) {
-      if (settled.met && !residence?.applicationDate) {
-        return {
-          status: 'FAIL',
-          explanation: residencePending(residence!, years, L),
-          assumptions,
-        };
-      }
-      const open = settled.open ?? [];
-      return settled.met
-        ? {
-            ...restsOn(open),
-            explanation: L(
-              `${settled.explanation}；伴侣本人的 dependent partner 合格期为 ${years} 年，可从 ${residence!.applicationDate} 起申请（SW 42.1）${ifPrincipalMeets(L, open)}。`,
-              `${settled.explanation}; the dependant partner can apply from ${residence!.applicationDate} based on their own ${years}-year qualifying period (SW 42.1)${ifPrincipalMeets(L, open)}.`,
-            ),
-            assumptions,
-          }
-        : {
-            status: settled.met === false ? 'FAIL' : 'UNKNOWN',
-            explanation: settled.explanation,
-            assumptions,
-          };
-    }
-    if (!residence) {
-      return principalHasDay(ctx)
-        ? noJointApplication(L, assumptions)
-        : withoutPrincipalPathway(ctx, 'dependent partner', assumptions);
-    }
-    assumptions.push(...principalNotRefused(ctx, residence));
-    if (isAfterPrincipal(residence)) {
-      const date = residence.applicationDate!;
-      const { open } = residence.application;
-      const { text, assumption } = settlesFirstTexts(ctx, residence, date);
-      assumptions.push(assumption);
-      return {
-        ...restsOn(open),
-        // Today the principal has not settled yet.
-        ...((residence.principalWider || isToday(ctx, date)) && {
-          status: 'UNKNOWN',
-        }),
-        explanation: `${text}${ifPrincipalMeets(L, open)}${L('。', '.')}`,
-        ...(residence.principalWider && { pendingDetails: ['PD-662'] }),
-        assumptions,
-      };
-    }
-    assumptions.push(
-      ...section3CAssumptions(principal.timeline, residence.principal, L, true),
-    );
-    const pending = pendingOnJointDay(ctx, residence);
-    if (pending.length)
-      return pendingJoint(L, residence.applicationDate!, pending, assumptions);
-    // The principal may be on the 10-year route (task 221, risk 2).
-    const principalYears = residence.principalYears!;
-    const periods =
-      principalYears === years
-        ? L(
-            `按本人与主申请人各自的 ${years} 年合格期`,
-            `based on their respective ${years}-year qualifying periods`,
-          )
-        : L(
-            `按本人 ${years} 年、主申请人 ${principalYears} 年的合格期`,
-            `based on their own ${years}-year and the principal applicant’s ${principalYears}-year qualifying periods`,
-          );
-    return {
-      status: 'PASS',
-      explanation: L(
-        `与主申请人一同定居：${periods}，可从 ${residence.applicationDate} 起一同申请（SW 39.1(a)、SW 42.1）。`,
-        `Settling with the principal applicant: they can apply from ${residence.applicationDate}, ${periods} (SW 39.1(a), SW 42.1).`,
-      ),
-      assumptions,
-    };
+    const partner = skilledWorkerPartnerRoute(ctx);
+    return withOpenTime(partnerSettlement(ctx, partner.route), partner);
   },
 );
 

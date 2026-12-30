@@ -63,7 +63,7 @@ import {
   onSkilledWorkerChild,
   onSkilledWorkerPartner,
   skilledWorkerChildFiling,
-  skilledWorkerPartnerResidence,
+  skilledWorkerPartnerRoute,
   ukAncestryResidence,
 } from './rules/current-law';
 import {
@@ -2046,7 +2046,8 @@ function assessCurrentLaw(
       : undefined;
   };
   const lrResidence = longResidence(ctx);
-  const swPartnerResidence = skilledWorkerPartnerResidence(ctx);
+  const swPartner = skilledWorkerPartnerRoute(ctx);
+  const swPartnerResidence = swPartner.route;
   const swChildFiling = skilledWorkerChildFiling(ctx);
   const swChildDate = swChildFiling?.applicationDate;
   // On the principal's own period, whichever route they settle on.
@@ -2439,6 +2440,7 @@ function assessCurrentLaw(
             // Keep the joint date while the principal only has evidence
             // to confirm on that day.
             ...((pick('CL-SW-PARTNER-5Y')[0].status === 'PASS' ||
+              swPartner.toConfirm ||
               pendingOnJointDay(ctx, swPartnerResidence).length > 0 ||
               !!swPartnerResidence?.application ||
               !!swPartnerResidence?.takenAsSettledOn) && {
