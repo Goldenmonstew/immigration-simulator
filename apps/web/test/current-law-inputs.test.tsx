@@ -174,7 +174,7 @@ test('new route inputs produce the contracted current law years and English resu
 });
 
 test.each(['zh-CN', 'en'] as const)(
-  'the route lists say which option to choose for an older visa (%s)',
+  'above the visa periods a closed note says once which option to choose for an older visa (%s)',
   (locale) => {
     const lasted = (route: engine.ImmigrationEpisode['route']) => ({
       ...currentLawDraft({
@@ -187,66 +187,78 @@ test.each(['zh-CN', 'en'] as const)(
     });
     const draft = lasted('VISIT');
     draft.timeline.settled = { date: '2026-01-01', route: 'SKILLED_WORKER' };
-    const Lists = () => {
-      const kit = useQuestionKit(draft, () => {}, {});
-      const form = {
-        ...kit,
-        remove: () => null,
-        editingPrincipal: true,
-      } as unknown as FormKit;
-      return (
-        <>
-          <EpisodesStep form={form} />
-          <BasicStep form={form} />
-        </>
+    draft.timeline.episodes.push(...lasted('STUDENT').timeline.episodes);
+    const show = (Step: typeof EpisodesStep, editingPrincipal: boolean) => {
+      const Shown = () => {
+        const kit = useQuestionKit(draft, () => {}, {});
+        const form = { ...kit, remove: () => null, editingPrincipal };
+        return <Step form={form as unknown as FormKit} />;
+      };
+      return renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <Shown />
+        </LocaleContext>,
       );
     };
-    const html = renderToStaticMarkup(
-      <LocaleContext value={{ locale, setLocale: () => {} }}>
-        <Lists />
-      </LocaleContext>,
-    );
-    const hint = (id: string) => {
-      expect(html).toMatch(
-        new RegExp(`<select id="${id}"[^>]* aria-describedby="${id}-hint"`),
-      );
-      return html.match(new RegExp(`<p id="${id}-hint"[^>]*>(.*?)</p>`))![1];
-    };
-    const own = hint('episode-0-route');
     // The options are named as in the list.
-    const choose = (visa: string, route: engine.ImmigrationEpisode['route']) =>
-      locale === 'en'
-        ? `${routeNames[route].en} for ${visa}`
-        : `${visa} 选“${routeNames[route]['zh-CN']}”`;
-    for (const text of [own, hint('principal-settled-route')])
-      for (const [visa, route] of [
-        ['Tier 2 (General)', 'SKILLED_WORKER'],
-        ['Tier 1 (Exceptional Talent)', 'GLOBAL_TALENT'],
-        ['Innovator', 'INNOVATOR_FOUNDER'],
-        ['Tier 1 (Entrepreneur', 'OTHER'],
-      ] as const)
-        expect(text).toContain(
-          route === 'OTHER' && locale === 'zh-CN'
-            ? `Representative of an Overseas Business 选“${routeNames.OTHER['zh-CN']}”`
-            : choose(visa, route),
-        );
-    const [visit, student, other] = (
-      ['VISIT', 'STUDENT', 'OTHER'] as const
-    ).map((route) => routeNames[route][locale]);
-    const shortTerm = 'Short-term Student (English language)';
-    for (const said of locale === 'en'
-      ? [`${visit} for ${shortTerm}`, `${student} or ${other} would`]
-      : [`${shortTerm} 及其前身选“${visit}”`, `选成“${student}”或“${other}”`])
-      expect(own).toContain(said);
-    // Tier 1 and Representative of an Overseas Business count towards the five
-    // years (SW 21.2(f)-(g)); entered as Other, they are left out.
+    const name = (route: engine.ImmigrationEpisode['route']) =>
+      routeNames[route][locale];
+    const choose = (route: engine.ImmigrationEpisode['route']) =>
+      locale === 'en' ? `: choose ${name(route)}.` : `：选“${name(route)}”。`;
     const notCounted =
       locale === 'en'
-        ? `does not yet count time entered as ${other} towards the 5 years needed for settlement, so the actual date may be earlier`
-        : `选“${other}”的这段时间，模拟器先不计入定居所需的 5 年，实际日期可能更早`;
-    expect(own).toContain(notCounted);
+        ? 'does not yet count this time towards the qualifying period for settlement, so the actual date may be earlier.'
+        : '这段时间模拟器先不计入定居所需的合格年限，实际日期可能更早。';
+    // The applicant's own form and the principal's.
+    for (const principal of [false, true]) {
+      const html = show(EpisodesStep, principal);
+      const [before, note, ...others] = html.split(/<details[^>]*>/);
+      expect(others).toEqual([]);
+      expect(html).not.toMatch(/<details[^>]* open/);
+      expect(before).not.toContain('<fieldset');
+      const [content, periods] = note.split('</details>');
+      expect(content).toContain(
+        `<summary>${t('episodes.olderVisas', locale)}</summary>`,
+      );
+      // It names those it is for.
+      expect(t('episodes.olderVisas', locale)).toMatch(
+        /Tier 1.*Tier 2.*Innovator/,
+      );
+      const items = [...content.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
+      expect(items).toHaveLength(5);
+      for (const [index, [visa, route]] of (
+        [
+          ['Tier 2 (General)', 'SKILLED_WORKER'],
+          ['Tier 1 (Exceptional Talent)', 'GLOBAL_TALENT'],
+          ['Innovator', 'INNOVATOR_FOUNDER'],
+          ['Representative of an Overseas Business', 'OTHER'],
+          ['Short-term Student (English language)', 'VISIT'],
+        ] as const
+      ).entries()) {
+        expect(items[index]).toContain(visa);
+        expect(items[index]).toContain(choose(route));
+      }
+      // Tier 1 and Representative of an Overseas Business count towards the
+      // qualifying period (SW 21.2(f)-(g), GT 11.3); entered as Other, they
+      // are left out. It is three years for some of Global Talent (GT 11.1).
+      expect(items[3]).toContain(notCounted);
+      expect(items[4]).toContain(
+        locale === 'en'
+          ? `${name('STUDENT')} or ${name('OTHER')} would`
+          : `选成“${name('STUDENT')}”或“${name('OTHER')}”`,
+      );
+      // Each period has the list alone.
+      expect(periods.match(/<fieldset/g)).toHaveLength(2);
+      expect(periods).toMatch(/<select id="episode-1-route">/);
+      expect(periods).not.toContain('episode-0-route-hint');
+      expect(periods).not.toContain('Tier 2 (General)');
+    }
     // The route held at settlement has no time to count.
-    expect(hint('principal-settled-route')).not.toContain(notCounted);
+    const held = show(BasicStep, true).match(
+      /<p id="principal-settled-route-hint"[^>]*>(.*?)<\/p>/,
+    )![1];
+    expect(held).toContain('Tier 2 (General)');
+    expect(held).not.toContain(notCounted);
     const fiveYears = (first: engine.ImmigrationEpisode['route']) => {
       const applicant = lasted(first);
       applicant.timeline.episodes.push({

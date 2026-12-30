@@ -21,9 +21,6 @@ const pre2024Rules =
   currentLaw2026_11.values.skilledWorkerPre2024RulesBefore.value;
 const islHc217From = currentLaw2026_11.values.skilledWorkerIslHc217From.value;
 
-const olderVisas =
-  'For an older visa, choose Skilled Worker for Tier 2 (General), Global Talent for Tier 1 (Exceptional Talent), Innovator Founder for Innovator, and Other for Tier 1 (Entrepreneur, Investor or General) and Representative of an Overseas Business.';
-
 export const en: Record<keyof typeof zhCN, string> = {
   ...machineEn,
   'swChild.choose': 'Apply as the child of a settled Skilled Worker',
@@ -386,11 +383,15 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The principal applicant’s screening requires regulated review. Current Skilled Worker partner settlement is assessed on the partner’s own circumstances (SW 38.1 and 39.1(b)).',
   'principal.settled': 'Has the principal applicant already settled?',
   'principal.takenAsSettled':
-    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled as a Skilled Worker on {date}, provided that application met the requirements and none had been refused before. Any questions about that application are in the last step. Changing any other answer about the principal applicant cancels this.',
+    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled first, on {date}{by}, provided that application met the requirements. Changing the principal applicant’s timeline cancels this.',
+  'principal.takenAsSettledUnrefused':
+    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled first, on {date}{by}, provided that application met the requirements and none had been refused before. Any questions about that application are in the last step. Changing any other answer about the principal applicant cancels this.',
+  'principal.takenAsSettledBy': ', under “{title}”',
   'principal.settledDate': 'Date settlement was granted',
   'principal.settledRoute':
     'Immigration route held when settlement was granted',
-  'principal.settledRouteHint': olderVisas,
+  'principal.settledRouteHint':
+    'For an older visa, choose Skilled Worker for Tier 2 (General), Global Talent for Tier 1 (Exceptional Talent), Innovator Founder for Innovator, and Other for Tier 1 (Entrepreneur, Investor or General) and Representative of an Overseas Business.',
   'episodes.immigrationSalaryList':
     'Was the job on the Immigration Salary List for this grant?',
   'episodes.immigrationSalaryListHint': `The Immigration Salary List is a government list of occupations; jobs on it can use a lower salary threshold. Check your SOC code against the version in force when this CoS was issued, including any regional or job conditions in the entry; for a CoS issued before ${pre2024Rules}, that is the Appendix Shortage Occupation List then in force. Leave it blank if unsure: the simulator infers what it can from the SOC code and the list entry and marks the rest as to be confirmed. HC 791 deletes the list from ${islDeletedFrom}; for a settlement application made on or after that date, a "yes" or "no" is still checked under each reading of the rules and marked as to be confirmed where they may give different results.`,
@@ -636,7 +637,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.renewedPrincipal':
     'This covers both your permission and the principal applicant’s: whichever has expired is taken as renewed on time.',
   'whatif.principalFirst':
-    'The date the result page gives a partner depends on the principal applicant settling first. In your answers they have not settled yet.',
+    'The date the result page gives a dependant depends on the principal applicant settling first. In your answers they have not settled yet.',
   'whatif.principalSettled': 'Treat the principal applicant as settled first',
   'whatif.principalSettledTicked':
     'Ticked: the “Current law” column takes the principal applicant as having settled first, on {date}, as the result page assumes when it works out dates. Any of their requirements still to be met or confirmed are listed, not taken as met.',
@@ -901,7 +902,18 @@ export const en: Record<keyof typeof zhCN, string> = {
   'studentFunds.loanLetterOn': 'Date of the student loan letter',
   'episodes.empty': 'No permission periods added.',
   'episodes.route': 'Immigration route',
-  'episodes.routeHint': `${olderVisas} The simulator does not yet count time entered as Other towards the 5 years needed for settlement, so the actual date may be earlier. Choose Visit for Short-term Student (English language) and its predecessors: that time does not count towards Long Residence (LR 11.1(a)), and Student or Other would make the Long Residence date too early. For a short course on an ordinary Student visa, still choose Student.`,
+  'episodes.olderVisas':
+    'How to enter an older visa (Tier 1, Tier 2, Innovator, overseas business representative) or a short English course',
+  'episodes.olderVisas.skilledWorker':
+    'Tier 2 (General): choose Skilled Worker.',
+  'episodes.olderVisas.globalTalent':
+    'Tier 1 (Exceptional Talent): choose Global Talent.',
+  'episodes.olderVisas.innovatorFounder':
+    'Innovator: choose Innovator Founder.',
+  'episodes.olderVisas.other':
+    'Tier 1 (Entrepreneur, Investor or General) and Representative of an Overseas Business: choose Other. The simulator does not yet count this time towards the qualifying period for settlement, so the actual date may be earlier.',
+  'episodes.olderVisas.visit':
+    'Short-term Student (English language) and its predecessors: choose Visit. That time does not count towards Long Residence (LR 11.1(a)), and Student or Other would make the Long Residence date too early. For a short course on an ordinary Student visa, still choose Student.',
   'episodes.from': 'Valid from',
   'episodes.to': 'Valid to',
   'episodes.takenAsRenewed':
