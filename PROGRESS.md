@@ -3708,3 +3708,4 @@
 | # | 改动描述 | 涉及文件 |
 |---|---|---|
 | 4750 | 德国逐份文书核查：庇护程序中的居留（Aufenthaltsgestattung）不是居留许可（AufenthG § 4 Abs. 1 Satz 2，SRC-100），不再按 § 51 的 6 个月判失效。它怎样终止由 AsylG § 67 规定（现行全文在 SRC-438 BGBl. 2026 I Nr. 111 p18），没有列离境，也没有期限；离境算不算撤回庇护申请，要看没有存档的欧盟程序条例，登记为 PD-759。期间有离境的为待确认，说明写明原因和向谁确认；没有离境的只看其他终止事由。获得国际保护以后计入的庇护程序期间不变，定居、欧盟长期居留、入籍的结论和日期不变 | `packages/engine/src/{germany-mobility,germany-full}.ts`、`packages/engine/test/germany-trips.test.ts`、`docs/{SOURCES,pending-details}.md` |
+| 4751 | 德国入籍的酌情折算（StAG § 12b Abs. 2，SRC-101；SRC-106 Nr. 12b.2.1–12b.2.2 p98–p99，PD-128）：中断过几次的，以前各段居住合计计入，最多 3 年，原来只算紧挨着中断之前的那一段。许可按已失效算、再折算以前居住的可能也就包括在内。随机样本里约 4% 的人有条件的日期提前，约 0.35% 由将来满足或不满足改为待确认，确定的日期都不变。摘要写明由国籍机关酌情决定；时间条件的说明里同时写出计入和不计入的日期，原来只写待确认，看不出原因。决定机关是国籍机关（Staatsangehörigkeitsbehörde），不是外国人管理局 | `packages/engine/src/germany.ts`、`packages/engine/test/germany.test.ts`、`docs/pending-details.md` |

@@ -372,6 +372,7 @@ describe('Niederlassungserlaubnis, general route (§ 9)', () => {
       expect(p.status).toBe('UNKNOWN');
       expect(p.summary).toContain('§ 81 Abs. 4');
       expect(p.summary).toContain('PD-122');
+      expect(p.pendingDetails).toContain('PD-122');
     }
   });
 
@@ -1389,6 +1390,81 @@ describe('Einbürgerung (StAG §§ 9, 10, 12b)', () => {
     expect(p.pendingDetails).toContain('PD-128');
   });
 
+  describe('earlier residence at discretion (§ 12b Abs. 2, PD-128)', () => {
+    // Eight months abroad each time: the card outlasts them, residence does
+    // not. Before them 366 days (from 2021) and 123 days; again from 2023-09-01.
+    const trips = [
+      { departed: '2022-01-01', returned: '2022-09-01' },
+      { departed: '2023-01-01', returned: '2023-09-01' },
+    ];
+    const after = (
+      simulationDate: string,
+      from = '2021-01-01',
+      more: Partial<DeRequest> = {},
+    ) =>
+      pathway(
+        {
+          simulationDate,
+          firstEntry: from,
+          permits: [{ kind: 'blue-card', from }],
+          trips,
+          ...more,
+        },
+        'DE-NATURALISATION',
+      );
+
+    test('every stretch counts, and the certain date stays', () => {
+      // 1,337 + 489 = 1,826 days on 2027-04-30.
+      const before = after('2027-04-29');
+      expect(before).toMatchObject({
+        status: 'FUTURE',
+        earliestDate: '2028-09-01',
+      });
+      expect(before.checks[0].text).toMatch(
+        /^你以前的居住中断过，国籍机关可以酌情把它计入，合计最多 3 年（PD-128）：计入以后最早 2027-04-30 满 5 年；不计入的，最早 2028-09-01。条件：/,
+      );
+      const open = after('2027-04-30');
+      expect(open.status).toBe('UNKNOWN');
+      for (const { summary } of [before, open]) {
+        expect(summary).toContain(
+          '确定满足入籍时间条件的最早日期是 2028-09-01',
+        );
+        expect(summary).toContain(
+          '若国籍机关酌情决定把以前各段居住合计最多 3 年计入（§ 12b Abs. 2，PD-128），最早 2027-04-30。',
+        );
+      }
+      expect(open.checks[0].text).toContain(
+        '计入以后模拟日已满 5 年；不计入的，最早 2028-09-01。',
+      );
+      const sure = after('2028-09-01');
+      expect(sure.status).toBe('MET');
+      expect(sure.checks[0].text).not.toContain('PD-128');
+    });
+
+    test('three years in all; for spouses two, and only while married', () => {
+      // 731 + 1,095 = 1,826 days on 2025-09-01.
+      expect(after('2025-08-31', '2012-01-01').summary).toContain(
+        '最早 2025-09-01。',
+      );
+      const spouse = (marriedOn: string, locale: 'zh-CN' | 'en' = 'zh-CN') =>
+        after('2025-02-01', '2012-01-01', {
+          naturalisationRoute: 'spouse',
+          marriedOn,
+          locale,
+        });
+      // 93 days married before the second trip: 1,003 + 93 = 1,096.
+      const late = spouse('2022-10-01');
+      expect(late.earliestDate).toBe('2026-09-01');
+      expect(late.summary).toContain('（只计婚后的居住）');
+      expect(late.summary).toContain('最早 2026-05-31。');
+      // Two years, married since 2010: 366 days on the last return.
+      const text = spouse('2010-01-01', 'en').checks[0].text;
+      expect(text).toContain(
+        'may count it at its discretion, up to 2 years in all and only while married (PD-128): with it you have the 3 years on the simulation date; without it, from 2026-09-01.',
+      );
+    });
+  });
+
   test('more than half the years abroad starts the count again', () => {
     const p = pathway(
       {
@@ -1509,6 +1585,9 @@ describe('every condition a conditional date rests on (task 73)', () => {
     expect(p.status).toBe('UNKNOWN');
     expect(p.summary).toContain('§ 81 Abs. 4');
     expect(p.summary).toContain('§ 12b Abs. 2');
+    expect(p.checks[0].text).toContain(
+      '计入以后、其他待确认的几点也成立时，模拟日已满 5 年',
+    );
     expect(p.pendingDetails).toEqual(
       expect.arrayContaining(['PD-124', 'PD-128']),
     );

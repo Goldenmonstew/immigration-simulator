@@ -2248,16 +2248,17 @@ export function evaluateGermanyTimeline(
         ),
       )
       .join(L('', ' '));
+    const marriedIndex =
+      route === 'spouse' && req.marriedOn ? days.index(req.marriedOn) : 0;
     // Lawful habitual residence: any title, the asylum procedure once
-    // international protection was granted (AsylG § 55 Abs. 3). For each
-    // unbroken stretch, the stretch before it (first and last day). With
+    // international protection was granted (AsylG § 55 Abs. 3). The first day
+    // of the unbroken stretch each day belongs to, and how many days of all
+    // stretches (while married, for spouses) lie before each day. With
     // `lapsed`, a title a trip may have ended is taken as ended: no lawful
     // residence until the next permit.
     const runsWith = (lapsed: boolean) => {
       const run = new Array<number>(days.count).fill(-1);
-      const before = new Map<number, [number, number]>();
       let start = -1;
-      let last: [number, number] = [0, -1];
       let cut = -1;
       for (let i = 0; i < days.count; i++) {
         const k = kinds[i];
@@ -2270,45 +2271,33 @@ export function evaluateGermanyTimeline(
             (longTrip[n] &&
               (lapsed || !unapproved.some((x) => x.trip === req.trips[n]))));
         if (!lawful || interrupted) {
-          if (start >= 0) last = [start, i - 1];
           start = -1;
           continue;
         }
-        if (start < 0) {
-          start = i;
-          before.set(i, last);
-        }
+        if (start < 0) start = i;
         const from = Math.max(
           start,
           days.index(addYears(days.date(i), -years)) + 1,
         );
         if (n >= 0 && away[i + 1] - away[from] > half) {
           cut = n;
-          last = [start, i - 1];
           start = -1;
           continue;
         }
         run[i] = start;
       }
-      return { run, before };
+      return { run, lived: days.sums((i) => run[i] >= 0 && i >= marriedIndex) };
     };
     type Runs = ReturnType<typeof runsWith>;
     const sureRuns = runsWith(true);
     const notLapsedRuns =
       doubtful.length || unapproved.length ? runsWith(false) : sureRuns;
-    // § 12b Abs. 2: residence before an interruption may be counted, up to
-    // 3 years (2 for spouses, and only while married: AH-StAG Nr. 9.1
-    // Rdn. 5), at discretion (PD-128).
-    const cap = v.priorResidenceCreditYears.value[route] * v.daysPerYear.value;
-    const marriedIndex =
-      route === 'spouse' && req.marriedOn
-        ? days.index(req.marriedOn)
-        : undefined;
-    const credit = (R: Runs, r: number) => {
-      const [a, b] = R.before.get(r) ?? [0, -1];
-      const from = marriedIndex === undefined ? a : Math.max(a, marriedIndex);
-      return Math.min(cap, Math.max(0, b - from + 1));
-    };
+    // § 12b Abs. 2: earlier residence, all stretches together (AH-StAG
+    // Nr. 12b.2.1–12b.2.2), may be counted, up to 3 years (2 for spouses, and
+    // only while married: AH-StAG Nr. 9.1 Rdn. 5), at discretion (PD-128).
+    const cap = v.priorResidenceCreditYears.value[route];
+    const credit = (R: Runs, r: number) =>
+      Math.min(cap * v.daysPerYear.value, R.lived[r]);
     // When naturalised you must hold a title not listed in § 10 Abs. 1
     // Satz 1 Nr. 2 (study, training, § 20, § 20a, § 22, § 23a, § 24, § 25 Abs. 3–5
     // and others; § 23, § 25a and § 25b are not on it); whether a temporary
@@ -2409,10 +2398,18 @@ export function evaluateGermanyTimeline(
         'the temporary permit you hold then is not on the list in § 10 Abs. 1 Satz 1 Nr. 2 (au pair under § 19c is not; § 16f language courses and the § 19 ICT card are, PD-122)',
       ],
       credit: [
-        `主管机关酌情把中断前的居住最多 ${v.priorResidenceCreditYears.value[route]} 年计入${route === 'spouse' ? '（只计婚后的居住）' : ''}（§ 12b Abs. 2，裁量，PD-128）`,
-        `the authority uses its discretion to count up to ${v.priorResidenceCreditYears.value[route]} years of residence before the interruption${route === 'spouse' ? ' (only while married)' : ''} (§ 12b Abs. 2, PD-128)`,
+        `国籍机关酌情决定把以前各段居住合计最多 ${cap} 年计入${route === 'spouse' ? '（只计婚后的居住）' : ''}（§ 12b Abs. 2，PD-128）`,
+        `the nationality authority decides, at its discretion, to count your earlier residence, up to ${cap} years in all${route === 'spouse' ? ' and only while married' : ''} (§ 12b Abs. 2, PD-128)`,
       ],
     };
+    const needs = why && [...why.all, ...why.any];
+    // Both dates, as the certain one is not shown while the rest is open.
+    const creditText = needs?.includes('credit')
+      ? L(
+          `你以前的居住中断过，国籍机关可以酌情把它计入，合计最多 ${cap} 年${route === 'spouse' ? '，只计婚后的' : ''}（PD-128）：计入以后${needs.length > 1 ? '、其他待确认的几点也成立时，' : ''}${possible === sim ? `模拟日已满 ${years} 年` : `最早 ${possible} 满 ${years} 年`}${earliest ? `；不计入的，最早 ${earliest}` : ''}。`,
+          `Your earlier residence was interrupted, and the nationality authority may count it at its discretion, up to ${cap} years in all${route === 'spouse' ? ' and only while married' : ''} (PD-128): with it${needs.length > 1 ? ', and if the other open points go your way,' : ''} you have the ${years} years ${possible === sim ? 'on the simulation date' : `from ${possible}`}${earliest ? `; without it, from ${earliest}` : ''}.`,
+        )
+      : '';
     pathways.push({
       id: 'DE-NATURALISATION',
       title: L('入籍（Einbürgerung）', 'Naturalisation (Einbürgerung)'),
@@ -2480,7 +2477,9 @@ export function evaluateGermanyTimeline(
                 : []),
             ],
           },
-          [unapprovedText, awaitedText].filter(Boolean).join(L('', ' ')),
+          [unapprovedText, awaitedText, creditText]
+            .filter(Boolean)
+            .join(L('', ' ')),
         ),
         ...(route === 'spouse'
           ? [
@@ -2547,14 +2546,10 @@ export function evaluateGermanyTimeline(
       ],
       pendingDetails: [
         'PD-120',
-        ...(why && [...why.all, ...why.any].includes('permit')
-          ? ['PD-122']
-          : []),
+        ...(needs?.includes('permit') ? ['PD-122'] : []),
         'PD-124',
         'PD-127',
-        ...(why && [...why.all, ...why.any].includes('credit')
-          ? ['PD-128']
-          : []),
+        ...(needs?.includes('credit') ? ['PD-128'] : []),
         'PD-129',
         ...new Set([...openDetails, ...(unapproved.length ? ['PD-353'] : [])]),
       ],
