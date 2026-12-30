@@ -24,6 +24,7 @@ import {
   needsPrincipal,
   runPrincipalSimulation,
   runSimulation,
+  steps,
   validateStep,
   type Draft,
 } from './questionnaire';
@@ -82,6 +83,7 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
   activeAnswers: activeUkAnswers,
   validateStep,
   decodeDraft: decodeUkDraft,
+  stepTitle: (step) => `step.${steps[step]}`,
   // Hidden answers are not assessed.
   run: (draft, locale) =>
     ukResult(runSimulation(activeUkAnswers(draft), locale), locale),

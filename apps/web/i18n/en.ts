@@ -533,6 +533,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'result.loading': 'Reading the scenario on this device…',
   'result.empty':
     'There is no simulation result yet. Please complete the questionnaire.',
+  'result.returnToStep':
+    'The questionnaire is not finished, or an answer needs correcting. Continue from the step “{step}”, then view your result.',
   'result.draftUnreadable':
     'The draft saved on this device could not be read. Filling in the questionnaire again will overwrite it.',
   'result.edit': 'Edit inputs',

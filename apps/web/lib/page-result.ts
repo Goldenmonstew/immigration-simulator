@@ -40,6 +40,14 @@ export function readPageResult<D extends CountryDraft, K>(
           correction: country.incompleteResultMessage(draft, locale),
         };
       }
+      if (country.stepTitle && !shared && mode !== 'preview')
+        return {
+          draft,
+          correction: t('result.returnToStep', locale).replace(
+            '{step}',
+            t(country.stepTitle(draft.step), locale),
+          ),
+        };
       // UK comparison edits clear the completion flag. The comparison and
       // its saved card can preview them once they would pass as finished.
       if (

@@ -49,6 +49,9 @@ export interface CountryModule<D extends CountryDraft, K> {
   decodeDraft(value: unknown, mode?: DraftReadMode): D | undefined;
   decodeStoredDraft?(value: unknown, mode?: DraftReadMode): D | undefined;
   incompleteResultMessage?(draft: D, locale: Locale): string;
+  // Without a message of its own, the result page names the step at which a
+  // saved draft was left, or reopened for an answer to correct.
+  stepTitle?(step: number): TranslationKey;
   run(draft: D, locale: Locale): CountryResult;
   whatif: CountryWhatIf<D, K>;
   policy: CountryPolicy;

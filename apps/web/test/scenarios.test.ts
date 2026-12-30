@@ -86,7 +86,7 @@ test('a saved What-if date change loads as completed while retaining the origina
   });
   expect(adjusted.completed).toBe(false);
   draftStorage(adjusted);
-  expect(readPageResult(ukModule, 'en')).toEqual({});
+  expect(readPageResult(ukModule, 'en').result).toBeUndefined();
   // An unfinished link is not assessed; the comparison shares a finished one.
   expect(readPageResult(ukModule, 'en', encodeDraft(adjusted))).toEqual({});
   const shared = activeUkAnswers({ ...adjusted, completed: true });

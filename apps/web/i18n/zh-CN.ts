@@ -509,6 +509,8 @@ export const zhCN = {
   'result.swHc791Notice': `Statement of Changes HC 791 规定，${hc791From} 起递交的 Skilled Worker 定居申请适用其新条件（SRC-814 Implementation，p6）。`,
   'result.loading': '正在读取本机情景…',
   'result.empty': '还没有可显示的模拟结果。请先填写问卷。',
+  'result.returnToStep':
+    '问卷还没有填完，或有答案要更正。请从“{step}”这一步继续，再查看结果。',
   'result.draftUnreadable': '本机保存的草稿无法读取，重新填写问卷会覆盖它。',
   'result.edit': '修改输入',
   'result.mock': '开发预览：以下为虚构示例，不是对你的输入作出的判断。',

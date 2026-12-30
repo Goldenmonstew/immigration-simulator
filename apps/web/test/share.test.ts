@@ -13,6 +13,7 @@ import {
   validateStep,
   visibleIncomeYears,
 } from '../lib/questionnaire';
+import { t } from '../i18n';
 import { readPageResult } from '../lib/page-result';
 import { activeUkAnswers, type Draft } from '../lib/questionnaire';
 import {
@@ -1688,7 +1689,9 @@ test('a UK link or local draft with a blank government debt answer is reopened, 
     step: 1,
     principalStep: undefined,
   });
-  expect(readPageResult(ukModule, 'en')).toEqual({});
+  const page = readPageResult(ukModule, 'en');
+  expect(page.result).toBeUndefined();
+  expect(page.correction).toContain(`“${t('step.screening', 'en')}”`);
   expect(run).not.toHaveBeenCalled();
   // A "yes" to the criminality question finishes the screening early.
   const shortCircuit = skilledWorkerDraft();
