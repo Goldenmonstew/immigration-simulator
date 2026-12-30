@@ -710,7 +710,8 @@ export type Cond =
   | 'credit'
   | 'humanitarian'
   | 'found'
-  | 'departure';
+  | 'departure'
+  | 'same';
 export type Allow = ReadonlySet<Cond>;
 const NONE: Allow = new Set();
 interface Needed {
@@ -822,16 +823,28 @@ export function evaluateGermanyTimeline(
   ).fill(undefined);
   const protection = ({ kind }: DePermit) =>
     kind === 'protection' || kind === 'subsidiary';
+  // Only the procedure that led to the permit counts (§ 9b Abs. 1 Satz 1 Nr. 5
+  // AufenthG, § 55 Abs. 3 AsylG). An earlier row without an end may be of the
+  // `whole` of it, or another that was not granted.
   const claims = sorted.filter(protection).flatMap((grant) => {
     const before = sorted.filter((p) => p.from < grant.from);
-    const latest = before.filter((p) => p.kind === 'asylum').at(-1);
-    return latest && !before.some((p) => protection(p) && p.from > latest.from)
-      ? [{ claim: procedure(latest, before), grant }]
+    const { from: granted = '' } = before.filter(protection).at(-1) ?? {};
+    const rows = before.filter((p) => p.kind === 'asylum' && p.from > granted);
+    const latest = rows.at(-1);
+    return latest
+      ? [
+          {
+            claim: procedure(latest, before),
+            whole: procedure(latest, rows),
+            grant,
+          },
+        ]
       : [];
   });
+  const maybe = new Array<boolean>(days.count).fill(false);
   /** When protection was granted, before the permit on it. */
   const recognisedFrom = new Map<DePermit, IsoDate>();
-  for (const { claim, grant } of claims) {
+  for (const { claim, whole, grant } of claims) {
     const end = days.index(grant.from);
     const decided = end - grantGap(claim, grant);
     recognisedFrom.set(grant, days.date(decided));
@@ -839,7 +852,14 @@ export function evaluateGermanyTimeline(
     const open = undated(claim) ? days.index(claim.latest) : end;
     for (let i = days.index(from); i < end; i++)
       phase[i] = i >= open ? 'open' : i < decided ? 'claim' : 'wait';
+    if (whole.from < claim.from)
+      days.mark(
+        maybe,
+        whole.from > req.firstEntry ? whole.from : req.firstEntry,
+        addDays(claim.from, -1),
+      );
   }
+  const unclear = claims.filter((c) => c.whole.from < c.claim.from).at(-1);
   const last = claims.at(-1);
   const waiting = last ? waitingTrips(last.claim, last.grant, req.trips) : [];
   const noDate = claims.filter(({ claim }) => undated(claim)).at(-1);
@@ -858,11 +878,6 @@ export function evaluateGermanyTimeline(
         ),
       ]
     : [];
-  // International protection: asylum or refugee status, or subsidiary
-  // protection.
-  const recognised = req.permits.some(
-    (p) => p.kind === 'protection' || p.kind === 'subsidiary',
-  );
 
   // § 51: the title held when leaving and the last day to come back. It
   // lapses when that day passes (AVwV 51.1.6.6), not on leaving, and only a
@@ -1150,6 +1165,20 @@ export function evaluateGermanyTimeline(
     return L(
       `${last.claim.from} 开始的庇护程序没有接上 ${last.grant.from} 签发的许可：中间有 ${long.departed} 至 ${long.returned} 的离境，超过 ${months} 个月。所以从 ${days.date(since)} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`,
       `The asylum procedure that began on ${last.claim.from} is not joined to the permit granted on ${last.grant.from}: you were abroad in between for more than ${months} months (${long.departed} to ${long.returned}). So the count starts again on ${days.date(since)} (PD-126). Check the end date of the asylum procedure and what you entered in between.`,
+    );
+  };
+  /** Where the count starts again after a procedure that led to no permit. */
+  const failedText = (run: number[], law: string) => {
+    const eve = run[simIndex] - 1;
+    if (eve < 0 || kinds[eve] !== 'asylum' || phase[eve]) return '';
+    const day = days.date(eve);
+    const row = sorted.filter((p) => p.from <= day).at(-1)!;
+    const { from } = procedure(row, sorted);
+    const to = undated(row) ? undefined : row.to;
+    const next = sorted.find((p) => p.kind === 'asylum' && p.from > day);
+    return L(
+      `${from} ${to ? `至 ${to} ` : '开始'}的庇护程序没有计入：后面没有填因它签发的庇护、难民或辅助保护许可，按没有获准处理，只计获准的那一次（${law}，PD-126）。${next ? `和 ${next.from} 开始的是同一次的，请填成一行；` : ''}获准过的，请补填那张许可。`,
+      `The asylum procedure ${to ? `from ${from} to ${to}` : `that began on ${from}`} does not count: no asylum, refugee or subsidiary protection permit granted on it is entered, so it is taken as not granted, and only the one that was granted counts (${law}, PD-126). ${next ? `If it is the same as the one that began on ${next.from}, enter them in one row; if` : 'If'} it was granted, add that permit.`,
     );
   };
   /** Still away on the simulation date, with or without a planned return. */
@@ -1498,7 +1527,13 @@ export function evaluateGermanyTimeline(
     waited?: number,
     /** Taking a long trip on an open day as made while waiting. */
     strict = false,
+    /** Taking an earlier procedure without an end as the same one. */
+    same = false,
   ) => {
+    const phaseAt = (i: number) =>
+      waited === undefined
+        ? undefined
+        : (phase[i] ?? (same && maybe[i] ? 'claim' : undefined));
     const run = new Array<number>(days.count).fill(-1);
     const sums = [0];
     // A trip that breaks the stretch does so even without a full day
@@ -1510,7 +1545,7 @@ export function evaluateGermanyTimeline(
     let over = false;
     for (let i = 0; i < days.count; i++) {
       const n = tripOn[i];
-      const on = waited === undefined ? undefined : phase[i];
+      const on = phaseAt(i);
       const wait = on === 'wait' || (strict && on === 'open');
       // Once the wait has ended, only another title counts, and only as such.
       over = !!on && (over || (wait && n >= 0 && ending[n]));
@@ -1518,7 +1553,7 @@ export function evaluateGermanyTimeline(
       if (on && !over) {
         if (n < 0 || !breaks(n)) {
           const before = run[i - 1] ?? -1;
-          const starts = restarts.has(i) || (before < 0 && !phase[i - 1]);
+          const starts = restarts.has(i) || (before < 0 && !phaseAt(i - 1));
           run[i] = starts ? i : before;
         }
         const counts =
@@ -1609,6 +1644,28 @@ export function evaluateGermanyTimeline(
       `计入以后${besides(what, why)}${complete(counted, years)}${not ? `；不计入的，最早 ${not}` : ''}。`,
       `if it counts${besides(what, why)}, ${complete(counted, years)}${not ? `; if not, from ${not}` : ''}.`,
     );
+  /** Whether an earlier procedure without a decision is the same: both dates. */
+  const sameText = (
+    law: string,
+    why: Needed | undefined,
+    years: number,
+    counted: IsoDate | undefined,
+    not?: IsoDate,
+  ) => {
+    if (!unclear || !why || ![...why.all, ...why.any].includes('same'))
+      return '';
+    const { whole, claim } = unclear;
+    return L(
+      `你没有填 ${whole.from} 开始的庇护程序的决定日期，看不出它是没有获准，还是和 ${claim.from} 开始的是同一次。只计获准的那一次（${law}，PD-126）：是同一次${besides('same', why) || '的，'}${complete(counted!, years)}${not ? `；前一次没有获准的，最早 ${not}` : ''}。请补填前一次的决定日期；是同一次的，请填成一行；获准过的，请补填那张许可。`,
+      `You left the date of the decision on the asylum procedure that began on ${whole.from} blank, so whether it was not granted or is the same as the one that began on ${claim.from} cannot be told. Only the one that was granted counts (${law}, PD-126): if they are the same${besides('same', why)}, ${complete(counted!, years)}${not ? `; if the first was not granted, from ${not}` : ''}. Enter the date of the first decision; if they are the same, enter them in one row; if it was granted, add that permit.`,
+    );
+  };
+  const samePhrase: [string, string] = unclear
+    ? [
+        `${unclear.whole.from} 开始的庇护程序和 ${unclear.claim.from} 开始的是同一次（没有填前一次的决定日期，PD-126）`,
+        `the asylum procedures that began on ${unclear.whole.from} and ${unclear.claim.from} are the same (the date of the first decision was left blank, PD-126)`,
+      ]
+    : ['', ''];
   // § 9 Abs. 4 Nr. 2: each trip that did not end the title counts for at
   // most 6 months.
   const creditUntil = req.trips.map((t) =>
@@ -2209,22 +2266,19 @@ export function evaluateGermanyTimeline(
     // such (PD-155), but they do not wipe out the time before them; § 24
     // and § 25 Abs. 4 Satz 1 time counted is shown as the other reading.
     // Other humanitarian time counts, § 9a Abs. 3 Nr. 1 only bars applying
-    // on it; the asylum procedure counts once international protection was
-    // granted (Nr. 5).
+    // on it; the asylum procedure counts as far as it led to the permit
+    // (Nr. 5, see `phase`).
     const weight = (counted: boolean) => (k: DePermitKind) =>
       k === 'study' || k === 'training'
         ? 1
-        : k === 'temporary' ||
+        : k === 'asylum' ||
+            k === 'temporary' ||
             k === 'job-seeking' ||
             k === 'opportunity-card' ||
             k === 'follow-up-card' ||
             (k === 'temporary-humanitarian' && !counted)
           ? 0
-          : k === 'asylum'
-            ? recognised
-              ? 2
-              : 0
-            : 2;
+          : 2;
     const pause = (counted: boolean) => (k: DePermitKind) =>
       k === 'temporary' ||
       k === 'job-seeking' ||
@@ -2309,6 +2363,7 @@ export function evaluateGermanyTimeline(
       counted: boolean,
       breaks: (n: number) => boolean,
       strict: boolean,
+      same: boolean,
     ) => {
       // The time up to the permit counts as well (§ 9b Abs. 1 Satz 1 Nr. 5).
       const withTrips = count(
@@ -2319,18 +2374,14 @@ export function evaluateGermanyTimeline(
         breaks,
         2,
         strict,
+        same,
       );
       // § 9b Abs. 1 Satz 1 Nr. 2: residence before a permanent title lapsed
       // abroad, in Germany and with a permit, so neither trips nor the asylum
       // procedure. By the run it is added to.
       const ended = permanentLost.filter((e) => lapsed || e.lapses);
       const before = ended.length
-        ? count(
-            (k) => (k === 'asylum' ? 0 : weight(counted)(k)),
-            () => false,
-            lapsed,
-            pause(counted),
-          ).sums
+        ? count(weight(counted), () => false, lapsed, pause(counted)).sums
         : [];
       const credits = new Map(
         ended.map((e) => [
@@ -2351,6 +2402,7 @@ export function evaluateGermanyTimeline(
           breaks,
           2,
           strict,
+          same,
         ),
         credits,
       };
@@ -2376,9 +2428,13 @@ export function evaluateGermanyTimeline(
     const readingFor = (allow: Allow, d: IsoDate, lapsed: boolean) => {
       const counted = allow.has('humanitarian') && hasTemporaryProtection;
       const strict = !allow.has('grant');
-      const key = `${lapsed},${counted},${cutOf(allow, d)},${strict}`;
+      const same = allow.has('same');
+      const key = `${lapsed},${counted},${cutOf(allow, d)},${strict},${same}`;
       if (!readings.has(key))
-        readings.set(key, reading(lapsed, counted, breaksOn(allow, d), strict));
+        readings.set(
+          key,
+          reading(lapsed, counted, breaksOn(allow, d), strict, same),
+        );
       return readings.get(key)!;
     };
     // A trip that breaks the count on that reading, left on `d` and back on
@@ -2420,6 +2476,7 @@ export function evaluateGermanyTimeline(
         : []),
       ...(permanentLost.length ? (['credit'] as const) : []),
       ...(openLong.length ? (['grant'] as const) : []),
+      ...(unclear ? (['same'] as const) : []),
     ];
     const all: Allow = new Set(conds);
     const meets = (d: IsoDate, allow: Allow) => {
@@ -2462,6 +2519,7 @@ export function evaluateGermanyTimeline(
         `认定决定在 ${longTrips[0]} 的离境以后才作出（没有填决定的日期，PD-126）`,
         `the decision on protection came only after the trip ${longTrips[1]} (its date was left blank, PD-126)`,
       ],
+      same: samePhrase,
       lapse: lapsePhrase,
       pending: pendingPhrase,
       absence: [
@@ -2541,6 +2599,7 @@ export function evaluateGermanyTimeline(
             `Your earlier ${lostTitle[1]} ${lost.lapses ? '' : 'may have '}lapsed on the trip ${tripText(lost)}. If that was only because you were outside the EU or became a long-term resident of another EU country, up to ${prior.value} years of your earlier residence in Germany on permits count (§ 9b Abs. 1 Satz 1 Nr. 2): `,
           ) + eitherWay('credit', why, years, possible!, earliest)
         : '';
+    const euLaw = '§ 9b Abs. 1 Satz 1 Nr. 5 AufenthG';
     const undatedText =
       why && [...why.all, ...why.any].includes('grant')
         ? L(
@@ -2651,6 +2710,11 @@ export function evaluateGermanyTimeline(
                   },
                   [
                     claimText(readingFor(NONE, sim, true).withTrips.run),
+                    sameText(euLaw, why, years, possible, earliest) ||
+                      failedText(
+                        readingFor(NONE, sim, true).withTrips.run,
+                        euLaw,
+                      ),
                     undatedText,
                     creditText,
                   ]
@@ -2681,8 +2745,8 @@ export function evaluateGermanyTimeline(
               ),
               counting,
               L(
-                `学习或职业培训期间按一半计（§ 9b Abs. 1 Nr. 4，按半天精确折算，PD-121）；临时目的的许可（如互惠生）、§ 20 求职许可与 § 20a 机会卡期间不计，持有时也不能申请（§ 9a Abs. 3 Nr. 5、§ 9b Abs. 1 Satz 2；§ 20 不得超期延长，按临时目的处理，PD-122、PD-155）；临时保护（§ 24）和临时停留（§ 25 Abs. 4 Satz 1）同样按临时目的不计，计入后的日期另列（PD-155）；这些不计的期间不中断此前的计算（§ 9b Abs. 1 Satz 2–4，PD-155）；其他人道居留许可持有时不能申请（§ 9a Abs. 3 Nr. 1，§ 23 Abs. 2 除外），其期间照常计入；获国际保护（庇护、难民或辅助保护）的，从你录入的"庇护程序中"开始日全部计入（Nr. 5，PD-126）。`,
-                `Study or vocational training counts at half (§ 9b Abs. 1 Nr. 4, worked out in half days, PD-121); time on a permit for a temporary purpose (such as au pair), a § 20 job-seeking permit or a § 20a opportunity card does not count, and you cannot apply while holding one (§ 9a Abs. 3 Nr. 5, § 9b Abs. 1 Satz 2; § 20 cannot be extended beyond its period, so it is taken as temporary, PD-122, PD-155); temporary protection (§ 24) and temporary stays (§ 25 Abs. 4 Satz 1) are taken as temporary purposes too, with the date if they count shown as well (PD-155); time that does not count does not break the time before it (§ 9b Abs. 1 Satz 2–4, PD-155); you cannot apply on another humanitarian permit (§ 9a Abs. 3 Nr. 1, § 23 Abs. 2 aside), though its time counts; with international protection (asylum, refugee or subsidiary protection), the asylum procedure counts in full from the start date you entered (Nr. 5, PD-126).`,
+                `学习或职业培训期间按一半计（§ 9b Abs. 1 Nr. 4，按半天精确折算，PD-121）；临时目的的许可（如互惠生）、§ 20 求职许可与 § 20a 机会卡期间不计，持有时也不能申请（§ 9a Abs. 3 Nr. 5、§ 9b Abs. 1 Satz 2；§ 20 不得超期延长，按临时目的处理，PD-122、PD-155）；临时保护（§ 24）和临时停留（§ 25 Abs. 4 Satz 1）同样按临时目的不计，计入后的日期另列（PD-155）；这些不计的期间不中断此前的计算（§ 9b Abs. 1 Satz 2–4，PD-155）；其他人道居留许可持有时不能申请（§ 9a Abs. 3 Nr. 1，§ 23 Abs. 2 除外），其期间照常计入；获国际保护（庇护、难民或辅助保护）的，获准的那一次庇护程序从你录入的开始日起全部计入，更早、没有获准的不计（Nr. 5，PD-126）。`,
+                `Study or vocational training counts at half (§ 9b Abs. 1 Nr. 4, worked out in half days, PD-121); time on a permit for a temporary purpose (such as au pair), a § 20 job-seeking permit or a § 20a opportunity card does not count, and you cannot apply while holding one (§ 9a Abs. 3 Nr. 5, § 9b Abs. 1 Satz 2; § 20 cannot be extended beyond its period, so it is taken as temporary, PD-122, PD-155); temporary protection (§ 24) and temporary stays (§ 25 Abs. 4 Satz 1) are taken as temporary purposes too, with the date if they count shown as well (PD-155); time that does not count does not break the time before it (§ 9b Abs. 1 Satz 2–4, PD-155); you cannot apply on another humanitarian permit (§ 9a Abs. 3 Nr. 1, § 23 Abs. 2 aside), though its time counts; with international protection (asylum, refugee or subsidiary protection), the asylum procedure that led to it counts in full from the start date you entered, and an earlier one that was not granted does not (Nr. 5, PD-126).`,
               ),
               ...gapNote,
               L(
@@ -2770,7 +2834,7 @@ export function evaluateGermanyTimeline(
     // stretches (while married, for spouses) lie before each day. With
     // `lapsed`, a title a trip may have ended is taken as ended: no lawful
     // residence until the next permit.
-    const runsWith = (lapsed: boolean) => {
+    const runsWith = (lapsed: boolean, same: boolean) => {
       const run = new Array<number>(days.count).fill(-1);
       let start = -1;
       let cut = -1;
@@ -2779,7 +2843,8 @@ export function evaluateGermanyTimeline(
         const n = tripOn[i];
         const lawful =
           !!phase[i] ||
-          (!!k && (k !== 'asylum' || recognised) && !(lapsed && doubt[i]));
+          (same && maybe[i]) ||
+          (!!k && k !== 'asylum' && !(lapsed && doubt[i]));
         const interrupted =
           n >= 0 &&
           (n === cut ||
@@ -2804,9 +2869,16 @@ export function evaluateGermanyTimeline(
       return { run, lived: days.sums((i) => run[i] >= 0 && i >= marriedIndex) };
     };
     type Runs = ReturnType<typeof runsWith>;
-    const sureRuns = runsWith(true);
-    const notLapsedRuns =
-      doubtful.length || unapproved.length ? runsWith(false) : sureRuns;
+    const runsIf = (same: boolean) => {
+      const sure = runsWith(true, same);
+      return {
+        sure,
+        notLapsed:
+          doubtful.length || unapproved.length ? runsWith(false, same) : sure,
+      };
+    };
+    const asEntered = runsIf(false);
+    const asOne = unclear ? runsIf(true) : asEntered;
     // § 12b Abs. 2: earlier residence, all stretches together (AH-StAG
     // Nr. 12b.2.1–12b.2.2), may be counted, up to 3 years (2 for spouses, and
     // only while married: AH-StAG Nr. 9.1 Rdn. 5), at discretion (PD-128).
@@ -2847,9 +2919,17 @@ export function evaluateGermanyTimeline(
       };
       // Certain only if it holds for both: residence that went on through a
       // long trip can go over the half of Satz 5 later and start again then.
-      return met(notLapsedRuns) && (allow.has('lapse') || met(sureRuns));
+      const { sure, notLapsed } = allow.has('same') ? asOne : asEntered;
+      return met(notLapsed) && (allow.has('lapse') || met(sure));
     };
-    const conds: Cond[] = ['lapse', 'return', 'pending', 'permit', 'credit'];
+    const conds: Cond[] = [
+      'lapse',
+      'return',
+      'pending',
+      'permit',
+      'credit',
+      ...(unclear ? (['same'] as const) : []),
+    ];
     const all: Allow = new Set(conds);
     // Married for 2 years to someone German throughout them and on the day
     // (AH-StAG Nr. 9.1 Rdn. 6).
@@ -2894,6 +2974,7 @@ export function evaluateGermanyTimeline(
         ? needed(conds, meets, possible)
         : undefined;
     const phrase: Partial<Record<Cond, [string, string]>> = {
+      same: samePhrase,
       lapse: unapproved.length
         ? [
             `外国人管理局批准过更长的返回期限（${unapproved.map(tripText).join('、')}，§ 12b Abs. 1 Satz 2）${doubtful.length ? `，${lapsePhrase[0]}` : ''}`,
@@ -2918,6 +2999,11 @@ export function evaluateGermanyTimeline(
       ],
     };
     const needs = why && [...why.all, ...why.any];
+    const asylumLaw = 'AsylG § 55 Abs. 3';
+    const otherText =
+      now !== 'yes' &&
+      (sameText(asylumLaw, why, years, possible, earliest) ||
+        failedText(asEntered.sure.run, asylumLaw));
     // Both dates, as the certain one is not shown while the rest is open.
     const creditText = needs?.includes('credit')
       ? L(
@@ -2998,12 +3084,19 @@ export function evaluateGermanyTimeline(
                     },
                   ]
                 : []),
+              ...(otherText
+                ? [
+                    { srcId: 'SRC-106', locator: 'Nr. 4.3.1 Rdn. 6 d (p11)' },
+                    { srcId: 'SRC-107', locator: 'Nr. 20b.1.1.11.2 (p205)' },
+                  ]
+                : []),
             ],
           },
           [
             unapprovedText,
             awaitedText,
-            claimText(sureRuns.run, waiting.filter(interrupts)),
+            claimText(asEntered.sure.run, waiting.filter(interrupts)),
+            otherText,
             creditText,
           ]
             .filter(Boolean)
@@ -3051,8 +3144,8 @@ export function evaluateGermanyTimeline(
           `Judged on the naturalisation date (AH-StAG Nr. 10.1.0 Rdn. 1), counting back from it and not including it; the ${years} years are calendar years (PD-120). ${route === 'general' ? `The general ${years} years apply from ${fiveFrom}, when the StARModG came into force; the` : 'The'} 3-year fast track (§ 10 Abs. 3) was abolished from ${turbo} (BGBl. 2025 I Nr. 256, with no transitional provision, PD-129).`,
         ),
         L(
-          `首次入境后的所有居留许可（含学习、培训）都算合法居留，到期前已申请续期、等待决定的期间也算（§ 81 Abs. 4，PD-124），庇护程序期间在获得国际保护（庇护、难民或辅助保护）后计入（AsylG § 55 Abs. 3）。单次不超过 ${v.naturalisationAbsenceMonths.value} 个月的出境不中断（§ 12b Abs. 1 Satz 1）；更长的出境中断${wentOn ? '（在批准的日期以前返回、或服完法定兵役后按期返回的除外，Satz 2–3）' : ''}，回德后从返回日重新起算；所需年限内出境合计超过其一半（每年按 ${v.daysPerYear.value} 天）也中断，从越过一半的那次出境返回后重新起算（§ 12b Abs. 1 Satz 5，PD-127）。`,
-          `Every residence permit after your first arrival (study and training included) is lawful residence, and so is the wait for a renewal applied for before expiry (§ 81 Abs. 4, PD-124); the asylum procedure counts once international protection (asylum, refugee or subsidiary protection) was granted (AsylG § 55 Abs. 3). Absences of up to ${v.naturalisationAbsenceMonths.value} months do not interrupt residence (§ 12b Abs. 1 Satz 1); a longer absence interrupts it${wentOn ? ' (not if you were back by an approved date, or in time after compulsory military service, Satz 2–3)' : ''} and the count starts again on the day you came back; so do absences totalling more than half the years required (${v.daysPerYear.value}-day years) within those years, starting again after the trip that went over half (§ 12b Abs. 1 Satz 5, PD-127).`,
+          `首次入境后的所有居留许可（含学习、培训）都算合法居留，到期前已申请续期、等待决定的期间也算（§ 81 Abs. 4，PD-124），庇护程序只计获得国际保护（庇护、难民或辅助保护）的那一次（AsylG § 55 Abs. 3，PD-126）。单次不超过 ${v.naturalisationAbsenceMonths.value} 个月的出境不中断（§ 12b Abs. 1 Satz 1）；更长的出境中断${wentOn ? '（在批准的日期以前返回、或服完法定兵役后按期返回的除外，Satz 2–3）' : ''}，回德后从返回日重新起算；所需年限内出境合计超过其一半（每年按 ${v.daysPerYear.value} 天）也中断，从越过一半的那次出境返回后重新起算（§ 12b Abs. 1 Satz 5，PD-127）。`,
+          `Every residence permit after your first arrival (study and training included) is lawful residence, and so is the wait for a renewal applied for before expiry (§ 81 Abs. 4, PD-124); of asylum procedures only the one that led to international protection (asylum, refugee or subsidiary protection) counts (AsylG § 55 Abs. 3, PD-126). Absences of up to ${v.naturalisationAbsenceMonths.value} months do not interrupt residence (§ 12b Abs. 1 Satz 1); a longer absence interrupts it${wentOn ? ' (not if you were back by an approved date, or in time after compulsory military service, Satz 2–3)' : ''} and the count starts again on the day you came back; so do absences totalling more than half the years required (${v.daysPerYear.value}-day years) within those years, starting again after the trip that went over half (§ 12b Abs. 1 Satz 5, PD-127).`,
         ),
         ...gapNote,
         gaps,
@@ -3077,6 +3170,7 @@ export function evaluateGermanyTimeline(
         'PD-120',
         ...(needs?.includes('permit') ? ['PD-122'] : []),
         'PD-124',
+        ...(needs?.includes('same') ? ['PD-126'] : []),
         'PD-127',
         ...(needs?.includes('credit') ? ['PD-128'] : []),
         'PD-129',
