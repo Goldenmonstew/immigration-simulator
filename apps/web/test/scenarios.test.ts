@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { createDraft, encodeDraft, runSimulation } from './uk-scenarios';
+import {
+  createDraft,
+  decodeDraft,
+  encodeDraft,
+  runSimulation,
+} from './uk-scenarios';
 import { readPageResult } from '../components/result-page';
 import { ukModule } from '../lib/uk-module';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
@@ -151,4 +156,52 @@ test('storage that refuses writes or reads reports failure without claiming a sa
   vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse });
   expect(readScenarios()).toEqual(unavailable);
   expect(saveScenario('A', createDraft())).toEqual(unavailable);
+});
+
+test('part-typed tax years left in saved answers are ignored, in the draft, a scenario and a link, unless they hold an amount', () => {
+  const draft = {
+    ...answered(),
+    completed: true,
+    principal: createDraft().timeline,
+  };
+  const read = (person: 'timeline' | 'principal', added: object[]) => {
+    const saved = JSON.stringify({
+      ...draft,
+      [person]: {
+        ...draft[person],
+        incomeYears: [...draft[person].incomeYears, ...added],
+      },
+    });
+    storage.set('uk-immigration-draft-v1', saved);
+    storage.set(
+      'uk-immigration-scenarios-v1',
+      `[{"id":"a","name":"A","savedAt":"2026-12-20T10:00:00.000Z","draft":${saved}}]`,
+    );
+    const [scenario] = readScenarios().scenarios;
+    return [
+      draftStorage().draft,
+      scenario.invalid ? undefined : scenario.draft,
+      decodeDraft(Buffer.from(saved).toString('base64url')),
+    ];
+  };
+  for (const person of ['timeline', 'principal'] as const) {
+    // Left by typing 2029 as the year (task 295).
+    const typed = ['0-1', '-1-0', '-6--5', '18-19', '200-01'];
+    expect(
+      read(
+        person,
+        typed.map((taxYear) => ({ taxYear })),
+      ),
+    ).toEqual([draft, draft, draft]);
+    for (const amount of [
+      { earnings: 20000 },
+      { partnerEarnings: 0 },
+      { assumed: { taxYear: '2025-26', earnings: 20000 } },
+    ])
+      expect(read(person, [{ taxYear: '18-19', ...amount }])).toEqual([
+        undefined,
+        undefined,
+        undefined,
+      ]);
+  }
 });

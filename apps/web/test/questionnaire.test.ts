@@ -10,6 +10,7 @@ import {
   taxYearsBefore,
   validateStep,
   visibleIncomeYears,
+  type Draft,
 } from '../lib/questionnaire';
 import { readStoredDraft } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
@@ -473,3 +474,15 @@ test.each(['zh-CN', 'en'] as const)(
     expect(unknown).toContain(text['screening.ifBno']);
   },
 );
+
+test('a date typed digit by digit leaves the same answers as one set at once, for both people', () => {
+  const draft: Draft = { ...createDraft(), principal: createDraft().timeline };
+  const dated = (state: Draft, date: string) =>
+    draftReducer(state, { type: 'date', date });
+  // What a browser reports while the year 2029 is typed.
+  const partly = ['0002-01-10', '0020-01-10', '0202-01-10'];
+  expect(partly.flatMap(taxYearsBefore)).toEqual([]);
+  const typed = [...partly, '2029-01-10'].reduce(dated, draft);
+  expect(typed).toEqual(dated(draft, '2029-01-10'));
+  expect(ukModule.decodeDraft(typed)).toEqual(typed);
+});

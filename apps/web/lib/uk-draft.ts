@@ -79,12 +79,36 @@ const withoutNull = <T extends object>(answers: T): T =>
       .map(([key, value]) => [key, obj(value) ? withoutNull(value) : value]),
   ) as T;
 
+/**
+ * Without the blank tax years, such as 0-1 or 200-01, once added while the
+ * year of the date was being typed. One with an amount is still refused.
+ */
+const withoutPartYears = (person: unknown) =>
+  obj(person) && Array.isArray(person.incomeYears)
+    ? {
+        ...person,
+        incomeYears: person.incomeYears.filter(
+          (row) =>
+            !obj(row) ||
+            typeof row.taxYear !== 'string' ||
+            taxYear(row.taxYear) ||
+            (row.earnings ?? row.partnerEarnings ?? row.assumed) !== undefined,
+        ),
+      }
+    : person;
+
 export function decodeUkDraft(
   value: unknown,
   mode: DraftReadMode = false,
 ): Draft | undefined {
   if (!value || typeof value !== 'object') return undefined;
-  const draft = value as Draft;
+  const draft = {
+    ...value,
+    timeline: withoutPartYears((value as Draft).timeline),
+    ...((value as Draft).principal !== undefined && {
+      principal: withoutPartYears((value as Draft).principal),
+    }),
+  } as Draft;
   // Check the containers needed to reopen external input in the questionnaire.
   const { timeline, principalScreening } = draft;
   if (
