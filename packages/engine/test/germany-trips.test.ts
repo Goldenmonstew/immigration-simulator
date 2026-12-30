@@ -1,0 +1,1319 @@
+import { describe, expect, test } from 'vitest';
+import { evaluateGermanyFull, type DeFullRequest } from '../src/germany-full';
+import type { DePermitKind } from '../src/germany';
+import type { TitleReview, TitleTrip } from '../src/germany-mobility';
+
+// A trip is judged once (§ 51 AufenthG): what the review of a document says
+// and the settlement and naturalisation dates rest on the same answer.
+
+type Row = {
+  kind: DePermitKind;
+  from: string;
+  to?: string;
+  renewing?: boolean;
+};
+const TIME = {
+  R01: 'DE-C13',
+  R02: 'DE-C15-time',
+  R06: 'DE-C28',
+  R07: 'DE-C55',
+  R08: 'DE-C56-time',
+} as const;
+type Route = keyof typeof TIME;
+const routes = Object.keys(TIME) as Route[];
+
+const permit = (kind: DePermitKind, from: string, to?: string): Row => ({
+  kind,
+  from,
+  ...(to && { to }),
+});
+const document = (
+  row: Row,
+  trips?: TitleTrip[],
+  more: Partial<TitleReview> = {},
+): TitleReview => ({
+  kind: row.kind,
+  from: row.from,
+  validTo: row.to ?? null,
+  noOtherLossEvent: true,
+  continuingUnder81: !!row.renewing,
+  trips,
+  ...more,
+});
+/** Every question about a trip answered: temporary, nothing approved. */
+const answered = (
+  trip: TitleTrip,
+  more: Partial<TitleTrip> = {},
+): TitleTrip => ({
+  ...trip,
+  nonTemporary: false,
+  approvedReturnBy: null,
+  exception: 'none',
+  ...more,
+});
+
+const assess = (
+  permits: Row[],
+  trips: { departed: string; returned: string }[],
+  titles?: TitleReview[],
+  more: Partial<DeFullRequest> = {},
+) => {
+  const { pathways } = evaluateGermanyFull({
+    simulationDate: '2026-12-30',
+    firstEntry: permits[0].from,
+    permits,
+    trips,
+    contributionMonths: 60,
+    marriedOn: '2015-01-01',
+    trainedInGermany: false,
+    mobility: { titles },
+    routes: ['R00', ...routes],
+    ...more,
+  }).columns[0];
+  const read = (route: Route) => {
+    const p = pathways.find((x) => x.id === `DE-${route}`)!;
+    const time = p.checks.find((c) => c.id === TIME[route])!;
+    return { p, time, date: p.earliestDate ?? p.timeEarliestDate };
+  };
+  const current = read('R01').p.checks.find((c) => c.id === 'DE-C63-current')!;
+  return {
+    /** The review of the permit held on the simulation date. */
+    held: current.status,
+    current,
+    retention: pathways.find((x) => x.id === 'DE-R00')!,
+    /** What the trips did, as the timeline has it. */
+    travel: pathways[0].checks[0],
+    dates: Object.fromEntries(routes.map((r) => [r, read(r).date])),
+    met: Object.fromEntries(routes.map((r) => [r, read(r).time.status])),
+    time: (route: Route) => read(route).time,
+    summary: (route: Route) => read(route).p.summary,
+    assumptions: (route: Route) => read(route).p.assumptions.join(''),
+  };
+};
+const noDates = Object.fromEntries(routes.map((r) => [r, undefined]));
+const notMet = Object.fromEntries(routes.map((r) => [r, 'NOT_MET']));
+
+// Seven months, over the six of § 51 Abs. 1 Nr. 7.
+const long = { departed: '2025-03-01', returned: '2025-10-01' };
+const one = permit('skilled', '2022-01-01', '2028-12-31');
+
+describe('the same trip under the document review and in the dates', () => {
+  test.each([
+    ['blank', undefined],
+    ['the day before', '2025-09-14'],
+    ['later than the new start', '2026-12-31'],
+  ])(
+    'a renewal during the trip is lost with the old card, its expiry %s',
+    (_, to) => {
+      const rows = [
+        permit('skilled', '2022-01-01', to),
+        permit('skilled', '2025-09-15', '2028-12-31'),
+      ];
+      const titles = [
+        document(rows[0], [answered(long)], { validTo: to }),
+        document(rows[1], []),
+      ];
+      const split = assess(rows, [long], titles);
+      expect(split).toMatchObject({
+        held: 'NOT_MET',
+        dates: noDates,
+        met: notMet,
+      });
+      expect(split.current.explanation).toContain('离境期间续期的');
+      const { explanation } = split.time('R01');
+      expect(explanation).toContain('请把新许可的生效日填为入境当天');
+      expect(explanation).not.toContain('批准过更长返回期限的，请');
+      const whole = assess([one], [long], [document(one, [answered(long)])]);
+      expect(whole).toMatchObject({
+        held: 'NOT_MET',
+        dates: noDates,
+        met: notMet,
+      });
+      // The review of a visa says that it is not a renewal.
+      expect(
+        assess(rows, [long], [titles[0], { ...titles[1], kind: 'visa' }]),
+      ).toMatchObject({
+        held: 'MET',
+        dates: { R01: '2030-10-01', R07: '2030-10-01' },
+      });
+    },
+  );
+
+  test('a visa from the day of return: valid, and the years start again', () => {
+    const rows = [
+      permit('skilled', '2022-01-01', '2025-06-30'),
+      permit('skilled', '2025-10-01', '2028-12-31'),
+    ];
+    const result = assess(
+      rows,
+      [long],
+      [document(rows[0], [answered(long)]), document(rows[1], [])],
+    );
+    expect(result).toMatchObject({
+      held: 'MET',
+      dates: {
+        R01: '2030-10-01',
+        R02: '2028-10-01',
+        R06: '2030-10-01',
+        R07: '2030-10-01',
+      },
+    });
+    // An approved date does not reach past the old card (AVwV 51.1.6.7).
+    expect(
+      assess(
+        rows,
+        [long],
+        [
+          document(rows[0], [
+            answered(long, { approvedReturnBy: '2025-10-31' }),
+          ]),
+          document(rows[1], []),
+        ],
+      ).dates,
+    ).toEqual(result.dates);
+  });
+
+  test('back by an approved date: the title, and the residence, went on', () => {
+    const approved = (approvedReturnBy: string) =>
+      assess(
+        [one],
+        [long],
+        [document(one, [answered(long, { approvedReturnBy })])],
+      );
+    const kept = approved('2025-10-31');
+    expect(kept.held).toBe('MET');
+    // § 9 Abs. 4 Nr. 2: at most 6 months of it count, so 29 days do not.
+    // § 9b Abs. 1 Satz 3: none of its 213 days count. § 12b Abs. 1 Satz 2
+    // StAG: habitual residence went on.
+    expect(kept.dates).toMatchObject({
+      R01: '2027-01-30',
+      R06: '2027-08-02',
+      R07: '2027-01-01',
+    });
+    expect(kept.met.R08).toBe('MET');
+    expect(kept.assumptions('R07')).toContain('在批准的日期以前返回');
+    expect(kept.time('R07').sources).toContainEqual(
+      expect.objectContaining({
+        srcId: 'SRC-101',
+        locator: '§ 12b Abs. 1 Satz 2–3',
+      }),
+    );
+    expect(kept.retention.status).toBe('MET');
+    expect(kept.retention.checks[0].explanation).toContain(
+      '最晚 2025-10-31 返回（外国人管理局批准的日期）',
+    );
+    expect(approved('2025-10-01').dates).toEqual(kept.dates);
+    // A day late.
+    expect(approved('2025-09-30')).toMatchObject({
+      held: 'NOT_MET',
+      dates: noDates,
+      met: notMet,
+    });
+  });
+
+  test('research: lost, unless spent on EU mobility (Abs. 1a)', () => {
+    const row = permit('research', '2022-01-01', '2028-12-31');
+    const spent = (exception: 'none' | 'eu-mobility') =>
+      assess([row], [long], [document(row, [answered(long, { exception })])]);
+    expect(spent('none')).toMatchObject({
+      held: 'NOT_MET',
+      dates: noDates,
+      met: notMet,
+    });
+    expect(spent('eu-mobility')).toMatchObject({
+      held: 'MET',
+      travel: { status: 'MET' },
+      met: { R02: 'MET' },
+      // Residence was interrupted all the same (§ 12b Abs. 1 Satz 1 StAG).
+      dates: { R01: '2027-01-30', R07: '2030-10-01' },
+    });
+  });
+
+  test('settled for 15 years: kept, whatever card is issued on a later trip', () => {
+    const again = { departed: '2026-02-01', returned: '2026-10-01' };
+    const rows = [
+      permit('settlement', '2010-01-01'),
+      permit('settlement', '2026-03-01'),
+    ];
+    const result = assess(
+      rows,
+      [long, again],
+      [
+        document(
+          rows[0],
+          [answered(long), answered(again, { approvedReturnBy: '2026-12-31' })],
+          {
+            lawfulYears: 16,
+            livelihoodSecured: true,
+            noDisqualifyingExpulsionInterest: true,
+          },
+        ),
+      ],
+      { simulationDate: '2026-01-15' },
+    );
+    expect(result).toMatchObject({ held: 'MET', dates: { R07: '2030-10-01' } });
+    expect(result.travel.explanation).toMatch(
+      /^录入的出境都没有使许可失效（§ 51）。/,
+    );
+  });
+
+  test.each([
+    ['5 months outside the EU', '2024-06-01', 'MET', 'MET', '2030-07-01'],
+    ['13 months outside the EU', '2025-02-01', 'NOT_MET', 'NOT_MET', undefined],
+    ['not answered', undefined, 'UNKNOWN', 'UNKNOWN', undefined],
+  ])(
+    'EU long-term residence, 18 months away: %s',
+    (_, to, held, travel, date) => {
+      const away = { departed: '2024-01-01', returned: '2025-07-01' };
+      const row = permit('eu-long-term', '2021-01-01');
+      const outsideArea = to ? [{ from: away.departed, to }] : undefined;
+      const result = assess(
+        [row],
+        [away],
+        [
+          document(row, [answered(away, { outsideArea })], {
+            priorBlueCardOrQualifyingFamilyTitle: false,
+            germanSpouseLivingTogether: false,
+            spouseHasQualifyingLongResidence: false,
+            lawfulYears: 5,
+          }),
+        ],
+      );
+      expect(result).toMatchObject({ held, travel: { status: travel } });
+      expect(result.dates.R07).toBe(date);
+      expect(
+        result.time('R07').explanation.includes('在欧盟以外待了多久'),
+      ).toBe(!to);
+    },
+  );
+
+  test('military service: back within 3 months of the discharge', () => {
+    const service = (militaryDischargedOn: string) =>
+      assess(
+        [one],
+        [long],
+        [
+          document(one, [
+            answered(long, { exception: 'military', militaryDischargedOn }),
+          ]),
+        ],
+      );
+    expect(service('2025-07-01')).toMatchObject({
+      held: 'MET',
+      dates: { R01: '2027-01-30', R07: '2027-01-01' },
+    });
+    expect(service('2025-06-30')).toMatchObject({
+      held: 'NOT_MET',
+      dates: noDates,
+    });
+  });
+
+  test('a renewal lost with the old card names the deadline that applied', () => {
+    const rows = [
+      permit('skilled', '2022-01-01', '2025-06-30'),
+      permit('skilled', '2025-07-01', '2028-12-31'),
+    ];
+    const reason = (more: Partial<TitleTrip>) =>
+      assess(
+        rows,
+        [long],
+        [document(rows[0], [answered(long, more)]), document(rows[1], [])],
+      ).time('R01').explanation;
+    expect(reason({})).toMatch(/^2025-03-01 至 2025-10-01 离境超过 6 个月，/);
+    expect(reason({ approvedReturnBy: '2025-09-20' })).toMatch(
+      /^2025-03-01 至 2025-10-01 返回晚于批准的日期，许可在 2025-09-20 之后/,
+    );
+    expect(
+      reason({ exception: 'military', militaryDischargedOn: '2025-06-15' }),
+    ).toMatch(/^2025-03-01 至 2025-10-01 返回已过期限，许可在 2025-09-15 之后/);
+  });
+
+  test('left for good: the title ends that day, in every route', () => {
+    const short = { departed: '2025-03-01', returned: '2025-07-20' };
+    const left = answered(short, { nonTemporary: true });
+    const whole = assess([one], [short], [document(one, [left])]);
+    const rows = [
+      permit('skilled', '2022-01-01', '2025-05-31'),
+      permit('skilled', '2025-06-01', '2028-12-31'),
+    ];
+    const split = assess(
+      rows,
+      [short],
+      [document(rows[0], [left]), document(rows[1], [])],
+    );
+    for (const result of [whole, split])
+      expect(result).toMatchObject({
+        held: 'NOT_MET',
+        dates: noDates,
+        met: notMet,
+        retention: { status: 'NOT_MET' },
+      });
+    expect(whole.time('R01').explanation).toMatch(
+      /^你填了 2025-03-01 的离境属于非暂时性原因，许可在离境当天失效（§ 51）。/,
+    );
+    expect(whole.travel.explanation).toMatch(
+      /^2025-03-01 至 2025-07-20 的出境使所持许可失效（§ 51）/,
+    );
+    // The next permit starts the years again.
+    const next = permit('skilled', '2025-07-20', '2028-12-31');
+    expect(
+      assess(
+        [permit('skilled', '2022-01-01'), next],
+        [short],
+        [document(permit('skilled', '2022-01-01'), [left]), document(next, [])],
+      ),
+    ).toMatchObject({
+      held: 'MET',
+      dates: { R01: '2030-07-20', R06: '2030-07-20', R07: '2030-07-20' },
+    });
+    // So does one for another purpose, which only a visa can be by then.
+    const other = [
+      permit('skilled', '2022-01-01'),
+      permit('blue-card', '2025-06-01', '2028-12-31'),
+    ];
+    for (const exception of ['none', undefined] as const)
+      expect(
+        assess(
+          other,
+          [short],
+          [
+            document(other[0], [{ ...left, exception }]),
+            document(other[1], []),
+          ],
+        ),
+      ).toMatchObject({ held: 'MET', dates: { R01: '2030-07-20' } });
+    // Temporary, or not answered: the short trip changes nothing.
+    for (const nonTemporary of [false, undefined])
+      expect(
+        assess([one], [short], [document(one, [{ ...left, nonTemporary }])])
+          .dates,
+      ).toMatchObject({ R01: '2027-01-01', R07: '2027-01-01' });
+  });
+
+  test('left for good, another permit applied for before: open (PD-757)', () => {
+    const away = { departed: '2020-03-01', returned: '2020-07-20' };
+    const rows = [
+      { ...permit('skilled', '2015-01-01', '2020-04-30'), renewing: true },
+      permit('blue-card', '2020-06-01', '2028-12-31'),
+    ];
+    const on = (simulationDate: string) =>
+      assess(
+        rows,
+        [away],
+        [
+          document(rows[0], [answered(away, { nonTemporary: true })]),
+          document(rows[1], []),
+        ],
+        { simulationDate },
+      );
+    // More than five years on the new permit, if it is valid.
+    expect(on('2026-12-30')).toMatchObject({
+      held: 'UNKNOWN',
+      met: { R01: 'UNKNOWN' },
+    });
+    // The time before the departure is lost in any case.
+    expect(on('2024-01-01').met.R01).toBe('NOT_MET');
+  });
+
+  test('ended by another event: no date before the next permit', () => {
+    const ended = { noOtherLossEvent: false };
+    const lost = assess([one], [], [document(one, [], ended)]);
+    expect(lost).toMatchObject({
+      held: 'NOT_MET',
+      dates: noDates,
+      met: notMet,
+    });
+    expect(lost.time('R01').explanation).toMatch(
+      /^2022-01-01 生效的技术工人许可已因撤回、废止、驱逐等原因失效（§ 51），/,
+    );
+    const next = permit('skilled', '2027-03-01');
+    expect(
+      assess([one, next], [], [document(one, [], ended)]).dates,
+    ).toMatchObject({ R01: '2032-03-01', R07: '2032-03-01' });
+    // An earlier permit: what came after it stands on its own. For
+    // naturalisation the years before may be counted at discretion (PD-128).
+    const rows = [
+      permit('skilled', '2020-01-01', '2023-12-31'),
+      permit('skilled', '2024-01-01', '2028-12-31'),
+    ];
+    expect(
+      assess(rows, [], [document(rows[0], [], ended), document(rows[1], [])]),
+    ).toMatchObject({
+      held: 'MET',
+      dates: { R01: '2029-01-01', R06: '2029-01-01' },
+      met: { R07: 'UNKNOWN' },
+    });
+  });
+});
+
+describe('answers that are missing or do not agree', () => {
+  const blue = permit('blue-card', '2021-01-01', '2028-12-31');
+
+  test('open where an answer would decide it, in the review and the dates', () => {
+    // Five years on 2027-01-30 if approved, never if not.
+    const open = assess(
+      [one],
+      [long],
+      [document(one, [{ ...long, nonTemporary: false, exception: 'none' }])],
+    );
+    expect(open).toMatchObject({ held: 'UNKNOWN', dates: noDates });
+    expect(open.met).toMatchObject({ R02: 'UNKNOWN', R08: 'UNKNOWN' });
+    expect(open.time('R02').pendingDetails).toContain('PD-353');
+    expect(open.time('R02').explanation).toMatch(
+      /^2025-03-01 至 2025-10-01 的离境可能使许可在 2025-09-01 之后失效（§ 51），是否批准过/,
+    );
+    // Left for good, with no exception stated.
+    const left = assess(
+      [one],
+      [long],
+      [
+        document(one, [
+          { ...long, nonTemporary: true, approvedReturnBy: null },
+        ]),
+      ],
+    );
+    expect(left).toMatchObject({ held: 'UNKNOWN', dates: noDates });
+    expect(left.time('R01').explanation).toContain('可能在离境当天失效');
+  });
+
+  test('no approval reaches past the card: lost when it runs out (Abs. 1 Nr. 1)', () => {
+    const planned = { departed: '2027-01-10', returned: '2027-09-10' };
+    const until = (to: string) => {
+      const card = permit('skilled', '2023-01-01', to);
+      return assess(
+        [card],
+        [planned],
+        [document(card, [{ ...planned, nonTemporary: false }])],
+      ).travel.status;
+    };
+    expect([until('2027-08-01'), until('2028-12-31')]).toEqual([
+      'NOT_MET',
+      'UNKNOWN',
+    ]);
+  });
+
+  test('a Blue Card outlasts 7 months, but residence needs the approval', () => {
+    const trip = { ...long, nonTemporary: false, exception: 'none' as const };
+    const results = [undefined, null, '2025-10-31'].map((approvedReturnBy) =>
+      assess([blue], [long], [document(blue, [{ ...trip, approvedReturnBy }])]),
+    );
+    for (const { held, met } of results)
+      expect([held, met.R01]).toEqual(['MET', 'MET']);
+    expect(results.map(({ met }) => met.R07)).toEqual([
+      'UNKNOWN',
+      'NOT_MET',
+      'MET',
+    ]);
+    expect(results[1].dates.R07).toBe('2030-10-01');
+    expect(results[0].time('R07').explanation).toMatch(
+      /^2025-03-01 至 2025-10-01 的离境超过 6 个月，外国人管理局是否批准过/,
+    );
+  });
+
+  test('a trip in the travel record only: asked for under the document', () => {
+    const missing = assess([one], [long], [document(one, [])]);
+    expect(missing).toMatchObject({ held: 'UNKNOWN', dates: noDates });
+    expect(missing.current.explanation).toMatch(
+      /^2025-03-01 开始的离境没有填在这份文书下面/,
+    );
+    // A short one needs no answers, and without a review the usual deadline
+    // stays final.
+    const short = { departed: '2025-03-01', returned: '2025-07-20' };
+    const brief = assess([one], [short], [document(one, [])]);
+    expect(brief).toMatchObject({ held: 'MET', dates: { R01: '2027-01-01' } });
+    expect(brief.assumptions('R07')).not.toContain('在批准的日期以前返回');
+    expect(assess([one], [long]).met).toEqual(notMet);
+    // On a Blue Card the title is safe, but residence needs the answer.
+    const card = assess([blue], [long], [document(blue, [])]);
+    expect(card).toMatchObject({
+      held: 'MET',
+      met: { R01: 'MET', R07: 'UNKNOWN' },
+    });
+    expect(card.time('R07').explanation).toContain('是否批准过更长的返回期限');
+    // So it does for a planned trip, on which nothing is approved yet.
+    const planned = { departed: '2027-02-01', returned: '2027-10-01' };
+    expect(assess([one], [planned], [document(one, [])])).toMatchObject({
+      held: 'MET',
+      dates: { R01: '2027-01-01' },
+      travel: { status: 'NOT_MET' },
+    });
+  });
+
+  test('a trip under a document only counts for the dates too', () => {
+    const under = [document(one, [answered(long)])];
+    expect(assess([one], [], under)).toMatchObject({
+      held: 'NOT_MET',
+      dates: noDates,
+      met: notMet,
+    });
+    // Not back yet, and still in time on the simulation date.
+    expect(
+      assess(
+        [one],
+        [],
+        [document(one, [answered({ departed: '2026-12-01' })])],
+      ),
+    ).toMatchObject({ held: 'MET', dates: noDates });
+    // Not back yet, and too late already.
+    expect(
+      assess(
+        [one],
+        [],
+        [document(one, [answered({ departed: '2026-05-01' })])],
+      ),
+    ).toMatchObject({ held: 'NOT_MET', dates: noDates });
+  });
+
+  test('two dates of return for one trip: open if they decide it', () => {
+    const entered = (returned: string) =>
+      assess(
+        [one],
+        [{ departed: long.departed, returned: '2025-08-01' }],
+        [document(one, [answered({ ...long, returned })])],
+      );
+    expect(entered('2025-10-01')).toMatchObject({
+      held: 'UNKNOWN',
+      dates: noDates,
+    });
+    expect(entered('2025-08-02')).toMatchObject({
+      held: 'MET',
+      dates: { R01: '2027-01-01' },
+    });
+  });
+});
+
+describe('abroad on the simulation date', () => {
+  const departed = '2025-04-01';
+  const card = permit('skilled', '2021-01-01', '2028-12-31');
+  const away = (
+    returned: string | undefined,
+    more: Partial<DeFullRequest> = {},
+    trip: TitleTrip = answered(
+      { departed },
+      { approvedReturnBy: '2026-03-01' },
+    ),
+    row = card,
+  ) =>
+    assess(
+      [row],
+      [],
+      [document(row, [{ ...trip, ...(returned && { returned }) }])],
+      { simulationDate: '2026-01-15', ...more },
+    );
+
+  test('residence goes on only once you are back in time (§ 12b Abs. 1 Satz 2)', () => {
+    const planned = away('2026-02-01');
+    expect(planned).toMatchObject({
+      held: 'MET',
+      met: { R01: 'NOT_MET', R07: 'UNKNOWN', R08: 'UNKNOWN' },
+      dates: { R01: '2026-05-03', R06: '2026-11-02', R07: undefined },
+    });
+    expect(planned.time('R07').explanation).toMatch(
+      /^2025-04-01 至 2026-02-01 的离境超过 6 个月，模拟日你还没有回来；.+最早 2026-02-01 满足年限。/,
+    );
+    // A date after the return rests on it.
+    expect(planned.summary('R01')).toContain('以 2026-02-01 返回德国为前提');
+    expect(planned.assumptions('R01')).toContain(
+      '以后的日期以 2026-02-01 返回德国为前提',
+    );
+    const back = away('2026-02-01', { simulationDate: '2026-02-01' });
+    expect(back.met.R07).toBe('MET');
+    expect(back.summary('R01')).not.toContain('为前提');
+    expect(back.assumptions('R01')).not.toContain('为前提');
+    // From the day of leaving, up to and including a date on the day of return.
+    const leaving = away('2026-02-01', { simulationDate: departed });
+    expect(leaving.assumptions('R01')).toContain(
+      '以 2026-02-01 返回德国为前提',
+    );
+    const later = permit('skilled', '2021-01-20', '2028-12-31');
+    const same = away('2026-02-01', { locale: 'en' }, undefined, later);
+    expect(same.dates.R07).toBe('2026-02-01');
+    expect(same.summary('R07')).toContain(
+      'provided you come back to Germany on 2026-02-01',
+    );
+    // Not for a date reached while away, nor for a trip still to come.
+    const early = answered(
+      { departed: '2025-12-01' },
+      { approvedReturnBy: '2026-08-01' },
+    );
+    const during = away('2026-07-01', { simulationDate: '2025-12-15' }, early);
+    expect(during.dates.R01).toBe('2026-01-01');
+    expect(during.summary('R01')).not.toContain('为前提');
+    const coming = answered({ departed: '2025-10-01' });
+    expect(
+      away('2025-11-01', { simulationDate: '2025-09-01' }, coming).summary(
+        'R01',
+      ),
+    ).not.toContain('为前提');
+    // Within six months it goes on by itself.
+    const short = answered({ departed: '2025-09-01' });
+    expect(away('2026-02-01', {}, short).met.R07).toBe('MET');
+  });
+
+  test('no date of return: no later date, and the simulation date is not taken for one', () => {
+    const open = away(undefined);
+    expect(open).toMatchObject({
+      held: 'MET',
+      travel: { status: 'MET' },
+      met: { R01: 'NOT_MET', R07: 'UNKNOWN' },
+      dates: noDates,
+    });
+    expect(open.time('R01').explanation).toMatch(
+      /^2025-04-01 离境以后还没有填返回日期，推算不出以后的日期；/,
+    );
+    expect(open.time('R07').explanation).toMatch(
+      /^2025-04-01 至模拟日 2026-01-15 的离境超过 6 个月，模拟日你还没有回来；.+还没有填返回日期/,
+    );
+    expect(open.travel.explanation).toMatch(
+      /^录入的出境到模拟日为止没有使许可失效（§ 51）；还没有回来的，要在下面的期限以前返回。 2025-04-01 至模拟日 2026-01-15（/,
+    );
+    // Once the title has run out, dates rest on the next one alone.
+    const short = answered({ departed: '2025-12-20' });
+    const ended = permit('skilled', '2021-01-01', '2025-08-31');
+    const next = assess(
+      [ended, permit('skilled', '2026-06-01', '2030-05-31')],
+      [],
+      [document(ended, [answered({ departed })])],
+      { simulationDate: '2026-01-15' },
+    );
+    expect(next.dates.R01).toBe('2031-06-01');
+    expect(next.assumptions('R01')).not.toContain('为前提');
+    // Nor from a confirmed start, unless the return is entered.
+    const confirmed: Partial<DeFullRequest> = {
+      firstEntry: undefined,
+      citizenship: { countedResidenceSince: '2021-03-01' },
+    };
+    expect(away(undefined, confirmed, short).dates.R07).toBeUndefined();
+    expect(away('2026-02-01', confirmed, short).dates.R07).toBe('2026-03-01');
+    // Entered under one of two documents, it is known.
+    const approved = answered({ departed }, { approvedReturnBy: '2026-03-01' });
+    const known = assess(
+      [card],
+      [],
+      [
+        document(card, [approved]),
+        document(permit('skilled', '2020-01-01', '2020-12-31'), [
+          { ...approved, returned: '2026-02-01' },
+        ]),
+      ],
+      { simulationDate: '2026-01-15' },
+    );
+    expect(known.dates.R01).toBe('2026-05-03');
+    expect(known.summary('R01')).toContain('以 2026-02-01 返回德国为前提');
+  });
+
+  test('a return planned too late ends the title only after its deadline', () => {
+    const late = answered({ departed: '2025-11-01' });
+    const since = (from: string) =>
+      away('2026-09-01', {}, late, permit('skilled', from, '2028-12-31'));
+    // Five years before leaving. The planned trip interrupts residence.
+    expect(since('2020-06-01')).toMatchObject({
+      held: 'MET',
+      travel: { status: 'NOT_MET' },
+      met: { R01: 'MET', R02: 'MET', R06: 'MET', R07: 'NOT_MET' },
+      dates: noDates,
+    });
+    // The days of a trip that ends the title do not count.
+    expect(since('2020-12-01')).toMatchObject({
+      held: 'MET',
+      met: { R01: 'NOT_MET', R06: 'NOT_MET' },
+      dates: noDates,
+    });
+  });
+
+  test('a day late, on a new visa: the years start again, planned or past', () => {
+    const rows = [card, permit('skilled', '2025-10-02', '2029-10-01')];
+    const late = answered({ departed, returned: '2025-10-02' });
+    for (const simulationDate of ['2025-09-15', '2025-12-30'])
+      expect(
+        assess(rows, [], [document(card, [late]), document(rows[1], [])], {
+          simulationDate,
+        }).dates.R01,
+      ).toBe('2030-10-02');
+  });
+
+  test('each day away is judged by the permit held on it', () => {
+    const trip = { departed, returned: '2025-12-20' };
+    const change = (
+      first: Row,
+      second: Row,
+      on: string,
+      more: Partial<TitleReview> = {},
+      facts: Partial<TitleTrip> = {},
+    ) =>
+      assess(
+        [first, second],
+        [trip],
+        [
+          document(first, [answered(trip, facts)], more),
+          ...(on < second.from ? [] : [document(second, [])]),
+        ],
+        { simulationDate: on },
+      );
+    // A Blue Card keeps its twelve months until the other permit starts.
+    const blue = permit('blue-card', '2021-01-01', '2025-11-30');
+    const other = permit('other', '2025-12-01', '2028-12-31');
+    expect(change(blue, other, '2025-11-15')).toMatchObject({
+      held: 'MET',
+      travel: { status: 'UNKNOWN' },
+      met: { R02: 'MET' },
+    });
+    const open = change(blue, other, '2025-12-10');
+    expect(open.held).toBe('UNKNOWN');
+    expect(open.time('R01').explanation).toContain(
+      '返回时已超过它从离境日起算的期限（2025-10-01）',
+    );
+    expect(open.travel.explanation).toContain(
+      '新许可的期限从离境日起算到 2025-10-01',
+    );
+    // One applied for in time comes after the loss: gone, then open.
+    const old = {
+      ...permit('skilled', '2020-03-01', '2025-10-31'),
+      renewing: true,
+    };
+    const late = permit('other', '2025-11-20', '2028-12-31');
+    const gone = change(old, late, '2025-10-15');
+    expect(gone).toMatchObject({ held: 'NOT_MET', dates: noDates });
+    expect(gone.time('R01').explanation).toMatch(
+      /^2025-04-01 至 2025-12-20 离境超过 6 个月，许可在 2025-10-01 之后已经失效（§ 51）；离境期间换成的居留许可是不是有效，法条没有写（PD-757）。/,
+    );
+    expect(gone.time('R01').explanation).not.toContain('换成了另一种许可');
+    expect(gone.travel.explanation).toContain('最晚 2025-10-01 返回');
+    expect(change(old, late, '2025-11-20').held).toBe('UNKNOWN');
+    // Switched to on the day after the deadline, the old one never lapsed.
+    const day = permit('other', '2025-10-02', '2028-12-31');
+    const until = { ...old, to: '2025-10-01' };
+    expect(change(until, day, '2026-01-15').travel.status).toBe('UNKNOWN');
+    // Open from the first of two doubts: the approval, then the switch.
+    const unanswered = { approvedReturnBy: undefined };
+    expect(change(old, late, '2025-10-15', {}, unanswered)).toMatchObject({
+      held: 'UNKNOWN',
+      met: { R01: 'UNKNOWN' },
+    });
+    // Within its own months the new one is valid; only the time before is
+    // lost, or open where the approval was not answered.
+    const card = permit('blue-card', '2025-11-20', '2028-12-31');
+    const kept = change(old, card, '2026-01-15');
+    expect(kept).toMatchObject({
+      held: 'MET',
+      travel: { status: 'NOT_MET' },
+      dates: { R01: '2030-12-20', R07: '2030-12-20' },
+    });
+    expect(kept.time('R01').explanation).toContain(
+      '许可在 2025-10-01 之后已经失效（§ 51）。',
+    );
+    const asked = change(old, card, '2026-01-15', {}, unanswered);
+    expect(asked).toMatchObject({ held: 'MET', met: { R01: 'UNKNOWN' } });
+    expect(asked.time('R01').pendingDetails).not.toContain('PD-757');
+    // A visa for several entries does not lapse on a trip (Abs. 1, 2nd half
+    // sentence); the permit renewed from it does.
+    const visa = permit('other', '2025-01-01', '2025-11-19');
+    const next = permit('other', '2025-11-20', '2028-12-31');
+    const several = { kind: 'visa' as const, multipleEntryVisa: true };
+    expect(change(visa, next, '2025-11-19', several).held).toBe('MET');
+    expect(change(visa, next, '2025-11-20', several).held).toBe('NOT_MET');
+  });
+
+  test('still away when a permit starts: it is not taken as a new title', () => {
+    const old = {
+      ...permit('skilled', '2020-06-01', '2025-10-31'),
+      renewing: true,
+    };
+    const from = (start: string, trip: TitleTrip) => {
+      const other = permit('other', start, '2028-12-31');
+      return assess(
+        [old, other],
+        [],
+        [document(old, [trip]), document(other, [])],
+        { simulationDate: '2026-01-15' },
+      );
+    };
+    const today = from('2026-01-15', answered({ departed }));
+    expect(today.held).toBe('UNKNOWN');
+    expect(today.time('R01').explanation).toContain(
+      '离境期间换成的居留许可是不是有效，法条没有写（PD-757）',
+    );
+    const settled = permit('settlement', '2026-01-15');
+    const both = [document(old, [answered({ departed })]), document(settled)];
+    const on = { simulationDate: '2026-01-15' };
+    expect(assess([old, settled], [], both, on).met.R01).toBe('UNKNOWN');
+    // Left for good, and to start later: no date from it either.
+    const moved = answered({ departed }, { nonTemporary: true });
+    expect(from('2026-03-01', moved).dates).toEqual(noDates);
+    // A permit lost before is not renewed on a later trip.
+    const lost = answered({ departed: '2024-01-01', returned: '2024-09-01' });
+    const rows = [
+      permit('skilled', '2021-01-01', '2025-11-30'),
+      permit('skilled', '2025-12-01', '2028-12-31'),
+    ];
+    const again = assess(
+      rows,
+      [],
+      [
+        document(rows[0], [lost, answered({ departed: '2025-11-10' })]),
+        document(rows[1], []),
+      ],
+      { simulationDate: '2026-01-15' },
+    );
+    expect(again.held).toBe('NOT_MET');
+    expect(again.time('R01').explanation).toContain(
+      '许可在 2024-07-01 之后已经失效，离境期间续期的许可也一起失效',
+    );
+  });
+
+  test('a permit switched to is judged on the later trips too', () => {
+    const old = {
+      ...permit('skilled', '2020-06-01', '2025-10-31'),
+      renewing: true,
+    };
+    const other = permit('other', '2025-11-20', '2028-12-31');
+    const trips = [
+      { departed, returned: '2025-12-20' },
+      { departed: '2026-02-01', returned: '2026-10-15' },
+    ].map((trip) => answered(trip));
+    expect(
+      assess([old, other], [], [document(old, trips), document(other, [])])
+        .held,
+    ).toBe('NOT_MET');
+  });
+
+  test('EU residence away for years: open after one, lost after six', () => {
+    const row = permit('eu-long-term', '2010-01-01');
+    const trip = answered({ departed: '2020-01-10', returned: '2027-01-01' });
+    // Lawfully here for ten years, not with a German: no exception applies.
+    const facts = {
+      lawfulYears: 10,
+      spouseHasQualifyingLongResidence: false,
+      germanSpouseLivingTogether: false,
+    };
+    const on = (simulationDate: string) =>
+      assess([row], [], [document(row, [trip], facts)], { simulationDate });
+    expect(on('2021-01-10').held).toBe('MET');
+    const open = on('2026-01-10');
+    expect(open.held).toBe('UNKNOWN');
+    expect(open.met).toMatchObject({ R01: 'UNKNOWN', R06: 'UNKNOWN' });
+    expect(open.travel.status).toBe('NOT_MET');
+    const lost = on('2026-01-11');
+    expect(lost).toMatchObject({ held: 'NOT_MET', met: notMet });
+    expect(lost.time('R07').explanation).not.toContain('可能');
+    // The same without a review.
+    const alone = assess(
+      [row],
+      [{ departed: '2020-01-10', returned: '2027-01-01' }],
+      undefined,
+      { simulationDate: '2026-01-10' },
+    );
+    expect(alone.met).toMatchObject({ R01: 'UNKNOWN', R06: 'UNKNOWN' });
+  });
+
+  test('settled on a Blue Card: open for the months in doubt, then lost (PD-758)', () => {
+    const rows = [
+      permit('blue-card', '2014-01-01', '2020-12-31'),
+      permit('settlement', '2021-01-01'),
+    ];
+    const facts = {
+      lawfulYears: 11,
+      spouseHasQualifyingLongResidence: false,
+      germanSpouseLivingTogether: false,
+    };
+    const on = (simulationDate: string, returned?: string, reviewed = true) => {
+      const trip = { departed, ...(returned && { returned }) };
+      return assess(
+        rows,
+        returned ? [{ departed, returned }] : [],
+        reviewed ? [document(rows[1], [answered(trip)], facts)] : undefined,
+        { simulationDate },
+      );
+    };
+    // Back after 14 months or with no date: the same on the simulation date.
+    for (const returned of [undefined, '2026-06-01']) {
+      const open = on('2026-01-15', returned);
+      expect([open.held, open.met.R01]).toEqual(['UNKNOWN', 'UNKNOWN']);
+      for (const { explanation } of [open.current, open.time('R07')])
+        expect(explanation).toMatch(/^2025-04-01 至模拟日离境超过 6 个月/);
+      const lost = on('2026-04-02', returned);
+      expect([lost.held, lost.met.R01]).toEqual(['NOT_MET', 'NOT_MET']);
+      expect(lost.current.explanation).not.toContain('PD-758');
+    }
+    const late = on('2026-01-15', '2026-06-01');
+    expect(late.travel.status).toBe('NOT_MET');
+    expect(late.travel.explanation).toContain(
+      '按法条最晚 2025-10-01 返回，按内政部的说明最晚 2026-04-01 返回',
+    );
+    // Before the six months are over, and without a review.
+    const before = on('2025-09-15', '2026-06-01').travel.explanation;
+    expect(before).toContain('最晚 2025-10-01 返回');
+    expect(before).not.toContain('内政部');
+    const alone = (day: string) => {
+      const { met, travel } = on(day, '2026-06-01', false);
+      return [met.R01, travel.status];
+    };
+    expect(alone('2026-01-15')).toEqual(['UNKNOWN', 'NOT_MET']);
+    expect(alone('2026-04-02')).toEqual(['NOT_MET', 'NOT_MET']);
+  });
+
+  test('protection, still away: the trip is named without a return', () => {
+    const trip = answered({ departed: '2026-06-20' });
+    const row = permit('protection', '2020-01-01');
+    const on = { simulationDate: '2026-07-15' };
+    const { explanation } = away(undefined, on, trip, row).time('R06');
+    expect(explanation).toContain('2026-06-20 至模拟日 2026-07-15 的出境（');
+  });
+
+  test('only a trip in doubt is named as a condition', () => {
+    const rows = [
+      permit('protection', '2012-01-01', '2018-12-31'),
+      permit('protection', '2018-10-01'),
+    ];
+    const lost = answered({ departed: '2018-01-01', returned: '2018-10-01' });
+    const open = answered(
+      { departed: '2024-01-01', returned: '2024-08-01' },
+      { approvedReturnBy: undefined },
+    );
+    const { explanation } = assess(
+      rows,
+      [],
+      [document(rows[0], [lost]), document(rows[1], [open])],
+    ).time('R06');
+    expect(explanation).toContain(
+      '出境（2024-01-01 至 2024-08-01）没有使许可失效',
+    );
+  });
+
+  test('a trip begun after the title was lost asks for no approval', () => {
+    const lost = answered({ departed: '2024-01-01', returned: '2024-12-01' });
+    const again = answered({ departed }, { approvedReturnBy: undefined });
+    const { held, time, assumptions } = assess(
+      [card],
+      [],
+      [document(card, [lost, again])],
+      { simulationDate: '2026-01-15' },
+    );
+    expect(held).toBe('NOT_MET');
+    expect(time('R07').explanation).not.toContain('2025-04-01');
+    expect(assumptions('R07')).not.toContain('为前提');
+    // Nor do dates rest on a return once the title is lost.
+    const late = answered({ departed });
+    expect(away('2026-09-01', {}, late).assumptions('R01')).not.toContain(
+      '为前提',
+    );
+  });
+
+  test('past the deadline, the texts do not say that you came back', () => {
+    const rows = [
+      permit('skilled', '2021-01-01', '2025-06-30'),
+      permit('skilled', '2025-07-01', '2028-12-31'),
+    ];
+    const still = (
+      approvedReturnBy: string | null,
+      second = rows[1],
+      locale: DeFullRequest['locale'] = 'zh-CN',
+    ) =>
+      assess(
+        [rows[0], second],
+        [],
+        [
+          document(rows[0], [answered({ departed }, { approvedReturnBy })]),
+          document(second, []),
+        ],
+        { simulationDate: '2026-01-15', locale },
+      );
+    expect(still('2025-12-01').time('R01').explanation).toMatch(
+      /^2025-04-01 离境，到批准的日期还没有返回，许可在 2025-12-01 之后已经失效/,
+    );
+    expect(still(null).time('R01').explanation).toMatch(
+      /^2025-04-01 离境，已超过 6 个月，许可在 2025-10-01 之后已经失效/,
+    );
+    expect(still(null).travel.explanation).toMatch(
+      /^2025-04-01 至模拟日 2026-01-15 的出境超过了返回期限，所持许可在期限届满后失效/,
+    );
+    const other = permit('other', '2025-07-01', '2028-12-31');
+    expect(still(null, other).time('R01').explanation).toContain(
+      '到模拟日已超过它从离境日起算的期限',
+    );
+    for (const result of [
+      still('2025-12-01', rows[1], 'en'),
+      still(null, other, 'en'),
+    ]) {
+      expect(result.time('R01').explanation).toContain('have not come back by');
+      expect(result.time('R01').explanation).not.toContain('came back after');
+    }
+  });
+});
+
+describe('which document a trip counts for', () => {
+  const rows = [
+    permit('skilled', '2021-01-01', '2025-12-31'),
+    permit('skilled', '2026-01-01', '2028-12-31'),
+  ];
+
+  test.each([
+    ['no approval', null, '2031-01-01'],
+    ['approved', '2025-10-31', undefined],
+  ])(
+    'made on the earlier card, entered under the current one (%s)',
+    (_, approvedReturnBy, date) => {
+      const trip = answered(long, { approvedReturnBy });
+      const listings = [
+        [document(rows[0], [trip]), document(rows[1], [])],
+        [document(rows[0], []), document(rows[1], [trip])],
+        [document(rows[1], [trip])],
+      ].map((titles) => assess(rows, [long], titles));
+      for (const { held, dates, met } of listings) {
+        expect([held, dates.R07]).toEqual(['MET', date]);
+        expect(met.R07).toBe(date ? 'NOT_MET' : 'MET');
+        expect(dates).toEqual(listings[0].dates);
+      }
+    },
+  );
+
+  test('a permit that starts on a later trip is new once the title is gone', () => {
+    const again = { departed: '2026-01-10', returned: '2026-09-01' };
+    const later = [
+      permit('skilled', '2022-01-01', '2026-01-31'),
+      permit('other', '2026-02-01', '2028-12-31'),
+    ];
+    // Lost on 2025-09-01, so it was no longer held on the second trip. Of
+    // that one the 52 days past its first 6 months do not count.
+    for (const titles of [
+      [
+        document(later[0], [answered(long), answered(again)]),
+        document(later[1], []),
+      ],
+      [document(later[1], [])],
+    ])
+      expect(assess(later, [long, again], titles)).toMatchObject({
+        held: 'MET',
+        dates: { R01: '2031-03-25' },
+      });
+  });
+
+  test('another kind issued while an approved date still ran is no new title', () => {
+    const issued = (from: string) => {
+      const list = [
+        permit('skilled', '2022-01-01'),
+        permit('other', from, '2028-12-31'),
+      ];
+      // Back after the approved date.
+      const trip = answered(long, { approvedReturnBy: '2025-09-20' });
+      return assess(
+        list,
+        [long],
+        [document(list[0], [trip]), document(list[1], [])],
+      ).held;
+    };
+    expect([issued('2025-09-15'), issued('2025-09-25')]).toEqual([
+      'UNKNOWN',
+      'MET',
+    ]);
+  });
+
+  test('the reason given is the trip that ended the permit', () => {
+    const first = { departed: '2019-03-01', returned: '2019-10-01' };
+    const second = { departed: '2022-02-01', returned: '2022-10-01' };
+    const list = [
+      permit('skilled', '2018-01-01', '2019-06-30'),
+      permit('other', '2019-07-01', '2022-03-31'),
+      permit('other', '2022-04-01', '2028-12-31'),
+    ];
+    const { held, current } = assess(
+      list,
+      [first, second],
+      [
+        document(list[0], [answered(first)]),
+        document(list[1], [answered(second)]),
+        document(list[2], []),
+      ],
+    );
+    expect(held).toBe('NOT_MET');
+    expect(current.explanation).toMatch(/^这张许可是在 2022-02-01 开始的/);
+  });
+
+  test('titles held side by side keep their own trips', () => {
+    const settled = permit('settlement', '2015-01-01');
+    const eu = permit('eu-long-term', '2018-01-01');
+    const { retention } = assess(
+      [settled, eu],
+      [long],
+      [
+        document(settled, [answered(long)], {
+          lawfulYears: 11,
+          spouseHasQualifyingLongResidence: false,
+          germanSpouseLivingTogether: false,
+        }),
+        document(eu, [answered(long)]),
+      ],
+    );
+    expect(
+      retention.checks
+        .filter((c) => c.id.startsWith('DE-C64-'))
+        .map((c) => c.status),
+    ).toEqual(['NOT_MET', 'MET']);
+  });
+
+  test.each([
+    ['visa', 'skilled', { visaDurationDays: 180 }, 'MET'],
+    ['visa', 'skilled', { visaDurationDays: 60 }, 'NOT_MET'],
+    ['blue-card-family', 'other', {}, 'MET'],
+    ['ict', 'other', {}, 'NOT_MET'],
+  ] as const)(
+    'a %s is the permit with the same start, listed as %s',
+    (kind, listed, more, held) => {
+      const row = permit(listed, '2022-01-01', '2028-12-31');
+      const result = assess(
+        [row],
+        [long],
+        [
+          document(row, [answered(long)], {
+            kind,
+            multipleEntryVisa: false,
+            ...more,
+          }),
+        ],
+      );
+      expect(result.held).toBe(held);
+      expect(result.dates.R01).toBe(held === 'MET' ? '2027-01-30' : undefined);
+    },
+  );
+
+  test('the current permit is not among the documents: open, and asked for', () => {
+    const other = [
+      permit('skilled', '2022-01-01', '2024-05-31'),
+      permit('blue-card', '2024-06-01', '2028-12-31'),
+    ];
+    for (const titles of [
+      [document(other[0], [])],
+      [document({ ...other[1], from: '2024-06-02' }, [])],
+    ]) {
+      const { held, current } = assess(other, [], titles);
+      expect(held).toBe('UNKNOWN');
+      expect(current.explanation).toContain('（2024-06-01 生效）对应的一份');
+    }
+    expect(assess(other, [], []).held).toBe('NOT_MET');
+  });
+
+  test('a Blue Card in the permit records gives EU residence its 24 months', () => {
+    const away = { departed: '2024-01-01', returned: '2025-07-01' };
+    const after = (kind: DePermitKind) => {
+      const list = [
+        permit(kind, '2015-01-01', '2020-12-31'),
+        permit('eu-long-term', '2021-01-01'),
+      ];
+      return assess(
+        list,
+        [away],
+        [
+          document(list[1], [
+            answered(away, {
+              outsideArea: [{ from: '2024-01-01', to: '2025-07-01' }],
+            }),
+          ]),
+        ],
+      );
+    };
+    expect(after('blue-card').held).toBe('MET');
+    expect(after('skilled').held).toBe('UNKNOWN');
+  });
+});
+
+describe('what a lapsed permanent title leaves of the time before', () => {
+  const work = permit('skilled', '2025-02-01', '2029-01-31');
+  const lapsed = { departed: '2024-01-01', returned: '2025-02-01' };
+  const all = '此前的时间不再计入定居许可与欧盟长期居留';
+  const after = (
+    kind: DePermitKind,
+    trips = [lapsed],
+    locale: DeFullRequest['locale'] = 'zh-CN',
+  ) =>
+    assess([permit(kind, '2016-01-01'), work], trips, undefined, {
+      simulationDate: '2025-06-01',
+      locale,
+    });
+
+  test('a settlement permit: up to four years, less the trip (§ 9 Abs. 4 Nr. 1)', () => {
+    const settled = after('settlement');
+    // One year on the new permit completes the five.
+    expect(settled.dates).toMatchObject({
+      R01: '2026-02-02',
+      R06: '2030-02-01',
+    });
+    const { explanation, sources } = settled.travel;
+    expect(explanation).toContain(
+      '2024-01-01 离境时持的是定居许可：再按 § 9 申请定居许可时，此前持许可的时间扣除这次离境后，最多可计 4 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算',
+    );
+    expect(explanation).not.toContain(all);
+    expect(sources).toContainEqual({
+      srcId: 'SRC-108',
+      locator: 'Nr. 9.4.1.3 (p69)',
+    });
+    expect(after('settlement', [lapsed], 'en').travel.explanation).toContain(
+      'less that trip, counts for up to 4 years (§ 9 Abs. 4 Nr. 1)',
+    );
+  });
+
+  test('any other permit, or another loss since: nothing', () => {
+    expect(after('other').travel.explanation).toContain(all);
+    const again = { departed: '2026-01-01', returned: '2026-10-01' };
+    // In whatever order the trips are entered.
+    for (const trips of [
+      [lapsed, again],
+      [again, lapsed],
+    ])
+      expect(after('settlement', trips).travel.explanation).toContain(all);
+  });
+
+  test('EU residence: the credit is named, but not worked out', () => {
+    const long = { departed: '2018-01-01', returned: '2025-02-01' };
+    const { explanation, sources } = after('eu-long-term', [long]).travel;
+    expect(explanation).toContain(
+      '法律允许欧盟长期居留的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去',
+    );
+    expect(explanation).not.toContain(all);
+    expect(JSON.stringify(sources)).toContain('§ 9b Abs. 1 Satz 1 Nr. 2');
+  });
+});
+
+test('a naturalisation date is certain only if it holds for both answers', () => {
+  // Approved, the 26 months abroad count towards the half of § 12b Abs. 1
+  // Satz 5, and the next trip goes over it. Not approved, the years start
+  // again on the first return.
+  const away = { departed: '2021-03-01', returned: '2023-05-01' };
+  const next = { departed: '2024-01-01', returned: '2024-06-15' };
+  const row = permit('blue-card', '2021-01-01', '2029-12-31');
+  const second = permit('skilled', '2023-05-01', '2029-12-31');
+  const result = (approvedReturnBy?: string | null) =>
+    assess(
+      [row, second],
+      [away, next],
+      [
+        document(row, [answered(away, { approvedReturnBy })], {
+          validTo: '2023-04-30',
+        }),
+        document(second, [answered(next)]),
+      ],
+      { simulationDate: '2025-12-01' },
+    ).dates.R07;
+  expect(result(null)).toBe('2028-05-01');
+  expect(result('2023-05-31')).toBe('2029-06-15');
+  expect(result(undefined)).toBe('2029-06-15');
+});
+
+test('a permit already lost is not taken as renewed on time', () => {
+  const { renewedCards } = evaluateGermanyFull({
+    simulationDate: '2026-12-30',
+    permits: [one],
+    trips: [],
+    mobility: { titles: [document(one, [])] },
+    routes: ['R10'],
+  });
+  expect(renewedCards).toEqual([{ to: one.to }]);
+  expect(
+    evaluateGermanyFull({
+      simulationDate: '2026-12-30',
+      permits: [one],
+      trips: [],
+      mobility: { titles: [document(one, [], { noOtherLossEvent: false })] },
+      routes: ['R10'],
+    }).renewedCards,
+  ).toBeUndefined();
+});

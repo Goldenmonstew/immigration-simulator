@@ -1563,7 +1563,7 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
-test('with per-document records R00 keeps the generic absence limit as a baseline note outside the gaps (review100-2 #1)', () => {
+test('with per-document records R00 keeps the trips as a note outside the gaps (review100-2 #1)', () => {
   const trip = { departed: '2025-01-01', returned: '2025-09-15' };
   const documented: GermanyDraft = {
     ...sampleDraft(),
@@ -1591,11 +1591,40 @@ test('with per-document records R00 keeps the generic absence limit as a baselin
     de.run(draft, 'zh-CN').columns[0].pathways.find((p) => p.id === 'DE-R00')!;
   const met = r00(documented);
   expect(met.status).toBe('MET');
+  // Judged on the same answers as the document (task 293).
   expect(met.checks.find((c) => c.id === 'DE-C63-time')).toMatchObject({
-    status: 'NOT_MET',
+    status: 'MET',
     kind: 'information',
   });
   expect(gapRules(met)).toEqual([]);
+  // Another document is still valid: the trip that ended an earlier one is
+  // no gap.
+  const replaced = r00({
+    ...documented,
+    permits: [
+      { kind: 'skilled', from: '2023-05-23', to: '2025-06-30' },
+      { kind: 'skilled', from: trip.returned, to: '2028-05-22' },
+    ],
+    mobility: {
+      titles: [
+        {
+          ...documented.mobility!.titles![0],
+          from: '2023-05-23',
+          validTo: '2025-06-30',
+        },
+        {
+          ...documented.mobility!.titles![0],
+          from: trip.returned,
+          trips: [],
+        },
+      ],
+    },
+  });
+  expect(replaced.status).toBe('MET');
+  expect(replaced.checks.find((c) => c.id === 'DE-C63-time')).toMatchObject({
+    status: 'NOT_MET',
+    kind: 'information',
+  });
 
   const pending = structuredClone(documented);
   delete pending.mobility!.titles![0].validTo;

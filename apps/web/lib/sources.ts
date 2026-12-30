@@ -999,6 +999,17 @@ export const sourceUrls: Record<string, string> = {
   'SRC-859': 'https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa',
   'SRC-860':
     'https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=109A0019&nid=109&tabela=leis',
+  'SRC-873':
+    'https://files.diariodarepublica.pt/1s/2003/08/194a00/54595464.pdf',
+  'SRC-874':
+    'https://files.diariodarepublica.pt/1s/2026/03/05002/0000200002.pdf',
+  'SRC-875':
+    'https://files.diariodarepublica.pt/1s/2022/03/04201/0000200003.pdf',
+  'SRC-876':
+    'https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/protecao-temporaria/9-os-beneficiarios-de-protecao-temporaria-podem-transitar-para-outros-regimes-legais-nacionais',
+  'SRC-877':
+    'https://www.gov.pt/guias/ucrania-informacoes-e-apoios-disponiveis-em-portugal',
+  'SRC-878': 'https://aima.gov.pt/pt/noticias/dskhf',
 };
 
 export { sourcePages } from './source-pages';

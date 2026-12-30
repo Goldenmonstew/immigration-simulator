@@ -522,7 +522,6 @@ export function currentResidence(
     ancestryExpiry,
     countedTrips = timeline.absences,
     checkLocation = true,
-    allowSection3C = false,
     endsOn,
   }: {
     longResidence?: boolean;
@@ -531,7 +530,6 @@ export function currentResidence(
     ancestryExpiry?: IsoDate;
     countedTrips?: Absence[];
     checkLocation?: boolean;
-    allowSection3C?: boolean;
     /** The permission held on the day the period is counted back from. */
     endsOn?: Counts;
   } = {},
@@ -668,6 +666,50 @@ export function currentResidence(
   const run = runAt(application);
   if (!run.episodes.length) return undefined;
   const advance = cl.values.continuousResidenceReferenceDays.value;
+  /**
+   * An application made in time extends the permission held at filing until it
+   * is decided (SRC-055 s 3C(1)–(2)), and that counts as time on the same route
+   * (SRC-057), so the day counted back from (CR 1.1(b)) can lie past its end:
+   * unless the applicant leaves the UK by then (s 3C(3)). What is recorded
+   * after a break or a change of route is taken as not granted while the
+   * application is pending; a next grant on the same route stays as recorded.
+   */
+  const underSection3C = (before?: IsoDate): CurrentResidence | undefined => {
+    for (const [i, { from, to, permission }] of periods.entries()) {
+      const next = periods[i + 1];
+      const goesOn =
+        next?.from === addDays(to, 1) &&
+        next.permission.route === permission.route &&
+        next.permission.role === permission.role;
+      if (goesOn || !appliesOn(permission)) continue;
+      const extended = runAt(to);
+      const firstReference = later(
+        addDays(to, 1),
+        addYears(extended.episodes[0].validFrom, years),
+      );
+      for (
+        let applied = later(
+          later(notBefore, from),
+          addDays(firstReference, -advance),
+        );
+        applied <= to && (!before || applied < before);
+        applied = addDays(applied, 1)
+      ) {
+        const abroadBy = (reference: IsoDate) =>
+          timeline.absences.some(
+            (a) =>
+              (!a.from || a.from <= reference) && (!a.to || a.to > applied),
+          );
+        let reference = firstReference;
+        while (reference <= addDays(applied, advance) && !abroadBy(reference)) {
+          const result = asOf(extended, reference, applied);
+          if (result.completion <= reference)
+            return { ...result, reliesOnSection3C: true };
+          reference = result.completion;
+        }
+      }
+    }
+  };
   const earliestStart = timeline.episodes
     .filter(counts)
     .map((e) => e.validFrom)
@@ -711,25 +753,10 @@ export function currentResidence(
       continue;
     }
     const end = addDays(applied, advance);
-    // An in-time application can extend the permission held at filing
-    // under Immigration Act 1971 s3C while the decision is pending.
-    // Use this only beyond the last recorded grant (never over a known gap).
-    const inTime = applied <= lastRecorded;
-    const mayExtend =
-      allowSection3C && renewal && permission === lastPermission;
     const lastReference =
-      inTime && !mayExtend ? earlier(end, lastRecorded) : end;
+      applied <= lastRecorded ? earlier(end, lastRecorded) : end;
     let reference = later(applied, firstPossibleReference);
     while (reference <= lastReference) {
-      const section3C = inTime && reference > lastRecorded;
-      if (
-        section3C &&
-        timeline.absences.some(
-          ({ from, to }) =>
-            (!from || from <= reference) && (!to || to > applied),
-        )
-      )
-        break;
       const qualifying = reference > lastRecorded ? lastRun! : runAt(reference);
       const start = qualifying.episodes[0]?.validFrom;
       let completion = start && addYears(start, years);
@@ -742,7 +769,7 @@ export function currentResidence(
               ? lastPermission
               : episodeOn(timeline, reference);
           if (!endsOn || !held || endsOn(held))
-            return section3C ? { ...result, reliesOnSection3C: true } : result;
+            return underSection3C(applied) ?? result;
           ends = false;
         }
         completion = result.completion;
@@ -774,5 +801,10 @@ export function currentResidence(
       addDays(firstPossibleReference, -advance),
     );
   }
-  return { ...asOf(run, application, application), applicationDate: undefined };
+  return (
+    underSection3C() ?? {
+      ...asOf(run, application, application),
+      applicationDate: undefined,
+    }
+  );
 }

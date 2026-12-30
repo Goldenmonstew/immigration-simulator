@@ -2,7 +2,10 @@ import {
   PT_NATIONALITY_ROUTES,
   PT_PERMIT_KINDS,
   ptAmendedNationalityRegulation,
+  ptAsksProtectionApplication,
+  ptAsksProtectionContinuity,
   ptAsksProtectionGrant,
+  ptCategoryOn,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
   ptLapsedCard,
@@ -352,6 +355,14 @@ export interface PortugalSection {
   evidenceDate?: (draft: PtSectionDraft) => string | undefined;
 }
 
+/**
+ * The category is answered for the permit held on the assessment date. Once
+ * that date is changed, `currentCategoryOn` keeps the one it was answered for.
+ */
+export type PtLongTermAnswers = PtLongTermEvidence & {
+  currentCategoryOn?: string;
+};
+
 // The answers a section may depend on. Kept structural to avoid a cycle with the draft module.
 export interface PtSectionDraft {
   simulationDate: string;
@@ -362,7 +373,7 @@ export interface PtSectionDraft {
   trips?: PtFullRequest['trips'];
   pendingApplication?: PtFullRequest['pendingApplication'];
   permanentOperation?: PtFullRequest['permanentOperation'];
-  longTerm: PtLongTermEvidence;
+  longTerm: PtLongTermAnswers;
   investment: PtInvestmentEvidence;
   renewal: PtRenewalEvidence;
   freeMovement: PtFreeMovementEvidence;
@@ -452,14 +463,33 @@ const asksPendingRenewal = (draft: PtSectionDraft, editing: boolean) =>
   ptLapsedCard(draft) !== undefined;
 const asksBetweenCards = (draft: PtSectionDraft, editing: boolean) =>
   countsYears(draft, editing) && ptRenewedLate(draft).length > 0;
+/** That answer as it stands on the assessment date (see ptCategoryOn). */
+export function categoryNow({
+  permits = [],
+  simulationDate,
+  longTerm,
+}: PtSectionDraft) {
+  const { currentCategory, currentCategoryOn = simulationDate } = longTerm;
+  return currentCategory && validDate(simulationDate)
+    ? ptCategoryOn(
+        {
+          permits,
+          simulationDate: currentCategoryOn,
+          longTerm,
+        },
+        simulationDate,
+      )
+    : currentCategory;
+}
+
 // Whether the answers shown speak of international protection, held or claimed:
 // a permit entered as temporary may then be one of its own kinds.
-export const speaksOfProtection = ({ targets, longTerm }: PtSectionDraft) =>
-  targets.includes('long-term') &&
-  (longTerm.basis === 'international-protection' ||
-    (longTerm.basis === 'blue-card' &&
-      !!longTerm.qualifyingProtectionGranted) ||
-    longTerm.currentCategory === 'protection-pending');
+export const speaksOfProtection = (draft: PtSectionDraft) =>
+  draft.targets.includes('long-term') &&
+  (draft.longTerm.basis === 'international-protection' ||
+    (draft.longTerm.basis === 'blue-card' &&
+      !!draft.longTerm.qualifyingProtectionGranted) ||
+    categoryNow(draft) === 'protection-pending');
 // The permit entered that begins before the grant of the protection it is or may
 // be for (see ptTitleBeforeGrant).
 export const permitBeforeGrant = ({
@@ -473,24 +503,52 @@ export const permitBeforeGrant = ({
         longTerm,
       })
     : undefined;
-// The day protection was granted, where the years depend on it. Dates still
-// being typed are left out.
-const asksProtectionGrant = ({
-  simulationDate,
-  permits = [],
-  trips = [],
-  longTerm,
-}: PtSectionDraft) =>
-  validDate(simulationDate) &&
-  validDate(longTerm.protectionApplicationDate ?? '') &&
-  ptAsksProtectionGrant({
-    simulationDate,
-    permits: permits.filter(({ from }) => validDate(from)),
-    trips: trips.filter(
-      ({ departed, returned }) => validDate(departed) && validDate(returned),
-    ),
-    longTerm,
-  });
+// The dates of protection, where the years depend on them. That is worked out
+// once for each draft: the questions are listed several times over for every
+// answer, and the iOS app runs this without a JIT compiler.
+function asked(asks: (request: PtFullRequest) => boolean) {
+  const known = new WeakMap<PtSectionDraft, boolean>();
+  return (draft: PtSectionDraft) => {
+    const { simulationDate, route = 'other', renewal, longTerm } = draft;
+    const { permits = [], trips = [] } = draft;
+    // Dates still being typed are left out.
+    const answer =
+      known.get(draft) ??
+      (validDate(simulationDate) &&
+        asks({
+          simulationDate,
+          route,
+          permits: permits
+            .filter(({ from }) => validDate(from))
+            .map((permit) => ({
+              ...permit,
+              to: validDate(permit.to ?? '') ? permit.to : undefined,
+            })),
+          trips: trips.filter(
+            ({ departed, returned }) =>
+              validDate(departed) && validDate(returned),
+          ),
+          renewal,
+          longTerm: {
+            ...longTerm,
+            protectionApplicationDate: validDate(
+              longTerm.protectionApplicationDate ?? '',
+            )
+              ? longTerm.protectionApplicationDate
+              : undefined,
+          },
+        }));
+    known.set(draft, answer);
+    return answer;
+  };
+}
+const asksProtectionApplication = asked(ptAsksProtectionApplication);
+const besideApplication = asked((request) =>
+  ptAsksProtectionContinuity(request, true),
+);
+const asksProtectionContinuity = (draft: PtSectionDraft) =>
+  asksProtectionApplication(draft) && besideApplication(draft);
+const asksProtectionGrant = asked(ptAsksProtectionGrant);
 
 export interface PortugalStep {
   title: Extract<keyof typeof ptFormZh, `pt.form.step${string}`>;
@@ -758,11 +816,15 @@ export const portugalSteps: PortugalStep[] = [
           draft.longTerm.basis === 'international-protection' ||
           draft.longTerm.basis === 'blue-card',
         fields: [
-          date('protectionApplicationDate', { when: protectionBasis }),
+          date('protectionApplicationDate', {
+            when: protectionBasis,
+            show: asksProtectionApplication,
+          }),
           bool('qualifyingProtectionGranted'),
           bool('protectionContinuityVerified', {
             hint: 'protectionContinuityVerified',
             when: protectionBasis,
+            show: asksProtectionContinuity,
           }),
           date('protectionGrantedOn', {
             hint: 'protectionGrantedOn',

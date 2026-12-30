@@ -14,12 +14,14 @@ import {
   residenceAssumptions,
   residenceCompleted,
   residencePending,
+  section3CAssumptions,
   RULE_SET,
   absenceAssumption,
   hongKongBnoDependant,
   lastPermissionBefore,
   minorOn,
   onHongKongBno,
+  soonerPeriod,
   spaced,
 } from './shared';
 import { exemptAgeFrom, settlementEnglish, settlementKol } from './english';
@@ -47,7 +49,7 @@ import {
  * (SRC-861 p54–p55). UNSURE time is not counted, but the result says that it
  * might be (PD-069).
  */
-const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
+export const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   HONG_KONG_BNO: 'YES',
   // Listed on p54.
   SKILLED_WORKER: 'YES',
@@ -102,7 +104,7 @@ const temporary = [{ srcId: 'SRC-001', locator: 'p24' }];
 const protection = [{ srcId: 'SRC-023', locator: 'STP 1.3, 3.1' }];
 
 /** Where CAN_SETTLE comes from for the routes the guidance does not name. */
-const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
+export const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
   SCALE_UP: [
     { srcId: 'SRC-007', locator: 'p31, APP SCU1' },
     { srcId: 'SRC-004', locator: 'SW 21.2(h)' },
@@ -192,17 +194,12 @@ export function hongKongBnoResidence(
         // filing keeps the date (review33a-5).
         appliesOn: (e) => e.route === 'HONG_KONG_BNO',
         notBefore,
-        allowSection3C: true,
       },
     );
-  const whole = period(countsForHongKongBno);
-  // A long trip across the switch to BN(O) restarts the whole period. The
-  // BN(O) permission alone, with fewer days abroad, can be complete sooner.
-  const bno = period((e) => e.route === 'HONG_KONG_BNO');
-  return bno?.applicationDate &&
-    (!whole?.applicationDate || bno.applicationDate < whole.applicationDate)
-    ? bno
-    : whole;
+  return soonerPeriod(
+    period(countsForHongKongBno),
+    period((e) => e.route === 'HONG_KONG_BNO'),
+  );
 }
 
 /** HK 57.1, 62.1(b), 63.1: from adulthood the child can qualify independently. */
@@ -402,6 +399,17 @@ export function hongKongBnoDependantPathway(
         },
       };
     }
+    const own = hongKongBnoResidence(ctx)!;
+    if (!own.applicationDate) {
+      return {
+        years,
+        result: {
+          status: 'FAIL',
+          explanation: residencePending(own, years, L),
+          assumptions,
+        },
+      };
+    }
     const last = lastPermissionBefore(
       principal.timeline.episodes,
       settled.date,
@@ -412,23 +420,14 @@ export function hongKongBnoDependantPathway(
     ) {
       return {
         years,
+        start: own.start,
+        applicationDate: own.applicationDate,
         result: {
           status: 'UNKNOWN',
           explanation: L(
             '现有资料未能确认主申请人定居前最后获批的是 BN(O) Status Holder、BN(O) Adult Child 或其伴侣许可（HK 59.1(b)）。若主申请人是英国公民，可独立满足 HK 59.1(c)；问卷无法确认其公民身份。',
             'The information provided does not confirm that the principal applicant’s last grant before settlement was as a BN(O) Status Holder, BN(O) Adult Child or their partner (HK 59.1(b)). British citizenship independently meets HK 59.1(c); the questionnaire does not establish whether the principal is a British citizen.',
           ),
-          assumptions,
-        },
-      };
-    }
-    const own = hongKongBnoResidence(ctx)!;
-    if (!own.applicationDate) {
-      return {
-        years,
-        result: {
-          status: 'FAIL',
-          explanation: residencePending(own, years, L),
           assumptions,
         },
       };
@@ -505,15 +504,9 @@ export function hongKongBnoDependantPathway(
       ),
     );
   }
-  if (joint.principal.reliesOnSection3C) {
-    const reference = joint.principal.referenceDate;
-    assumptions.push(
-      L(
-        `共同递交日以主申请人在其许可有效期内递交有效定居申请为前提。假设主申请人留在英国，其申请在 ${reference} 仍待决定且未撤回，原许可按 Immigration Act 1971 section 3C 延续至该参考日。`,
-        `The joint filing date assumes the principal applicant makes a valid settlement application while their permission is valid and stays in the UK. Their application must still be pending and not withdrawn on ${reference} for Immigration Act 1971 section 3C to extend their permission to that reference date.`,
-      ),
-    );
-  }
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   if (kind === 'CHILD') {
     return {
       years,

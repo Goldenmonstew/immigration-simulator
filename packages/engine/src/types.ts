@@ -458,12 +458,17 @@ export interface PrincipalApplication extends PrincipalNeeds {
   years: number;
   /** The rule on the residence it rests on. */
   residence?: RuleId;
+  /**
+   * The permission they have to hold to make it. Absent where any will do:
+   * Long Residence, and UK Ancestry held before (CR 1.1(d)).
+   */
+  route?: Route;
 }
 
 /**
  * An earlier application of a principal's that is only known to fall short on
- * English or Life in the UK (contracts §23), for what it would give their
- * dependants.
+ * English or Life in the UK, or one today with only something to confirm
+ * (contracts §23), for what it would give their dependants.
  */
 export interface PrincipalShort {
   /** Their result if they met them. */
@@ -476,10 +481,14 @@ export interface ForDependants {
   /** On each route with a day for it, theirs being the earliest that is open. */
   applications?: PrincipalApplication[];
   short?: PrincipalShort;
+  /** Without a date: today, with only something left to confirm. */
+  waiting?: PrincipalShort;
   /** What an application on `date`, by that residence, still needs. */
   openOn?: (residence: RuleId, date: IsoDate) => PrincipalNeeds;
   /** Without a date: what the route that comes closest still needs. */
   lacks?: RuleOutcome[];
+  /** The route no date can be worked out for yet, as the summary names it. */
+  undated?: string;
 }
 
 export interface RuleContext {
@@ -573,8 +582,8 @@ export interface SettlementAssessment {
    */
   decidedBy?: RuleId[];
   /**
-   * Current law only: what the reader should see next to the conclusion
-   * (contracts §23). Absent when there is nothing to add.
+   * What the reader should see next to the conclusion (contracts §23). Absent
+   * when there is nothing to add.
    */
   summary?: string;
   /** Every rule that ran, in order, with explanation and sources. */

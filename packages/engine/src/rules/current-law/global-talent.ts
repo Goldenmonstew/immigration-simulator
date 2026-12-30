@@ -1,6 +1,11 @@
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import { addYears } from '../../dates';
-import { episodeOn, currentResidence, settledBy } from '../../residence';
+import {
+  episodeOn,
+  currentResidence,
+  settledBy,
+  timelineAtFiling,
+} from '../../residence';
 import { defineRule, textFor } from '../../rule';
 import type { ImmigrationEpisode, IsoDate, RuleContext } from '../../types';
 import {
@@ -9,11 +14,17 @@ import {
   residenceCompleted,
   residencePending,
   RULE_SET,
+  section3CAssumptions,
+  withShortestPeriods,
   absenceAssumption,
   countsForSkilledWorker,
   globalTalentDependant,
+  mayCountForPartner,
   olderRouteHint,
   onGlobalTalent,
+  partnerPeriodAssumption,
+  partnerPeriodSources,
+  soonerPeriod,
 } from './shared';
 import { principalSettlesBy } from './skilled-worker';
 import {
@@ -80,12 +91,13 @@ export function globalTalentQualifying(
     .sort((a, b) => a.validFrom.localeCompare(b.validFrom))[0];
   // GT 11.1(c) looks at the initial grant. A later episode can also
   // report the initial basis if the earlier episode has no declaration.
-  const basis =
+  const basisOf = (e: ImmigrationEpisode) =>
     initial?.globalTalentEndorsement &&
     (initial.globalTalentEndorsement === 'PRIZE' ||
-      current.globalTalentEndorsement === 'PRIZE')
+      e.globalTalentEndorsement === 'PRIZE')
       ? initial
-      : current;
+      : e;
+  const basis = basisOf(current);
   const period = globalTalentPeriod(basis);
   return {
     period,
@@ -98,7 +110,11 @@ export function globalTalentQualifying(
         countsForSkilledWorker,
         period.years,
         {
-          appliesOn: (e) => e.route === 'GLOBAL_TALENT' && e.role === 'MAIN',
+          // Not on a later grant known to need other years (contracts §23).
+          appliesOn: (e) =>
+            e.route === 'GLOBAL_TALENT' &&
+            e.role === 'MAIN' &&
+            (globalTalentPeriod(basisOf(e)) ?? period).years === period.years,
           notBefore,
         },
       ),
@@ -219,10 +235,7 @@ export function globalTalentDependantPathway(
   };
   const assumptions = [
     kind === 'PARTNER'
-      ? L(
-          '只计连续的 Global Talent dependant 许可，假设整段都是同一主申请人的 dependent partner；Appendix Relationship with Partner（GT 27.4）未核对。',
-          'Only continuous Global Talent dependant permission is counted, assuming all of it was as the same principal applicant’s dependent partner; Appendix Relationship with Partner (GT 27.4) is not checked.',
-        )
+      ? partnerPeriodAssumption(L, 'GT 30.1', 'GT 27.4')
       : L(
           '子女的关系要求（GT 27.3，CHI 4.1–4.3，含另一位父母须同时获批、已定居或为英国公民）、年龄与不独立生活（CHI 1.1–1.2、CHI 1A.1）、照护安排（CHI 2.1）按满足处理（GT 29A.1）；在英国出生的子女（GT 27.2(b)）未建模。',
           'The child’s relationship requirement (GT 27.3, CHI 4.1–4.3, including that the other parent is granted settlement at the same time, is settled or is a British citizen), age and not leading an independent life (CHI 1.1–1.2, CHI 1A.1) and care arrangements (CHI 2.1) are assumed to be met (GT 29A.1); children born in the UK (GT 27.2(b)) are not modelled.',
@@ -235,18 +248,31 @@ export function globalTalentDependantPathway(
   if (!principal) {
     return { years: partnerYears, result: needsPrincipal(L, assumptions) };
   }
-  const partnerFrom = (notBefore?: IsoDate) =>
-    currentResidence(
-      timeline,
-      simulationDate,
-      (e) => e.route === 'GLOBAL_TALENT' && e.role === 'DEPENDANT',
-      partnerYears,
-      { appliesOn: holds, notBefore },
+  const partnerFrom = (notBefore?: IsoDate) => {
+    const period = (counts: typeof holds) =>
+      currentResidence(timeline, simulationDate, counts, partnerYears, {
+        appliesOn: holds,
+        notBefore,
+      });
+    return soonerPeriod(
+      period(mayCountForPartner),
+      period((e) => e.route === 'GLOBAL_TALENT' && mayCountForPartner(e)),
     );
+  };
+  const ownFrom = (notBefore: IsoDate) =>
+    kind === 'PARTNER'
+      ? partnerFrom(notBefore)
+      : childFiling(timeline, notBefore, 'GLOBAL_TALENT');
   const own = kind === 'PARTNER' ? partnerFrom() : undefined;
-  assumptions.push(...residenceAssumptions(timeline, simulationDate, own, L));
+  const cite = (residence: ReturnType<typeof ownFrom> = own) =>
+    assumptions.push(
+      ...(residence && 'completion' in residence
+        ? residenceAssumptions(timeline, simulationDate, residence, L)
+        : []),
+    );
   const who = kind === 'PARTNER' ? 'partner' : 'child';
   if (settled) {
+    cite();
     const then = episodeOn(timeline, settled.date);
     const met =
       settled.route === 'GLOBAL_TALENT' &&
@@ -333,14 +359,31 @@ export function globalTalentDependantPathway(
       },
     };
   }
-  const q = globalTalentQualifying({
-    timeline: principal.timeline,
-    simulationDate,
-  });
-  const period = q?.period;
-  const onRoute = principalSettlesBy(ctx, 'CL-GT-RESIDENCE');
   const from = principalFrom(ctx);
-  if (!q || !from || (onRoute && !period)) {
+  const onRoute = principalSettlesBy(ctx, 'CL-GT-RESIDENCE');
+  // Where P settles on this route, as on that day: a grant recorded for later
+  // can need other years than the present one.
+  const theirs =
+    from && onRoute
+      ? {
+          timeline: timelineAtFiling(principal.timeline, from),
+          simulationDate: from,
+        }
+      : { timeline: principal.timeline, simulationDate };
+  const known = globalTalentQualifying(theirs)?.period;
+  // P's day on this route can be by the shortest period, the endorsement or
+  // prize still to be confirmed (contracts §23).
+  const qualifying = (notBefore?: IsoDate) =>
+    globalTalentQualifying(
+      known || !onRoute
+        ? theirs
+        : { ...theirs, timeline: withShortestPeriods(theirs.timeline) },
+      notBefore,
+    );
+  const q = qualifying();
+  const period = q?.period;
+  if (!q || !from) {
+    cite();
     return {
       years: period?.years ?? partnerYears,
       result: principalNotReady(
@@ -351,18 +394,10 @@ export function globalTalentDependantPathway(
       ),
     };
   }
-  const ownFrom = (notBefore: IsoDate) =>
-    kind === 'PARTNER'
-      ? partnerFrom(notBefore)
-      : childFiling(timeline, notBefore, 'GLOBAL_TALENT');
   const joint = jointApplication(
     from,
     ownFrom,
-    (notBefore) =>
-      globalTalentQualifying(
-        { timeline: principal.timeline, simulationDate },
-        notBefore,
-      )?.residence,
+    (notBefore) => qualifying(notBefore)?.residence,
   );
   const pending = joint?.applicationDate
     ? principalOpenOn(ctx, 'CL-GT-RESIDENCE', joint.applicationDate).open
@@ -379,6 +414,8 @@ export function globalTalentDependantPathway(
     day && !(onRoute && together)
       ? settlesFirst(ctx, day, shared.residence, isMain, holds)
       : undefined;
+  // The partner's own period, as on the day used.
+  cite(first ? alone : joint);
   if (day && first) {
     const years = kind === 'PARTNER' ? partnerYears : first.application.years;
     return {
@@ -411,6 +448,9 @@ export function globalTalentDependantPathway(
     };
   }
   const { applicationDate } = joint;
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   if (kind === 'PARENT') {
     return {
       years: period.years,
@@ -419,8 +459,8 @@ export function globalTalentDependantPathway(
       result: {
         ...restsOn(pending),
         explanation: L(
-          `随主申请人定居：主申请人可于 ${applicationDate} 申请（${period.basis}），届时可一同申请（GT 27.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
-          `Settling with the principal applicant, who can apply on ${applicationDate} (${period.basis}), when they can apply together (GT 27.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,
+          `随主申请人定居：主申请人可于 ${applicationDate} 申请${known ? `（${known.basis}）` : ''}，届时可一同申请（GT 27.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
+          `Settling with the principal applicant, who can apply on ${applicationDate}${known ? ` (${known.basis})` : ''}, when they can apply together (GT 27.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,
         ),
         assumptions,
       },
@@ -456,6 +496,7 @@ export const clGtDependant = defineRule(
       { srcId: 'SRC-021', locator: 'GT 29A.1' },
       { srcId: 'SRC-021', locator: 'GT 30.1' },
       { srcId: 'SRC-021', locator: 'GT 31.1' },
+      ...partnerPeriodSources,
       { srcId: 'SRC-018', locator: 'CHI 1.1' },
       { srcId: 'SRC-018', locator: 'CHI 1A.1' },
       { srcId: 'SRC-018', locator: 'CHI 2.1' },

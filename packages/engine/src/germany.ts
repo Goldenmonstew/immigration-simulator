@@ -129,6 +129,8 @@ export interface DePermit {
    * not stated.
    */
   internationalProtection?: boolean;
+  /** Known to be a national visa, so not a renewal of the permit before it. */
+  visa?: boolean;
 }
 
 /** Left Germany on `departed`, came back on `returned`. */
@@ -180,6 +182,140 @@ export interface DeResult extends PilotResult<DePathwayId> {
 
 const v = de.values;
 type Verdict = 'yes' | 'maybe' | 'no';
+
+/**
+ * § 51 Abs. 1 Nr. 7, Abs. 9 Satz 1 Nr. 3, Abs. 10: months away after which a
+ * title lapses, for EU long-term residence outside the EU.
+ */
+export const lapseMonths = (kind: DePermitKind, afterBlueCard = false) =>
+  kind === 'eu-long-term'
+    ? afterBlueCard
+      ? v.euLapseBlueCardMonths.value
+      : v.euLapseMonths.value
+    : kind === 'blue-card'
+      ? v.blueCardLapseMonths.value
+      : v.lapseMonths.value;
+
+/**
+ * Whether the settlement permit held on `on` may rest on § 18c Abs. 2, which
+ * is for holders of a Blue Card: the permit before it was one, or unknown if
+ * none was entered. A limited permit after it shows that it was taken as
+ * lapsed. `permits` are sorted by start.
+ */
+export const settledFromBlueCard = (
+  permits: readonly DePermit[],
+  on: IsoDate,
+) => {
+  const others = permits.filter((p) => p.kind !== 'settlement');
+  const later = others.find((p) => p.from > on);
+  if (later && later.kind !== 'eu-long-term') return false;
+  const before = others.filter((p) => p.from <= on).at(-1);
+  return before && before.kind === 'blue-card';
+};
+
+/**
+ * Why such a permit may or may not have outlasted a trip (PD-758), up to the
+ * simulation date if you are not back by then.
+ */
+export const guidanceReason = (
+  departed: IsoDate,
+  returned?: IsoDate,
+): [string, string] => {
+  const law = v.lapseMonths.value;
+  const guidance = v.blueCardLapseMonths.value;
+  return [
+    `${departed} 至${returned ? ` ${returned} ` : '模拟日'}离境超过 ${law} 个月、没有超过 ${guidance} 个月，这张定居许可是不是还有效，法条和内政部的说明写得不一样（PD-758）。它之前持的是欧盟蓝卡，可能是按 § 18c Abs. 2 取得的（看卡上注明的法律依据）：§ 51 Abs. 10 的 ${guidance} 个月没有列这一类，按法条是 ${law} 个月；内政部的说明 Nr. 18g.V.2（p153）写也按 ${guidance} 个月。`,
+    `The trip ${departed} to ${returned ?? 'the simulation date'} lasts more than ${law} and no more than ${guidance} months, and the law and the ministry’s guidance differ on whether this settlement permit is still valid after it (PD-758). The permit before it was an EU Blue Card, so it may have been issued under § 18c Abs. 2 (see the legal basis on the card): the ${guidance} months in § 51 Abs. 10 do not cover that permit, which leaves ${law} months under the law, while the ministry’s guidance (Nr. 18g.V.2, p153) gives it ${guidance} months as well.`,
+  ];
+};
+
+type Absence = { departed: IsoDate; returned?: IsoDate };
+
+/** What the per-document review found about a trip (§ 51 Abs. 1 Nr. 6, 7). */
+export interface TripReview {
+  nonTemporary?: boolean;
+  /** A later date the authority set; null = none, absent = not answered. */
+  approvedReturnBy?: IsoDate | null;
+  /**
+   * Habitual residence went on through it (§ 12b Abs. 1 Satz 2–3 StAG);
+   * absent = answers are missing.
+   */
+  resident?: boolean;
+  /**
+   * The first day without the title, and the first on which it may be gone.
+   * Both: ended, then switched to another kind (PD-757).
+   */
+  lost?: IsoDate;
+  doubt?: IsoDate;
+  /** Then, the start of a permit issued on the trip that is certainly held. */
+  again?: IsoDate;
+  /**
+   * Still away, with no date of return entered: the trip is judged up to the
+   * simulation date, which stands in for it.
+   */
+  ongoing?: boolean;
+}
+
+/**
+ * The permits that share the fate of the title held when leaving on `trip`,
+ * and the `next` one, a new title. § 51 Abs. 1 Nr. 6 and 7 look at the
+ * absence, not at the card (SRC-107 Nr. 18g.V.2), so a renewal is lost with
+ * the title, and one already lost cannot be renewed from abroad: only a visa
+ * brings you back (SRC-108 Nr. 71.1.4.1), and it is entered from the day you
+ * arrived. `limit` is the last day to come back on a kind of title. A permit of
+ * another kind is `switched`: whether the time away before it counts is not
+ * stated (PD-757). `permits` are sorted by start, `trips` are all of them.
+ */
+export function followTitle<T extends DePermit>(
+  permits: readonly T[],
+  trip: Absence,
+  held: DePermitKind,
+  limit: (kind: DePermitKind) => IsoDate,
+  trips: readonly Absence[],
+) {
+  const under = (t: Absence, d: IsoDate) =>
+    t.departed < d && (!t.returned || d < t.returned);
+  const taken: T[] = [];
+  let kind = held;
+  let switched: T | undefined;
+  let next: T | undefined;
+  for (const [i, p] of permits.entries()) {
+    if (p.from <= trip.departed) continue;
+    const before = permits[i - 1];
+    const away = under(trip, p.from);
+    const same = p.kind === kind;
+    const unbroken =
+      DE_UNLIMITED_KINDS.includes(before.kind) ||
+      !before.to ||
+      addDays(before.to, 1) >= p.from;
+    // Entered as a renewal or as applied for in time, so not a visa for the
+    // way back. That holds on this trip and on a later long one; on a short
+    // one the authority in Germany had issued it, which makes a new title.
+    const follows = before.renewing || (same && unbroken);
+    const renewed =
+      follows &&
+      (away ||
+        (same &&
+          trips.some(
+            (t) =>
+              under(t, p.from) &&
+              (!t.returned ||
+                t.returned > addMonths(t.departed, lapseMonths(kind))),
+          )));
+    const replaced =
+      away && p.from <= limit(kind) && (before.renewing || unbroken);
+    // The asylum procedure is no title, so none carries over from or to it.
+    const asylum = (p.kind === 'asylum') !== (kind === 'asylum');
+    if (p.visa || asylum || !(renewed || replaced)) {
+      next = p;
+      break;
+    }
+    if (!same) switched = p;
+    kind = p.kind;
+    taken.push(p);
+  }
+  return { taken, kind, switched, next };
+}
 
 const aufenthG = (locator: string, section: string): SourceRef => ({
   srcId: 'SRC-100',
@@ -404,6 +540,31 @@ interface Exit {
   after?: Exit[];
   /** EU long-term residence: the last day if the time was outside the EU. */
   euBy?: IsoDate;
+  /** Later permits that share the fate of the title held when leaving. */
+  taken: DePermit[];
+  /** The last of them of another kind than the one before it. */
+  switched?: DePermit;
+  /** Back past the months of a permit switched to while away (PD-757). */
+  open?: boolean;
+  /** Its last day in time, counted from the day you left. */
+  limit?: IsoDate;
+  /**
+   * On a settlement permit that may rest on § 18c Abs. 2, back after the
+   * law's months but within those of the ministry's guidance (PD-758).
+   */
+  guided?: boolean;
+  /** Lapsed within those months, with no permit entered before it. */
+  unlisted?: boolean;
+  /** What the per-document review says of the trip. */
+  review?: TripReview;
+  /** Left for good, so the title ended that day (§ 51 Abs. 1 Nr. 6). */
+  left?: boolean;
+  /** Past the months, but kept by an exception under the review. */
+  exempt?: boolean;
+  /** Past the months, and the review lacks answers that could keep it. */
+  unanswered?: boolean;
+  /** The first permit after those, a new title. */
+  next?: DePermit;
   lapses: boolean;
   unsure: boolean;
 }
@@ -411,6 +572,7 @@ interface Exit {
 /** What a conditional date may rest on beyond the certain reading. */
 export type Cond =
   | 'lapse'
+  | 'return'
   | 'pending'
   | 'permit'
   | 'absence'
@@ -454,11 +616,10 @@ export function evaluateGermanyTimeline(
   confirmed: {
     employmentWindows?: { from: IsoDate; until: IsoDate }[];
     countedResidenceSince?: IsoDate;
-    naturalisationTitleLosses?: {
-      from: IsoDate;
-      to?: IsoDate;
-      uncertain: boolean;
-    }[];
+    /** By departure. The usual deadline is final for a trip not in it. */
+    trips?: ReadonlyMap<IsoDate, TripReview>;
+    /** Starts of permits ended by an event other than a trip or expiry. */
+    ended?: readonly IsoDate[];
   } = {},
 ): DeResult {
   const L = textFor(req);
@@ -540,57 +701,109 @@ export function evaluateGermanyTimeline(
   const undetermined: { exit: Exit; from: IsoDate; until?: IsoDate }[] = [];
   /**
    * When a trip's own lapse is undetermined, the deadline after which the
-   * title may be gone: study or research mobility (§ 51 Abs. 1a), or EU
-   * long-term residence away past the EU limit. Not for a trip that only
-   * left after an earlier undetermined one.
+   * title may be gone: study or research mobility (§ 51 Abs. 1a), a permit
+   * switched to while away (PD-757), a settlement permit after a Blue Card
+   * (PD-758), missing answers, or EU long-term residence away past the EU
+   * limit. Not for a trip that only left after an earlier undetermined one.
    */
   const ownDoubtFrom = (e: Exit) =>
-    e.lapses
-      ? undefined
-      : e.mobility
-        ? e.by
-        : e.euBy && e.trip.returned > e.euBy
-          ? e.euBy
-          : undefined;
+    e.review?.doubt
+      ? addDays(e.review.doubt, -1)
+      : e.guided
+        ? e.limit
+        : e.mobility || e.open
+          ? e.by
+          : e.euBy && e.trip.returned > e.euBy
+            ? e.euBy
+            : undefined;
+  const ongoing = (trip: DeTrip) =>
+    !!confirmed.trips?.get(trip.departed)?.ongoing;
+  // Not over when a later permit starts, if no date of return is entered.
+  const absences = req.trips.map((t): Absence =>
+    ongoing(t) ? { departed: t.departed } : t,
+  );
   for (const n of order) {
     const trip = req.trips[n];
     const kind = kindAt(days.index(trip.departed));
     if (!kind || kind === 'asylum') continue;
+    const afterBlueCard = req.permits.some(
+      (p) => p.kind === 'blue-card' && p.from < trip.departed,
+    );
+    const review = confirmed.trips?.get(trip.departed);
+    const left = review?.lost === trip.departed;
+    const limit = (k: DePermitKind) => {
+      const usual = addMonths(trip.departed, lapseMonths(k, afterBlueCard));
+      const approved = review?.approvedReturnBy ?? '';
+      return review?.nonTemporary
+        ? trip.departed
+        : approved > usual
+          ? approved
+          : usual;
+    };
+    // The title is followed through the permits that started while you were
+    // away: a renewal does not start its months again. A switch only matters
+    // to a trip past the months of either kind.
+    const { taken, next, ...after } = followTitle(
+      sorted,
+      absences[n],
+      kind,
+      limit,
+      absences,
+    );
+    const inTime = [kind, after.kind].every((k) => trip.returned <= limit(k));
+    const last = inTime ? kind : after.kind;
+    const switched = inTime ? undefined : after.switched;
+    // The trips do not show how much time was spent outside the EU; the
+    // review of a trip over the limit does.
+    const reviewed =
+      review && (review.lost || review.doubt || trip.returned > limit(kind));
     let exit: Exit;
-    if (kind === 'eu-long-term') {
-      const afterBlueCard = req.permits.some(
-        (p) => p.kind === 'blue-card' && p.from < trip.departed,
-      );
-      const euBy = addMonths(
-        trip.departed,
-        afterBlueCard ? v.euLapseBlueCardMonths.value : v.euLapseMonths.value,
-      );
+    if (kind === 'eu-long-term' && !switched && !reviewed) {
+      const euBy = limit(kind);
       const by = addYears(trip.departed, v.euLapseYears.value);
       exit = {
         trip,
         kind,
         by,
         euBy,
+        taken,
+        next,
         lapses: trip.returned > by,
         unsure: trip.returned > euBy && trip.returned <= by,
       };
     } else {
-      const months = addMonths(
-        trip.departed,
-        kind === 'blue-card'
-          ? v.blueCardLapseMonths.value
-          : v.lapseMonths.value,
-      );
+      const months = limit(last);
+      // Past the law's months for a settlement permit but within those of the
+      // ministry's guidance, on the return or today (PD-758).
+      const guidance = limit('blue-card');
+      const fromBlueCard =
+        kind === 'settlement' &&
+        !switched &&
+        (trip.returned <= guidance || (sim > months && sim <= guidance)) &&
+        settledFromBlueCard(sorted, trip.departed);
+      const gone = review?.lost ?? review?.doubt;
+      const deadline = gone
+        ? addDays(gone, -1)
+        : review && trip.returned > months
+          ? trip.returned
+          : fromBlueCard && trip.returned > guidance
+            ? guidance
+            : months;
       // A title that runs out while you are away has lapsed by then (§ 51
-      // Abs. 1 Nr. 1); the 6 months never reach past it (AVwV 51.1.6.7).
+      // Abs. 1 Nr. 1); neither the 6 months nor an approved date reach past
+      // it (AVwV 51.1.6.7).
       let k = days.index(trip.departed);
       while (k + 1 < days.count && kinds[k + 1] && k !== printedEnd) k++;
       const end =
-        !DE_UNLIMITED_KINDS.includes(kind) && k < days.count - 1
+        !DE_UNLIMITED_KINDS.includes(last) && k < days.count - 1
           ? days.date(k)
           : undefined;
-      const expires = !!end && end < months;
-      const by = expires ? end! : months;
+      const expires =
+        !!end &&
+        (end < deadline ||
+          ((!!switched || !!review?.doubt) && end < trip.returned));
+      const by = expires ? end! : deadline;
+      const late = trip.returned > by;
       // Coming back after the simulation date and the old expiry with the
       // renewal still pending: the permit only continues until the decision
       // (§ 81 Abs. 4), so the months are a conditional limit (PD-124). A return
@@ -598,20 +811,51 @@ export function evaluateGermanyTimeline(
       const pendingRenewal =
         trip.returned > sim && !!pending[days.index(trip.returned)];
       // § 51 Abs. 1a Satz 2: study (§ 16b) and research (§ 18d) permits.
-      const mobile = kind === 'study' || kind === 'research';
+      const mobile =
+        !review && !switched && (kind === 'study' || kind === 'research');
       const studyEnd =
         mobile && !expires && end && end < trip.returned ? end : undefined;
-      const mobility = mobile && !expires && !studyEnd && trip.returned > by;
+      const mobility = mobile && !expires && !studyEnd && late;
+      const again =
+        review?.again && sorted.find((p) => p.from === review.again);
+      const open = !!switched && !expires && late && !again;
+      const guided = late && fromBlueCard === true;
+      const unanswered =
+        late && !expires && !open && !guided && !!review?.doubt && !review.lost;
+      const lapses =
+        late &&
+        (!!review?.lost ||
+          (!mobility &&
+            !open &&
+            !unanswered &&
+            !(guided && trip.returned <= guidance)));
       exit = {
         trip,
         kind,
         by,
         expires,
-        pendingRenewal,
+        pendingRenewal: pendingRenewal && !open,
         mobility,
         studyEnd,
-        lapses: trip.returned > by && !mobility,
-        unsure: (pendingRenewal && trip.returned <= by) || mobility,
+        taken,
+        switched,
+        open,
+        guided,
+        limit: months,
+        unlisted: lapses && fromBlueCard === undefined,
+        review,
+        left,
+        exempt: !late && trip.returned > months,
+        unanswered,
+        next: again || next,
+        lapses,
+        unsure:
+          !lapses &&
+          ((pendingRenewal && !late) ||
+            mobility ||
+            open ||
+            guided ||
+            unanswered),
       };
     }
     const prior = undetermined.filter(
@@ -622,22 +866,30 @@ export function evaluateGermanyTimeline(
       exit.unsure = true;
     }
     const from = ownDoubtFrom(exit);
-    if (from) {
-      const next = sorted.find((p) => p.from > trip.departed);
+    if (from)
       undetermined.push({
         exit,
         from,
         until: next && addDays(next.from, -1),
       });
-    }
     exits[n] = exit;
     if (exit.lapses) {
-      const next = sorted.find((p) => p.from > trip.departed);
+      const until = exit.open ? switched : exit.next;
       clear(
         days.index(exit.by) + 1,
-        next ? days.index(next.from) - 1 : days.count - 1,
+        until ? days.index(until.from) - 1 : days.count - 1,
       );
     }
+  }
+  // Ended by another event (§ 51 Abs. 1 Nr. 2–5a) on a day not entered: no
+  // longer held on the simulation date, or when the next permit starts.
+  const ended = sorted.filter(
+    (p) => p.from <= sim && confirmed.ended?.includes(p.from),
+  );
+  for (const p of ended) {
+    const next = sorted.find((q) => q.from > p.from);
+    const last = next ? days.index(next.from) - 1 : days.count - 1;
+    clear(next && next.from <= sim ? last : days.index(sim), last);
   }
 
   // EU long-term residence lapses after its months outside the EU, which the
@@ -652,15 +904,238 @@ export function evaluateGermanyTimeline(
     const from = e && doubtFrom(e);
     if (!e || !from) continue;
     doubtful.push(e);
-    const next = sorted.find((p) => p.from > e.trip.departed);
-    days.mark(doubt, addDays(from, 1), next && addDays(next.from, -1));
+    days.mark(doubt, addDays(from, 1), e.next && addDays(e.next.from, -1));
   }
-  const tripText = (e: Exit) =>
+  const tripText = ({ trip }: { trip: DeTrip }) =>
+    ongoing(trip)
+      ? L(
+          `${trip.departed} 至模拟日 ${sim}`,
+          `${trip.departed} to the simulation date`,
+        )
+      : L(
+          `${trip.departed} 至 ${trip.returned}`,
+          `${trip.departed} to ${trip.returned}`,
+        );
+  const heldText = (e: Exit) =>
     L(
-      `${e.trip.departed} 至 ${e.trip.returned}`,
-      `${e.trip.departed} to ${e.trip.returned}`,
+      `出境时持${N(KIND_NAMES[e.kind])}${e.switched ? `，${e.switched.from} 起换成${N(KIND_NAMES[e.switched.kind])}` : ''}`,
+      `holding ${N(KIND_NAMES[e.kind])} when you left${e.switched ? `, then ${N(KIND_NAMES[e.switched.kind])} from ${e.switched.from}` : ''}`,
     );
-  /** Why holding EU long-term residence on day `k` is uncertain. */
+  // A permit renewed or switched to while away looks valid on its card, so
+  // the checks say why it is not, or may not be.
+  const leftForGood = exits.flatMap((e) => (e?.lapses && e.left ? [e] : []));
+  const lostRenewals = exits.flatMap((e) =>
+    e?.lapses && !e.left && !e.expires && e.taken.length ? [e] : [],
+  );
+  const switches = doubtful.filter((e) => e.open && !e.lapses);
+  const guided = doubtful.filter((e) => e.guided);
+  const unanswered = doubtful.filter((e) => e.unanswered);
+  const unlisted = exits.flatMap((e) => (e?.unlisted ? [e] : []));
+  const cards = lostRenewals.length > 0 || switches.length > 0;
+  /** What is not answered about a trip that may have ended the title. */
+  const missing = (e: Exit) =>
+    e.kind === 'eu-long-term'
+      ? L(
+          '在欧盟以外待了多久、有没有适用的例外',
+          'how long you were outside the EU, or whether an exception applies,',
+        )
+      : L(
+          '是否批准过更长的返回期限、有没有适用的例外',
+          'whether a later date for coming back was approved, or an exception applies,',
+        );
+  // Each hint only where it was not answered.
+  const hints = [
+    ...([...lostRenewals, ...switches, ...guided].some(
+      (e) => e.review?.approvedReturnBy === undefined,
+    )
+      ? [
+          L(
+            '外国人管理局批准过更长返回期限的，请在"逐份文书存续核查"的出境记录里填写批准的日期',
+            'If the immigration authority approved a later date for coming back, enter it for that trip in the “Per-document retention review”.',
+          ),
+        ]
+      : []),
+    ...(cards
+      ? [
+          L(
+            '在境外重新办了国家签证再回来的，请把新许可的生效日填为入境当天',
+            'If you came back on a new national visa obtained abroad, enter the day you arrived as the start of the new permit.',
+          ),
+        ]
+      : []),
+  ];
+  const awayText = [
+    ...leftForGood.map((e) =>
+      L(
+        `你填了 ${e.trip.departed} 的离境属于非暂时性原因，许可在离境当天失效（§ 51）${
+          e.open
+            ? `；离境期间换成的${N(KIND_NAMES[e.switched!.kind])}是不是有效，法条没有写（PD-757）`
+            : e.taken.length
+              ? '，离境期间续期的许可也一起失效'
+              : ''
+        }。`,
+        `You entered that you left on ${e.trip.departed} for a reason that was not temporary, so the permit ended that day (§ 51)${
+          e.open
+            ? `; the law does not say whether ${N(KIND_NAMES[e.switched!.kind])} issued while you were away is valid (PD-757)`
+            : e.taken.length
+              ? ', and the permit renewed while you were away ended with it'
+              : ''
+        }.`,
+      ),
+    ),
+    ...lostRenewals.map((e) => {
+      const term =
+        e.kind === 'eu-long-term'
+          ? L(`${v.euLapseYears.value} 年`, `${v.euLapseYears.value} years`)
+          : L(`${lapseMonths(e.kind)} 个月`, `${lapseMonths(e.kind)} months`);
+      const late = e.by < sim;
+      const still = ongoing(e.trip);
+      const [came, were] = still
+        ? ['have not come', 'have been']
+        : late
+          ? ['came', 'were']
+          : ['come', 'are'];
+      const after = still ? 'by' : 'after';
+      // The review can give another deadline than the usual one.
+      const [zh, en] =
+        e.by === e.review?.approvedReturnBy
+          ? [
+              still ? '到批准的日期还没有返回' : '返回晚于批准的日期',
+              `You ${came} back ${after} the approved date`,
+            ]
+          : e.review && e.by !== addMonths(e.trip.departed, lapseMonths(e.kind))
+            ? [
+                still ? '过了期限还没有返回' : '返回已过期限',
+                `You ${came} back ${after} the deadline`,
+              ]
+            : [
+                still ? `已超过 ${term}` : `离境超过 ${term}`,
+                `You ${were} away for more than ${term}`,
+              ];
+      // What became of a permit that started while you were away.
+      const [alsoZh, alsoEn] = e.open
+        ? [
+            `（§ 51）；离境期间换成的${N(KIND_NAMES[e.switched!.kind])}是不是有效，法条没有写（PD-757）`,
+            ` (§ 51); the law does not say whether ${N(KIND_NAMES[e.switched!.kind])} issued while you were away is valid (PD-757)`,
+          ]
+        : e.switched
+          ? ['（§ 51）', ' (§ 51)']
+          : [
+              '，离境期间续期的许可也一起失效（§ 51）',
+              late
+                ? ', and the permit renewed while you were away lapsed with it (§ 51)'
+                : ', and the permit renewed while you are away lapses with it (§ 51)',
+            ];
+      return late
+        ? L(
+            `${still ? `${e.trip.departed} 离境，` : `${tripText(e)} `}${zh}，许可在 ${e.by} 之后已经失效${alsoZh}。`,
+            `${en} (${tripText(e)}), so the permit had already lapsed after ${e.by}${alsoEn}.`,
+          )
+        : L(
+            `${tripText(e)} ${zh}，许可会在 ${e.by} 之后失效${alsoZh}。`,
+            `${en} (${tripText(e)}), so the permit lapses after ${e.by}${alsoEn}.`,
+          );
+    }),
+    ...switches.map((e) =>
+      L(
+        `${tripText(e)} 离境期间换成了另一种许可（${heldText(e)}），${ongoing(e.trip) ? '到模拟日' : '返回时'}已超过它从离境日起算的期限（${e.limit}），但换许可以前的离境时间算不算进去，法条没有写（PD-757）。`,
+        `On the trip ${tripText(e)} you changed to another kind of permit (${heldText(e)}) and ${ongoing(e.trip) ? 'have not come back by' : 'came back after'} its deadline counted from the day you left (${e.limit}), but the law does not say whether the time away before the change counts (PD-757).`,
+      ),
+    ),
+    ...guided.map(({ trip, lapses }) =>
+      N(
+        guidanceReason(
+          trip.departed,
+          lapses || ongoing(trip) ? undefined : trip.returned,
+        ),
+      ),
+    ),
+    ...unanswered.map((e) =>
+      // From the day of leaving: for good, where only an exception helps.
+      e.by < e.trip.departed
+        ? L(
+            `你填了 ${e.trip.departed} 的离境属于非暂时性原因，许可可能在离境当天失效（§ 51），有没有适用的例外还没有填。请在"逐份文书存续核查"的出境记录里补上。`,
+            `You entered that you left on ${e.trip.departed} for a reason that was not temporary, so the permit may have ended that day (§ 51): whether an exception applies is not answered. Complete the answers for that trip in the “Per-document retention review”.`,
+          )
+        : L(
+            `${tripText(e)} 的离境可能使许可在 ${e.by} 之后失效（§ 51），${missing(e)}还没有答全。请在"逐份文书存续核查"的出境记录里补上。`,
+            `The trip ${tripText(e)} may have ended the permit after ${e.by} (§ 51): ${missing(e)} is not fully answered. Complete the answers for that trip in the “Per-document retention review”.`,
+          ),
+    ),
+    ...unlisted.map((e) =>
+      L(
+        `${tripText(e)} 离境超过 ${v.lapseMonths.value} 个月，定居许可按失效处理（§ 51）；它如果是由欧盟蓝卡转来的，请把之前的蓝卡也填进许可记录，结果可能不同（PD-758）。`,
+        `The trip ${tripText(e)} lasts more than ${v.lapseMonths.value} months, so the settlement permit is taken as lapsed (§ 51); if it replaced an EU Blue Card, enter that card in the permit history too, since the result may then differ (PD-758).`,
+      ),
+    ),
+    ...(hints.length ? [hints.join(L('；', ' ')) + L('。', '')] : []),
+  ].join(L('', ' '));
+  // Kept or lost on the answers about a trip, and not on its length alone.
+  const answered = exits.some((e) => e && (e.left || e.exempt || e.unanswered));
+  const awaySources: SourceRef[] = [
+    aufenthG('§ 51 Abs. 1 Nr. 7, Abs. 9–10', '51'),
+    ...(answered
+      ? [
+          aufenthG('§ 51 Abs. 1 Nr. 6, Abs. 1a–4, 7', '51'),
+          { srcId: 'SRC-108', locator: 'Nr. 51.1.5–51.1.6 (p235–p236)' },
+        ]
+      : []),
+    ...(guided.length || unlisted.length
+      ? [aufenthG('§ 18c Abs. 2', '18c')]
+      : []),
+    ...(cards
+      ? [aufenthG('§ 71 Abs. 1–2', '71'), aufenthG('§ 81 Abs. 4 Satz 1', '81')]
+      : []),
+    { srcId: 'SRC-107', locator: 'Nr. 18g.V.2 (p153)' },
+    ...(cards ? [{ srcId: 'SRC-108', locator: 'Nr. 71.1.4.1 (p321)' }] : []),
+  ];
+  // Away on the simulation date on a title still held: later dates rest on
+  // the return, and there are none until one is entered.
+  const simIndex = days.index(sim);
+  const underWay = req.trips.find(
+    (t) => t.departed <= sim && (ongoing(t) || t.returned > sim),
+  );
+  const noReturn =
+    underWay && ongoing(underWay) && kindAt(simIndex) ? underWay : undefined;
+  const reasons = [
+    ...ended.map((p) =>
+      L(
+        `${p.from} 生效的${N(KIND_NAMES[p.kind])}已因撤回、废止、驱逐等原因失效（§ 51），时间要从下一张许可起重新计算。`,
+        `The permit from ${p.from} (${N(KIND_NAMES[p.kind])}) ended for another reason, such as withdrawal, revocation or expulsion (§ 51), so the time starts again with the next permit.`,
+      ),
+    ),
+    ...(awayText ? [awayText] : []),
+  ].join(L('', ' '));
+  const noReturnText =
+    noReturn &&
+    L(
+      `${noReturn.departed} 离境以后还没有填返回日期，推算不出以后的日期；请在"逐份文书存续核查"的出境记录里填计划返回的日期。`,
+      `No date of return is entered for the trip that began on ${noReturn.departed}, so later dates cannot be worked out; enter the planned date for that trip in the “Per-document retention review”.`,
+    );
+  const reasonSources = [
+    ...(ended.length ? [aufenthG('§ 51 Abs. 1 Nr. 2–5a', '51')] : []),
+    ...(awayText ? awaySources : []),
+  ];
+  /** A time check, led by that reason, and any `more`, when it is not met. */
+  const explained = (check: PilotCheck, more = ''): PilotCheck => {
+    const why = [reasons, more, noReturnText].filter(Boolean).join(L('', ' '));
+    return why && check.met !== true
+      ? {
+          ...check,
+          text: L(
+            `${why}条件：${check.text}`,
+            `${why} Requirement: ${check.text}`,
+          ),
+          sources: [...check.sources, ...reasonSources],
+        }
+      : check;
+  };
+  const openDetails = [
+    ...(doubtful.some((e) => e.open) ? ['PD-757'] : []),
+    ...(guided.length ? ['PD-758'] : []),
+    ...(unanswered.length ? ['PD-353'] : []),
+  ];
+  /** Why holding the title on day `k` is uncertain. */
   const doubtText = (k: number) => {
     const e = doubtful.filter((x) => doubtFrom(x)! < days.date(k)).at(-1)!;
     const earlier = e.after
@@ -673,6 +1148,26 @@ export function evaluateGermanyTimeline(
       return L(
         `你的${N(KIND_NAMES[e.kind])}可能已因 ${tripText(e)} 的出境失效：若这段时间是按欧盟学生或研究人员流动（指令 2016/801）在其他成员国学习或研究，许可不失效（§ 51 Abs. 1a Satz 2），否则在 ${e.by} 之后失效，本计算无法判断（见"出境与居留失效"）。${earlier}`,
         `Your ${N(KIND_NAMES[e.kind]).replace(/^an? /, '')} may have lapsed on the trip ${tripText(e)}: it does not lapse if you were studying or doing research in another member state under Directive (EU) 2016/801 (§ 51 Abs. 1a Satz 2), otherwise it lapsed after ${e.by}, which this calculator cannot tell (see “Trips abroad and loss of residence”).${earlier}`,
+      );
+    if (e.unanswered)
+      return L(
+        `你持有的${N(KIND_NAMES[e.kind])}可能已因 ${tripText(e)} 的出境失效：${missing(e)}还没有答全（PD-353，见"出境与居留失效"）。${earlier}`,
+        `Your ${N(KIND_NAMES[e.kind]).replace(/^an? /, '')} may have lapsed on the trip ${tripText(e)}: ${missing(e)} is not fully answered (PD-353, see “Trips abroad and loss of residence”).${earlier}`,
+      );
+    if (e.left)
+      return L(
+        `你在 ${e.trip.departed} 因非暂时性原因离境，当时的许可在离境当天失效；离境期间换成的${N(KIND_NAMES[e.switched!.kind])}是不是有效，法条没有写（PD-757，见"出境与居留失效"）。${earlier}`,
+        `You left on ${e.trip.departed} for a reason that was not temporary, which ended the permit held then; the law does not say whether ${N(KIND_NAMES[e.switched!.kind])} issued while you were away is valid (PD-757, see “Trips abroad and loss of residence”).${earlier}`,
+      );
+    if (e.open)
+      return L(
+        `你${heldText(e)}，这张许可可能已因 ${tripText(e)} 的出境失效：返回时已超过它从离境日起算的期限，但换许可以前的离境时间算不算，法条没有写（PD-757，见"出境与居留失效"）。${earlier}`,
+        `You were ${heldText(e)}, and that permit may have lapsed on the trip ${tripText(e)}: you came back after its deadline counted from the day you left, but the law does not say whether the time away before the change counts (PD-757, see “Trips abroad and loss of residence”).${earlier}`,
+      );
+    if (e.guided)
+      return L(
+        `你持有的定居许可可能已因 ${tripText(e)} 的出境失效：按法条已失效，按内政部的说明还有效（PD-758，见"出境与居留失效"）。${earlier}`,
+        `Your settlement permit may have lapsed on the trip ${tripText(e)}: it has under the law, but not under the ministry’s guidance (PD-758, see “Trips abroad and loss of residence”).${earlier}`,
       );
     return L(
       `你持有的欧盟长期居留可能已因 ${tripText(e)} 的出境失效：这段时间若都在欧盟以外，许可在 ${e.euBy} 之后失效（§ 51 Abs. 9 Satz 1 Nr. 3），在其他欧盟国家的不失效，本计算无法判断（见"出境与居留失效"）。${earlier}`,
@@ -708,20 +1203,33 @@ export function evaluateGermanyTimeline(
     '尚待决定的续期获批（许可到期后的等待期间才计入，§ 81 Abs. 4，PD-124）',
     'the renewal being decided is granted (only then does the wait after the permit ran out count, § 81 Abs. 4, PD-124)',
   ];
-  const doubtCheck = (k: number): PilotCheck => ({
-    text: L(
-      '模拟日所持的欧盟长期居留仍有效（离开欧盟的期间未超过期限）',
-      'The EU long-term residence you hold is still valid on the simulation date (time outside the EU within the limit)',
-    ),
-    met: doubt[k] ? undefined : true,
-    sources: [...v.euLapseMonths.sources, ...v.euLapseBlueCardMonths.sources],
-  });
+  const doubtCheck = (k: number) =>
+    explained({
+      text: openDetails.length
+        ? L(
+            '模拟日所持的许可没有因离境失效',
+            'The title you hold on the simulation date did not lapse on a trip',
+          )
+        : L(
+            '模拟日所持的欧盟长期居留仍有效（离开欧盟的期间未超过期限）',
+            'The EU long-term residence you hold is still valid on the simulation date (time outside the EU within the limit)',
+          ),
+      met: doubt[k] ? undefined : true,
+      sources: [
+        ...(openDetails.length ? v.lapseMonths.sources : []),
+        ...v.euLapseMonths.sources,
+        ...v.euLapseBlueCardMonths.sources,
+      ],
+    });
 
   /**
    * Half days counted each day towards a holding period (`weight`: 2 in
    * full, 1 at half, 0 breaks it) and the first day of the unbroken stretch
    * each day belongs to (-1 = broken). A trip that ended the title breaks
-   * the stretch; days abroad on other trips count while `abroad` allows.
+   * the stretch; days abroad on other trips count while `abroad` allows. The
+   * title lapses when the deadline passes, not on leaving (AVwV 51.1.6.6), so
+   * a trip under way that will end it counts for nothing, but breaks nothing
+   * up to the simulation date.
    */
   const count = (
     weight: (k: DePermitKind) => number,
@@ -746,15 +1254,18 @@ export function evaluateGermanyTimeline(
       const w = k ? weight(k) : 0;
       const e = n >= 0 ? exits[n] : undefined;
       const paused = !!k && pause(k);
+      const ends = !!e && (e.lapses || (lapsed && doubtful.includes(e)));
+      const running = ends && e.trip === underWay && i <= simIndex;
       const broken =
         (w === 0 && !paused) ||
-        !!e?.lapses ||
+        (ends && !running) ||
         (n >= 0 && breaks(n)) ||
-        (lapsed && ((!!e && doubtful.includes(e)) || doubt[i]));
+        (lapsed && doubt[i]);
       if (!broken)
         run[i] = i > 0 && run[i - 1] >= 0 && !restarts.has(i) ? run[i - 1] : i;
       sums.push(
-        sums[i] + (broken || paused || (n >= 0 && !abroad(n, i)) ? 0 : w),
+        sums[i] +
+          (broken || paused || running || (n >= 0 && !abroad(n, i)) ? 0 : w),
       );
     }
     return { run, sums };
@@ -782,7 +1293,7 @@ export function evaluateGermanyTimeline(
     addMonths(t.departed, v.abroadCreditMonths.value),
   );
   const firstDate = (ok: (d: IsoDate) => boolean): IsoDate | undefined => {
-    for (let i = days.index(sim); i < days.count; i++) {
+    for (let i = simIndex; i < (noReturn ? simIndex + 1 : days.count); i++) {
       const d = days.date(i);
       if (ok(d)) return d;
     }
@@ -812,7 +1323,14 @@ export function evaluateGermanyTimeline(
     L(
       '最早日期假设模拟日之后一直在德国（已录入的未来出境除外）。新许可生效时之前的许可即结束（不论卡上的到期日）；没有到期日的许可一直延续到下一张许可生效。',
       'Projected dates assume you stay in Germany after the simulation date (apart from trips you entered). A new permit ends the one before it, whatever that card’s expiry date; a permit without an end date lasts until the next one starts.',
-    ) + (renewedCard ? renewedAfter(L, renewedCard.to) : '');
+    ) +
+    (underWay && !ongoing(underWay)
+      ? L(
+          `模拟日时你还没有从这次离境返回，以后的日期以 ${underWay.returned} 返回德国为前提。`,
+          ` You are not back from a trip on the simulation date, so later dates rest on your coming back on ${underWay.returned}.`,
+        )
+      : '') +
+    (renewedCard ? renewedAfter(L, renewedCard.to) : '');
   const counting = L(
     '年限按日历计：从许可生效日（在首次入境前生效的，从首次入境日）起算，到对应的周年日（或月份对应日）满足；若起点当天不计入，晚 1 天（BGB § 187，PD-120）。出入境当天按在德国计。',
     'Periods are calendar periods: counted from the day a permit starts (or your first arrival, if later) and met on the anniversary (or the same day of the month); if the first day does not count, it is one day later (BGB § 187, PD-120). The days you leave and come back count as days in Germany.',
@@ -997,7 +1515,7 @@ export function evaluateGermanyTimeline(
       ),
     };
     const checks: PilotCheck[] = [
-      {
+      explained({
         text:
           route === 'blue-card'
             ? L(rule.what[0], rule.what[1])
@@ -1007,7 +1525,7 @@ export function evaluateGermanyTimeline(
               ),
         met: now === 'yes' ? true : now === 'maybe' ? undefined : false,
         sources: rule.sources,
-      },
+      }),
     ];
     if (need !== undefined)
       checks.push({
@@ -1093,21 +1611,26 @@ export function evaluateGermanyTimeline(
       '定居许可（Niederlassungserlaubnis）',
       'Settlement permit (Niederlassungserlaubnis)',
     );
-    const simIndex = days.index(sim);
-    if (held === 'eu-long-term' && doubt[simIndex])
+    if ((held === 'eu-long-term' || held === 'settlement') && doubt[simIndex])
       pathways.push({
         id: 'DE-SETTLEMENT',
         title,
         status: 'UNKNOWN',
         summary:
           doubtText(simIndex) +
-          L(
-            '仍有效的话，它可以与定居许可并持，本计算不计算并持的情形；已失效的话，须重新取得居留许可后再计时。',
-            ' If it is still valid it can be held together with a settlement permit, which this calculator does not work out; if it has lapsed, the count starts again with a new residence permit.',
-          ),
+          (held === 'settlement'
+            ? L(
+                '仍有效的话，你已持有定居许可；已失效的话，须重新取得居留许可后再计时。',
+                ' If it is still valid you already hold a settlement permit; if it has lapsed, the count starts again with a new residence permit.',
+              )
+            : L(
+                '仍有效的话，它可以与定居许可并持，本计算不计算并持的情形；已失效的话，须重新取得居留许可后再计时。',
+                ' If it is still valid it can be held together with a settlement permit, which this calculator does not work out; if it has lapsed, the count starts again with a new residence permit.',
+              )),
         checks: [doubtCheck(simIndex)],
         notChecked: [],
         assumptions: [],
+        ...(openDetails.length && { pendingDetails: openDetails }),
       });
     else if (held === 'settlement' || held === 'eu-long-term')
       pathways.push({
@@ -1219,6 +1742,7 @@ export function evaluateGermanyTimeline(
           ...(route === 'blue-card' ? ['PD-123'] : []),
           'PD-124',
           ...(route === 'refugee' ? ['PD-126'] : []),
+          ...openDetails,
         ],
       });
   }
@@ -1423,8 +1947,8 @@ export function evaluateGermanyTimeline(
         'you apply before leaving that day (whether you apply before or after leaving on the same day changes the result)',
       ],
       found: [
-        `${openTrips.map(({ t, n }) => `${t.departed} 至 ${t.returned} 的出境（${foundReason(n)[0]}）`).join('、')}不按 § 9b Abs. 1 Satz 5 中断计时（PD-157）`,
-        `the trip${openTrips.length > 1 ? 's' : ''} ${openTrips.map(({ t, n }) => `${t.departed} to ${t.returned} (${foundReason(n)[1]})`).join(', ')} did not break the count under § 9b Abs. 1 Satz 5 (PD-157)`,
+        `${openTrips.map(({ t, n }) => `${tripText({ trip: t })} 的出境（${foundReason(n)[0]}）`).join('、')}不按 § 9b Abs. 1 Satz 5 中断计时（PD-157）`,
+        `the trip${openTrips.length > 1 ? 's' : ''} ${openTrips.map(({ t, n }) => `${tripText({ trip: t })} (${foundReason(n)[1]})`).join(', ')} did not break the count under § 9b Abs. 1 Satz 5 (PD-157)`,
       ],
     };
     // Trips that certainly broke the count for an application on the
@@ -1465,7 +1989,6 @@ export function evaluateGermanyTimeline(
           )
         : '');
     const already = held === 'eu-long-term';
-    const simIndex = days.index(sim);
     // Holding it on the simulation date depends on where a trip was spent.
     const unsureHeld = already && doubt[simIndex];
     // § 9a Abs. 3 Nr. 1: not while holding another humanitarian permit.
@@ -1545,7 +2068,7 @@ export function evaluateGermanyTimeline(
           : already
             ? []
             : [
-                {
+                explained({
                   text:
                     L(
                       `折算后在德持居留许可满 ${years} 年（学习或职业培训期间折半，临时目的、§ 20 求职、§ 20a 机会卡、临时保护与临时停留的期间不计；单次不超过 ${v.euSingleAbsenceMonths.value} 个月、合计不超过 ${v.euTotalAbsenceMonths.value} 个月的出境计入），递交当天持长期目的的许可`,
@@ -1568,7 +2091,7 @@ export function evaluateGermanyTimeline(
                         ]
                       : []),
                   ],
-                },
+                }),
               ],
       notChecked:
         already || humanitarian
@@ -1614,7 +2137,9 @@ export function evaluateGermanyTimeline(
             ],
       pendingDetails:
         already || humanitarian
-          ? undefined
+          ? unsureHeld && openDetails.length
+            ? openDetails
+            : undefined
           : [
               'PD-120',
               'PD-121',
@@ -1623,6 +2148,7 @@ export function evaluateGermanyTimeline(
               'PD-125',
               'PD-126',
               ...(anyFoundOpen ? ['PD-157'] : []),
+              ...openDetails,
             ],
     });
   }
@@ -1636,37 +2162,61 @@ export function evaluateGermanyTimeline(
     // again after the trip that went over (PD-127).
     const half = (years * v.daysPerYear.value) / 2;
     const away = days.sums((i) => tripOn[i] >= 0);
-    const longTrip = req.trips.map(
+    const reviews = req.trips.map((t) => confirmed.trips?.get(t.departed));
+    const overlong = req.trips.map(
       (t) =>
         t.returned > addMonths(t.departed, v.naturalisationAbsenceMonths.value),
     );
+    const longTrip = overlong.map((long, n) => long && !reviews[n]?.resident);
+    const wentOn = overlong.some((long, n) => long && !longTrip[n]);
+    // Satz 2 asks that you have come back in time, so until then residence
+    // through a longer trip is open.
+    const awaited = (d: IsoDate) =>
+      req.trips.some(
+        (t, n) =>
+          overlong[n] &&
+          !longTrip[n] &&
+          t.departed < d &&
+          (ongoing(t) ? d <= t.returned : d < t.returned),
+      );
+    // Long trips that interrupt residence unless a later return was approved.
+    // The reason is given above where the title itself is in doubt.
+    const unapproved = req.trips.flatMap((trip, n) =>
+      longTrip[n] && reviews[n] && reviews[n].resident === undefined
+        ? [{ trip }]
+        : [],
+    );
+    const unapprovedText = unapproved
+      .filter(({ trip }) => !unanswered.some((e) => e.trip === trip))
+      .map((x) =>
+        L(
+          `${tripText(x)} 的离境超过 ${v.naturalisationAbsenceMonths.value} 个月，外国人管理局是否批准过更长的返回期限还没有答全；在批准的期限内返回的，惯常居住不中断（§ 12b）。`,
+          `The trip ${tripText(x)} lasts more than ${v.naturalisationAbsenceMonths.value} months, and whether the immigration authority approved a later date for coming back is not fully answered; back by that date, habitual residence is not interrupted (§ 12b).`,
+        ),
+      )
+      .join(L('', ' '));
     // Lawful habitual residence: any title, the asylum procedure once
     // international protection was granted (AsylG § 55 Abs. 3). For each
     // unbroken stretch, the stretch before it (first and last day). With
     // `lapsed`, a title a trip may have ended is taken as ended: no lawful
     // residence until the next permit.
-    const losses = confirmed.naturalisationTitleLosses ?? [];
-    const uncertainDepartures = losses.filter((loss) => loss.uncertain);
     const runsWith = (lapsed: boolean) => {
       const run = new Array<number>(days.count).fill(-1);
       const before = new Map<number, [number, number]>();
       let start = -1;
       let last: [number, number] = [0, -1];
       let cut = -1;
-      const absentTitle: boolean[] = [];
-      for (const loss of losses) {
-        if (!loss.uncertain || lapsed)
-          days.mark(absentTitle, loss.from, loss.to);
-      }
       for (let i = 0; i < days.count; i++) {
         const k = kinds[i];
         const n = tripOn[i];
         const lawful =
-          !!k &&
-          !absentTitle[i] &&
-          (k !== 'asylum' || recognised) &&
-          !(lapsed && doubt[i]);
-        if (!lawful || (n >= 0 && (longTrip[n] || n === cut))) {
+          !!k && (k !== 'asylum' || recognised) && !(lapsed && doubt[i]);
+        const interrupted =
+          n >= 0 &&
+          (n === cut ||
+            (longTrip[n] &&
+              (lapsed || !unapproved.some((x) => x.trip === req.trips[n]))));
+        if (!lawful || interrupted) {
           if (start >= 0) last = [start, i - 1];
           start = -1;
           continue;
@@ -1692,9 +2242,7 @@ export function evaluateGermanyTimeline(
     type Runs = ReturnType<typeof runsWith>;
     const sureRuns = runsWith(true);
     const notLapsedRuns =
-      doubtful.length || uncertainDepartures.length
-        ? runsWith(false)
-        : sureRuns;
+      doubtful.length || unapproved.length ? runsWith(false) : sureRuns;
     // § 12b Abs. 2: residence before an interruption may be counted, up to
     // 3 years (2 for spouses, and only while married: AH-StAG Nr. 9.1
     // Rdn. 5), at discretion (PD-128).
@@ -1725,21 +2273,26 @@ export function evaluateGermanyTimeline(
     const confirmedDue =
       confirmed.countedResidenceSince &&
       afterYears(confirmed.countedResidenceSince, years);
-    const simulationIndex = days.index(sim);
     const residenceOK = (d: IsoDate, allow: Allow): boolean => {
-      const R = allow.has('lapse') ? notLapsedRuns : sureRuns;
       const k = days.index(d);
-      if (k < 1 || R.run[k] < 0 || !holdsOK(k, allow)) return false;
-      if (confirmedDue && R.run[k] === R.run[simulationIndex])
-        return d >= confirmedDue;
-      const r = R.run[k - 1];
-      if (r < 0) return false;
-      const need = daysBetween(addYears(d, -years), d);
-      return (
-        k - r >= need || (allow.has('credit') && k - r + credit(R, r) >= need)
-      );
+      if (k < 1 || !holdsOK(k, allow)) return false;
+      if (awaited(d) && !allow.has('return')) return false;
+      const met = (R: Runs) => {
+        if (R.run[k] < 0) return false;
+        if (confirmedDue && R.run[k] === R.run[simIndex])
+          return d >= confirmedDue;
+        const r = R.run[k - 1];
+        if (r < 0) return false;
+        const need = daysBetween(addYears(d, -years), d);
+        return (
+          k - r >= need || (allow.has('credit') && k - r + credit(R, r) >= need)
+        );
+      };
+      // Certain only if it holds for both: residence that went on through a
+      // long trip can go over the half of Satz 5 later and start again then.
+      return met(notLapsedRuns) && (allow.has('lapse') || met(sureRuns));
     };
-    const conds: Cond[] = ['lapse', 'pending', 'permit', 'credit'];
+    const conds: Cond[] = ['lapse', 'return', 'pending', 'permit', 'credit'];
     const all: Allow = new Set(conds);
     // Married for 2 years to someone German throughout them and on the day
     // (AH-StAG Nr. 9.1 Rdn. 6).
@@ -1763,6 +2316,19 @@ export function evaluateGermanyTimeline(
       : residenceOK(sim, all)
         ? 'maybe'
         : 'no';
+    const awaitedText =
+      underWay && awaited(sim)
+        ? L(
+            `${tripText({ trip: underWay })} 的离境超过 ${v.naturalisationAbsenceMonths.value} 个月，模拟日你还没有回来；按期实际返回以后，惯常居住才算没有中断（§ 12b）。`,
+            `The trip ${tripText({ trip: underWay })} lasts more than ${v.naturalisationAbsenceMonths.value} months and you are not back on the simulation date; habitual residence counts as uninterrupted only once you have come back in time (§ 12b).`,
+          ) +
+          (earliest
+            ? L(
+                `按你填的日期返回，最早 ${earliest} 满足年限。`,
+                ` If you come back on the date you entered, the years are met from ${earliest}.`,
+              )
+            : '')
+        : '';
     const turbo = v.turboAbolishedFrom.value;
     const fiveFrom = v.fiveYearsFrom.value;
     const asylum = req.permits.some((p) => p.kind === 'asylum');
@@ -1771,12 +2337,16 @@ export function evaluateGermanyTimeline(
         ? needed(conds, meets, possible)
         : undefined;
     const phrase: Partial<Record<Cond, [string, string]>> = {
-      lapse: uncertainDepartures.length
+      lapse: unapproved.length
         ? [
-            '已录入的出境均未使所持许可失效（需核实逐证例外）',
-            'the recorded departures did not end the residence title, subject to confirmation of the applicable exceptions',
+            `外国人管理局批准过更长的返回期限（${unapproved.map(tripText).join('、')}，§ 12b Abs. 1 Satz 2）${doubtful.length ? `，${lapsePhrase[0]}` : ''}`,
+            `the immigration authority approved a later date for coming back (${unapproved.map(tripText).join(', ')}, § 12b Abs. 1 Satz 2)${doubtful.length ? ` and ${lapsePhrase[1]}` : ''}`,
           ]
         : lapsePhrase,
+      return: [
+        '按期实际返回德国（§ 12b Abs. 1 Satz 2–3）',
+        'you actually come back to Germany in time (§ 12b Abs. 1 Satz 2–3)',
+      ],
       pending: [
         '只凭等待中的续期申请也算持有 § 10 Abs. 1 Satz 1 Nr. 2 要求的许可（有争议），且模拟日之后续期获批或申请仍在等待（§ 81 Abs. 4，PD-124）',
         'holding only a pending renewal application counts as holding the permit § 10 Abs. 1 Satz 1 Nr. 2 requires (which is disputed), and after the simulation date the renewal is granted or still pending (§ 81 Abs. 4, PD-124)',
@@ -1823,33 +2393,42 @@ export function evaluateGermanyTimeline(
             )
           : ''),
       checks: [
-        {
-          text: L(
-            `入籍前 ${years} 年合法惯常居住不中断（单次出境不超过 ${v.naturalisationAbsenceMonths.value} 个月不中断），入籍时持 § 10 Abs. 1 Satz 1 Nr. 2 清单以外的许可`,
-            `${years} years of lawful habitual residence without interruption before naturalisation (absences of up to ${v.naturalisationAbsenceMonths.value} months do not interrupt it), holding a title not listed in § 10 Abs. 1 Satz 1 Nr. 2 when naturalised`,
-          ),
-          met: now === 'yes' ? true : now === 'maybe' ? undefined : false,
-          sources: [
-            ...v.naturalisationYears.sources,
-            ...v.naturalisationAbsenceMonths.sources,
-            stAG('§ 10 Abs. 1 Satz 1 Nr. 2', '10'),
-            stAG('§ 12b Abs. 1 Satz 5', '12b'),
-            ...(losses.length
-              ? [aufenthG('§ 51 Abs. 1 Nr. 6, Abs. 1a, 2, 4, 7, 9', '51')]
-              : []),
-            { srcId: 'SRC-106', locator: 'Nr. 12b.1.5 Rdn. 23 (p98)' },
-            { srcId: 'SRC-105', locator: 'BT-Drs. 20/9044 (p40)' },
-            ...(asylum
-              ? [
-                  {
-                    srcId: 'SRC-103',
-                    locator: 'AsylG § 55 Abs. 3',
-                    url: 'https://www.gesetze-im-internet.de/asylvfg_1992/__55.html',
-                  },
-                ]
-              : []),
-          ],
-        },
+        explained(
+          {
+            text: L(
+              `入籍前 ${years} 年合法惯常居住不中断（单次出境不超过 ${v.naturalisationAbsenceMonths.value} 个月不中断），入籍时持 § 10 Abs. 1 Satz 1 Nr. 2 清单以外的许可`,
+              `${years} years of lawful habitual residence without interruption before naturalisation (absences of up to ${v.naturalisationAbsenceMonths.value} months do not interrupt it), holding a title not listed in § 10 Abs. 1 Satz 1 Nr. 2 when naturalised`,
+            ),
+            met: now === 'yes' ? true : now === 'maybe' ? undefined : false,
+            sources: [
+              ...v.naturalisationYears.sources,
+              ...v.naturalisationAbsenceMonths.sources,
+              stAG('§ 10 Abs. 1 Satz 1 Nr. 2', '10'),
+              stAG('§ 12b Abs. 1 Satz 5', '12b'),
+              ...(unapproved.length || wentOn
+                ? [
+                    stAG('§ 12b Abs. 1 Satz 2–3', '12b'),
+                    {
+                      srcId: 'SRC-106',
+                      locator: 'Nr. 12b.1.2–12b.1.3 Rdn. 19–21 (p97–p98)',
+                    },
+                  ]
+                : []),
+              { srcId: 'SRC-106', locator: 'Nr. 12b.1.5 Rdn. 23 (p98)' },
+              { srcId: 'SRC-105', locator: 'BT-Drs. 20/9044 (p40)' },
+              ...(asylum
+                ? [
+                    {
+                      srcId: 'SRC-103',
+                      locator: 'AsylG § 55 Abs. 3',
+                      url: 'https://www.gesetze-im-internet.de/asylvfg_1992/__55.html',
+                    },
+                  ]
+                : []),
+            ],
+          },
+          [unapprovedText, awaitedText].filter(Boolean).join(L('', ' ')),
+        ),
         ...(route === 'spouse'
           ? [
               {
@@ -1892,8 +2471,8 @@ export function evaluateGermanyTimeline(
           `Judged on the naturalisation date (AH-StAG Nr. 10.1.0 Rdn. 1), counting back from it and not including it; the ${years} years are calendar years (PD-120). ${route === 'general' ? `The general ${years} years apply from ${fiveFrom}, when the StARModG came into force; the` : 'The'} 3-year fast track (§ 10 Abs. 3) was abolished from ${turbo} (BGBl. 2025 I Nr. 256, with no transitional provision, PD-129).`,
         ),
         L(
-          `首次入境后的所有居留许可（含学习、培训）都算合法居留，到期前已申请续期、等待决定的期间也算（§ 81 Abs. 4，PD-124），庇护程序期间在获得国际保护（庇护、难民或辅助保护）后计入（AsylG § 55 Abs. 3）。单次不超过 ${v.naturalisationAbsenceMonths.value} 个月的出境不中断（§ 12b Abs. 1 Satz 1）；更长的出境中断，回德后从返回日重新起算；所需年限内出境合计超过其一半（每年按 ${v.daysPerYear.value} 天）也中断，从越过一半的那次出境返回后重新起算（§ 12b Abs. 1 Satz 5，PD-127）。`,
-          `Every residence permit after your first arrival (study and training included) is lawful residence, and so is the wait for a renewal applied for before expiry (§ 81 Abs. 4, PD-124); the asylum procedure counts once international protection (asylum, refugee or subsidiary protection) was granted (AsylG § 55 Abs. 3). Absences of up to ${v.naturalisationAbsenceMonths.value} months do not interrupt residence (§ 12b Abs. 1 Satz 1); a longer absence interrupts it and the count starts again on the day you came back; so do absences totalling more than half the years required (${v.daysPerYear.value}-day years) within those years, starting again after the trip that went over half (§ 12b Abs. 1 Satz 5, PD-127).`,
+          `首次入境后的所有居留许可（含学习、培训）都算合法居留，到期前已申请续期、等待决定的期间也算（§ 81 Abs. 4，PD-124），庇护程序期间在获得国际保护（庇护、难民或辅助保护）后计入（AsylG § 55 Abs. 3）。单次不超过 ${v.naturalisationAbsenceMonths.value} 个月的出境不中断（§ 12b Abs. 1 Satz 1）；更长的出境中断${wentOn ? '（在批准的日期以前返回、或服完法定兵役后按期返回的除外，Satz 2–3）' : ''}，回德后从返回日重新起算；所需年限内出境合计超过其一半（每年按 ${v.daysPerYear.value} 天）也中断，从越过一半的那次出境返回后重新起算（§ 12b Abs. 1 Satz 5，PD-127）。`,
+          `Every residence permit after your first arrival (study and training included) is lawful residence, and so is the wait for a renewal applied for before expiry (§ 81 Abs. 4, PD-124); the asylum procedure counts once international protection (asylum, refugee or subsidiary protection) was granted (AsylG § 55 Abs. 3). Absences of up to ${v.naturalisationAbsenceMonths.value} months do not interrupt residence (§ 12b Abs. 1 Satz 1); a longer absence interrupts it${wentOn ? ' (not if you were back by an approved date, or in time after compulsory military service, Satz 2–3)' : ''} and the count starts again on the day you came back; so do absences totalling more than half the years required (${v.daysPerYear.value}-day years) within those years, starting again after the trip that went over half (§ 12b Abs. 1 Satz 5, PD-127).`,
         ),
         gaps,
         ...(sim < fiveFrom
@@ -1915,12 +2494,6 @@ export function evaluateGermanyTimeline(
       ],
       pendingDetails: [
         'PD-120',
-        ...(possible &&
-        uncertainDepartures.some((d) => d.from <= possible) &&
-        why &&
-        [...why.all, ...why.any].includes('lapse')
-          ? ['PD-353']
-          : []),
         ...(why && [...why.all, ...why.any].includes('permit')
           ? ['PD-122']
           : []),
@@ -1930,6 +2503,7 @@ export function evaluateGermanyTimeline(
           ? ['PD-128']
           : []),
         'PD-129',
+        ...new Set([...openDetails, ...(unapproved.length ? ['PD-353'] : [])]),
       ],
     });
   }
@@ -1942,6 +2516,7 @@ export function evaluateGermanyTimeline(
     );
     const relevant = exits.filter((e) => e !== undefined);
     const lapsed = relevant.filter((e) => e.lapses);
+    const onLeaving = lapsed.some((e) => e.left);
     const unsure = relevant.filter((e) => e.unsure);
     // A later trip over the EU limit may end the title on its own too.
     const euUnsure = unsure.filter(
@@ -1977,11 +2552,60 @@ export function evaluateGermanyTimeline(
         assumptions: [],
       });
     } else {
-      const trip = (e: Exit) =>
-        L(
-          `${e.trip.departed} 至 ${e.trip.returned}`,
-          `${e.trip.departed} to ${e.trip.returned}`,
-        );
+      const trip = tripText;
+      const overdue = lapsed.some((e) => ongoing(e.trip));
+      // Not all of the time before is lost where the title that lapsed last
+      // was a settlement permit or EU long-term residence.
+      const last = [...lapsed]
+        .sort((a, b) => (a.trip.departed < b.trip.departed ? -1 : 1))
+        .at(-1);
+      const credit = v.priorSettlementCreditYears;
+      const euCredit = aufenthG('§ 9b Abs. 1 Satz 1 Nr. 2', '9b');
+      const [remains, remainsSources]: [string, SourceRef[]] =
+        last?.kind === 'settlement'
+          ? [
+              L(
+                `回德须重新取得许可。${last.trip.departed} 离境时持的是定居许可：再按 § 9 申请定居许可时，此前持许可的时间扣除这次离境后，最多可计 ${credit.value} 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算，法律允许的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去。`,
+                `you need a new title to come back. You held a settlement permit when you left on ${last.trip.departed}: for another one under § 9, the time you held permits before, less that trip, counts for up to ${credit.value} years (§ 9 Abs. 4 Nr. 1). For EU long-term residence the years start again with the next permit; the credit the law allows (§ 9b Abs. 1 Satz 1 Nr. 2) is not worked out here.`,
+              ),
+              [...credit.sources, euCredit],
+            ]
+          : last?.kind === 'eu-long-term'
+            ? [
+                L(
+                  '回德须重新取得许可。定居许可与欧盟长期居留从下一张许可起重新计算，法律允许欧盟长期居留的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去。',
+                  'you need a new title to come back. For a settlement permit and EU long-term residence the years start again with the next permit; the credit the law allows for EU residence (§ 9b Abs. 1 Satz 1 Nr. 2) is not worked out here.',
+                ),
+                [euCredit],
+              ]
+            : [
+                L(
+                  '此前的时间不再计入定居许可与欧盟长期居留，回德须重新取得许可。',
+                  'earlier time no longer counts for a settlement permit or EU long-term residence, and you need a new title to come back.',
+                ),
+                [],
+              ];
+      /** Instead, for a trip decided by the answers of the document review. */
+      const reviewedText = (e: Exit) => {
+        const text =
+          e.by < e.trip.departed
+            ? L(
+                `${trip(e)}（${heldText(e)}）：离境属于非暂时性原因，许可在离境当天失效${e.lapses ? '' : '，除非有适用的例外'}（§ 51 Abs. 1 Nr. 6）`,
+                `${trip(e)} (${heldText(e)}): you left for a reason that was not temporary, so the title ended that day${e.lapses ? '' : ' unless an exception applies'} (§ 51 Abs. 1 Nr. 6)`,
+              )
+            : e.exempt
+              ? L(
+                  `${trip(e)}（${heldText(e)}）：按逐份文书核查的回答，许可不因这次离境失效`,
+                  `${trip(e)} (${heldText(e)}): on your answers in the per-document review, the title did not lapse on this trip`,
+                )
+              : e.unanswered
+                ? L(
+                    `${trip(e)}（${heldText(e)}）：最晚 ${e.by} 返回，批准过更长期限或有适用例外的除外（还没有答全）`,
+                    `${trip(e)} (${heldText(e)}): back by ${e.by}, unless a later date was approved or an exception applies (not fully answered)`,
+                  )
+                : undefined;
+        return text && { text };
+      };
       pathways.push({
         id: 'DE-TRAVEL',
         title,
@@ -1989,9 +2613,9 @@ export function evaluateGermanyTimeline(
         earliestDate: lapsed.length || unsure.length ? undefined : sim,
         summary: lapsed.length
           ? L(
-              `${lapsed.map(trip).join('、')} 的出境返回日晚于期限，所持许可在期限届满后失效（§ 51）：此前的时间不再计入定居许可与欧盟长期居留，回德须重新取得许可。`,
-              `For the trip${lapsed.length > 1 ? 's' : ''} ${lapsed.map(trip).join(', ')} the return is after the deadline, so the title lapses once the deadline has passed (§ 51): earlier time no longer counts for a settlement permit or EU long-term residence, and you need a new title to come back.`,
-            )
+              `${lapsed.map(trip).join('、')} 的出境${onLeaving ? '使所持许可失效' : `${overdue ? '超过了返回期限' : '返回日晚于期限'}，所持许可在期限届满后失效`}（§ 51）：${remains}`,
+              `${onLeaving ? 'The' : 'For the'} trip${lapsed.length > 1 ? 's' : ''} ${lapsed.map(trip).join(', ')} ${onLeaving ? `end${lapsed.length > 1 ? '' : 's'} the title held` : `${overdue ? 'the deadline for coming back has passed' : 'the return is after the deadline'}, so the title lapses once the deadline has passed`} (§ 51): ${remains}`,
+            ) + (awayText && L(awayText, ` ${awayText}`))
           : unsure.length
             ? [
                 euUnsure.length &&
@@ -2009,6 +2633,7 @@ export function evaluateGermanyTimeline(
                     `${mobilityUnsure.map(trip).join('、')} 持学习或研究许可在外超过期限：若这段时间是按欧盟学生或研究人员流动（指令 2016/801）在其他成员国学习或研究，许可不失效（§ 51 Abs. 1a Satz 2）；否则许可在期限后失效，本计算无法判断。`,
                     `On a study or research permit you are away past the limit for ${mobilityUnsure.map(trip).join(', ')}: it does not lapse if you were studying or doing research in another member state under Directive (EU) 2016/801 (§ 51 Abs. 1a Satz 2); otherwise it lapsed after the limit, which this calculator cannot tell.`,
                   ),
+                awayText,
                 afterUnsure.length &&
                   L(
                     `${afterUnsure.map(trip).join('、')} 出境时是否仍持有许可，取决于之前那次出境是否已使许可失效，本计算无法判断。`,
@@ -2017,12 +2642,22 @@ export function evaluateGermanyTimeline(
               ]
                 .filter(Boolean)
                 .join(L('', ' '))
-            : L(
-                '录入的出境都在期限内返回，许可不因长期出境（§ 51 Abs. 1 Nr. 7）失效。',
-                'You come back in time from every trip you entered, so no title lapses for a long absence (§ 51 Abs. 1 Nr. 7).',
-              ),
+            : relevant.some((e) => ongoing(e.trip))
+              ? L(
+                  '录入的出境到模拟日为止没有使许可失效（§ 51）；还没有回来的，要在下面的期限以前返回。',
+                  'None of the trips you entered has ended a title by the simulation date (§ 51); if you are not back yet, come back by the deadline below.',
+                )
+              : relevant.some((e) => e.exempt)
+                ? L(
+                    '录入的出境都没有使许可失效（§ 51）。',
+                    'None of the trips you entered ended a title (§ 51).',
+                  )
+                : L(
+                    '录入的出境都在期限内返回，许可不因长期出境（§ 51 Abs. 1 Nr. 7）失效。',
+                    'You come back in time from every trip you entered, so no title lapses for a long absence (§ 51 Abs. 1 Nr. 7).',
+                  ),
         checks: relevant.map((e) =>
-          e.kind === 'eu-long-term' && !e.after
+          e.euBy && !e.after
             ? {
                 text: L(
                   `${trip(e)}（持欧盟长期居留）：${e.by} 前返回德国；若在欧盟以外，须 ${e.euBy} 前返回`,
@@ -2032,6 +2667,7 @@ export function evaluateGermanyTimeline(
                 sources: [
                   ...v.euLapseMonths.sources,
                   ...v.euLapseYears.sources,
+                  ...(e === last ? remainsSources : []),
                 ],
               }
             : {
@@ -2042,40 +2678,60 @@ export function evaluateGermanyTimeline(
                     )
                   : e.pendingRenewal
                     ? L(
-                        `${trip(e)}（出境时持${N(KIND_NAMES[e.kind])}，到期后续期待决定）：续期获批或申请仍在等待的话，最晚 ${e.by} 返回`,
-                        `${trip(e)} (holding ${N(KIND_NAMES[e.kind])} when you left, renewal pending after it ran out): if the renewal is granted or still pending, back by ${e.by}`,
+                        `${trip(e)}（${heldText(e)}，到期后续期待决定）：续期获批或申请仍在等待的话，最晚 ${e.by} 返回`,
+                        `${trip(e)} (${heldText(e)}, renewal pending after it ran out): if the renewal is granted or still pending, back by ${e.by}`,
                       )
                     : e.expires
                       ? L(
-                          `${trip(e)}（出境时持${N(KIND_NAMES[e.kind])}）：许可 ${e.by} 到期、没有录入续期，最晚当天返回`,
-                          `${trip(e)} (holding ${N(KIND_NAMES[e.kind])} when you left): the permit expires on ${e.by} with no renewal entered, so back by that day`,
+                          `${trip(e)}（${heldText(e)}）：许可 ${e.by} 到期、没有录入续期，最晚当天返回`,
+                          `${trip(e)} (${heldText(e)}): the permit expires on ${e.by} with no renewal entered, so back by that day`,
                         )
                       : e.studyEnd
                         ? L(
-                            `${trip(e)}（出境时持${N(KIND_NAMES[e.kind])}）：最晚 ${e.by} 返回；即使按欧盟学生或研究人员流动在其他成员国学习或研究，也须在许可 ${e.studyEnd} 到期前返回（§ 51 Abs. 1 Nr. 1、Abs. 1a Satz 2）`,
-                            `${trip(e)} (holding ${N(KIND_NAMES[e.kind])} when you left): back by ${e.by}; even under EU student or researcher mobility in another member state, back before the permit ran out on ${e.studyEnd} (§ 51 Abs. 1 Nr. 1, Abs. 1a Satz 2)`,
+                            `${trip(e)}（${heldText(e)}）：最晚 ${e.by} 返回；即使按欧盟学生或研究人员流动在其他成员国学习或研究，也须在许可 ${e.studyEnd} 到期前返回（§ 51 Abs. 1 Nr. 1、Abs. 1a Satz 2）`,
+                            `${trip(e)} (${heldText(e)}): back by ${e.by}; even under EU student or researcher mobility in another member state, back before the permit ran out on ${e.studyEnd} (§ 51 Abs. 1 Nr. 1, Abs. 1a Satz 2)`,
                           )
                         : e.mobility
                           ? L(
-                              `${trip(e)}（出境时持${N(KIND_NAMES[e.kind])}）：最晚 ${e.by} 返回，按欧盟学生或研究人员流动在其他成员国学习或研究的除外（§ 51 Abs. 1a Satz 2）`,
-                              `${trip(e)} (holding ${N(KIND_NAMES[e.kind])} when you left): back by ${e.by}, unless you were studying or doing research in another member state under EU student or researcher mobility (§ 51 Abs. 1a Satz 2)`,
+                              `${trip(e)}（${heldText(e)}）：最晚 ${e.by} 返回，按欧盟学生或研究人员流动在其他成员国学习或研究的除外（§ 51 Abs. 1a Satz 2）`,
+                              `${trip(e)} (${heldText(e)}): back by ${e.by}, unless you were studying or doing research in another member state under EU student or researcher mobility (§ 51 Abs. 1a Satz 2)`,
                             )
-                          : backPending(e)
+                          : e.guided
                             ? L(
-                                `${trip(e)}（出境时持${N(KIND_NAMES[e.kind])}，返回时续期仍待决定）：§ 51 的返回期限为 ${e.by}；原许可在续期决定前延续（§ 81 Abs. 4），返回时仍在等待`,
-                                `${trip(e)} (holding ${N(KIND_NAMES[e.kind])} when you left, renewal still pending when you came back): the § 51 limit is ${e.by}; the permit continued until the decision (§ 81 Abs. 4), which was still pending when you came back`,
+                                `${trip(e)}（${heldText(e)}）：按法条最晚 ${e.limit} 返回，按内政部的说明最晚 ${addMonths(e.trip.departed, lapseMonths('blue-card'))} 返回（PD-758）`,
+                                `${trip(e)} (${heldText(e)}): back by ${e.limit} under the law, by ${addMonths(e.trip.departed, lapseMonths('blue-card'))} under the ministry’s guidance (PD-758)`,
                               )
-                            : L(
-                                `${trip(e)}（出境时持${N(KIND_NAMES[e.kind])}）：最晚 ${e.by} 返回`,
-                                `${trip(e)} (holding ${N(KIND_NAMES[e.kind])} when you left): back by ${e.by}`,
-                              ),
+                            : e.open && !e.lapses
+                              ? L(
+                                  `${trip(e)}（${heldText(e)}）：新许可的期限从离境日起算到 ${e.limit}，换许可以前的离境时间算不算待确认（PD-757）`,
+                                  `${trip(e)} (${heldText(e)}): the new permit’s deadline counted from the day you left is ${e.limit}; whether the time away before the change counts is not settled (PD-757)`,
+                                )
+                              : backPending(e)
+                                ? L(
+                                    `${trip(e)}（${heldText(e)}，返回时续期仍待决定）：§ 51 的返回期限为 ${e.by}；原许可在续期决定前延续（§ 81 Abs. 4），返回时仍在等待`,
+                                    `${trip(e)} (${heldText(e)}, renewal still pending when you came back): the § 51 limit is ${e.by}; the permit continued until the decision (§ 81 Abs. 4), which was still pending when you came back`,
+                                  )
+                                : L(
+                                    `${trip(e)}（${heldText(e)}）：最晚 ${e.by} 返回${e.by === e.review?.approvedReturnBy ? '（外国人管理局批准的日期）' : ''}`,
+                                    `${trip(e)} (${heldText(e)}): back by ${e.by}${e.by === e.review?.approvedReturnBy ? ', the date the immigration authority approved' : ''}`,
+                                  ),
+                ...(!e.after && reviewedText(e)),
                 met: e.lapses ? false : e.unsure ? undefined : true,
                 sources: [
-                  ...(e.kind === 'blue-card'
+                  ...((e.switched ?? e).kind === 'blue-card'
                     ? v.blueCardLapseMonths.sources
-                    : e.kind === 'eu-long-term'
+                    : (e.switched ?? e).kind === 'eu-long-term'
                       ? [...v.euLapseMonths.sources, ...v.euLapseYears.sources]
                       : v.lapseMonths.sources),
+                  ...(e.open ||
+                  e.guided ||
+                  e.unlisted ||
+                  e.left ||
+                  e.exempt ||
+                  e.unanswered ||
+                  (e.lapses && !e.expires && e.taken.length)
+                    ? awaySources
+                    : []),
                   ...(e.pendingRenewal || backPending(e)
                     ? [aufenthG('§ 81 Abs. 4 Satz 1', '81')]
                     : []),
@@ -2088,6 +2744,7 @@ export function evaluateGermanyTimeline(
                         { srcId: 'SRC-108', locator: 'Nr. 51.1.6.7 (p236)' },
                       ]
                     : []),
+                  ...(e === last ? remainsSources : []),
                 ],
               },
         ),
@@ -2098,7 +2755,7 @@ export function evaluateGermanyTimeline(
             `Deadlines run in calendar months from the day you left, and coming back on the same day of the month is still in time (BGB §§ 187, 188, PD-120): usually ${v.lapseMonths.value} months, ${v.blueCardLapseMonths.value} on an EU Blue Card; EU long-term residence lapses after ${v.euLapseMonths.value} months outside the EU (${v.euLapseBlueCardMonths.value} after a Blue Card) or ${v.euLapseYears.value} years outside Germany. If the permit itself expires while you are away and no renewal is entered, its expiry is the last day to come back (§ 51 Abs. 1 Nr. 1). A lapsed title is no longer held after the deadline until the next permit you entered begins. Future trips are judged by the return date you entered.`,
           ),
         ],
-        pendingDetails: ['PD-120'],
+        pendingDetails: ['PD-120', ...openDetails],
       });
     }
   }

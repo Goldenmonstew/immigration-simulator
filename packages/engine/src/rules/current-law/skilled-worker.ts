@@ -72,13 +72,19 @@ import {
   residenceAssumptions,
   residenceCompleted,
   residencePending,
+  section3CAssumptions,
   RULE_SET,
   absenceAssumption,
+  countsForPartner,
   countsForSkilledWorker,
   isSkilledWorker,
   isSkilledWorkerDependant,
   isSkilledWorkerPartner,
+  mayCountForPartner,
   olderRouteHint,
+  partnerPeriodAssumption,
+  partnerPeriodSources,
+  soonerPeriod,
   onSkilledWorker,
   onSkilledWorkerChild,
   onSkilledWorkerPartner,
@@ -1765,19 +1771,6 @@ function fiveYearRows(
    * open. SW 21.2(a) is read over the period counted back from the
    * earliest day the run allows.
    */
-  // A filing on the last recorded day assumes that grant renewed
-  // (timelineAtFiling), also through the days counted back from.
-  const lastDay = timeline.episodes
-    .map((e) => e.validTo)
-    .sort()
-    .at(-1);
-  const renewed =
-    lastDay && lastDay <= date
-      ? timelineAtFiling(
-          timeline,
-          addDays(date, cl.values.continuousResidenceReferenceDays.value),
-        )
-      : timeline;
   const inJobs = (job: (soc: string) => boolean, last = job) => {
     const period = (lenient: boolean) => {
       const fits =
@@ -1788,7 +1781,7 @@ function fiveYearRows(
       // day it is counted back from (CR 1.1(b)), not only on the
       // application (review221-7 problem); any such day in the 28 days will
       // do (review221-8 risk 1).
-      const run = currentResidence(renewed, date, fits(job), FIVE, {
+      const run = currentResidence(timeline, date, fits(job), FIVE, {
         appliesOn: fits(last),
         endsOn: fits(last),
       });
@@ -1797,7 +1790,7 @@ function fiveYearRows(
     const facts = (found: CurrentResidence) => {
       const back = addYears(found.referenceDate, -FIVE);
       const from = found.start > back ? found.start : back;
-      const held = renewed.episodes.filter(
+      const held = timeline.episodes.filter(
         (e) => isSkilledWorker(e) && e.validFrom <= found.referenceDate,
       );
       // A grant that ran out before the period starts is not in it: the
@@ -1899,14 +1892,13 @@ function fiveYearRows(
   }
   // The period of the possible rows A and B: their own 5 years start with
   // the permission in their jobs, or with the residence if later.
-  const jobStart = [
-    rows.includes('A') && careRun.period?.start,
-    rows.includes('B3') && table3Run.period?.start,
-    rows.includes('B3A') && table3aRun.period?.start,
-    mixed && healthRun?.period?.start,
-  ]
-    .filter((day): day is IsoDate => !!day)
-    .sort()[0];
+  const inTheJobs = [
+    rows.includes('A') && careRun.period,
+    rows.includes('B3') && table3Run.period,
+    rows.includes('B3A') && table3aRun.period,
+    mixed && healthRun?.period,
+  ].filter((run) => !!run);
+  const jobStart = inTheJobs.map(({ start }) => start).sort()[0];
   // The row met only by counting back from a later day, for the text.
   const met = [
     rowA === true && careRun.period,
@@ -1916,6 +1908,8 @@ function fiveYearRows(
   return {
     rows,
     mixed,
+    /** The period in the jobs of a row, where it rests on section 3C. */
+    pending: inTheJobs.find((run) => run.reliesOnSection3C),
     // Only a missing SOC code leaves the mix open.
     mixedOpen: mixed && healthRun?.status === undefined,
     countedFrom:
@@ -2204,6 +2198,7 @@ export const clSwFiveYear: Rule = defineRule(
       lapsed,
       planned,
       missingCos,
+      pending: pendingApplication,
     } = fiveYearRows(filing, facts, answered);
     const { late: outOfTime } = oneOffFacts(ctx);
     const results = rows.map((row) =>
@@ -2303,6 +2298,7 @@ export const clSwFiveYear: Rule = defineRule(
               ),
             ]
           : []),
+        ...section3CAssumptions(filing.timeline, pendingApplication, L),
         ...(rows.includes('A')
           ? [
               L(
@@ -2975,10 +2971,18 @@ export function skilledWorkerFiling(
 type Filing = (CurrentResidence & { requirements?: RuleOutcome[] }) | undefined;
 const ownFilings = new WeakMap<RuleContext, Filing>();
 
+/**
+ * The first day the years are complete, whatever it still takes: where
+ * skilledWorkerFiling finds none, what rules it out on that day.
+ */
+export const firstSkilledWorkerFiling = (ctx: RuleContext, years: number) =>
+  searchFiling(ctx, undefined, years, true);
+
 function searchFiling(
   ctx: RuleContext,
   jointFrom?: IsoDate,
   years = cl.values.skilledWorkerQualifyingYears.value,
+  first = false,
 ): Filing {
   let residence = skilledWorkerResidence(ctx, jointFrom, years);
   if (!residence?.applicationDate) return residence;
@@ -3044,6 +3048,7 @@ function searchFiling(
         : [clSwSalary, clSwGoingRate, clEnglish, clKol]
     ).map((rule) => runRule(rule, filing));
     if (
+      first ||
       only ||
       (!requirements.some(blocks) &&
         !(
@@ -3326,7 +3331,7 @@ function withoutPrincipalPathway(
  */
 export function skilledWorkerPartnerResidence(
   ctx: RuleContext,
-  counts = isSkilledWorkerPartner,
+  counts = countsForPartner,
 ): (CurrentResidence & DependantFiling) | undefined {
   const { timeline, simulationDate } = ctx;
   if (!ctx.principal || !onSkilledWorkerPartner(timeline, simulationDate)) {
@@ -3334,21 +3339,26 @@ export function skilledWorkerPartnerResidence(
   }
   const settled = settledPrincipal(ctx);
   if (settled && !settled.met) return undefined;
-  const ownFrom = (notBefore?: IsoDate) =>
-    currentResidence(
-      timeline,
-      simulationDate,
-      counts,
-      cl.values.skilledWorkerQualifyingYears.value,
-      { notBefore, appliesOn: isSkilledWorkerPartner },
-    );
+  const onRoute = (e: ImmigrationEpisode) =>
+    isSkilledWorkerDependant(e) && counts(e);
+  const ownFrom = (notBefore?: IsoDate) => {
+    const period = (which: typeof counts) =>
+      currentResidence(
+        timeline,
+        simulationDate,
+        which,
+        cl.values.skilledWorkerQualifyingYears.value,
+        { notBefore, appliesOn: isSkilledWorkerPartner },
+      );
+    return soonerPeriod(period(counts), period(onRoute));
+  };
   if (settled) {
     const own = ownFrom();
     return own && settled.open
       ? { ...own, takenAsSettledOn: settled.date }
       : own;
   }
-  return withPrincipal(ctx, ownFrom, counts);
+  return withPrincipal(ctx, ownFrom, onRoute);
 }
 
 /**
@@ -3535,6 +3545,7 @@ export const clSwPartner5Y = defineRule(
       { srcId: 'SRC-004', locator: 'SW 38.1–38.2' },
       { srcId: 'SRC-004', locator: 'SW 42.1' },
       { srcId: 'SRC-004', locator: 'SW 43.1' },
+      ...partnerPeriodSources,
       ...crResidenceSources,
     ],
     pendingDetails: ['PD-662'],
@@ -3564,10 +3575,7 @@ export const clSwPartner5Y = defineRule(
     const settled = settledPrincipal(ctx);
     const residence = skilledWorkerPartnerResidence(ctx);
     const assumptions = [
-      L(
-        `只计连续的 Skilled Worker dependent partner 许可，假设填报的伴侣许可都属于同一主申请人；Appendix Relationship with Partner（SW 39.3）未核对。`,
-        'Only continuous Skilled Worker dependent partner permission is counted, assuming the declared partner permissions were with the same principal applicant; Appendix Relationship with Partner (SW 39.3) is not checked.',
-      ),
+      partnerPeriodAssumption(L, 'SW 42.1', 'SW 39.3'),
       ...(settled || residence?.settlesOn
         ? []
         : [settledPrincipalAssumption(L)]),
@@ -3575,12 +3583,7 @@ export const clSwPartner5Y = defineRule(
     ];
     const applicationDate = residence?.applicationDate;
     if (!applicationDate || applicationDate > simulationDate) {
-      const possible = skilledWorkerPartnerResidence(
-        ctx,
-        (e) =>
-          isSkilledWorkerDependant(e) &&
-          (e.dependantOf === undefined || e.dependantOf === 'PARTNER'),
-      );
+      const possible = skilledWorkerPartnerResidence(ctx, mayCountForPartner);
       if (
         possible?.applicationDate &&
         (!applicationDate || possible.applicationDate < applicationDate) &&
@@ -3589,8 +3592,8 @@ export const clSwPartner5Y = defineRule(
         return {
           status: 'UNKNOWN',
           explanation: L(
-            '较早的 Skilled Worker dependant 许可未注明家属身份，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
-            'Earlier Skilled Worker dependant permissions do not specify the relationship. Check whether they were as the same principal applicant’s partner (SW 42.1).',
+            '较早的 dependant 许可未注明家属身份，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
+            'Earlier dependant permissions do not specify the relationship. Check whether they were as the same principal applicant’s partner (SW 42.1).',
           ),
           assumptions,
         };
@@ -3645,6 +3648,9 @@ export const clSwPartner5Y = defineRule(
         assumptions,
       };
     }
+    assumptions.push(
+      ...section3CAssumptions(principal.timeline, residence.principal, L, true),
+    );
     const pending = pendingOnJointDay(ctx, residence);
     if (pending.length)
       return pendingJoint(L, residence.applicationDate!, pending, assumptions);
@@ -3876,6 +3882,14 @@ export const clSwChild = defineRule(
         ],
       };
     }
+    assumptions.push(
+      ...section3CAssumptions(
+        ctx.principal!.timeline,
+        filing.principal,
+        L,
+        true,
+      ),
+    );
     const pending = pendingOnJointDay(ctx, filing);
     if (pending.length) return pendingJoint(L, date, pending, assumptions);
     return {

@@ -173,7 +173,7 @@ test.each(['zh-CN', 'en'] as const)(
       locale === 'en'
         ? [english, `the principal applicant’s ${english}`]
         : [english, `主申请人的${english}`];
-    const date = '2028-06-01';
+    const date = '2028-05-04';
     for (const [draft, unmet] of [
       [skilledWorkerWith('B1'), own],
       [skilledWorkerWith('B2')],

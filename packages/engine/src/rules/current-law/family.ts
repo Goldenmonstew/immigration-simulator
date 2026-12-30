@@ -36,8 +36,10 @@ import {
   residenceAssumptions,
   residenceCompleted,
   residencePending,
+  section3CAssumptions,
   RULE_SET,
   absenceAssumption,
+  completesFrom,
   isFiveYearPartnerGrant,
   minorOn,
   onFamilyChild,
@@ -225,6 +227,12 @@ export const clFamilyResidence = defineRule(
     if (fiveYearStart) {
       const years = cl.values.familyPartnerQualifyingYearsFive.value;
       const due = addYears(fiveYearStart, years);
+      const completes = completesFrom(
+        fiveYearStart,
+        years,
+        familyFiveYearFiling(ctx)?.start,
+        L,
+      );
       const assumptions = [
         L(
           'E-ILRP.1.3 只计 5 年路线的伴侣许可（D-ECP.1.1 / D-LTRP.1.1），不计 fiancé(e) 期间；各段按同属 5 年路线、同一伴侣（E-ILRP.1.4）计算。',
@@ -251,8 +259,8 @@ export const clFamilyResidence = defineRule(
         : {
             status: 'FAIL',
             explanation: L(
-              `5 年伴侣路线：自 ${fiveYearStart} 起连续持伴侣许可，截至 ${simulationDate} 满 ${fullYears(fiveYearStart, simulationDate)} 年；${due} 满 ${years} 年（E-ILRP.1.3）。`,
-              `5-year partner route: continuous partner permission since ${fiveYearStart}: ${fullYearsEn(fiveYearStart, simulationDate)} by ${simulationDate}; ${years} years are completed on ${due} (E-ILRP.1.3).`,
+              `5 年伴侣路线：自 ${fiveYearStart} 起连续持伴侣许可，截至 ${simulationDate} 满 ${fullYears(fiveYearStart, simulationDate)} 年；${completes}（E-ILRP.1.3）。`,
+              `5-year partner route: continuous partner permission since ${fiveYearStart}: ${fullYearsEn(fiveYearStart, simulationDate)} by ${simulationDate}; ${completes} (E-ILRP.1.3).`,
             ),
             assumptions,
           };
@@ -792,7 +800,7 @@ function fiveYearChildPathway(
   const p = principalLaw(ctx);
   const from = principalFrom(ctx);
   if (from && p?.pathwayYears) {
-    const [application] = principalApplications(ctx, from);
+    const [application] = principalApplications(ctx, from, true);
     const open = application?.open ?? [];
     return {
       years: p.pathwayYears,
@@ -895,6 +903,8 @@ export function familyChildPathway(
   if (permission !== 'PARTNER_TEN_YEAR') {
     return {
       years,
+      // Once P has settled, there is only that to confirm.
+      ...(settled && { start: addYears(simulationDate, -years) }),
       result: {
         status: 'UNKNOWN',
         explanation: L(
@@ -1006,6 +1016,9 @@ export function familyChildPathway(
     return { years, result: noJointApplication(L, assumptions) };
   }
   const { applicationDate } = joint;
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   return {
     years,
     start: addYears(applicationDate, -years),

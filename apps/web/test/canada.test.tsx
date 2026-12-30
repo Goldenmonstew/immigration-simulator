@@ -1957,31 +1957,35 @@ test.each(['zh-CN', 'en'] as const)(
       label('ca.policy.children').replace('{n}', String(n));
     const quebec = shown('familyQuebecIncome') as Record<string, unknown>[];
     expect(quebec.map(({ from }) => from)).toEqual([
+      '2025-01-01',
       '2026-01-01',
       '2027-01-01',
     ]);
-    expect(quebec[1].own).toEqual(
-      [30576, 41275, 50957, 58609, 65229].map((value, i) => ({
-        [size]: i + 1,
-        [amount]: value,
-      })),
+    const household = (amounts: number[]) =>
+      amounts.map((value, i) => ({ [size]: i + 1, [amount]: value }));
+    // SRC-856 (2025 edition) p.3, Annexe B.
+    expect(quebec[0].own).toEqual(
+      household([29047, 39211, 48409, 55678, 61967]),
+    );
+    expect(quebec[2].own).toEqual(
+      household([30576, 41275, 50957, 58609, 65229]),
     );
     const group = (adults: number, amounts: number[], extraChild: number) => ({
       [label('ca.field.adults')]: adults,
       ...Object.fromEntries(amounts.map((value, n) => [children(n), value])),
       [label('ca.policy.extraChild')]: extraChild,
     });
-    expect(quebec[0].groups).toEqual([
+    expect(quebec[1].groups).toEqual([
       group(0, [0, 10261, 16262], 5422),
       group(1, [21682, 29131, 32895], 3760),
       group(2, [31796, 35617, 38450], 2823),
     ]);
-    expect(quebec[1].groups).toEqual([
+    expect(quebec[2].groups).toEqual([
       group(0, [0, 10584, 16774], 6190),
       group(1, [22365, 30049, 33931], 3883),
       group(2, [32798, 36739, 39661], 2922),
     ]);
-    expect(quebec[1]).not.toHaveProperty('extraChild');
+    expect(quebec[2]).not.toHaveProperty('extraChild');
     const minors = label('ca.policy.minorChildren');
     const byMinors = (amounts: number[]) =>
       amounts.map((value, i) => ({ [minors]: i, [amount]: value }));

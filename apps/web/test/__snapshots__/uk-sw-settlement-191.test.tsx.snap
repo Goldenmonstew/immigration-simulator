@@ -42,7 +42,7 @@ exports[`baseline uk / task 191 old draft and link / below-row-e-floor 1`] = `
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2032-12-04 {no kinds}",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2032-12-04 [791] {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-01-01, 2027-12-04, 2028-01-01, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2027-12-04, 791, 24999, 41500, 50271]",
@@ -310,7 +310,7 @@ exports[`baseline uk / task 191 old draft and link / ordinary-no-cos-renewals 1`
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-12-04 {no kinds}",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-12-04 [791] {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2022-01-01, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [791, 40000, 41500, 50271]",

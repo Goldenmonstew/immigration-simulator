@@ -68,11 +68,23 @@ const holdsOn = (timeline: PersonTimeline, date: IsoDate, holds: Holds) => {
 
 /**
  * P's applications by `by`, for a dependant who applies then: the one that
- * leaves the least open first, then the earliest.
+ * leaves the least open first, then the earliest. P has to settle holding
+ * permission on the dependant's route, so not one made on another that is
+ * recorded for later, except where P can settle on `any`.
  */
-export const principalApplications = (ctx: RuleContext, by: IsoDate) =>
+export const principalApplications = (
+  ctx: RuleContext,
+  by: IsoDate,
+  any = false,
+) =>
   (ctx.principal?.applications ?? [])
-    .filter(({ day }) => day <= by)
+    .filter(
+      ({ day, route }) =>
+        day <= by &&
+        (any ||
+          !route ||
+          route === episodeOn(ctx.timeline, ctx.simulationDate)?.route),
+    )
     .sort(
       (a, b) =>
         a.open.length - b.open.length ||

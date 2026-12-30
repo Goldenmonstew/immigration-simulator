@@ -103,7 +103,7 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
-const date = '2028-06-01';
+const date = '2028-05-04';
 // What the comparison and its phone summary say of the current law's dates.
 function dates(
   locale: Locale,

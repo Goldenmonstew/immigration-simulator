@@ -379,7 +379,7 @@
           "ES-RESIDENCE": "FAIL",
           "ES-EARNINGS-3Y": "FAIL",
           "ES-EARNINGS-5Y": "FAIL",
-          "ES-EARNINGS-10Y": "UNKNOWN PD-006",
+          "ES-EARNINGS-10Y": "PASS",
           "ES-BRITISH-CONNECTION": "FAIL",
           "ES-PUBLIC-FUNDS": "PASS",
           "ES-BREACH": "PASS",
@@ -642,8 +642,8 @@
       "earned-settlement-2026-11": {
         "outcome": "LIKELY_NOT_ELIGIBLE",
         "routeGroup": "CORE_PERMISSION",
-        "pathwayYears": 5,
-        "earliestDate": "2029-09-15",
+        "pathwayYears": 10,
+        "earliestDate": "2034-09-15",
         "decidedBy": [
           "ES-CRIMINALITY",
           "ES-DEBT",
@@ -651,7 +651,7 @@
           "ES-KOL",
           "ES-ROUTE-GROUP",
           "ES-RESIDENCE",
-          "ES-EARNINGS-5Y",
+          "ES-EARNINGS-10Y",
           "ES-PUBLIC-FUNDS",
           "ES-BREACH",
           "ES-ASYLUM-SUPPORT"
@@ -664,8 +664,8 @@
           "ES-ROUTE-GROUP": "PASS",
           "ES-RESIDENCE": "FAIL",
           "ES-EARNINGS-3Y": "FAIL",
-          "ES-EARNINGS-5Y": "UNKNOWN",
-          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "FAIL",
+          "ES-EARNINGS-10Y": "PASS",
           "ES-BRITISH-CONNECTION": "FAIL",
           "ES-PUBLIC-FUNDS": "PASS",
           "ES-BREACH": "PASS",
@@ -729,7 +729,7 @@
           "ES-RESIDENCE": "FAIL",
           "ES-EARNINGS-3Y": "FAIL",
           "ES-EARNINGS-5Y": "FAIL",
-          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "PASS",
           "ES-BRITISH-CONNECTION": "FAIL",
           "ES-PUBLIC-FUNDS": "PASS",
           "ES-BREACH": "PASS",
@@ -962,7 +962,7 @@
           "ES-RESIDENCE": "FAIL",
           "ES-EARNINGS-3Y": "FAIL",
           "ES-EARNINGS-5Y": "PASS",
-          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "PASS",
           "ES-BRITISH-CONNECTION": "FAIL",
           "ES-PUBLIC-FUNDS": "PASS",
           "ES-BREACH": "PASS",
@@ -2425,7 +2425,7 @@
           "ES-KOL": "PASS",
           "ES-ROUTE-GROUP": "PASS",
           "ES-RESIDENCE": "PASS",
-          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "PASS",
           "ES-PUBLIC-FUNDS": "PASS",
           "ES-BREACH": "PASS",
           "ES-ASYLUM-SUPPORT": "PASS",
@@ -2674,7 +2674,7 @@
           "ES-PUBLIC-FUNDS": "PASS",
           "ES-BREACH": "PASS",
           "ES-PROTECTION-PATHWAY": "PASS",
-          "ES-PROTECTION-CONTRIBUTION": "UNKNOWN PD-030",
+          "ES-PROTECTION-CONTRIBUTION": "PASS",
           "ES-ASYLUM-SUPPORT": "PASS"
         }
       }
@@ -2728,7 +2728,7 @@
           "ES-PUBLIC-FUNDS": "PASS",
           "ES-BREACH": "PASS",
           "ES-PROTECTION-PATHWAY": "PASS",
-          "ES-PROTECTION-CONTRIBUTION": "UNKNOWN PD-030",
+          "ES-PROTECTION-CONTRIBUTION": "PASS",
           "ES-ASYLUM-SUPPORT": "PASS"
         }
       }
@@ -3049,7 +3049,7 @@
           "ES-RESIDENCE": "FAIL",
           "ES-EARNINGS-3Y": "FAIL",
           "ES-EARNINGS-5Y": "PASS",
-          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "PASS",
           "ES-BRITISH-CONNECTION": "FAIL",
           "ES-PUBLIC-FUNDS": "PASS",
           "ES-BREACH": "PASS",
@@ -3098,7 +3098,7 @@
           "ES-RESIDENCE": "PASS",
           "ES-EARNINGS-3Y": "UNKNOWN",
           "ES-EARNINGS-5Y": "UNKNOWN",
-          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "PASS",
           "ES-BRITISH-CONNECTION": "PASS",
           "ES-PUBLIC-FUNDS": "PASS",
           "ES-BREACH": "PASS",
