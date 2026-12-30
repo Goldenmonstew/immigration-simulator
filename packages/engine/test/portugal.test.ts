@@ -1487,10 +1487,23 @@ describe('the date on the last card (task 273)', () => {
       });
     });
 
-    // Filed, or with AIMA's receipt or payment proof of that day.
-    test.each(['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'] as const)(
+    // Filed, or with AIMA's receipt or payment proof of that day, which is not
+    // the filing day when it comes after the deadline.
+    test.each([
+      ['filedOn', '递交日期', ''],
+      [
+        'receiptIssuedOn',
+        '回执签发日',
+        '，是否逾期看实际递交日（art. 78 n.º 1）',
+      ],
+      [
+        'paymentProofIssuedOn',
+        '缴费凭证签发日',
+        '，是否逾期看实际递交日（art. 78 n.º 1）',
+      ],
+    ] as const)(
       'a renewal filed in time is checked on that day: %s',
-      (date) => {
+      (date, name, depends) => {
         const renewal = (day: string, simulationDate = '2026-12-24') =>
           pathway(
             { simulationDate, permits, renewal: { [date]: day } },
@@ -1523,7 +1536,7 @@ describe('the date on the last card (task 273)', () => {
           ],
           [
             '2026-12-11',
-            `，所填的递交日期 2026-12-11 晚于这一期限，${decides}`,
+            `，所填的${name} 2026-12-11 晚于这一期限${depends}，${decides}`,
             false,
           ],
           [
@@ -1565,7 +1578,7 @@ describe('the date on the last card (task 273)', () => {
             receiptIssuedOn: '2025-03-01',
             paymentProofIssuedOn: '2026-12-20',
           }),
-        ).toContain('所填的递交日期 2026-12-20 晚于这一期限');
+        ).toContain('所填的缴费凭证签发日 2026-12-20 晚于这一期限，');
         expect(
           both({
             filedOn: '2026-10-01',
@@ -1574,28 +1587,30 @@ describe('the date on the last card (task 273)', () => {
           }),
         ).toContain('；所填日期 2026-10-01 早了 10 天，');
         // The projections say so once the period is over.
-        expect(
-          pathway(
-            {
-              simulationDate: '2026-12-24',
-              permits,
-              renewal: { [date]: '2026-10-10' },
-            },
-            'PT-PERMANENT',
-          ).assumptions.at(-1),
-        ).toContain(
-          '黄金签证的续期递交得早于可以申请的时间，这个日期以 AIMA 给续期为前提。',
-        );
-        expect(
-          pathway(
-            {
-              simulationDate: '2026-12-24',
-              permits,
-              renewal: { [date]: '2026-11-20' },
-            },
-            'PT-PERMANENT',
-          ).assumptions.at(-1),
-        ).toContain(renewed + '这以黄金签证续期获准为前提。');
+        for (const [day, told] of [
+          [
+            '2026-10-10',
+            '黄金签证的续期递交得早于可以申请的时间，这个日期以 AIMA 给续期为前提。',
+          ],
+          ['2026-11-20', '这以黄金签证续期获准为前提。'],
+          [
+            '2026-12-20',
+            depends
+              ? `黄金签证续期的${name}晚于期限，是否逾期看实际递交日，这个日期以 AIMA 给续期为前提。`
+              : late,
+          ],
+        ])
+          expect(
+            pathway(
+              {
+                simulationDate: '2026-12-24',
+                permits,
+                renewal: { [date]: day },
+              },
+              'PT-PERMANENT',
+            ).assumptions.at(-1),
+            day,
+          ).toContain(renewed + told);
       },
     );
 
@@ -2151,6 +2166,86 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
     // With its days, there is nothing to ask.
     expect(late('2024-02-29', [], '2026-06-01').met).toBe(true);
   });
+
+  // Task 296: either can be issued after the filing, whose own day decides
+  // whether that was late (Lei 23/2007 arts. 78 n.º 1, 201).
+  test.each([
+    ['receiptIssuedOn', '回执', 'receipt'],
+    ['paymentProofIssuedOn', '缴费凭证', 'payment proof'],
+  ] as const)(
+    'a paper from after the deadline is told by its name, not as the filing: %s',
+    (date, zh, en) => {
+      const told = (
+        [from, to]: [string, string],
+        day: string,
+        departed?: string,
+        id: PtPathwayId = 'PT-GOLDEN-VISA',
+      ) =>
+        ([undefined, 'en'] as const).map((locale) =>
+          pathway(
+            {
+              simulationDate: '2026-12-26',
+              permits: [{ kind: 'golden-visa', from, to }],
+              trips: departed ? [{ departed, returned: '2026-12-22' }] : [],
+              renewal: { [date]: day },
+              locale,
+            },
+            id,
+          ),
+        );
+      const card: [string, string] = ['2025-01-10', '2027-01-09'];
+      expect(told(card, '2026-12-11').map((p) => p.checks[0].note)).toEqual([
+        expect.stringContaining(
+          `（2026-12-10）前申请续期，所填的${zh}签发日 2026-12-11 晚于这一期限，是否逾期看实际递交日（art. 78 n.º 1），能不能续以 AIMA 的决定为准。逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。`,
+        ),
+        expect.stringContaining(
+          `by 2026-12-10, 30 days before; the ${en} you entered was issued later, on 2026-12-11, but whether the renewal is late depends on the day it was filed (art. 78 n.º 1), and whether it is renewed is for AIMA to decide. The law allows a fine`,
+        ),
+      ]);
+      expect(
+        told(card, '2026-12-11', undefined, 'PT-PERMANENT').map((p) =>
+          p.assumptions.at(-1),
+        ),
+      ).toEqual([
+        expect.stringContaining(
+          `黄金签证续期的${zh}签发日晚于期限，是否逾期看实际递交日，这个日期以 AIMA 给续期为前提。`,
+        ),
+        expect.stringContaining(
+          `The ${en} for renewing the golden visa was issued after the deadline, but whether the renewal is late depends on the day it was filed, so this date depends on AIMA renewing it.`,
+        ),
+      ]);
+      // The stays are counted to that day: of a period still running, of one
+      // over since the card ended, and with all their days.
+      for (const [to, departed, inChinese, inEnglish] of [
+        [
+          '2026-02-28',
+          '2025-03-05',
+          `2025-03-01 至 2027-02-28 这一期续期时还没结束，到${zh}签发日（2026-06-01）在葡萄牙 5 天，`,
+          `the period from 2025-03-01 to 2027-02-28 was still running when the ${en} was issued; by that day (2026-06-01) you had 5 days in Portugal, `,
+        ],
+        [
+          '2024-02-29',
+          '2023-03-05',
+          `这一期在卡面到期以后、${zh}签发日（2026-06-01）以前结束。`,
+          `this period ended after the date on the card and before the ${en} was issued (2026-06-01).`,
+        ],
+        [
+          '2026-02-28',
+          undefined,
+          `到${zh}签发日为止，已开始的停留期都已住满。`,
+          `Every stay period begun by the day the ${en} was issued has its days.`,
+        ],
+      ] as const)
+        expect(
+          told(['2022-03-01', to], '2026-06-01', departed).map(
+            (p) => p.checks[1].note,
+          ),
+        ).toEqual([
+          expect.stringContaining(inChinese),
+          expect.stringContaining(inEnglish),
+        ]);
+    },
+  );
 
   test('a period over by the end of the card, though not by the deadline', () => {
     // A first card of one year: the next one covers the two years from

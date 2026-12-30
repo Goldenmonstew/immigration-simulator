@@ -23,6 +23,7 @@ import { basicPortugueseLevel } from './portugal-full-nationality';
 import {
   ptCardEnd,
   ptFiledEarly,
+  ptFiledLate,
   ptIsTitle,
   ptOnTemporaryProtection,
   ptRenewalFiling,
@@ -1664,11 +1665,8 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   // In one sentence with the window: the summary of a result shows no more.
   const outcome = !overdue
     ? ''
-    : (filedOn
-        ? L(
-            `，所填的递交日期 ${filedOn} 晚于这一期限`,
-            `; the filing date you entered, ${filedOn}, is later`,
-          )
+    : (filing && (filedOn || opens! <= deadline)
+        ? L('，', '; ') + ptFiledLate(L, filing)
         : opens! > deadline
           ? ''
           : L('，这一期限已过', ', which has passed')) +

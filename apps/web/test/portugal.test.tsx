@@ -3259,6 +3259,11 @@ test('the question on a late renewal says who leaves it blank, and "No" needs a 
     'NOT_MET',
     '按卡面日期的常规窗口为 2025-03-02 至 2025-05-01，所填的递交日期 2025-11-03 晚于这一期限，按所填答案 AIMA 没有受理这份续期申请。',
   ]);
+  // A receipt alone is not taken as the filing day.
+  expect(window({ receiptIssuedOn: '2025-11-03' })).toEqual([
+    'UNKNOWN',
+    '按卡面日期的常规窗口为 2025-03-02 至 2025-05-01，所填的回执签发日 2025-11-03 晚于这一期限，是否逾期看实际递交日（art. 78 n.º 1），能不能续以 AIMA 的决定为准。',
+  ]);
 });
 
 // Task 264: whether a longer gap between two cards may count depends on the
