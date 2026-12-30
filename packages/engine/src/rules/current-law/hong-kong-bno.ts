@@ -494,7 +494,7 @@ export function hongKongBnoDependantPathway(
     ctx,
     'CL-HKBNO-RESIDENCE-5Y',
     applicationDate,
-  );
+  ).open;
   if (otherRouteFirst) {
     assumptions.push(
       L(

@@ -4,6 +4,7 @@ import {
   applicationLocationIssue,
   episodeOn,
   settledBy,
+  timelineAtFiling,
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
 import type { Lang } from '../../rule';
@@ -147,15 +148,18 @@ export const onFamilyChild = (timeline: PersonTimeline, date: IsoDate) =>
 
 /**
  * The Appendix FM permission the principal settles from: their current one,
- * or the last one before settling on that route.
+ * the one on the day a comparison takes them as settled first (contracts
+ * §24), or the last one before settling on that route.
  */
 export function principalFamilyPermission(
   ctx: RuleContext,
 ): ImmigrationEpisode['familyPermission'] | 'NOT_ON_ROUTE' {
-  const p = ctx.principal!.timeline;
+  const { timeline: p, settling } = ctx.principal!;
   const settled = settledBy(p, ctx.simulationDate);
   if (!settled) {
-    const current = episodeOn(p, ctx.simulationDate);
+    const current = settling
+      ? episodeOn(timelineAtFiling(p, settling.day), settling.day)
+      : episodeOn(p, ctx.simulationDate);
     return current?.route === 'FAMILY_PARTNER_OR_PARENT' &&
       current.role === 'MAIN'
       ? current.familyPermission

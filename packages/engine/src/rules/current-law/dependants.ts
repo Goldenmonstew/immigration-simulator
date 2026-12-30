@@ -11,6 +11,7 @@ import type {
   IsoDate,
   PersonTimeline,
   PrincipalApplication,
+  PrincipalNeeds,
   RuleContext,
   RuleId,
   RuleOutcome,
@@ -28,6 +29,8 @@ export interface DependantPathway {
   years: number;
   start?: IsoDate;
   applicationDate?: IsoDate;
+  /** P's that the day rests on, unless both apply on the shared route. */
+  application?: PrincipalApplication;
   /** P settles first (settlesFirst). */
   settlesOn?: IsoDate;
   /** P could apply on `applicationDate` too: it does not rest on this. */
@@ -155,7 +158,7 @@ export const principalOpenOn = (
   ctx: RuleContext,
   residence: RuleId,
   date: IsoDate,
-): RuleOutcome[] => ctx.principal?.openOn?.(residence, date) ?? [];
+): PrincipalNeeds => ctx.principal?.openOn?.(residence, date) ?? { open: [] };
 
 const titlesOf = (rules: RuleOutcome[], L: Lang) =>
   L(

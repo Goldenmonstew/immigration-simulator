@@ -61,6 +61,7 @@ import {
   principalLacks,
   principalLaw,
   principalNotReady,
+  principalApplications,
   principalOpen,
   principalOpenOn,
   principalToConfirm,
@@ -790,11 +791,13 @@ function fiveYearChildPathway(
   const p = principalLaw(ctx);
   const from = principalFrom(ctx);
   if (from && p?.pathwayYears) {
-    const open = principalOpen(ctx, from);
+    const [application] = principalApplications(ctx, from);
+    const open = application?.open ?? [];
     return {
       years: p.pathwayYears,
       start: addYears(from, -p.pathwayYears),
       applicationDate: from,
+      application,
       result: {
         status: open.length ? 'UNKNOWN' : 'PASS',
         explanation: L(
@@ -969,7 +972,7 @@ export function familyChildPathway(
     ),
   );
   const pending = joint?.applicationDate
-    ? principalOpenOn(ctx, 'CL-FAMILY-RESIDENCE', joint.applicationDate)
+    ? principalOpenOn(ctx, 'CL-FAMILY-RESIDENCE', joint.applicationDate).open
     : [];
   // Together with P where P can apply on this route that day too; otherwise
   // after P has settled, on whichever route comes first (SETF 12.1(b)).
@@ -988,7 +991,7 @@ export function familyChildPathway(
       years,
       start: addYears(day, -years),
       applicationDate: day,
-      settlesOn: first.settlesOn,
+      ...first,
       alsoTogether: together,
       togetherOn: joint?.applicationDate,
       result: afterPrincipal(ctx, shared, first.application, day, {
