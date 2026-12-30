@@ -6,10 +6,12 @@ import {
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween, fullYears } from './dates';
 import {
+  certainText,
   equalTitles,
   grantGap,
   interrupts,
   KIND_NAMES,
+  procedure,
   takenOff,
   undated,
   waitingText,
@@ -429,24 +431,26 @@ function humanitarianSince(req: DeFullRequest) {
     // The procedure counts whatever interrupted it (AVwV 26.4.8), a gap up to
     // the permit does not.
     if (p.kind === 'asylum') {
+      const claim = procedure(p, permits);
       const next = permits[i - 1];
-      const gap = grantGap(p, next);
+      const gap = grantGap(claim, next);
       return {
         permits,
         trips,
-        since: p.from,
+        since: claim.from,
         gap,
         /** Shorter trips while waiting for the permit, back without one. */
-        waited: waitingTrips(p, next, trips).filter(
+        waited: waitingTrips(claim, next, trips).filter(
           (trip) => !interrupts(trip) && next && trip.returned < next.from,
         ),
-        /** The grant, where the date of the decision before it is open. */
-        granted: next && undated(p) ? next.from : undefined,
+        /** Where the date of the decision before the grant is open. */
+        blank:
+          next && undated(claim) ? { claim, granted: next.from } : undefined,
         // Berlin usually counts no more than that of the procedure.
         overBerlin:
           !!next &&
           addDays(next.from, -gap) >
-            afterYears(p.from, v.berlinAsylumCreditYears.value),
+            afterYears(claim.from, v.berlinAsylumCreditYears.value),
       };
     }
     if (p.to && !p.renewing && addDays(p.to, 1) < since) break;
@@ -456,26 +460,31 @@ function humanitarianSince(req: DeFullRequest) {
   // With another permit or a break in between, the procedure may count all the
   // same (AVwV 26.4.8).
   const at = permits.findIndex((p) => p.kind === 'asylum' && p.from < since);
-  const claim = since < simulationDate ? permits[at] : undefined;
-  const { from: next } = permits[at - 1] ?? {};
-  const open =
-    claim && next
-      ? {
-          from: claim.from,
-          days: daysBetween(
-            claim.from,
-            claim.to && !claim.renewing && claim.to < next
-              ? addDays(claim.to, 1)
-              : next,
-          ),
-          other: permits
-            .slice(0, at)
-            .filter((p) => !humanitarianKinds.includes(p.kind))
-            .at(-1),
-        }
+  const claim =
+    at > 0 && since < simulationDate
+      ? procedure(permits[at], permits)
       : undefined;
+  const open = claim && {
+    from: claim.from,
+    // Until the decision, whatever else was held by then; without its date at
+    // most until the permits began.
+    days: daysBetween(
+      claim.from,
+      claim.to && !claim.renewing && claim.to < since
+        ? addDays(claim.to, 1)
+        : since,
+    ),
+    other: permits
+      .slice(0, at)
+      .filter((p) => !humanitarianKinds.includes(p.kind))
+      .at(-1),
+  };
   return { permits, trips, since, gap: 0, waited: [], open };
 }
+
+/** The days of the procedure before the latest row, when it was pending. */
+const certainDays = ({ from, latest }: ReturnType<typeof procedure>) =>
+  daysBetween(from, latest);
 
 /** What came between the procedure and the permits, and who decides. */
 const procedureOpen = (
@@ -525,12 +534,14 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
     );
   const held = humanitarianSince(req);
   if (!held || !req.firstEntry || unclear(req, held)) return undefined;
-  const { since, gap } = held;
+  const { since, gap, blank } = held;
   const start = addDays(since > req.firstEntry ? since : req.firstEntry, gap);
   const met = (from: IsoDate, more?: number) =>
     atLeastYears(from, req.simulationDate, old.generalYears.value, prior, more);
   // Without the time that is open, and with it.
-  const sure = met(held.granted ?? start);
+  const sure = blank
+    ? met(blank.granted, certainDays(blank.claim))
+    : met(start);
   return sure === met(start, held.open?.days) ? sure : undefined;
 }
 const humanitarianKinds: readonly DePermitKind[] = [
@@ -1035,20 +1046,21 @@ export function settlementChecks(
         const held = humanitarianSince(req);
         const open = time.status === 'MET' ? undefined : held?.open;
         const years = old.generalYears.value;
-        const complete = (from: IsoDate) =>
+        const complete = (from: IsoDate, more?: number) =>
           heldYears(
             from > req.firstEntry! ? from : req.firstEntry!,
             years,
             prior?.open ? undefined : prior,
+            more,
           );
-        const granted = held?.granted;
+        const blank = held?.blank;
         const noDate =
-          granted &&
+          blank &&
           time.status !== 'MET' &&
           !unclear(req, held) &&
           (req.locale === 'en'
-            ? `You left the date of the decision on the asylum claim blank, so how much of the time before the permit was granted on ${granted} was spent waiting for it cannot be told, and waiting does not count (PD-126). If the procedure lasted until the grant, the ${years} years are complete on ${complete(held.since)}; if only the time since the grant counts, on ${complete(granted)}. Enter the date of the decision to settle this.`
-            : `你没有填庇护程序决定的日期，看不出 ${granted} 签发许可以前有多久是在等签发，而等待的时间不计入（PD-126）。庇护程序到签发才结束的，${complete(held.since)} 满 ${years} 年；只从签发日算的，${complete(granted)} 才满。填上决定的日期可以判断。`);
+            ? `You left the date of the decision on the asylum claim blank, so how much of the time before the permit was granted on ${blank.granted} was spent waiting for it cannot be told, and waiting does not count (PD-126). If the procedure lasted until the grant, the ${years} years are complete on ${complete(held.since)}; ${certainText(blank.claim, 'en')}, on ${complete(blank.granted, certainDays(blank.claim))}. Enter the date of the decision to settle this.`
+            : `你没有填庇护程序决定的日期，看不出 ${blank.granted} 签发许可以前有多久是在等签发，而等待的时间不计入（PD-126）。庇护程序到签发才结束的，${complete(held.since)} 满 ${years} 年；${certainText(blank.claim)}，${complete(blank.granted, certainDays(blank.claim))} 才满。填上决定的日期可以判断。`);
         const why = open && procedureOpen(open, held!.since, req.locale);
         const notWithIt =
           open &&
