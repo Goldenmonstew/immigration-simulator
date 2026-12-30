@@ -9,6 +9,7 @@ import {
   dePermitToRenew,
   evaluateGermanyTimeline,
   followTitle,
+  KIND_NAMES,
   lapseMonths,
   settledFromBlueCard,
   type DeRequest,
@@ -422,7 +423,13 @@ function currentTitleCheck(
       : retainedTitle(req, kind, reviews),
     [src(100, '§§ 51 Abs. 1–4, 7, 9–10, 81 Abs. 4')],
     'PD-124 PD-353' + openDetail(document, reviews),
-    tripReason(document, req.simulationDate, reviews),
+    tripReason(document, req.simulationDate, reviews) ??
+      (document && !document.from
+        ? [
+            `逐份文书里没有与当前这张许可（${currentPermit(req)!.from} 生效）对应的一份，还不能确定它是否仍有效。请为它填写一份，生效日期与许可记录相同。`,
+            `None of the documents reviewed is the permit you hold now (from ${currentPermit(req)!.from}), so whether it is still valid is open. Add a review for it, with the same start date as in the permit records.`,
+          ]
+        : undefined),
   );
 }
 
@@ -442,6 +449,7 @@ export const DE_PROCEDURE_CHECKS: ReadonlySet<string> = procedure;
 // Earlier and subsequent permits keep their own periods, even for the same kind.
 function mergeDocumentFacts(permit: FullPermit, title: TitleReview) {
   const {
+    kind,
     to,
     renewing,
     validTo: permitValidity,
@@ -450,6 +458,7 @@ function mergeDocumentFacts(permit: FullPermit, title: TitleReview) {
     ...permitFields
   } = permit;
   const {
+    kind: documentKind,
     validTo,
     continuingUnder81,
     trips: titleTrips,
@@ -517,18 +526,19 @@ function mergeDocumentFacts(permit: FullPermit, title: TitleReview) {
   return {
     title: {
       ...fields,
-      kind: permit.kind,
+      kind: documentKind,
       validTo: validity,
       continuingUnder81: continuation,
     },
     permit: {
       ...fields,
-      kind: permit.kind,
+      kind,
       from: permit.from,
       to: expiry,
       validTo: validity,
       continuingUnder81: continuation,
       renewing: continuation,
+      visa: documentKind === 'visa',
     },
     conflict,
   };
@@ -678,7 +688,7 @@ function reviewTrips(
       decided[sure ? 'lost' : 'doubt'] = from;
     }
     // A trip on which nothing was answered is open for a document. Without
-    // one the timeline takes the usual deadline as final.
+    // one, and for a trip still planned, the usual deadline is final.
     const { kind } = last.permit;
     const assumed =
       !entered.length &&
@@ -725,9 +735,13 @@ function matchDocuments(req: DeFullRequest): {
   const titles = detailed ?? [];
   const issued = permits.filter((p) => p.from <= req.simulationDate);
   const matches = titles.map((title) => {
+    // A visa, an ICT card and a Blue Card family permit are listed as the
+    // permit kind they stand for, so their start identifies them.
     if (title.from)
       return permits.filter(
-        (p) => p.kind === title.kind && p.from === title.from,
+        (p) =>
+          p.from === title.from &&
+          (p.kind === title.kind || !(title.kind in KIND_NAMES)),
       );
     const sameKind = issued.filter((p) => p.kind === title.kind);
     const unclaimed = sameKind.filter(
@@ -753,12 +767,10 @@ function matchDocuments(req: DeFullRequest): {
   const timeline = new Map<FullPermit, FullPermit>();
   const documents = new Map<FullPermit, TitleReview>();
   const unresolved = new Set<TitleReview>();
-  // A dated review of another card of the same kind cannot prove retention
-  // of the timeline's current permit.
+  // A review of another document does not tell whether the timeline's current
+  // permit is still valid.
   let currentReview: TitleReview | undefined =
-    current && titles.some((t) => t.kind === current.kind)
-      ? { kind: current.kind }
-      : undefined;
+    current && titles.length ? { kind: current.kind } : undefined;
   const reviewed = titles.map((title, i) => {
     const candidates = matches[i];
     if (!candidates.length) return title;
@@ -771,6 +783,9 @@ function matchDocuments(req: DeFullRequest): {
       return title;
     }
     const merged = mergeDocumentFacts(permit, title);
+    // An earlier Blue Card in the permit records answers this one.
+    if (permits.some((p) => p.kind === 'blue-card' && p.from < permit.from))
+      merged.title.priorBlueCardOrQualifyingFamilyTitle ??= true;
     timeline.set(permit, merged.permit);
     documents.set(merged.permit, merged.title);
     if (merged.conflict) unresolved.add(merged.title);

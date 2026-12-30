@@ -129,6 +129,8 @@ export interface DePermit {
    * not stated.
    */
   internationalProtection?: boolean;
+  /** Known to be a national visa, so not a renewal of the permit before it. */
+  visa?: boolean;
 }
 
 /** Left Germany on `departed`, came back on `returned`. */
@@ -294,7 +296,7 @@ export function followTitle<T extends DePermit>(
       away && p.from <= limit(kind) && (before.renewing || unbroken);
     // The asylum procedure is no title, so none carries over from or to it.
     const asylum = (p.kind === 'asylum') !== (kind === 'asylum');
-    if (asylum || !(renewed || replaced)) {
+    if (p.visa || asylum || !(renewed || replaced)) {
       next = p;
       break;
     }

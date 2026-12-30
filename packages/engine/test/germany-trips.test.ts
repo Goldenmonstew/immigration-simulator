@@ -128,6 +128,13 @@ describe('the same trip under the document review and in the dates', () => {
         dates: noDates,
         met: notMet,
       });
+      // The review of a visa says that it is not a renewal.
+      expect(
+        assess(rows, [long], [titles[0], { ...titles[1], kind: 'visa' }]),
+      ).toMatchObject({
+        held: 'MET',
+        dates: { R01: '2030-10-01', R07: '2030-10-01' },
+      });
     },
   );
 
@@ -675,6 +682,70 @@ describe('which document a trip counts for', () => {
         .filter((c) => c.id.startsWith('DE-C64-'))
         .map((c) => c.status),
     ).toEqual(['NOT_MET', 'MET']);
+  });
+
+  test.each([
+    ['visa', 'skilled', { visaDurationDays: 180 }, 'MET'],
+    ['visa', 'skilled', { visaDurationDays: 60 }, 'NOT_MET'],
+    ['blue-card-family', 'other', {}, 'MET'],
+    ['ict', 'other', {}, 'NOT_MET'],
+  ] as const)(
+    'a %s is the permit with the same start, listed as %s',
+    (kind, listed, more, held) => {
+      const row = permit(listed, '2022-01-01', '2028-12-31');
+      const result = assess(
+        [row],
+        [long],
+        [
+          document(row, [answered(long)], {
+            kind,
+            multipleEntryVisa: false,
+            ...more,
+          }),
+        ],
+      );
+      expect(result.held).toBe(held);
+      expect(result.dates.R01).toBe(held === 'MET' ? '2027-01-30' : undefined);
+    },
+  );
+
+  test('the current permit is not among the documents: open, and asked for', () => {
+    const other = [
+      permit('skilled', '2022-01-01', '2024-05-31'),
+      permit('blue-card', '2024-06-01', '2028-12-31'),
+    ];
+    for (const titles of [
+      [document(other[0], [])],
+      [document({ ...other[1], from: '2024-06-02' }, [])],
+    ]) {
+      const { held, current } = assess(other, [], titles);
+      expect(held).toBe('UNKNOWN');
+      expect(current.explanation).toContain('（2024-06-01 生效）对应的一份');
+    }
+    expect(assess(other, [], []).held).toBe('NOT_MET');
+  });
+
+  test('a Blue Card in the permit records gives EU residence its 24 months', () => {
+    const away = { departed: '2024-01-01', returned: '2025-07-01' };
+    const after = (kind: DePermitKind) => {
+      const list = [
+        permit(kind, '2015-01-01', '2020-12-31'),
+        permit('eu-long-term', '2021-01-01'),
+      ];
+      return assess(
+        list,
+        [away],
+        [
+          document(list[1], [
+            answered(away, {
+              outsideArea: [{ from: '2024-01-01', to: '2025-07-01' }],
+            }),
+          ]),
+        ],
+      );
+    };
+    expect(after('blue-card').held).toBe('MET');
+    expect(after('skilled').held).toBe('UNKNOWN');
   });
 });
 
