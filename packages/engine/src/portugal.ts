@@ -3094,9 +3094,12 @@ export function evaluatePortugal(
                 'Whether it is renewed is for AIMA to decide.',
               ),
             )
-          : L(
-              `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
-              `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
+          : sentences(
+              L(
+                `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+                `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
+              ),
+              portalNote,
             );
       const stayNote = stays.short
         ? L(
@@ -3163,7 +3166,7 @@ export function evaluatePortugal(
                       ? [{ srcId: 'SRC-123', locator: 'art. 201 (p130)' }]
                       : []),
                     ...(passed && extended(expiry) ? [extension.source] : []),
-                    ...(passed && onPortal ? portal.sources : []),
+                    ...(onPortal ? portal.sources : []),
                   ],
                 },
                 {

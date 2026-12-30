@@ -1621,14 +1621,14 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const overdue = late && held;
   const announced = p.endedPermitRenewalAnnounced;
   const where =
-    !overdue || !end || filed
+    !held || !end || filed
       ? ''
       : end > expired.expiredUntil
         ? L(
             `${expired.expiredUntil} 以后到期的居留许可，AIMA 在 ${announced.value} 公告：在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）申请。`,
             `For a permit that ends after ${expired.expiredUntil}, AIMA announced on ${announced.value}: apply on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt).`,
           )
-        : inRange
+        : late && inRange
           ? L(
               `${expired.expiredFrom} 至 ${expired.expiredUntil} 到期的居留许可，AIMA 后来在 ${announced.value} 公告：收到它的续期通知的，按通知办理；还没有收到的，在 services.aima.gov.pt/RAR/reqrenew 申请。`,
               `For a permit that ended between ${expired.expiredFrom} and ${expired.expiredUntil}, AIMA announced later, on ${announced.value}: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew.`,

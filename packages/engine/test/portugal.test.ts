@@ -1775,6 +1775,25 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
     expect(p.summary).toContain('2025-12-10');
     // The investment is kept for 5 years from the grant.
     expect(p.summary).toContain('2029-01-10');
+    // Where to file, until it is filed.
+    const portal =
+      '黄金签证的续期申请和缴费，AIMA 从 2026-02-16 起只在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）办理。';
+    expect(p.summary).toContain(`续期后每次 2 年。${portal}`);
+    expect(p.checks[0].note).toContain(portal);
+    expect(p.checks[0].sources.map(({ srcId }) => srcId)).toContain('SRC-878');
+    const filed = pathway(
+      {
+        ...card,
+        simulationDate: '2025-12-20',
+        renewal: { filedOn: '2025-12-01' },
+      },
+      'PT-GOLDEN-VISA',
+    );
+    expect(filed.status).toBe('MET');
+    expect(filed.summary).not.toContain('续期平台');
+    expect(filed.checks[0].sources.map(({ srcId }) => srcId)).not.toContain(
+      'SRC-878',
+    );
     expect(
       pathway({ ...card, simulationDate: '2025-12-10' }, 'PT-GOLDEN-VISA')
         .status,

@@ -3220,8 +3220,9 @@ describe('E · ordinary temporary renewal', () => {
     );
   });
 
-  // Tasks 293, 296: where AIMA takes a late application, by the date on the card.
-  test('an overdue card says what the law and AIMA say of a late renewal', () => {
+  // Tasks 293, 296: where AIMA takes the renewal, by the date on the card, and
+  // what is said once the window is over.
+  test('the window says where to apply, and what the law and AIMA say of a late renewal', () => {
     const renewing = (to: string, patch: Partial<PtFullRequest> = {}) => {
       const { status, explanation, sources } = condition(E, 'E01', {
         simulationDate: '2027-08-20',
@@ -3347,11 +3348,24 @@ describe('E · ordinary temporary renewal', () => {
       }).status,
     ).toBe('NOT_MET');
 
-    // In the window, cancelled or replaced: none of it.
+    // Until the last day to file in time, where to apply alone.
+    for (const simulationDate of ['2026-12-30', '2027-08-20'])
+      expect(renewing('2027-09-19', { simulationDate })).toEqual({
+        status: 'UNKNOWN',
+        text: `按卡面日期的常规窗口为 2027-06-21 至 2027-08-20。${portal}`,
+        cited: 2,
+      });
+    expect(renewing('2027-09-19', { locale: 'en' }).text).toBe(
+      'The ordinary window for this card is 2027-06-21 to 2027-08-20. For a permit that ends after 2025-06-30, AIMA announced on 2025-09-26: apply on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt). CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP.',
+    );
+
+    // Filed in time, cancelled, replaced, or in the window with a card that
+    // ended by 2025-06-30, for which AIMA names no way then: none of it.
     const plain = '逾期或例外请核对正式受理。';
     for (const [to, patch] of [
-      ['2027-09-19', {}],
+      ['2027-09-19', { renewal: { filedOn: '2027-07-01' } }],
       ['2025-06-30', { renewal: { residencePermitCancelled: true } }],
+      ['2025-06-30', { simulationDate: '2025-05-31' }],
       [
         '2025-06-30',
         {
