@@ -1776,14 +1776,22 @@ describe('the stay for the asylum procedure is no residence title (PD-759)', () 
       expect(check.explanation).toMatch(
         /^不能确定 2025-03-01 开始的离境有没有使你在庇护程序中的居留终止（PD-759）。/,
       );
+      // A withdrawal takes effect with the decision on it (§ 67 Abs. 1 Nr. 4).
+      expect(check.explanation).toContain(
+        '到联邦移民与难民局（BAMF）的决定送达时才终止，不是撤回的那一刻',
+      );
       const cited = JSON.stringify(check.sources);
       expect(cited).toContain('AsylG § 67');
       expect(cited).not.toMatch(/§§? 51/);
     }
-    for (const { explanation } of on([trip], 'en'))
+    for (const { explanation } of on([trip], 'en')) {
       expect(explanation).toMatch(
         /^Whether the trip that began on 2025-03-01 ended your stay for the asylum procedure is not certain/,
       );
+      expect(explanation).toContain(
+        'when the decision of the Federal Office for Migration and Refugees (BAMF) is served on you, not when you withdraw it',
+      );
+    }
   });
 
   test('without a trip, or before one, the procedure alone counts', () => {

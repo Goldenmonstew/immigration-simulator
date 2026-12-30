@@ -1560,8 +1560,8 @@ export function tripReason(
   const ended = verdict(found) === false;
   if (open === 'PD-759')
     return [
-      `不能确定 ${trip.departed} 开始的离境有没有使你在庇护程序中的居留终止（PD-759）。这种居留不是居留许可，不按 § 51 的返回期限判断；它在没有停留权时终止，例如庇护申请已经撤回（AsylG § 67）。离境算不算撤回申请，要看欧盟的庇护程序条例，本站没有收录。请向联邦移民与难民局（BAMF）或外国人管理局确认。`,
-      `Whether the trip that began on ${trip.departed} ended your stay for the asylum procedure is not certain (PD-759). That stay is no residence title, so the deadlines of § 51 do not apply to it; it ends when you no longer have a right to remain, for example once the application is withdrawn (AsylG § 67). Whether leaving Germany counts as withdrawing it depends on the EU Asylum Procedures Regulation, which is not recorded here. Ask the Federal Office for Migration and Refugees (BAMF) or the immigration authority.`,
+      `不能确定 ${trip.departed} 开始的离境有没有使你在庇护程序中的居留终止（PD-759）。这种居留不是居留许可，不按 § 51 的返回期限判断；它在没有停留权时终止（AsylG § 67）。你自己撤回庇护申请的，到联邦移民与难民局（BAMF）的决定送达时才终止，不是撤回的那一刻（§ 67 Abs. 1 Nr. 4）。离境算不算撤回申请，要看欧盟的庇护程序条例，本站没有收录。请向 BAMF 或外国人管理局确认。`,
+      `Whether the trip that began on ${trip.departed} ended your stay for the asylum procedure is not certain (PD-759). That stay is no residence title, so the deadlines of § 51 do not apply to it; it ends when you no longer have a right to remain (AsylG § 67). If you withdraw the application yourself, that is when the decision of the Federal Office for Migration and Refugees (BAMF) is served on you, not when you withdraw it (§ 67 Abs. 1 Nr. 4). Whether leaving Germany counts as withdrawing it depends on the EU Asylum Procedures Regulation, which is not recorded here. Ask BAMF or the immigration authority.`,
     ];
   if (open === 'PD-758')
     return guidanceReason(
