@@ -1720,6 +1720,42 @@ test('a title for temporary protection is its own kind, and only perhaps counts'
   expect(run(held).renewedCards).toBeUndefined();
 });
 
+// Task 293: art. 125 n.º 2 b bars those who hold it when they apply.
+test('a permit changed for by then is judged on the record, not on the category answered now', () => {
+  const category = 'pt-longTerm-currentCategory';
+  const changed = filled(
+    permanent,
+    ...history([
+      ['temporary-protection', '2022-03-10', '2023-03-09'],
+      ['temporary', '2027-03-01'],
+    ]),
+    set(category, 'temporary-protection'),
+  );
+  const status = (from: PortugalDraft) =>
+    checkOf(from, 'PT-EU-LONG-TERM', 'PT-C01-CATEGORY')?.status;
+  expect(status(changed)).toBe('NOT_MET');
+  expect(datesOf(changed, 'PT-EU-LONG-TERM')).toMatchObject([
+    { type: 'timeOnly', date: '2032-03-02', writeBack: true, blockedBy: [] },
+  ]);
+  // The same on another date to compare, but not on the questionnaire's own.
+  const { whatif } = portugalModule;
+  const on = (simulationDate: string) =>
+    whatif.apply(changed, { ...whatif.initial(changed), simulationDate });
+  expect(status(on('2032-03-02'))).toBe('UNKNOWN');
+  expect(status(on('2027-02-28'))).toBe('NOT_MET');
+  expect(on(changed.simulationDate)).toEqual(activePortugalAnswers(changed));
+  // Without that permit the answer stands.
+  const [date] = datesOf(
+    filled(
+      permanent,
+      ...history([['temporary', '2024-03-01']]),
+      set(category, 'seasonal'),
+    ),
+    'PT-EU-LONG-TERM',
+  );
+  expect(date.blockedBy).toEqual(['PT-C01-CATEGORY']);
+});
+
 // Task 290.
 describe('a permit entered as temporary beside answers on protection', () => {
   const id = 'pt-permits-0-kind';

@@ -3090,6 +3090,54 @@ describe('the conditions on a later day', () => {
     expect(statusOn(id, rule, '2029-03-02', request)).toBe('NOT_MET');
   });
 
+  // The answer is on the permit held at the assessment, 2026-12-26 here.
+  test('the category answered ends with the permit it was given for', () => {
+    const titled = [
+      card('temporary-protection', '2022-03-10', '2023-03-09'),
+      card('temporary', '2027-03-01'),
+    ];
+    const category = (
+      date: string,
+      permits: PtPermit[],
+      currentCategory: NonNullable<
+        PtFullRequest['longTerm']
+      >['currentCategory'],
+    ) =>
+      statusOn(C, 'PT-C01-CATEGORY', date, {
+        permits,
+        longTerm: { currentCategory },
+      });
+    for (const [answer, then] of [
+      ['temporary-protection', 'UNKNOWN'],
+      [undefined, 'UNKNOWN'],
+      ['qualifying', 'MET'],
+    ] as const) {
+      expect(category('2027-02-28', titled, answer)).toBe('NOT_MET');
+      expect(category('2027-03-01', titled, answer)).toBe(then);
+      expect(category('2032-03-02', titled, answer)).toBe(then);
+    }
+    const study = card('study', '2024-09-01', '2027-08-31');
+    const work = card('temporary', '2027-09-01');
+    expect(category('2027-08-31', [study, work], 'study')).toBe('NOT_MET');
+    expect(category('2032-09-02', [study, work], 'study')).toBe('UNKNOWN');
+    // One begun by the assessment is the one the answer is on, and a visa or a
+    // permit of the wait for protection is no title to apply with.
+    expect(category('2032-09-02', [study], 'study')).toBe('NOT_MET');
+    expect(
+      category('2032-09-02', [card('temporary', '2026-12-26')], 'seasonal'),
+    ).toBe('NOT_MET');
+    expect(
+      category('2032-09-02', [study, card('visa', '2027-09-01')], 'study'),
+    ).toBe('NOT_MET');
+    // On the day of the assessment it stays the answer.
+    expect(
+      check(C, 'PT-C01-CATEGORY', {
+        permits: titled,
+        longTerm: { currentCategory: 'temporary-protection' },
+      })?.status,
+    ).toBe('NOT_MET');
+  });
+
   test('a serious conviction with every fact stated is presumed a bar', () => {
     const conviction: PtNationalityCrime = {
       record: 'conviction',

@@ -17,6 +17,7 @@ export {
   evaluatePortugalFull,
   ptAsksProtectionApplication,
   ptAsksProtectionGrant,
+  ptCategoryOn,
   ptConditionsOn,
 } from './portugal-full';
 export {

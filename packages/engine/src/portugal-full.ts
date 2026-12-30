@@ -5,6 +5,7 @@ import { renewedCards } from './pilot';
 import {
   evaluatePortugal,
   ptGoldenVisaToRenew,
+  ptIsTitle,
   ptWithRenewal,
 } from './portugal';
 import type { PtPathway, PtPermit, PtRequest } from './portugal';
@@ -235,6 +236,26 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
 }
 
 /**
+ * The category answered for the application, on a later `date`. One that bars it
+ * tells of the permit held at the assessment, and nothing of one begun since.
+ */
+export const ptCategoryOn = (
+  {
+    permits,
+    simulationDate,
+    longTerm,
+  }: Pick<PtFullRequest, 'permits' | 'simulationDate' | 'longTerm'>,
+  date: IsoDate,
+) =>
+  longTerm?.currentCategory !== 'qualifying' &&
+  permits.some(
+    (permit) =>
+      ptIsTitle(permit) && permit.from > simulationDate && permit.from <= date,
+  )
+    ? undefined
+    : longTerm?.currentCategory;
+
+/**
  * The conditions of a pathway other than time as they stand on `date`, to see
  * whether one of them bars the application on a date worked out from time
  * alone. The years are not counted again: a blank stands in for the time
@@ -269,6 +290,7 @@ export function ptConditionsOn(
     permanentOperation: ptPermanentProcedure(request).operation,
     longTerm: {
       ...request.longTerm,
+      currentCategory: ptCategoryOn(request, date),
       operation: ptLongTermProcedure(request).operation,
     },
   });

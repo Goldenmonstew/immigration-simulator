@@ -1,4 +1,5 @@
 import {
+  ptCategoryOn,
   ptRenewalCard,
   type PtLanguageEvidence,
 } from '@uk-immigration/engine/portugal';
@@ -138,7 +139,13 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
       partner: stored.partner,
       renewal: stored.renewal,
       investment: stored.investment,
-      longTerm: stored.longTerm,
+      longTerm: {
+        ...stored.longTerm,
+        currentCategory: ptCategoryOn(
+          { ...stored, permits: stored.permits ?? [] },
+          knobs.simulationDate,
+        ),
+      },
       residence: {
         ...draft.residence,
         accommodation: stored.residence.accommodation,
