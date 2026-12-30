@@ -17,6 +17,7 @@ import UkSimulatePage from '../app/uk/simulate/page';
 import { UnitedStatesQuestions } from '../app/united-states/simulate/fields';
 import { Field } from '../app/simulate/field';
 import type { FormKit } from '../app/uk/simulate/form-kit';
+import { IncomeStep } from '../app/uk/simulate/steps/income';
 import { ResultPage } from '../components/result-page';
 import { ResultView } from '../components/result-view';
 import { QuestionnaireShell } from '../components/questionnaire-shell';
@@ -2686,6 +2687,81 @@ test.each(['zh-CN', 'en'] as const)(
         view.unmount();
       }
     }
+  },
+);
+
+test.each([
+  ['zh-CN', false],
+  ['zh-CN', true],
+  ['en', false],
+  ['en', true],
+] as const)(
+  'an earlier income year of the refugee work route that is cleared stays to be entered again until the step is left (%s, principal: %s)',
+  (locale, principal) => {
+    language.locale = locale;
+    const blank = createDraft();
+    const refugee: Draft['timeline'] = {
+      ...blank.timeline,
+      episodes: [
+        {
+          route: 'PROTECTION_WORK_AND_STUDY',
+          role: 'MAIN',
+          validFrom: '2019-01-10',
+          validTo: '2030-01-09',
+          sustainedActivity: 'WORK',
+        },
+      ],
+      // Filled in for a date in 2026: the first two are over seven years back.
+      incomeYears: ['2021-22', '2020-21', '2019-20'].map((taxYear) => ({
+        taxYear,
+        earnings: 30000,
+      })),
+    };
+    const draft: Draft = {
+      ...blank,
+      step: 4,
+      simulationDate: '2029-01-10',
+      timeline: refugee,
+      ...(principal && {
+        step: 9,
+        timeline: blank.timeline,
+        principal: refugee,
+        principalScreening: blank.screening,
+        principalStep: 4,
+      }),
+    };
+    draftStorage(uk, draft);
+    location.pathname = countryPath('uk', 'simulate');
+    location.hash = '';
+    const page = ukQuestionnaire();
+    page.settle();
+    const open = () =>
+      mount(() =>
+        IncomeStep({
+          form: page.find((element) => element.props.form !== undefined)[0]
+            .props.form as FormKit,
+        }),
+      );
+    const step = open();
+    const box = (view = step) => {
+      view.settle();
+      return view.find(
+        ({ type, props }) =>
+          type === 'input' && props.id === '2019-20-earnings',
+      )[0]?.props;
+    };
+    const type = (value: string) => {
+      (box().onChange as (event: object) => void)({ target: { value } });
+      page.settle();
+      return box()?.value;
+    };
+    expect(box().value).toBe(30000);
+    expect(type('')).toBe('');
+    expect(type('26000')).toBe(26000);
+    expect(box(open()).value).toBe(26000);
+    // Left blank, it is as if it had never been filled in.
+    expect(type('')).toBe('');
+    expect(box(open())).toBeUndefined();
   },
 );
 

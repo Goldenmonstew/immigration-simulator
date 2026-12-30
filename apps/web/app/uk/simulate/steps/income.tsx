@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { PARAMETERS } from '@uk-immigration/policy-data';
 import { visibleIncomeYears } from '../../../../lib/questionnaire';
 import styles from '../../../simulate/form.module.css';
@@ -18,7 +19,12 @@ export function IncomeStep({ form }: { form: FormKit }) {
     fieldProps,
     amount,
   } = form;
-  const years = visibleIncomeYears(active);
+  // An earlier year cleared here stays, to be entered again, until the step
+  // is left.
+  const [opened] = useState(() =>
+    visibleIncomeYears(active).map(({ taxYear }) => taxYear),
+  );
+  const years = visibleIncomeYears(active, opened);
   return (
     <>
       <p>{t('income.hint')}</p>

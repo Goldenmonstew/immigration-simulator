@@ -406,9 +406,13 @@ export function neededAssumptions(draft: Draft): Draft {
 /**
  * The tax years before the date, latest first. Protection Work and Study
  * counts the whole qualifying period (ES-PROTECTION-CONTRIBUTION), so there
- * the earlier ones filled in for another date stay too.
+ * the earlier ones filled in for another date stay too, and so do those in
+ * `kept`, blank or not.
  */
-export function visibleIncomeYears(draft: Draft): IncomeYear[] {
+export function visibleIncomeYears(
+  draft: Draft,
+  kept: readonly string[] = [],
+): IncomeYear[] {
   const { incomeYears } = draft.timeline;
   const years = taxYearsBefore(draft.simulationDate);
   const earlier =
@@ -417,8 +421,9 @@ export function visibleIncomeYears(draft: Draft): IncomeYear[] {
           .filter(
             (row) =>
               row.taxYear < years.at(-1)! &&
-              (row.earnings ?? row.partnerEarnings ?? row.assumed) !==
-                undefined,
+              (kept.includes(row.taxYear) ||
+                (row.earnings ?? row.partnerEarnings ?? row.assumed) !==
+                  undefined),
           )
           .sort((a, b) => b.taxYear.localeCompare(a.taxYear))
       : [];
