@@ -13,7 +13,14 @@ export type {
   PtPermitKind,
   PtTrip,
 } from './portugal';
-export { evaluatePortugalFull, ptConditionsOn } from './portugal-full';
+export {
+  evaluatePortugalFull,
+  ptAsksProtectionApplication,
+  ptAsksProtectionContinuity,
+  ptAsksProtectionGrant,
+  ptCategoryOn,
+  ptConditionsOn,
+} from './portugal-full';
 export {
   ptAmendedNationalityRegulation,
   ptFamilyRenewalEvidenceUse,
@@ -25,8 +32,5 @@ export {
   ptRenewedLate,
 } from './portugal-full-common';
 export { ptPresumedCrimeBar } from './portugal-full-nationality';
-export {
-  ptAsksProtectionGrant,
-  ptTitleBeforeGrant,
-} from './portugal-full-residence';
+export { ptTitleBeforeGrant } from './portugal-full-residence';
 export type * from './portugal-full-types';

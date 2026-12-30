@@ -43,6 +43,20 @@ const provisionalPermit = [
 // The one issued once it is granted, and what the foreigners law is to it.
 const protectionPermit = src('SRC-690', 'Lei 27/2008 arts. 65, 67 (pp29–30)');
 const protectionScope = src('SRC-123', 'art. 4 n.º 2 b)–c) (p31)');
+// How long the title for temporary protection is valid.
+const temporaryProtectionUntil = src(
+  'SRC-542',
+  'Decisión 2025/1460 art. 1 (p2)',
+  'https://www.boe.es/doue/2025/1460/L00001-00003.pdf',
+);
+const temporaryProtection = [
+  temporaryProtectionUntil,
+  src(
+    'SRC-542',
+    'Decisión 2026/1912 arts. 1, 3 (pp4–5)',
+    'https://www.boe.es/doue/2026/1912/L00001-00005.pdf',
+  ),
+];
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -102,6 +116,7 @@ export const portugalRules: RuleMeta[] = [
       ...visaEnded,
       ...provisionalPermit,
       protectionPermit,
+      ...temporaryProtection,
     ],
     [
       'PD-140',
@@ -112,6 +127,7 @@ export const portugalRules: RuleMeta[] = [
       'PD-145',
       'PD-433',
       'PD-743',
+      'PD-755',
     ],
   ),
   rule(
@@ -133,8 +149,18 @@ export const portugalRules: RuleMeta[] = [
       ...visaEnded,
       ...provisionalPermit,
       protectionPermit,
+      ...temporaryProtection,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-144', 'PD-145', 'PD-433', 'PD-743'],
+    [
+      'PD-140',
+      'PD-141',
+      'PD-142',
+      'PD-144',
+      'PD-145',
+      'PD-433',
+      'PD-743',
+      'PD-755',
+    ],
   ),
   rule(
     'PT-A03',
@@ -295,8 +321,9 @@ export const portugalRules: RuleMeta[] = [
       ...lapsedCard,
       protectionScope,
       protectionPermit,
+      ...temporaryProtection,
     ],
-    ['PD-142', 'PD-145', 'PD-146', 'PD-433', 'PD-744'],
+    ['PD-142', 'PD-145', 'PD-146', 'PD-433', 'PD-744', 'PD-755'],
   ),
   rule(
     'PT-B01-CANCELLATION-RISK',
@@ -453,6 +480,8 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-123', 'art. 126 n.º 1 a) (p101)'),
       src('SRC-123', 'art. 125 n.º 2 a) (p100), art. 126 n.º 3 (p101)'),
+      src('SRC-123', 'art. 125 n.º 2 b) (p100), art. 126 n.º 2 (p101)'),
+      ...temporaryProtection,
       src(
         'SRC-126',
         'Estatuto de residente de longa duração (art. 125.º)',
@@ -480,7 +509,7 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-123', 'art. 131 n.º 1 e) (p103)'),
       ...lapsedCard,
     ],
-    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433', 'PD-726'],
+    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433', 'PD-726', 'PD-756'],
   ),
   rule(
     'PT-C01-CATEGORY',
@@ -843,21 +872,28 @@ export const portugalRules: RuleMeta[] = [
     ],
     ['PD-148', 'PD-392'],
   ),
-  rule('PT-D07-WINDOW', [
-    src('SRC-123', 'art. 78 n.º 1 (p66)'),
-    src(
-      'SRC-123',
-      'Lei 62/2026 art. 4 (art. 78, p7)',
-      'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
-    ),
-    src(
-      'SRC-472',
-      'DR 9/2018 art. 2 (DR 84/2007 art. 63.º n.º 16, p6)',
-      'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
-    ),
-    src('SRC-125', 'Decreto Regulamentar 84/2007 art. 63.º n.º 16'),
-    src('SRC-123', 'art. 90-A n.º 2 (p72)'),
-  ]),
+  rule(
+    'PT-D07-WINDOW',
+    [
+      src('SRC-123', 'art. 78 n.º 1 (p66)'),
+      src(
+        'SRC-123',
+        'Lei 62/2026 art. 4 (art. 78, p7)',
+        'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
+      ),
+      src(
+        'SRC-472',
+        'DR 9/2018 art. 2 (DR 84/2007 art. 63.º n.º 16, p6)',
+        'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
+      ),
+      src('SRC-125', 'Decreto Regulamentar 84/2007 art. 63.º n.º 16'),
+      src('SRC-123', 'art. 90-A n.º 2 (p72)'),
+      src('SRC-123', 'art. 201 (p130)'),
+      src('SRC-546', 'DL 85-B/2025 art. 2(1), p2'),
+      src('SRC-481', 'FAQ 21'),
+    ],
+    ['PD-149'],
+  ),
   rule(
     'PT-D08',
     [
@@ -934,6 +970,7 @@ export const portugalRules: RuleMeta[] = [
         'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
       ),
       src('SRC-690', 'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–3 (pp21, 29–30)'),
+      temporaryProtectionUntil,
     ],
     ['PD-145', 'PD-149'],
   ),

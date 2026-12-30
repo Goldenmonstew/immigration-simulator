@@ -1609,6 +1609,14 @@ export const sourcePages: Record<
       /^Decisión 2022\/382.*\bp6\b/,
       'https://www.boe.es/doue/2022/071/L00001-00006.pdf',
     ],
+    [
+      /^Decisión 2025\/1460\b/,
+      'https://www.boe.es/doue/2025/1460/L00001-00003.pdf',
+    ],
+    [
+      /^Decisión 2026\/1912\b/,
+      'https://www.boe.es/doue/2026/1912/L00001-00005.pdf',
+    ],
   ],
   'SRC-843': [
     [

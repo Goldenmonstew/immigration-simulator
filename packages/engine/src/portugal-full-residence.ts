@@ -23,9 +23,10 @@ import {
   ptCardEnd,
   ptFiledInTime,
   ptIsTitle,
+  ptOnTemporaryProtection,
   ptRenewalPeriod,
 } from './portugal';
-import type { PtPathway, PtPermit, PtTrip } from './portugal';
+import type { PtPathway, PtPermit, PtRequest, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
   PtFullRequest,
@@ -561,6 +562,7 @@ type ProtectionInput = Pick<
   PtFullRequest,
   'simulationDate' | 'permits' | 'trips' | 'longTerm'
 >;
+type ProtectionYears = NonNullable<ReturnType<typeof protectionYears>>;
 
 /**
  * The trips that are absences for EU long-term resident status: not those
@@ -597,7 +599,7 @@ const protectionContinuity = (req: ProtectionInput) =>
  * before each day are looked at, up to the simulation date or the day they
  * are first complete; they hold the most absences on a day of return.
  */
-function protectionYears(req: ProtectionInput) {
+export function protectionYears(req: ProtectionInput) {
   const { simulationDate: at, longTerm: e } = req;
   const protection = ptProtection(req);
   if (!protection) return undefined;
@@ -633,6 +635,31 @@ function protectionYears(req: ProtectionInput) {
       .sort((a, b) => a.departed.localeCompare(b.departed)),
   };
 }
+
+/**
+ * The certain date by the earlier of the two ways, the years since the
+ * application where they serve and those on permits, and the possible one
+ * where that comes sooner. Without the first, those on permits alone.
+ */
+export function eitherWay(
+  pilot: PtPathway,
+  { until, serve }: Partial<Pick<ProtectionYears, 'until' | 'serve'>> = {},
+) {
+  const first = (...dates: (IsoDate | false | undefined)[]) =>
+    dates.filter((date) => !!date).sort()[0] as IsoDate | undefined;
+  const sure = first(pilot.earliestDate ?? pilot.sureDate, serve && until);
+  const possible = first(pilot.possibleDate, serve === undefined && until);
+  return {
+    sure,
+    possible: possible && (!sure || possible < sure) ? possible : undefined,
+  };
+}
+
+/** Whether two answers give different dates. */
+export const datesDiffer = (
+  a: ReturnType<typeof eitherWay>,
+  b: ReturnType<typeof eitherWay>,
+) => a.sure !== b.sure || a.possible !== b.possible;
 
 /** The dates of the protection granted, where the application rests on it. */
 export function ptProtection({ longTerm: e }: Pick<PtFullRequest, 'longTerm'>) {
@@ -675,31 +702,6 @@ export function ptTitleBeforeGrant({
 }
 
 /**
- * Whether the day protection was granted can change the date: the years since
- * the application may not serve, or a permit held before it may complete the
- * five years of anyone sooner. The trips entered for later count too, as the
- * result may be looked at for a date after them.
- */
-export function ptAsksProtectionGrant(req: ProtectionInput) {
-  const simulationDate = [
-    req.simulationDate,
-    ...req.trips.map(({ returned }) => returned),
-  ]
-    .sort()
-    .at(-1)!;
-  const years = protectionYears({ ...req, simulationDate });
-  if (!years || ptLongTermProcedure(req).operation !== 'grant') return false;
-  // Where the first permit since the application is the one for protection, it
-  // tells when the wait was over. One before it may have come after the grant.
-  const { issued, own } = issuedSince(req.permits, years.from);
-  return (
-    (!own || issued[0].from < own.from) &&
-    (!years.serve ||
-      req.permits.some((p) => p.kind !== 'visa' && p.from < years.from))
-  );
-}
-
-/**
  * The time result of a protected person whose years since the application do
  * not serve for certain, or may be complete sooner on residence permits, as
  * anyone's (art. 126(1)(a), PD-726): the earlier of the two ways.
@@ -707,24 +709,15 @@ export function ptAsksProtectionGrant(req: ProtectionInput) {
 function protectionTime(
   { req, at, L, check }: PtFullContext,
   pilot: PtPathway,
-  {
-    from,
-    complete,
-    until,
-    unbroken,
-    serve,
-    long,
-  }: NonNullable<ReturnType<typeof protectionYears>>,
+  counted: ProtectionYears,
 ) {
+  const { from, complete, unbroken, serve, long } = counted;
   const years = time.longTermYears.value;
   const single = time.longTermSingleAbsenceMonths.value;
   const total = time.longTermTotalAbsenceMonths.value;
   const verified = req.longTerm?.protectionContinuityVerified;
-  const first = (...dates: (IsoDate | false | undefined)[]) =>
-    dates.filter((date) => !!date).sort()[0] as IsoDate | undefined;
   const onPermits = pilot.earliestDate ?? pilot.sureDate;
-  const sure = first(onPermits, serve && until);
-  const possible = first(pilot.possibleDate, serve === undefined && until);
+  const { sure, possible } = eitherWay(pilot, counted);
   // With the years since the application for certain, what may come sooner is
   // only told.
   const status =
@@ -744,31 +737,37 @@ function protectionTime(
   // can bring it forward is asked there.
   const open = status === 'UNKNOWN';
   const sooner = (date?: IsoDate) => !sure || (!!date && date < sure);
+  const best = wait && !wait.until && eitherWay(wait.atBest(), counted);
   const asksGrant =
-    wait &&
-    !wait.until &&
-    wait.grantMatters &&
-    (open || sooner(wait.sureAtBest()));
+    best &&
+    (open
+      ? best.sure !== sure || best.possible !== possible
+      : sooner(best.sure));
   const before = asksGrant && ptTitleBeforeGrant(req);
   const listed = (
     separator: string,
     ...parts: (string | false | undefined)[]
   ) => parts.filter((part) => !!part).join(separator);
+  const asksContinuity =
+    serve === undefined &&
+    verified === undefined &&
+    (open || unbroken) &&
+    datesDiffer(
+      eitherWay(pilot, { ...counted, serve: unbroken }),
+      eitherWay(pilot, { ...counted, serve: false }),
+    );
   const todo = listed(
     L('，', ' and '),
-    serve === undefined &&
-      !verified &&
-      sooner(until) &&
-      (open || unbroken) &&
+    asksContinuity &&
       L(
         '补答居留连续性是否已核实',
         'answer whether the continuity of residence has been verified',
       ),
     asksGrant &&
-      (grantedOn
+      (grantedOn || !issuedSince(req.permits, from).issued.length
         ? L(
-            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（依据庇护法签发的，类型选“获得国际保护后的居留许可”，其余照实际类型填）`,
-            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as permits for international protection where they were issued under the asylum law and as their actual type otherwise`,
+            `把获得保护${grantedOn ? `（${grantedOn}）` : ''}以后发的居留许可都填进居留记录（依据庇护法签发的，类型选“获得国际保护后的居留许可”，其余照实际类型填）`,
+            `enter every residence permit issued since protection was granted${grantedOn ? ` (${grantedOn})` : ''} in your residence record, as permits for international protection where they were issued under the asylum law and as their actual type otherwise`,
           )
         : L('补答获得保护的日期', 'enter the date protection was granted')),
     open &&
@@ -985,7 +984,16 @@ function longTermLoss(ctx: PtFullContext, hasStatus: boolean): Verdict {
   return e?.lossReason === 'none' ? true : undefined;
 }
 
-export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
+export function longTermResidence(
+  ctx: PtFullContext,
+  pilot: PtPathway,
+  /**
+   * Where the years can depend on the claim for protection: the dates they may
+   * be counted from or, with an answer on it missing, whether they may be
+   * complete on the simulation date.
+   */
+  claim?: { protection?: PtRequest['protection']; possible?: boolean },
+) {
   const { req, at, L, check, titleCheck, pathway, pilotChecks } = ctx;
   const e = req.longTerm;
   const r = req.residence;
@@ -1096,7 +1104,8 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
   const protection = e?.basis === 'international-protection';
   // The years since the application for protection are enough where they
   // serve, and no others may be complete sooner.
-  const since = isFreeMovement(ctx) ? undefined : protectionYears(req);
+  const since =
+    claim?.protection && !isFreeMovement(ctx) ? protectionYears(req) : undefined;
   const counted =
     since &&
     (!since.serve || (pilot.possibleDate && pilot.possibleDate < since.until))
@@ -1120,13 +1129,17 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
         [foreignLaw('arts. 121-I, 125–126'), ...p.blueCard.sources],
         ['PD-389'],
       )
-    : protection && !counted
+    : claim && !counted
       ? check(
           'C01',
-          all(
-            protectionFacts,
-            compare(protectionEligibleOn, (date) => at >= date),
-          ),
+          claim.protection
+            ? all(
+                protectionFacts,
+                compare(protectionEligibleOn, (date) => at >= date),
+              )
+            : claim.possible
+              ? undefined
+              : false,
           '获保护申请起算的连续合法居留',
           'Continuous lawful residence from the successful protection application',
           [foreignLaw('arts. 125, 126(2), (4)–(5), pp100–101')],
@@ -1183,13 +1196,23 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
   ) {
     waits.push({ check: selectedTime, until: protectionEligibleOn });
   }
+  // Granted protection by the answers, it is no longer the permit held.
+  const displaced = !protectedStatus && ptOnTemporaryProtection(req);
   const category = check(
     'C01-CATEGORY',
-    compare(e?.currentCategory, (category) => category === 'qualifying'),
+    displaced
+      ? false
+      : compare(e?.currentCategory, (category) => category === 'qualifying'),
     '申请时属于合资格的第三国居留类别',
     'Qualifying third-country residence category on application',
     [foreignLaw('art. 125(1)–(2), pp100–101')],
     ['PD-147'],
+    displaced
+      ? L(
+          '记录里评估日持的是临时保护证件，持这种证件不能申请欧盟长期居民（art. 125 n.º 2 b），要先换成别的居留许可。',
+          'On the assessment date you hold a temporary protection title, and its holders cannot apply for EU long-term resident status (art. 125 n.º 2 b); you need to change to another residence permit first.',
+        )
+      : undefined,
   );
   // Without a valid title the residence is not lawful either.
   const title = titleAnswered(ctx)
@@ -1411,9 +1434,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const { req, at, L, check, pathway } = ctx;
   const e = req.renewal;
   const r = req.residence;
+  // The title for temporary protection is extended for all at once.
+  const displaced = ptOnTemporaryProtection(req);
   const card = req.permits
     .filter(
       (card) =>
+        !displaced &&
         (card.kind === 'temporary' || card.kind === 'study') &&
         card.from <= (e?.filedOn ?? at),
     )
@@ -1576,7 +1602,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   ];
   // Those of the asylum law are renewed under it.
   const underAsylumLaw =
-    !card && req.permits.some(({ kind }) => kind.includes('protection'));
+    !card &&
+    !displaced &&
+    req.permits.some(
+      ({ kind }) =>
+        kind === 'protection-pending' || kind === 'international-protection',
+    );
   const window = check(
     'E01',
     !card ? false : state === 'UNKNOWN' ? undefined : valid,
@@ -1598,28 +1629,34 @@ export function ordinaryRenewal(ctx: PtFullContext) {
             ),
           ]
         : []),
+      ...(displaced ? time.temporaryProtectionUntil.sources : []),
     ],
     ['PD-145', 'PD-149'],
-    underAsylumLaw
+    displaced
       ? L(
-          '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–3），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
-          'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–3), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
+          `记录里评估日持的是临时保护证件。这种证件不用自己申请续期，由部长会议决议统一延长，现在到 ${time.temporaryProtectionUntil.value}（Lei 67/2003 art. 7 n.º 2、RCM 53-A/2026），不走这条路径。`,
+          `On the assessment date you hold a temporary protection title. It is not renewed on application: the Council of Ministers extends them all, now until ${time.temporaryProtectionUntil.value} (Lei 67/2003 art. 7 n.º 2, RCM 53-A/2026), so it does not go this way.`,
         )
-      : opens && deadline
-        ? (opens > deadline
-            ? L(
-                `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
-                `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
-              )
-            : L(
-                `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
-                `The ordinary window for this card is ${opens} to ${deadline}. `,
-              )) +
-          L(
-            '逾期或例外请核对正式受理。',
-            'Verify formal acceptance for late filings and exceptions.',
+      : underAsylumLaw
+        ? L(
+            '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–3），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
+            'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–3), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
           )
-        : undefined,
+        : opens && deadline
+          ? (opens > deadline
+              ? L(
+                  `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
+                  `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
+                )
+              : L(
+                  `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
+                  `The ordinary window for this card is ${opens} to ${deadline}. `,
+                )) +
+            L(
+              '逾期或例外请核对正式受理。',
+              'Verify formal acceptance for late filings and exceptions.',
+            )
+          : undefined,
   );
   return pathway(
     'PT-TEMPORARY-RENEWAL',

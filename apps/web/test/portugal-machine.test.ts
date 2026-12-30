@@ -5,9 +5,10 @@ import { t } from '../i18n';
 import { ptConditionTitles } from '../i18n/countries/portugal-module';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
 import {
-  activePortugalAnswers,
-  validatePortugalStep,
   type PortugalDraft,
+  activePortugalAnswers,
+  decodePortugalDraft,
+  validatePortugalStep,
 } from '../lib/portugal-draft';
 import {
   PT_TARGETS,
@@ -233,12 +234,16 @@ const openers: Partial<PortugalDraft>[] = [
   {
     simulationDate: '2027-02-01',
     route: 'stateless',
-    permits: [{ kind: 'golden-visa', from: '2024-01-10', to: '2027-01-09' }],
+    permits: [
+      { kind: 'temporary', from: '2024-05-01', to: '2024-12-31' },
+      { kind: 'golden-visa', from: '2025-01-10', to: '2027-01-09' },
+    ],
     nationality: { declaration: 'completed' },
     longTerm: {
       basis: 'international-protection',
       qualifyingProtectionGranted: true,
       protectionApplicationDate: '2024-03-01',
+      protectionContinuityVerified: false,
     },
     investment: {
       operation: 'renew',
@@ -1637,7 +1642,7 @@ test('protection an absence interrupted is dated by the permits, or not at all',
   ).toMatchObject([{ writeBack: false, blockedBy: ['PT-C02'] }]);
   // Without the day it was granted, or a permit since.
   expect(dates(permits)).toEqual([]);
-  expect(dates([], granted)).toEqual([]);
+  expect(dates([])).toEqual([]);
 });
 
 // Task 290.
@@ -1673,6 +1678,178 @@ test('a permit held while a claim for protection is decided is its own kind', ()
   });
 });
 
+// Task 293.
+test('a title for temporary protection is its own kind, and only perhaps counts', () => {
+  const title: Permit = ['temporary-protection', '2022-04-01', '2023-03-31'];
+  const work: Permit = ['temporary', '2025-09-01'];
+  const draft = filled(
+    [...naturalisation, ...permanent],
+    ...history([title, work]),
+  );
+  const label = (locale: Locale) => {
+    const found = all(questions(draft, 1, locale)).find(
+      ({ id }) => id === 'pt-permits-0-kind',
+    );
+    if (found?.type !== 'choice') throw new Error('no question on the kind');
+    return found.options.find(({ value }) => value === title[0])?.label;
+  };
+  expect(label('zh-CN')).toBe('临时保护证件（Título de Proteção Temporária）');
+  expect(label('en')).toBe(
+    'Temporary protection title (Título de Proteção Temporária)',
+  );
+  const ids = ['PT-NATURALISATION', 'PT-PERMANENT', 'PT-EU-LONG-TERM'] as const;
+  const dates = (from: PortugalDraft) =>
+    ids.map((id) => datesOf(from, id)?.[0].date);
+  expect(dates(draft)).toEqual(['2035-09-02', '2030-09-02', '2030-09-02']);
+  // Entered as a temporary permit it counts as before, in full.
+  const old = edit(draft, set('pt-permits-0-kind', 'temporary'));
+  expect(dates(edit(old, set('pt-permits-0-to', '2025-08-31')))).toEqual([
+    '2032-04-02',
+    '2027-04-02',
+    '2027-04-02',
+  ]);
+  for (const from of [draft, old]) {
+    const stored = JSON.parse(JSON.stringify(machine.encodeStoredDraft(from)));
+    expect(machine.decodeStoredDraft(stored, today)).toEqual({
+      status: 'intact',
+      draft: from,
+      dropped: [],
+    });
+  }
+  // A comparison takes no such title as renewed.
+  const held = filled(permanent, ...history([title]));
+  expect(run(held).renewedCards).toBeUndefined();
+});
+
+// Task 293: art. 125 n.º 2 b bars those who hold it when they apply.
+test('a permit changed for by then is judged on the record, not on the category answered now', () => {
+  const category = 'pt-longTerm-currentCategory';
+  const changed = filled(
+    permanent,
+    ...history([
+      ['temporary-protection', '2022-03-10', '2023-03-09'],
+      ['temporary', '2027-03-01'],
+    ]),
+    set(category, 'temporary-protection'),
+  );
+  const status = (from: PortugalDraft) =>
+    checkOf(from, 'PT-EU-LONG-TERM', 'PT-C01-CATEGORY')?.status;
+  expect(status(changed)).toBe('NOT_MET');
+  expect(datesOf(changed, 'PT-EU-LONG-TERM')).toMatchObject([
+    { type: 'timeOnly', date: '2032-03-02', writeBack: true, blockedBy: [] },
+  ]);
+  // The same on another date to compare, but not on the questionnaire's own.
+  const { whatif } = portugalModule;
+  const on = (simulationDate: string, from = changed) =>
+    whatif.apply(from, { ...whatif.initial(from), simulationDate });
+  expect(status(on('2032-03-02'))).toBe('UNKNOWN');
+  expect(status(on('2027-02-28'))).toBe('NOT_MET');
+  expect(on(changed.simulationDate)).toEqual(activePortugalAnswers(changed));
+  // And with the questionnaire's date changed, where it is asked again.
+  const dated = (from: PortugalDraft, ...dates: (string | null)[]) =>
+    dates.reduce(
+      (draft, date) => edit(draft, set('pt-simulationDate', date)),
+      from,
+    );
+  const asked = (from: PortugalDraft) => {
+    const found = question(from, 4, category);
+    return found && 'value' in found ? found.value : found?.state;
+  };
+  const later = dated(changed, '2032-03-02');
+  for (const date of ['2027-02-28', '2027-03-01', '2032-03-02'])
+    expect(machine.activeAnswers(dated(changed, date)), date).toEqual(
+      machine.activeAnswers(on(date)),
+    );
+  expect(asked(changed)).toBe('temporary-protection');
+  expect(asked(later)).toBe('unanswered');
+  expect(status(later)).toBe('UNKNOWN');
+  // Whatever the year reads while it is typed, and back again.
+  const typed = ['0002-03-02', '0020-03-02', '0203-03-02'];
+  expect(asked(dated(changed, null))).toBe('temporary-protection');
+  expect(asked(dated(changed, null, ...typed, '2032-03-02'))).toBe(
+    'unanswered',
+  );
+  for (const back of [today, '2027-02-28']) {
+    const again = dated(later, null, ...typed, back);
+    expect(asked(again)).toBe('temporary-protection');
+    expect(status(again)).toBe('NOT_MET');
+  }
+  // The first date is the one it was answered for, once there was one.
+  const seasonal = filled(
+    permanent,
+    ...history([['temporary', '2024-03-01']]),
+    set(category, 'seasonal'),
+  );
+  expect(asked(dated(seasonal, ...typed, '2027-01-10'))).toBe('seasonal');
+  const undated = edit(
+    seasonal,
+    set('pt-simulationDate', null),
+    set(category, 'seasonal'),
+  );
+  expect(asked(dated(undated, '2027-01-10'))).toBe('seasonal');
+  // Answered then, it is the answer for that date.
+  const answered = edit(later, set(category, 'qualifying'));
+  expect(asked(answered)).toBe('qualifying');
+  expect(status(answered)).toBe('MET');
+  expect(asked(dated(answered, '2033-01-01'))).toBe('qualifying');
+  expect(asked(dated(answered, today))).toBe('temporary-protection');
+  // It is kept with the draft, for either answer; a date that cannot be read
+  // is not.
+  const stored = (draft: PortugalDraft) =>
+    machine.decodeStoredDraft(
+      JSON.parse(JSON.stringify(machine.encodeStoredDraft(draft))),
+      today,
+    );
+  expect(stored(later)).toEqual({
+    status: 'intact',
+    draft: later,
+    dropped: [],
+  });
+  const broken = {
+    ...later,
+    longTerm: { ...later.longTerm, currentCategoryOn: '2026-13-01' },
+  };
+  expect(stored(broken)).toMatchObject({ status: 'intact', dropped: [] });
+  expect(asked(stored(broken).draft!)).toBe('temporary-protection');
+  expect(decodePortugalDraft(broken)).toBeUndefined();
+  expect(decodePortugalDraft(later)?.longTerm).toEqual(later.longTerm);
+  // The hint beside a permit goes by the answer shown.
+  const pending = filled(
+    permanent,
+    ...history([
+      ['protection-pending', '2026-01-01'],
+      ['temporary', '2027-03-01'],
+    ]),
+    set(category, 'protection-pending'),
+  );
+  const hint = (from: PortugalDraft) =>
+    question(from, 1, 'pt-permits-1-kind')?.hint;
+  expect(hint(pending)).toContain('while your claim for international');
+  expect(hint(dated(pending, '2027-03-01'))).not.toContain('your claim');
+  // A renewal of the same kind keeps it, here as in the comparison.
+  const study = filled(
+    permanent,
+    ...history([
+      ['study', '2024-09-01', '2027-02-28'],
+      ['study', '2027-03-01', '2029-02-28'],
+    ]),
+    set(category, 'study'),
+  );
+  expect(status(on('2027-03-01', study))).toBe('NOT_MET');
+  expect(status(dated(study, '2027-03-01'))).toBe('NOT_MET');
+  expect(asked(dated(study, '2027-03-01'))).toBe('study');
+  // Without that permit the answer stands.
+  const [date] = datesOf(
+    filled(
+      permanent,
+      ...history([['temporary', '2024-03-01']]),
+      set(category, 'seasonal'),
+    ),
+    'PT-EU-LONG-TERM',
+  );
+  expect(date.blockedBy).toEqual(['PT-C01-CATEGORY']);
+});
+
 // Task 290.
 describe('a permit entered as temporary beside answers on protection', () => {
   const id = 'pt-permits-0-kind';
@@ -1684,9 +1861,18 @@ describe('a permit entered as temporary beside answers on protection', () => {
   );
   const basis = 'pt-longTerm-basis';
 
+  // Task 293: whatever the answers, it may be a title for temporary protection.
+  const displaced =
+    '这张若是临时保护证件（Título de Proteção Temporária，发给从乌克兰来的人），请改选“临时保护证件”，它的时间算法不同。';
+
   test('is offered its own kinds, beside that row', () => {
-    expect(hint(plainDraft)).toBeUndefined();
+    expect(hint(plainDraft)).toBe(displaced);
+    expect(hint(plainDraft, 'en')).toMatch(
+      /^If this is a temporary protection title \(Título de Proteção Temporária, issued to people displaced from Ukraine\), choose that type instead/,
+    );
     const spoken = edit(plainDraft, set(basis, 'international-protection'));
+    expect(hint(spoken)?.endsWith(displaced)).toBe(true);
+    expect(hint(spoken, 'en')).toContain('leave it as it is. If this is a');
     expect(hint(spoken)).toMatch(
       /^这张若是等候国际保护决定期间的许可，或者是获得国际保护后依据庇护法签发的居留许可，请改选对应的类型/,
     );
@@ -1696,13 +1882,17 @@ describe('a permit entered as temporary beside answers on protection', () => {
     // Its answer stays, and nothing stops the questionnaire.
     expect(machine.validateStep(spoken, 1, 'zh-CN', today)).toEqual({});
     expect(spoken.permits).toEqual(plainDraft.permits);
-    for (const kind of ['international-protection', 'protection-pending'])
+    for (const kind of [
+      'international-protection',
+      'protection-pending',
+      'temporary-protection',
+    ])
       expect(hint(edit(spoken, set(id, kind)))).toBeUndefined();
   });
 
   test('only where the answers shown say so', () => {
     const answered = (...actions: EditAction[]) =>
-      !!hint(edit(plainDraft, ...actions));
+      hint(edit(plainDraft, ...actions)) !== displaced;
     expect(answered(set(basis, 'ordinary'))).toBe(false);
     expect(answered(set(basis, 'blue-card'))).toBe(false);
     expect(
@@ -1719,7 +1909,7 @@ describe('a permit entered as temporary beside answers on protection', () => {
       permits: plainDraft.permits,
       longTerm: { basis: 'international-protection' },
     });
-    expect(hint(other)).toBeUndefined();
+    expect(hint(other)).toBe(displaced);
   });
 });
 
@@ -1732,6 +1922,7 @@ describe('the day protection was granted', () => {
     set(field('qualifyingProtectionGranted'), 'yes'),
   ];
   const verified = set(field('protectionContinuityVerified'), 'yes');
+  const broken = set(field('protectionContinuityVerified'), 'no');
   const months: Trip[] = [['2024-02-01', '2024-09-01']];
   const since: Permit[] = [['temporary', '2023-06-01']];
   const draft = (permits: Permit[], trips: Trip[], ...actions: EditAction[]) =>
@@ -1740,35 +1931,31 @@ describe('the day protection was granted', () => {
 
   test('is asked only where the years depend on it', () => {
     expect(asked(draft(since, [], verified))).toBe(false);
-    // An absence that interrupts them, or may; continuity not confirmed; a
+    // An absence that interrupts them, or may; a break in the residence; a
     // permit held before the application.
-    expect(asked(draft(since, months, verified))).toBe(true);
+    expect(asked(draft(since, months))).toBe(true);
     expect(
       asked(
-        draft(
-          since,
-          [
-            ['2023-04-30', '2023-10-01'],
-            ['2024-01-31', '2024-07-04'],
-          ],
-          verified,
-        ),
+        draft(since, [
+          ['2023-04-30', '2023-10-01'],
+          ['2024-01-31', '2024-07-04'],
+        ]),
       ),
     ).toBe(true);
-    expect(asked(draft(since, []))).toBe(true);
-    expect(
-      asked(draft(since, [], set(field('protectionContinuityVerified'), 'no'))),
-    ).toBe(true);
-    expect(asked(draft([['temporary', '2022-01-01']], [], verified))).toBe(
-      true,
-    );
+    expect(asked(draft(since, []))).toBe(false);
+    expect(asked(draft(since, [], broken))).toBe(true);
+    const before = (...later: Permit[]) =>
+      asked(draft([['temporary', '2022-01-01', '2023-12-31'], ...later], []));
+    expect(before(['temporary', '2023-12-01'])).toBe(true);
+    // Not where that one goes on, or without a permit since (task 293).
+    expect(before(['temporary', '2024-01-01'])).toBe(false);
+    expect(before()).toBe(false);
     // The permit issued for protection tells it (task 290), unless a card
     // entered before it may have come after the grant.
     const own: Permit = ['international-protection', '2023-06-01'];
-    expect(asked(draft([own], months, verified))).toBe(false);
-    expect(
-      asked(draft([['temporary', '2023-03-01'], own], months, verified)),
-    ).toBe(true);
+    expect(asked(draft([own], [], broken))).toBe(false);
+    const earlier: Permit = ['temporary', '2023-03-10', '2023-05-31'];
+    expect(asked(draft([earlier, own], [], broken))).toBe(true);
     // Not for others, nor for a card to replace.
     for (const action of [
       set(field('basis'), 'ordinary'),
@@ -1778,13 +1965,12 @@ describe('the day protection was granted', () => {
       set(field('protectionApplicationDate'), null),
       set(field('operation'), 'replace'),
     ])
-      expect(
-        asked(draft(since, months, verified, action)),
-        JSON.stringify(action),
-      ).toBe(false);
+      expect(asked(draft(since, months, action)), JSON.stringify(action)).toBe(
+        false,
+      );
     // It follows the question on continuity.
     expect(
-      shown(draft(since, months), 4).filter((item) =>
+      shown(draft(since, [], broken), 4).filter((item) =>
         item.startsWith('pt-longTerm-prot'),
       ),
     ).toEqual([
@@ -1823,7 +2009,7 @@ describe('the day protection was granted', () => {
   test('the question before it says what counts as checked', () => {
     const [zh, en] = (['zh-CN', 'en'] as const).map(
       (locale) =>
-        all(questions(draft(since, months), 4, locale)).find(
+        all(questions(draft(since, []), 4, locale)).find(
           (item) => item.id === field('protectionContinuityVerified'),
         )!.hint,
     );
@@ -1861,7 +2047,6 @@ describe('the day protection was granted', () => {
     for (const change of [
       set(id, '2023-06-01'),
       set('pt-permits-0-from', '2023-06-10'),
-      set('pt-permits-0-kind', 'protection-pending'),
       set(id, '2023-06-1'),
     ])
       expect(hints(edit(early, change))[0]).toBe(plain);
@@ -1870,7 +2055,7 @@ describe('the day protection was granted', () => {
       ['temporary', '2023-03-10'],
       ['international-protection', '2023-06-01'],
     ];
-    const [late, lateEn] = hints(draft(own, months, set(id, '2023-06-10')));
+    const [late, lateEn] = hints(draft(own, [], broken, set(id, '2023-06-10')));
     expect(late).toMatch(
       /^请核对：这个日期晚于 2023-06-01 起的保护居留许可，而这种许可在获批以后才发。.*按这张许可的起始日计算。/,
     );
@@ -1879,7 +2064,7 @@ describe('the day protection was granted', () => {
       /^Please check: this date is later than the start of your permit for international protection of 2023-06-01,/,
     );
     expect(lateEn.endsWith(` ${plainEn}`)).toBe(true);
-    expect(hints(draft(own, months, set(id, '2023-06-01')))[0]).toBe(plain);
+    expect(hints(draft(own, [], broken, set(id, '2023-06-01')))[0]).toBe(plain);
   });
 
   test('lies between the application and the assessment', () => {
@@ -1895,7 +2080,7 @@ describe('the day protection was granted', () => {
   });
 
   test('is kept while hidden, and left out of the assessment', () => {
-    const answered = draft(since, months, set(id, '2023-05-20'), verified);
+    const answered = draft(since, months, set(id, '2023-05-20'));
     const hidden = edit(answered, { type: 'removeRow', id: 'pt-trips-0' });
     expect(asked(hidden)).toBe(false);
     expect(hidden.longTerm.protectionGrantedOn).toBe('2023-05-20');
@@ -1946,7 +2131,7 @@ describe('the day protection was granted', () => {
       'a date before the status was held',
       '2026-01-10',
       edit(
-        draft(since, months, verified, set(id, '2023-05-20')),
+        draft(since, months, set(id, '2023-05-20')),
         { type: 'addRow', id: 'pt-permits' },
         set('pt-permits-1-kind', 'eu-long-term'),
         set('pt-permits-1-from', '2026-06-01'),
@@ -1962,6 +2147,19 @@ describe('the day protection was granted', () => {
         set('pt-simulationDate', today),
       ),
     ],
+    [
+      'a date before five years are complete on permits (task 293)',
+      '2026-10-01',
+      edit(
+        draft(
+          [['international-protection', '2022-06-01']],
+          [],
+          set(field('protectionApplicationDate'), '2021-06-01'),
+          verified,
+        ),
+        set('pt-permits-0-from', '2021-11-20'),
+      ),
+    ],
   ])('a comparison uses the answers kept for %s', (_name, on, stored) => {
     const then = { ...stored, simulationDate: on };
     expect(activePortugalAnswers(stored).longTerm).not.toEqual(
@@ -1971,7 +2169,7 @@ describe('the day protection was granted', () => {
   });
 
   test('a comparison before it says what is wrong with its own date', () => {
-    const answered = draft(since, months, set(id, '2023-05-20'), verified);
+    const answered = draft(since, months, set(id, '2023-05-20'));
     const simulationDate = '2023-05-19';
     const knobs = { ...whatif.initial(answered), simulationDate };
     expect(whatif.validate(whatif.apply(answered, knobs), knobs)).toEqual({
@@ -1980,7 +2178,7 @@ describe('the day protection was granted', () => {
   });
 
   test('a draft from before it opens as it was', () => {
-    const old = finished(draft(since, months, verified));
+    const old = finished(draft(since, months));
     expect(old.completed).toBe(true);
     expect(old.longTerm).not.toHaveProperty('protectionGrantedOn');
     const stored = JSON.parse(JSON.stringify(machine.encodeStoredDraft(old)));
@@ -2000,7 +2198,9 @@ describe('the day protection was granted', () => {
   test('dates still being typed do not stop the questions', () => {
     const typing = edit(
       draft(since, months),
-      set('pt-permits-0-from', '2023-0'),
+      set('pt-permits-0-to', '2028-0'),
+      { type: 'addRow', id: 'pt-permits' },
+      set('pt-permits-1-from', '2023-0'),
       { type: 'addRow', id: 'pt-trips' },
       set('pt-trips-1-departed', '2025-1'),
     );
@@ -2009,6 +2209,113 @@ describe('the day protection was granted', () => {
       asked(edit(typing, set(field('protectionApplicationDate'), '2023'))),
     ).toBe(false);
     expect(asked(edit(typing, set('pt-simulationDate', null)))).toBe(false);
+  });
+
+  // Task 293.
+  test('nor are the other dates of the claim asked once five years are on permits', () => {
+    const claim = ['protectionApplicationDate', 'protectionContinuityVerified'];
+    const shownOf = (from: PortugalDraft) =>
+      shown(from, 4)
+        .map((item) => item.replace(/ \*$/, ''))
+        .filter((item) =>
+          [...claim, 'protectionGrantedOn'].some(
+            (name) => item === field(name),
+          ),
+        );
+    const own = (from: string): Permit[] => [
+      ['international-protection', from],
+    ];
+    // Five years are complete on the day after the same date. The continuity
+    // since the claim matters to one that serves sooner than the permit.
+    const short = draft(own('2021-12-26'), []);
+    expect(shownOf(short)).toEqual([field(claim[0])]);
+    expect(shownOf(edit(short, set(field(claim[0]), '2021-06-01')))).toEqual(
+      claim.map(field),
+    );
+    const held = filled(
+      permanent,
+      ...history(own('2021-12-25'), []),
+      answers[0],
+      answers[2],
+    );
+    expect(shownOf(held)).toEqual([]);
+    expect(checkOf(held, 'PT-EU-LONG-TERM', 'PT-C01')?.status).toBe('MET');
+    // Nor while a renewal is being typed.
+    const typing = edit(
+      held,
+      { type: 'addRow', id: 'pt-permits' },
+      set('pt-permits-1-kind', 'international-protection'),
+      set('pt-permits-1-from', '2026-0'),
+    );
+    expect(shownOf(typing)).toEqual([]);
+    // Answered before the permit was, they stay in the draft and out of the
+    // assessment.
+    const answered = edit(
+      draft(
+        own('2022-06-01'),
+        [],
+        set(field(claim[0]), '2021-06-01'),
+        verified,
+      ),
+      set('pt-permits-0-from', '2021-12-25'),
+    );
+    expect(shownOf(answered)).toEqual([]);
+    expect(answered.longTerm).toMatchObject({
+      protectionApplicationDate: '2021-06-01',
+      protectionContinuityVerified: true,
+    });
+    expect(machine.activeAnswers(answered)).toEqual(
+      machine.activeAnswers(held),
+    );
+    // Nor with ordinary permits, but where an absence before them may have
+    // interrupted the years since a claim.
+    const cards: Permit[] = [
+      ['temporary', '2020-06-01', '2022-05-31'],
+      ['temporary', '2022-06-01', '2025-05-31'],
+      ['temporary', '2025-06-01', '2028-05-31'],
+    ];
+    const ordinary = (trips: Trip[]) =>
+      filled(permanent, ...history(cards, trips), answers[0], answers[2]);
+    expect(shownOf(ordinary([]))).toEqual([]);
+    expect(checkOf(ordinary([]), 'PT-EU-LONG-TERM', 'PT-C01')?.status).toBe(
+      'MET',
+    );
+    const away = ordinary([['2019-01-01', '2019-10-01']]);
+    expect(shownOf(away)).toEqual(claim.map(field));
+    expect(checkOf(away, 'PT-EU-LONG-TERM', 'PT-C01')?.status).toBe('UNKNOWN');
+    // An absence that interrupts them for certain leaves the continuity out.
+    const interrupted = draft(
+      own('2023-06-01'),
+      [['2022-02-01', '2022-10-05']],
+      set(field(claim[0]), '2021-05-01'),
+    );
+    expect(shownOf(interrupted)).toEqual([field(claim[0])]);
+    expect(datesOf(interrupted, 'PT-EU-LONG-TERM')?.[0].date).toBe(
+      '2028-06-02',
+    );
+    // Nor for a card to replace, whatever the permits, or for EU nationals.
+    for (const action of [
+      set(field('operation'), 'replace'),
+      set('pt-route', 'eu'),
+    ])
+      expect(shownOf(edit(draft(since, []), action))).toEqual([]);
+  });
+
+  test('the day of the grant is asked once a renewal is known not to fill a gap', () => {
+    const gap: Permit[] = [
+      ['protection-pending', '2019-06-01', '2021-06-30'],
+      ['temporary', '2021-07-01', '2025-07-31'],
+      ['temporary', '2026-09-01'],
+    ];
+    const claimed = draft(
+      gap,
+      [],
+      set(field('protectionApplicationDate'), '2019-03-01'),
+      set(field('protectionContinuityVerified'), 'no'),
+    );
+    expect(asked(claimed)).toBe(false);
+    const processed = set('pt-renewal-processedBetweenCards', 'no');
+    expect(asked(edit(claimed, processed))).toBe(true);
   });
 });
 
