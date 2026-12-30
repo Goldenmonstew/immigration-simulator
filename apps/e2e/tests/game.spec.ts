@@ -23,6 +23,18 @@ test(
   },
 );
 
+test('starting from further down the list opens the top of the page', async ({
+  page,
+}) => {
+  await page.goto('/uk/game');
+  // Playwright scrolls to the button first.
+  await page
+    .getByRole('button', { name: new RegExp(`^和${characters.at(-1)!.name}`) })
+    .click();
+  await expect(page.getByRole('application')).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('the static page already has the welcome banner', async ({ request }) => {
   // The largest paint; it must not wait for the game scripts.
   const response = await request.get('/uk/game');
