@@ -1701,6 +1701,14 @@ const branches: PtFullRequest[] = [
     permits: [{ kind: 'temporary-protection', from: '2022-04-01' }],
     trips: [],
   },
+  // Cancelled: nothing to renew.
+  ...(['temporary', 'golden-visa'] as const).map((kind): PtFullRequest => ({
+    simulationDate: '2026-12-30',
+    route: 'other',
+    permits: [{ kind, from: '2025-03-01', to: '2027-02-28' }],
+    trips: [],
+    renewal: { residencePermitCancelled: true },
+  })),
   // As long abroad once it has been renewed, on a day not entered.
   ...(
     ['temporary', 'study', 'golden-visa', 'international-protection'] as const

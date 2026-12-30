@@ -3359,12 +3359,11 @@ describe('E · ordinary temporary renewal', () => {
       'The ordinary window for this card is 2027-06-21 to 2027-08-20. For a permit that ends after 2025-06-30, AIMA announced on 2025-09-26: apply on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt). CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP.',
     );
 
-    // Filed in time, cancelled, replaced, or in the window with a card that
-    // ended by 2025-06-30, for which AIMA names no way then: none of it.
+    // Filed in time, replaced, or in the window with a card that ended by
+    // 2025-06-30, for which AIMA names no way then: none of it.
     const plain = '逾期或例外请核对正式受理。';
     for (const [to, patch] of [
       ['2027-09-19', { renewal: { filedOn: '2027-07-01' } }],
-      ['2025-06-30', { renewal: { residencePermitCancelled: true } }],
       ['2025-06-30', { simulationDate: '2025-05-31' }],
       [
         '2025-06-30',

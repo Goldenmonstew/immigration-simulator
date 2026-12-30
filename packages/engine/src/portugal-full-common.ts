@@ -356,6 +356,17 @@ export function fullContext(req: PtFullRequest) {
       ['PD-146'],
     );
 
+  /** What a renewal is told once the permit held has been cancelled. */
+  const cancelled = permitCancelled(req)
+    ? {
+        note: L(
+          '按所填答案，许可已被注销，不能续期：注销后证件要收回（art. 85 n.º 5）。',
+          'By your answer the permit has been cancelled, so it cannot be renewed: its card is seized (art. 85 n.º 5).',
+        ),
+        sources: [src('SRC-123', 'Lei 62/2026 art. 4 (art. 85 n.º 5, p9)')],
+      }
+    : undefined;
+
   const pilotChecks = (pilot: PtPathway, ids: string[]) =>
     pilot.checks.map((c, index) =>
       check(
@@ -496,7 +507,7 @@ export function fullContext(req: PtFullRequest) {
     };
   };
 
-  return { req, L, at, check, titleCheck, pilotChecks, pathway };
+  return { req, L, at, check, titleCheck, cancelled, pilotChecks, pathway };
 }
 export type PtFullContext = ReturnType<typeof fullContext>;
 

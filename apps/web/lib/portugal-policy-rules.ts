@@ -914,6 +914,7 @@ export const portugalRules: RuleMeta[] = [
         'Portal de Renovações: AIMA disponibiliza renovação de ARI',
       ),
       src('SRC-481', 'FAQ 21'),
+      src('SRC-123', 'Lei 62/2026 art. 4 (art. 85 n.º 5, p9)'),
     ],
     ['PD-149'],
   ),
@@ -923,6 +924,7 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-123', 'arts. 78, 81, 98, 90-A(2)'),
       src('SRC-471', 'DR 84/2007 art. 65-E'),
       src('SRC-481', 'FAQ 11–12, 23–25'),
+      src('SRC-123', 'Lei 62/2026 art. 4 (art. 85 n.º 5, p9)'),
     ],
     ['PD-392', 'PD-395'],
   ),
@@ -994,6 +996,7 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-690', 'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–3 (pp21, 29–30)'),
       ...temporaryProtectionUntil,
+      src('SRC-123', 'Lei 62/2026 art. 4 (art. 85 n.º 5, p9)'),
       src('SRC-123', 'art. 201 (p130)'),
       src(
         'SRC-878',

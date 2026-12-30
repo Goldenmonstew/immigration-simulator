@@ -3227,6 +3227,57 @@ describe('the renewal period', () => {
   });
 });
 
+// Task 296: the summary of a result shows the first sentence alone.
+test.each([
+  [
+    'the question on the renewal',
+    { renewal: { residencePermitCancelled: true } },
+  ],
+  ['the finding', { residence: { statusCancellation: 'barred' } }],
+] as const)('a cancelled permit is said first to be so, by %s', (_, answer) => {
+  const note =
+    '按所填答案，许可已被注销，不能续期：注销后证件要收回（art. 85 n.º 5）。';
+  const cited = 'Lei 62/2026 art. 4 (art. 85 n.º 5, p9)';
+  // In the renewal window, and after it.
+  for (const [to, window] of [
+    ['2027-02-28', 'MET'],
+    ['2026-06-30', 'UNKNOWN'],
+  ]) {
+    const ordinary = { permits: [card('temporary', '2024-07-01', to)] };
+    const golden = { permits: [card('golden-visa', '2024-07-01', to)] };
+    for (const [id, rule, permits] of [
+      [E, 'PT-E01', ordinary],
+      [D, 'PT-D08', golden],
+    ] as const) {
+      expect(check(id, rule, { ...permits, ...answer })).toMatchObject({
+        status: 'NOT_MET',
+        explanation: note,
+        sources: expect.arrayContaining([{ srcId: 'SRC-123', locator: cited }]),
+      });
+      expect(
+        check(id, rule, { ...permits, ...answer, locale: 'en' })!.explanation,
+      ).toBe(
+        'By your answer the permit has been cancelled, so it cannot be renewed: its card is seized (art. 85 n.º 5).',
+      );
+      expect(check(id, rule, permits)!.explanation).not.toContain('注销');
+    }
+    // Ahead of the other conditions, for the summary folds the later ones.
+    const first = (request: Partial<PtFullRequest>) =>
+      pathway(D, request).checks.find(({ id }) => !id.startsWith('PT-D07-'))!
+        .id;
+    expect(first({ ...golden, ...answer })).toBe('PT-D08');
+    expect(first(golden)).toBe('PT-D02');
+    // The dates keep their status, and send no one to apply.
+    const dates = check(D, 'PT-D07-WINDOW', { ...golden, ...answer })!;
+    expect(dates.status).toBe(window);
+    expect(dates.explanation).toMatch(/^按所填答案，.*。这一项只核对日期。/);
+    expect(dates.sources.map(({ srcId }) => srcId)).not.toContain('SRC-878');
+    expect(
+      check(D, 'PT-D07-STAY', { ...golden, ...answer })!.explanation,
+    ).not.toContain('注销');
+  }
+});
+
 describe('the conditions on a later day', () => {
   const statusOn = (
     id: Parameters<typeof ptConditionsOn>[1],

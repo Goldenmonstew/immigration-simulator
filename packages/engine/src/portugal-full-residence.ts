@@ -1432,7 +1432,7 @@ export function familyRenewal(
 }
 
 export function ordinaryRenewal(ctx: PtFullContext) {
-  const { req, at, L, check, pathway } = ctx;
+  const { req, at, L, check, cancelled, pathway } = ctx;
   const e = req.renewal;
   const r = req.residence;
   // The title for temporary protection is extended for all at once.
@@ -1716,6 +1716,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
           ]
         : []),
       ...(displaced ? time.temporaryProtectionUntil.sources : []),
+      ...(card && cancelled ? cancelled.sources : []),
       ...(overdue && !lateAccepted ? [foreignLaw('art. 201 (p130)')] : []),
       ...(whereToFile ? announced.sources : []),
     ],
@@ -1730,22 +1731,24 @@ export function ordinaryRenewal(ctx: PtFullContext) {
             '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–3），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
             'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–3), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
           )
-        : opens && deadline
-          ? sentences(
-              (opens > deadline
-                ? L(
-                    `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交`,
-                    `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time`,
-                  )
-                : L(
-                    `按卡面日期的常规窗口为 ${opens} 至 ${deadline}`,
-                    `The ordinary window for this card is ${opens} to ${deadline}`,
-                  )) +
-                outcome +
-                L('。', '.'),
-              filingNote,
-            )
-          : undefined,
+        : card && cancelled
+          ? cancelled.note
+          : opens && deadline
+            ? sentences(
+                (opens > deadline
+                  ? L(
+                      `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交`,
+                      `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time`,
+                    )
+                  : L(
+                      `按卡面日期的常规窗口为 ${opens} 至 ${deadline}`,
+                      `The ordinary window for this card is ${opens} to ${deadline}`,
+                    )) +
+                  outcome +
+                  L('。', '.'),
+                filingNote,
+              )
+            : undefined,
   );
   return pathway(
     'PT-TEMPORARY-RENEWAL',
