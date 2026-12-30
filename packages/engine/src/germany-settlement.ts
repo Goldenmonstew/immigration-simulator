@@ -11,6 +11,7 @@ import {
   interrupts,
   KIND_NAMES,
   takenOff,
+  undated,
   waitingText,
   waitingTrips,
   type DePermitKind,
@@ -436,6 +437,8 @@ function humanitarianSince(req: DeFullRequest) {
         since: p.from,
         gap,
         waiting: waitingTrips(p, next, trips),
+        /** The grant, where the date of the decision before it is open. */
+        granted: next && undated(p) ? next.from : undefined,
         // Berlin usually counts no more than that of the procedure.
         overBerlin:
           !!next &&
@@ -452,20 +455,22 @@ function humanitarianSince(req: DeFullRequest) {
   const at = permits.findIndex((p) => p.kind === 'asylum' && p.from < since);
   const claim = since < simulationDate ? permits[at] : undefined;
   const { from: next } = permits[at - 1] ?? {};
-  const open = claim &&
-    next && {
-      from: claim.from,
-      days: daysBetween(
-        claim.from,
-        claim.to && !claim.renewing && claim.to < next
-          ? addDays(claim.to, 1)
-          : next,
-      ),
-      other: permits
-        .slice(0, at)
-        .filter((p) => !humanitarianKinds.includes(p.kind))
-        .at(-1),
-    };
+  const open =
+    claim && next
+      ? {
+          from: claim.from,
+          days: daysBetween(
+            claim.from,
+            claim.to && !claim.renewing && claim.to < next
+              ? addDays(claim.to, 1)
+              : next,
+          ),
+          other: permits
+            .slice(0, at)
+            .filter((p) => !humanitarianKinds.includes(p.kind))
+            .at(-1),
+        }
+      : undefined;
   return { permits, trips, since, gap: 0, waiting: [], open };
 }
 
@@ -482,6 +487,31 @@ const procedureOpen = (
     ? `Between the asylum procedure that began on ${from} and the humanitarian permits held since ${since} ${other ? `there was another permit (${KIND_NAMES[other.kind][1]} from ${other.from})` : 'there was a time without a permit'}. Under the administrative guidelines (Nr. 26.4.8) the time of the procedure counts whatever interrupted it, but practice can differ, and the immigration authority decides (PD-126).`
     : `${from} 开始的庇护程序和 ${since} 起的人道许可之间${other ? `另有别的许可（${KIND_NAMES[other.kind][0]}，${other.from} 起）` : '许可断过'}。按行政规则 Nr. 26.4.8，庇护程序的时间不论有没有中断都计入；各地做法可能不同，以外国人管理局为准（PD-126）。`;
 
+/**
+ * Ordinary short visits abroad leave the holding period intact, and so does a
+ * trip over on the day it starts. A long absence or a disputed § 81 extension
+ * needs a verified credited period.
+ */
+const unclear = (
+  { simulationDate }: DeFullRequest,
+  { permits, trips, since }: NonNullable<ReturnType<typeof humanitarianSince>>,
+) =>
+  trips.some(
+    (trip) =>
+      trip.departed <= simulationDate &&
+      trip.returned > since &&
+      (trip.returned < simulationDate ? trip.returned : simulationDate) >
+        addMonths(trip.departed, old.lapseMonths.value),
+  ) ||
+  permits.some(
+    (permit) =>
+      permit.kind !== 'asylum' &&
+      permit.renewing &&
+      permit.to &&
+      permit.to >= since &&
+      permit.to < simulationDate,
+  );
+
 function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
   const a = req.settlement ?? {};
   if (a.humanitarianCreditedSince)
@@ -491,43 +521,14 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
       old.generalYears.value,
     );
   const held = humanitarianSince(req);
-  if (!held || !req.firstEntry) return undefined;
-  const { permits, trips, since, gap } = held;
-  // Ordinary short visits abroad leave the holding period intact, and so does
-  // a trip over on the day it starts. A long absence or a disputed § 81
-  // extension needs a verified credited period.
-  if (
-    trips.some(
-      (trip) =>
-        trip.departed <= req.simulationDate &&
-        trip.returned > since &&
-        (trip.returned < req.simulationDate
-          ? trip.returned
-          : req.simulationDate) >
-          addMonths(trip.departed, old.lapseMonths.value),
-    )
-  )
-    return undefined;
-  if (
-    permits.some(
-      (permit) =>
-        permit.renewing &&
-        permit.to &&
-        permit.to >= since &&
-        permit.to < req.simulationDate,
-    )
-  )
-    return undefined;
+  if (!held || !req.firstEntry || unclear(req, held)) return undefined;
+  const { since, gap } = held;
   const start = addDays(since > req.firstEntry ? since : req.firstEntry, gap);
-  const met = (more = 0) =>
-    atLeastYears(
-      start,
-      req.simulationDate,
-      old.generalYears.value,
-      prior,
-      more,
-    );
-  return met() || !held.open || !met(held.open.days) ? met() : undefined;
+  const met = (from: IsoDate, more?: number) =>
+    atLeastYears(from, req.simulationDate, old.generalYears.value, prior, more);
+  // Without the time that is open, and with it.
+  const sure = met(held.granted ?? start);
+  return sure === met(start, held.open?.days) ? sure : undefined;
 }
 const humanitarianKinds: readonly DePermitKind[] = [
   'subsidiary',
@@ -725,7 +726,8 @@ export function settlementChecks(
     const counted = met(prior);
     const without = prior?.open ? met() : counted;
     decides = without === false && counted === true;
-    return decides ? undefined : without;
+    // Open as well if more than that is.
+    return without === false && counted !== false ? undefined : without;
   };
   /** Says so on the time check just added, if that time counted. */
   const saysPrior = (since?: IsoDate) => {
@@ -1030,18 +1032,34 @@ export function settlementChecks(
         const held = humanitarianSince(req);
         const short = held?.waiting.filter((trip) => !interrupts(trip));
         const open = time.status === 'MET' ? undefined : held?.open;
+        const years = old.generalYears.value;
+        const complete = (from: IsoDate) =>
+          heldYears(
+            from > req.firstEntry! ? from : req.firstEntry!,
+            years,
+            prior?.open ? undefined : prior,
+          );
+        const granted = held?.granted;
+        const noDate =
+          granted &&
+          time.status !== 'MET' &&
+          !unclear(req, held) &&
+          (req.locale === 'en'
+            ? `You left the date of the decision on the asylum claim blank, so how much of the time before the permit was granted on ${granted} was spent waiting for it cannot be told, and waiting does not count (PD-126). If the procedure lasted until the grant, the ${years} years are complete on ${complete(held.since)}; if only the time since the grant counts, on ${complete(granted)}. Enter the date of the decision to settle this.`
+            : `你没有填庇护程序决定的日期，看不出 ${granted} 签发许可以前有多久是在等签发，而等待的时间不计入（PD-126）。庇护程序到签发才结束的，${complete(held.since)} 满 ${years} 年；只从签发日算的，${complete(granted)} 才满。填上决定的日期可以判断。`);
         const why = open && procedureOpen(open, held!.since, req.locale);
         const notWithIt =
           open &&
           time.status === 'NOT_MET' &&
           (req.locale === 'en'
-            ? `Even with it the ${old.generalYears.value} years are not complete.`
-            : `计入以后也还不满 ${old.generalYears.value} 年。`);
+            ? `Even with it the ${years} years are not complete.`
+            : `计入以后也还不满 ${years} 年。`);
         const berlin = v.berlinAsylumCreditYears;
         const over = held?.overBerlin && time.status !== 'UNKNOWN';
         if (over) time.sources.push(...berlin.sources);
         time.explanation = [
           why,
+          noDate,
           notWithIt || time.explanation,
           short?.length && waitingText(short, req.locale),
           over &&

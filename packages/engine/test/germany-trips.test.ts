@@ -2353,10 +2353,216 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     expect(
       on('R05-fast', undefined, { simulationDate: '2025-02-20' }),
     ).toMatchObject({ status: 'UNKNOWN' });
-    // No end entered: nothing to say.
-    const whole = on('R05', [{ ...claim, to: undefined }, granted]);
+    // Up to the day before the grant: nothing to say.
+    const whole = on('R05', [{ ...claim, to: '2024-07-31' }, granted]);
     expect(whole.date).toBe('2027-01-01');
     expect(JSON.stringify(whole.sources)).not.toContain('SRC-428');
+  });
+
+  describe('without the date of the decision, how long the wait was is open', () => {
+    const blank = { ...claim, to: undefined };
+    const late = permit('protection', '2025-06-12');
+    const trip = (departed: string, returned: string, found = false) => ({
+      trips: [{ departed, returned, foundWithoutRightElsewhere: found }],
+    });
+
+    test('a refugee’s settlement permit: both dates, and how to settle it', () => {
+      const at = (simulationDate: string, more: Partial<DeFullRequest> = {}) =>
+        on('R05', [blank, late], { simulationDate, ...more });
+      expect(at('2026-12-31')).toMatchObject({
+        status: 'NOT_MET',
+        date: '2030-06-12',
+        explanation: expect.stringContaining('最早 2027-01-01 满 5 年'),
+      });
+      const open = at('2027-01-01');
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-126']),
+      });
+      expect(open.explanation).toMatch(
+        /^你没有填认定决定的日期，看不出 2025-06-12 签发许可以前有多久是在等签发。等待的时间计不计入，联邦条文没有写，柏林外国人管理局计入（PD-126）。庇护程序和等待都计入的，模拟日已满 5 年；只从签发日算的，最早 2030-06-12。填上认定决定的日期可以判断等了多久。条件：/,
+      );
+      expect(at('2027-01-01', { locale: 'en' }).explanation).toMatch(
+        /^You left the date of the decision on protection blank, .* you have the 5 years on the simulation date; if only the time since the grant does, from 2030-06-12\. Enter the date of the decision to settle how long it was\./,
+      );
+      expect(at('2030-06-12').status).toBe('MET');
+      // The same with a date that was extended, which is not the decision's.
+      const extended = { ...claim, renewing: true };
+      expect(
+        on('R05', [extended, late], { simulationDate: '2027-01-01' }).status,
+      ).toBe('UNKNOWN');
+      // Another permit from before the decision changes nothing.
+      const early = permit('skilled', '2023-01-01', '2025-06-11');
+      expect(on('R05', [blank, early, late]).date).toBe('2030-06-12');
+    });
+
+    test('nothing depends on it for EU residence and naturalisation', () => {
+      for (const route of ['R06', 'R07'] as const)
+        expect(
+          on(route, [blank, late], { simulationDate: '2027-01-01' }).status,
+        ).toBe('MET');
+    });
+
+    describe('§ 26 Abs. 4: the same', () => {
+      const on09 = (
+        simulationDate: string,
+        rows: Row[] = [blank, permit('subsidiary', '2025-06-12')],
+        more: Partial<DeFullRequest> = {},
+      ) => on('R09', rows, { simulationDate, ...more });
+      const both = (all: string, since: string) =>
+        `庇护程序到签发才结束的，${all} 满 5 年；只从签发日算的，${since} 才满。填上决定的日期可以判断。`;
+
+      test.each([
+        ['2026-12-31', 'NOT_MET'],
+        ['2027-01-01', 'UNKNOWN'],
+        ['2030-06-11', 'UNKNOWN'],
+        ['2030-06-12', 'MET'],
+      ] as const)('on %s: %s', (day, status) => {
+        const { explanation, pendingDetails, ...check } = on09(day);
+        expect(check.status).toBe(status);
+        expect(explanation.includes(both('2027-01-01', '2030-06-12'))).toBe(
+          status !== 'MET',
+        );
+        // Three years and more of the procedure, if it lasted that long.
+        expect(explanation.includes('柏林')).toBe(status !== 'UNKNOWN');
+        if (status === 'UNKNOWN') {
+          expect(pendingDetails).toEqual(['PD-126']);
+          expect(explanation).toMatch(
+            /^你没有填庇护程序决定的日期，看不出 2025-06-12 签发许可以前有多久是在等签发，而等待的时间不计入（PD-126）。/,
+          );
+        }
+      });
+
+      test('in English', () => {
+        expect(
+          on09('2027-01-01', undefined, { locale: 'en' }).explanation,
+        ).toMatch(
+          /^You left the date of the decision on the asylum claim blank, .* and waiting does not count \(PD-126\)\. If the procedure lasted until the grant, the 5 years are complete on 2027-01-01; if only the time since the grant counts, on 2030-06-12\. Enter the date of the decision to settle this\./,
+        );
+      });
+
+      test('with a certificate that was extended', () => {
+        const rows = [
+          { ...claim, renewing: true },
+          permit('subsidiary', '2025-06-12'),
+        ];
+        expect(on09('2026-12-31', rows).status).toBe('NOT_MET');
+        expect(on09('2027-01-01', rows).status).toBe('UNKNOWN');
+        expect(on09('2030-06-12', rows).status).toBe('MET');
+      });
+
+      test('no dates where a long trip leaves them open too', () => {
+        const long = trip('2025-07-01', '2026-02-01');
+        const { status, explanation } = on09('2027-06-01', undefined, long);
+        expect(status).toBe('UNKNOWN');
+        expect(explanation).not.toContain('你没有填');
+      });
+
+      test('with what a settlement permit left', () => {
+        // 369 days of it: 732 held less 363 abroad.
+        const rows = [
+          permit('settlement', '2019-01-01'),
+          blank,
+          permit('subsidiary', '2024-08-01'),
+        ];
+        const away = trip('2021-01-01', '2021-12-31');
+        const open = on09('2025-12-28', rows, away);
+        expect(open.status).toBe('UNKNOWN');
+        expect(open.explanation).toContain(both('2025-12-28', '2028-07-29'));
+        expect(on09('2025-12-27', rows, away).status).toBe('NOT_MET');
+        expect(on09('2028-07-29', rows, away).status).toBe('MET');
+      });
+
+      test('with what EU long-term residence may have left (PD-760)', () => {
+        // 1,460 days, if at all: complete on 2026-03-02 or 2026-12-02.
+        const rows = [
+          permit('skilled', '2005-01-01', '2015-12-31'),
+          permit('eu-long-term', '2016-01-01'),
+          permit('asylum', '2025-03-01'),
+          permit('subsidiary', '2025-12-01'),
+        ];
+        const away = trip('2018-01-01', '2025-02-01');
+        expect(on09('2026-03-01', rows, away).status).toBe('NOT_MET');
+        for (const day of ['2026-03-02', '2026-12-01', '2026-12-02']) {
+          const { status, explanation } = on09(day, rows, away);
+          expect(status).toBe('UNKNOWN');
+          expect(explanation).toContain(both('2030-03-01', '2030-12-01'));
+          expect(explanation).toContain('PD-760');
+        }
+      });
+    });
+
+    test('nor whether a trip was made while waiting', () => {
+      // Over six months: a pause during the procedure, a break while waiting.
+      const long = trip('2024-07-01', '2025-01-02');
+      const rows = [blank, late];
+      const day = { ...long, simulationDate: '2027-08-01' };
+      expect(on('R06', rows, long).date).toBe('2030-06-12');
+      const open = on('R06', rows, day);
+      expect(open.status).toBe('UNKNOWN');
+      expect(open.explanation).toMatch(
+        /^你没有填认定决定的日期，看不出 2024-07-01 至 2025-01-02 的离境是在庇护程序中，还是在获认定以后等签发的时候；等签发时离境超过 6 个月会中断（PD-126）。在程序中的，模拟日已满 5 年；在等签发时的，最早 2030-06-12。填上认定决定的日期可以判断。/,
+      );
+      // It is a break either way for naturalisation.
+      expect(on('R07', rows, long).date).toBe('2030-01-02');
+      // Found without a right of residence, perhaps before the decision.
+      const found = {
+        ...trip('2026-07-15', '2026-07-20', true),
+        simulationDate: '2027-01-01',
+      };
+      const then = [blank, permit('protection', '2026-10-01')];
+      expect(on('R06', then, found)).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(
+          '没有填认定决定的日期，看不出离境时是不是已经获得保护，填上可以判断',
+        ),
+      });
+      const decided = [{ ...claim, to: '2026-08-01' }, then[1]];
+      expect(on('R06', decided, found).status).toBe('MET');
+      // Asylum under Art. 16a GG alone is no international protection.
+      const art16a = { ...then[1], internationalProtection: false };
+      expect(on('R06', [blank, art16a], found).status).toBe('MET');
+      // Neither a long trip before the claim nor a short one matters.
+      const more = {
+        ...day,
+        trips: [
+          ...long.trips,
+          ...trip('2019-01-01', '2019-08-01').trips,
+          ...trip('2025-02-01', '2025-02-10').trips,
+        ],
+      };
+      const student = permit('study', '2018-01-01', '2021-12-31');
+      expect(on('R06', [student, ...rows], more).explanation).toContain(
+        '看不出 2024-07-01 至 2025-01-02 的离境是在庇护程序中，',
+      );
+    });
+
+    test('only for trips in that time', () => {
+      // Before the claim on a student permit, two years at half.
+      const study = permit('study', '2020-07-01', '2022-06-30');
+      const rows = [study, { ...blank, from: '2022-07-01' }, late];
+      const before = {
+        ...trip('2021-11-01', '2021-11-10', true),
+        simulationDate: '2026-07-01',
+      };
+      expect(on('R06', rows, before).status).toBe('MET');
+      // After the grant the reason is another one.
+      const after = {
+        ...trip('2025-07-01', '2025-07-10', true),
+        simulationDate: '2027-01-01',
+      };
+      const stated = { ...late, internationalProtection: true };
+      expect(on('R06', [blank, stated], after).explanation).toContain(
+        '（在 2026-06-12 前开始）',
+      );
+    });
+
+    test('at most six months of a trip count for the refugee’s permit', () => {
+      // 2025-01-02 to 2025-01-31 do not.
+      expect(
+        on('R05', [blank, late], trip('2024-07-01', '2025-02-01')).explanation,
+      ).toContain('庇护程序和等待都计入的，最早 2027-01-31 满 5 年');
+    });
   });
 
   test('however long, for the claim that led to it', () => {
