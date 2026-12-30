@@ -251,6 +251,21 @@ export const esAsylumSupport = defineRule(
   },
 );
 
+export function protectionWorkEarnings(ctx: RuleContext) {
+  const { timeline, simulationDate } = ctx;
+  const start = esQualifyingResidence(ctx)!.start;
+  const years = taxYearsFrom(start, simulationDate);
+  const earnings = (taxYear: string) => esIncomeOf(timeline, taxYear)?.earnings;
+  return {
+    start,
+    years,
+    met: years.filter(
+      (y) => (earnings(y) ?? 0) >= v.earningsThresholdMinimum.value,
+    ),
+    missing: years.filter((y) => earnings(y) === undefined),
+  };
+}
+
 export const esProtectionContribution = defineRule(
   {
     id: 'ES-PROTECTION-CONTRIBUTION',
@@ -295,12 +310,7 @@ export const esProtectionContribution = defineRule(
         pendingDetails: ['PD-030'],
       };
     }
-    const start = esQualifyingResidence(ctx)!.start;
-    const years = taxYearsFrom(start, simulationDate);
-    const earnings = (taxYear: string) =>
-      esIncomeOf(timeline, taxYear)?.earnings;
-    const met = years.filter((y) => (earnings(y) ?? 0) >= threshold);
-    const missing = years.filter((y) => earnings(y) === undefined);
+    const { start, years, met, missing } = protectionWorkEarnings(ctx);
     const window = L(
       `计入自 ${start} 起的完整 tax year（起点所在 tax year 不计，因年收入无法拆出转入前的部分），截至申请日所在 tax year 之前。`,
       ` Complete tax years from ${start} count (the tax year containing that date does not, as its earnings cannot be split at the move), up to the tax year before the application date.`,

@@ -14,6 +14,7 @@ import {
   continuousRun,
   countedGracePeriod,
   currentResidence,
+  episodeOn,
   nextPermissionFiling,
   replaceSuperseded,
   settledBy,
@@ -880,6 +881,23 @@ const isChild = (e: ImmigrationEpisode) =>
   e.route === 'FAMILY_PARTNER_OR_PARENT' &&
   e.role === 'DEPENDANT' &&
   e.dependantOf === 'PARENT';
+
+export function formerFamilyChildAssumption(
+  ctx: RuleContext,
+): string | undefined {
+  const { timeline, simulationDate } = ctx;
+  const current = episodeOn(timeline, simulationDate);
+  if (
+    current?.role === 'MAIN' &&
+    !minorOn(timeline, simulationDate) &&
+    timeline.episodes.some((e) => e.validFrom < current.validFrom && isChild(e))
+  ) {
+    return textFor(ctx)(
+      '你以前持有过 Appendix FM 子女许可，若你仍由父母供养且未独立生活，并且父母一方已在英国定居或按 5 年伴侣路线与你同时获批定居，你可能可以按 Immigration Rules Part 8 第 298 段申请定居。这里没有逐项核对第 298 段的条件，包括以前的许可是否以定居为目的获批、你是否凭该许可入境，以及另一位父母的情况（SRC-029 第 298(i)(a)–(d)、298(ii)(b)、298(iii)–(vii) 款；SRC-024 D-LTRC.1.1、E-ILRP.1.3）。',
+      'You previously held permission as a child under Appendix FM and may be able to apply for settlement under paragraph 298 of Part 8 of the Immigration Rules if you still depend on your parents, do not lead an independent life and a parent is either present and settled in the UK or is granted settlement with you on the 5-year partner route. The individual conditions have not been checked here, including whether that permission was granted with a view to settlement, whether you entered on it and the other parent’s circumstances (SRC-029, paragraph 298(i)(a)–(d), 298(ii)(b) and 298(iii)–(vii), and SRC-024, D-LTRC.1.1 and E-ILRP.1.3).',
+    );
+  }
+}
 
 /**
  * SETF 10.3, SETF 12.1, SETF 13.1: the child of a 10-year route partner; the

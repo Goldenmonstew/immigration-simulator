@@ -743,16 +743,8 @@ function listName(version: ListVersion): [string, string] {
 function hc791ListBasis(
   L: Lang,
   current: ImmigrationEpisode,
-  previous?: ImmigrationEpisode,
+  previous: ImmigrationEpisode,
 ) {
-  if (
-    cl.values.skilledWorkerCareOccupations.value.includes(current.socCode ?? '')
-  )
-    return L(
-      '最近一次许可按 HC 791 获批（或无法排除），care worker 岗位按 SW 11.2 计入清单条件（SRC-814 APP SW9），SW 24.3 按 rows B／D 计。',
-      'The latest grant was made under HC 791 (or this cannot be ruled out); a care worker job meets the list condition under SW 11.2 (SRC-814 APP SW9), so SW 24.3 uses rows B / D.',
-    );
-  if (!previous) return undefined;
   const versions = listVersions(previous);
   const how =
     previous.immigrationSalaryList === true
@@ -1016,6 +1008,16 @@ function settlementSalaryRows({
     answered === undefined &&
     !islPending.includes('PD-655')
   ) {
+    const hc791Basis =
+      isl &&
+      !confirmedOption &&
+      afterSalaryListDeletion(current) &&
+      (careJob
+        ? L(
+            '最近一次许可按 HC 791 获批（或无法排除），care worker 岗位按 SW 11.2 计入清单条件（SRC-814 APP SW9），SW 24.3 按 rows B／D 计。',
+            'The latest grant was made under HC 791 (or this cannot be ruled out); a care worker job meets the list condition under SW 11.2 (SRC-814 APP SW9), so SW 24.3 uses rows B / D.',
+          )
+        : previous && hc791ListBasis(L, current, previous));
     assumptions.push(
       hc791List
         ? [
@@ -1054,12 +1056,8 @@ function settlementSalaryRows({
                   '最近一次许可已确认按 Option D／I 获批，这两项是 ISL 岗位的积分项（SW 4.2），且岗位在 CoS 签发时仍在清单上，按 ISL 计。',
                   'The latest grant is confirmed under Option D or I, the points for a job on the ISL (SW 4.2), and the job was still listed on the CoS date, so it counts as ISL.',
                 )
-              : isl && afterSalaryListDeletion(current)
-                ? (hc791ListBasis(L, current, previous) ??
-                  L(
-                    '按最近一次许可的 CoS 签发日（未填时以早于移除日的许可起始日佐证）和 Appendix Immigration Salary List 上适用全英国及该 SOC 全部岗位的条目判断 ISL。',
-                    'ISL is assessed for the latest grant from its CoS issue date (or a permission start before removal) and the Appendix Immigration Salary List entry covering all jobs in that SOC across the UK.',
-                  ))
+              : hc791Basis
+                ? hc791Basis
                 : isl && versions.every((v) => v === 'HC590' || v === 'HC217')
                   ? L(
                       `按最近一次许可的 CoS 签发日（未填时按许可起始日），以 HC 590 插入的 Appendix Immigration Salary List（SRC-060 APP ISL1）中适用全英国及该 SOC 全部岗位的条目判断 ISL。这份清单适用于 ${cl.values.skilledWorkerPre2024RulesBefore.value} 起、${cl.values.skilledWorkerIslVersionFrom.value} 前签发的 CoS，其间 HC 217 自 ${cl.values.skilledWorkerIslHc217From.value} 起只改了 2112、5235 两条的职业名称（SRC-816 APP ISL1–ISL2）。`,

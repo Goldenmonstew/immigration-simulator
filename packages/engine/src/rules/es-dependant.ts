@@ -117,11 +117,19 @@ const RESPONSE_REC_8: SourceRef = {
   locator: 'Appendix 4, Recommendation 8 Response, p16',
 };
 
-const principalAssumption = (L: Lang) =>
-  L(
-    'dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。',
-    'The dependant’s pathway and date follow from the principal applicant’s Earned Settlement assessment on the same application date; see the principal applicant’s own result for their rules.',
-  );
+export const principalAssumption = (
+  L: Lang,
+  basis?: { date: IsoDate; years: number },
+) =>
+  basis
+    ? L(
+        `家属的日期按主申请人可于 ${basis.date} 走 ${basis.years} 年路径申请定居的前提推算。如果到了家属的预计申请日，主申请人还没有定居，就要按主申请人那时的收入重新评估，合格期可能变长。主申请人先定居后，随行家属要满足什么条件还没有公布（PD-063）。`,
+        `The dependant’s date assumes the principal applicant can apply for settlement on ${basis.date} under the ${basis.years}-year pathway. If the principal applicant has yet to settle by the dependant’s projected application date, their earnings at that point must be reassessed and the qualifying period may be longer. The conditions for dependants where the principal applicant settles first have yet to be published (PD-063).`,
+      )
+    : L(
+        'dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。',
+        'The dependant’s pathway and date follow from the principal applicant’s Earned Settlement assessment on the same application date; see the principal applicant’s own result for their rules.',
+      );
 
 export const esDependantPathway = defineRule(
   {
