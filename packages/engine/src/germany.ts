@@ -836,7 +836,9 @@ export function evaluateGermanyTimeline(
       const expires =
         !!end &&
         (end < deadline ||
-          ((!!switched || !!review?.doubt) && end < trip.returned));
+          ((!!switched || !!review?.doubt) &&
+            !review?.lost &&
+            end < trip.returned));
       const by = expires ? end! : deadline;
       const late = trip.returned > by;
       // Coming back after the simulation date and the old expiry with the

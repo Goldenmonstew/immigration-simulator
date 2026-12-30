@@ -1232,6 +1232,19 @@ describe('switched to a longer kind after the old deadline had passed', () => {
     ]);
   });
 
+  test('lost before the switch, and the new card runs out while away', () => {
+    // A renewal applied for on 2025-11-19, a permit from March to June 2026.
+    const short = permit('temporary', '2026-03-01', '2026-06-30');
+    const away = { rows: [old(true), short], returned: '2026-12-01' };
+    expect(on('2026-01-15', away, {})).toMatchObject({
+      held: 'NOT_MET',
+      met: { R01: 'NOT_MET', R07: 'NOT_MET' },
+      travel: { status: 'NOT_MET' },
+    });
+    const { explanation } = on('2026-01-15', away, {}).travel;
+    expect(explanation).toContain('最晚 2025-10-01 返回');
+  });
+
   test('back after the new months as well: both questions are open', () => {
     const late = on('2026-05-01', { returned: '2026-04-15' });
     expect(late.travel.status).toBe('UNKNOWN');
@@ -1261,6 +1274,28 @@ describe('switched to a longer kind after the old deadline had passed', () => {
 });
 
 describe('which document a trip counts for', () => {
+  test('a visa that outlasted a trip is not lost to renewals on a later one', () => {
+    const rows = [
+      permit('training', '2023-10-16', '2027-07-06'),
+      permit('training', '2027-07-07', '2028-02-22'),
+      permit('training', '2027-09-04', '2029-12-31'),
+    ];
+    const first = answered({ departed: '2024-03-10', returned: '2026-01-07' });
+    const later = answered({ departed: '2027-04-07', returned: '2027-12-12' });
+    const visa = { kind: 'visa' as const, multipleEntryVisa: true };
+    const { held } = assess(
+      rows,
+      [],
+      [
+        document(rows[0], [first, later], visa),
+        document(rows[1], []),
+        document(rows[2], []),
+      ],
+      { simulationDate: '2027-09-04' },
+    );
+    expect(held).toBe('MET');
+  });
+
   const rows = [
     permit('skilled', '2021-01-01', '2025-12-31'),
     permit('skilled', '2026-01-01', '2028-12-31'),
