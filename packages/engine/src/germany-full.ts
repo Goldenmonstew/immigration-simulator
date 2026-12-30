@@ -230,13 +230,13 @@ function pilotReader(
       (pathway) => pathway.id === id,
     );
   };
-  return { read, timeline, timelines: cache };
+  return { read, timeline, timelines: cache, trips };
 }
 
 function timeCheck(
   route: PilotRoute,
   req: DeFullRequest,
-  { read }: ReturnType<typeof pilotReader>,
+  { read, trips }: ReturnType<typeof pilotReader>,
   checks: CountryCheck[],
   unresolvedDocument: boolean,
 ) {
@@ -385,9 +385,11 @@ function timeCheck(
     anniversary &&
     !req.trips?.some(
       (t) =>
-        t.returned > req.simulationDate &&
-        t.departed < anniversary &&
-        t.returned > addMonths(t.departed, p.naturalisationAbsenceMonths.value),
+        trips?.get(t.departed)?.ongoing ||
+        (t.returned > req.simulationDate &&
+          t.departed < anniversary &&
+          t.returned >
+            addMonths(t.departed, p.naturalisationAbsenceMonths.value)),
     )
       ? anniversary
       : undefined;
@@ -649,16 +651,16 @@ function reviewTrips(
         permit.kind === 'settlement' &&
         !facts.nonTemporary &&
         back > usual('settlement') &&
-        back <= usual('blue-card') &&
+        (back <= usual('blue-card') ||
+          (on > usual('settlement') && on <= usual('blue-card'))) &&
         settledFromBlueCard(sorted, departed)
-      )
+      ) {
         entry.open = 'PD-758';
+        entry.openUntil = usual('blue-card');
+      }
       return { permit, other, document, entry };
     });
-    // A permit that starts on a later trip shares a loss, but decides nothing.
-    const last = title
-      .filter(({ permit }) => permit === held || permit.from < back)
-      .at(-1)!;
+    const last = title.at(-1)!;
     const retained = ({ permit, document, entry }: typeof last, day: IsoDate) =>
       tripRetained(
         document ?? { kind: permit.kind },
@@ -676,17 +678,24 @@ function reviewTrips(
       nonTemporary: known?.nonTemporary,
       approvedReturnBy: known?.approvedReturnBy,
       resident: known && residenceContinues(known, back),
+      again: retained(last, back) ? last.permit.from : undefined,
     };
-    if (known?.nonTemporary && retained(title[0], departed) === false) {
-      decided.lost = departed;
-      decided.doubt = switched?.from;
-    } else if (back >= departed && retained(last, back) !== true) {
-      const sure = retained(last, back) === false;
-      const from = firstDay(departed, back, (day) =>
-        sure ? retained(last, day) === false : retained(last, day) !== true,
-      );
-      decided[sure ? 'lost' : 'doubt'] = from;
+    // Each day away is judged by the title held on it.
+    for (const [i, t] of title.entries()) {
+      const from = i ? t.permit.from : departed;
+      const next = title[i + 1]?.permit.from;
+      const to = next ? addDays(next, -1) : back;
+      if (to < from || retained(t, to) === true) continue;
+      const doubt = firstDay(from, to, (day) => retained(t, day) !== true);
+      const lost =
+        retained(t, to) === false
+          ? firstDay(from, to, (day) => retained(t, day) === false)
+          : undefined;
+      if (doubt !== lost) decided.doubt ??= doubt;
+      decided.lost ??= lost;
     }
+    // A permit of another kind that has yet to start after leaving for good.
+    if (decided.lost === departed) decided.doubt ??= switched?.from;
     // A trip on which nothing was answered is open for a document. Without
     // one, and for a trip still planned, the usual deadline is final.
     const { kind } = last.permit;
@@ -702,7 +711,7 @@ function reviewTrips(
         ? addDays(usual(kind), 1)
         : undefined);
     for (const { permit, other, document, entry } of title) {
-      if (ended && !(other && known?.nonTemporary)) gone.set(permit, ended);
+      if (ended && !other) gone.set(permit, ended);
       if (document && (permit.from < back || ended || decided.doubt))
         ofDocument.set(document, [
           ...ofDocument
@@ -711,7 +720,11 @@ function reviewTrips(
           entry,
         ]);
     }
-    if (!assumed && (entered.length || back > usual(kind)))
+    if (
+      !assumed &&
+      (entered.length ||
+        back > addMonths(departed, p.naturalisationAbsenceMonths.value))
+    )
       ofTimeline.set(departed, decided);
   }
   return { ofDocument, ofTimeline, conflicting };
@@ -803,9 +816,11 @@ function matchDocuments(req: DeFullRequest): {
   const trips: TitleTrip[] = [...(req.trips ?? [])];
   for (const { departed, returned } of [...rows, ...reviewed].flatMap(
     (t) => t.trips ?? [],
-  ))
-    if (!trips.some((t) => t.departed === departed))
-      trips.push({ departed, returned });
+  )) {
+    const entered = trips.find((t) => t.departed === departed);
+    if (entered) entered.returned ??= returned;
+    else trips.push({ departed, returned });
+  }
   const { ofDocument, ofTimeline, conflicting } = reviewTrips(
     rows,
     documents,
@@ -813,6 +828,13 @@ function matchDocuments(req: DeFullRequest): {
     trips,
     req.simulationDate,
   );
+  for (const { departed, returned } of trips)
+    if (!returned)
+      ofTimeline.set(departed, {
+        // Nothing was approved for a trip begun without a title.
+        ...(ofTimeline.get(departed) ?? { resident: false }),
+        ongoing: true,
+      });
   return {
     req: {
       ...req,
@@ -876,6 +898,10 @@ function untimedCard(
 export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
   const { req, reviews, trips } = matchDocuments(input);
   const L = textFor(req);
+  // Later dates rest on the return from a trip not over on the simulation date.
+  const back = req.trips?.find(
+    (t) => t.departed <= req.simulationDate && t.returned > req.simulationDate,
+  )?.returned;
   const reader = pilotReader(req, trips);
   const pathways = [...new Set(req.routes ?? DE_FULL_ROUTES)].map(
     (route): CountryPathway => {
@@ -979,6 +1005,7 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
       // and an unknown one is listed as a gap, so neither is shown. A
       // special period, tier or version (`changed`) dates only a confirmed
       // § 10 StAG period.
+      const rests = back && date && back <= date;
       const timeDate = time?.changed ? time.due : date;
       const timeStatus =
         !time ||
@@ -1055,8 +1082,8 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
         ...(date && date > req.simulationDate && !time?.changed
           ? {
               summary: L(
-                `按现有记录测算的时间条件日期为 ${date}，其他条件按模拟日评估。`,
-                `The projected date for the time conditions is ${date}. Other conditions are assessed on the simulation date.`,
+                `按现有记录测算的时间条件日期为 ${date}，${rests ? `以 ${back} 返回德国为前提，` : ''}其他条件按模拟日评估。`,
+                `The projected date for the time conditions is ${date}${rests ? `, provided you come back to Germany on ${back}` : ''}. Other conditions are assessed on the simulation date.`,
               ),
             }
           : {}),
