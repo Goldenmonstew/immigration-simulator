@@ -2396,6 +2396,107 @@ describe('trips abroad and loss of residence (§ 51)', () => {
     });
   });
 
+  // § 51 Abs. 10 does not list permits under § 18c Abs. 2, the ministry's
+  // guidance does (PD-758, task 293).
+  describe('a settlement permit after a Blue Card', () => {
+    const blue: DePermit = {
+      kind: 'blue-card',
+      from: '2016-01-01',
+      to: '2020-12-31',
+    };
+    const settled: DePermit = { kind: 'settlement', from: '2021-01-01' };
+    const results = (
+      permits: DePermit[],
+      returned = '2025-11-01',
+      more: DeRequest['trips'] = [],
+    ) =>
+      evaluateGermany({
+        ...base,
+        simulationDate: '2026-12-30',
+        firstEntry: '2016-01-01',
+        permits,
+        trips: [{ departed: '2025-03-01', returned }, ...more],
+      }).pathways;
+    const travel = (...args: Parameters<typeof results>) => results(...args)[3];
+
+    test.each([
+      ['2025-09-01', 'MET'],
+      ['2025-09-02', 'UNKNOWN'],
+      ['2026-03-01', 'UNKNOWN'],
+      ['2026-03-02', 'NOT_MET'],
+    ])('left on 2025-03-01, back on %s: %s', (returned, status) => {
+      expect(travel([blue, settled], returned).status).toBe(status);
+    });
+
+    test('says how the law and the guidance differ', () => {
+      const all = results([blue, settled]);
+      for (const p of all) {
+        expect([p.status, p.earliestDate]).toEqual(['UNKNOWN', undefined]);
+        expect(p.pendingDetails).toContain('PD-758');
+        expect(p.pendingDetails).not.toContain('PD-757');
+      }
+      const [settlement, , , trips] = all;
+      for (const text of [settlement.checks[0].text, trips.summary]) {
+        expect(text).toMatch(/^2025-03-01 至 2025-11-01 离境超过 6 个月/);
+        expect(text).toContain('§ 51 Abs. 10 的 12 个月没有列这一类');
+        expect(text).toContain('Nr. 18g.V.2（p153）写也按 12 个月');
+      }
+      expect(settlement.summary).toContain('你持有的定居许可可能已因');
+      expect(trips.checks[0].text).toContain(
+        '按法条最晚 2025-09-01 返回，按内政部的说明最晚 2026-03-01 返回',
+      );
+      expect(trips.checks[0].sources).toContainEqual({
+        srcId: 'SRC-107',
+        locator: 'Nr. 18g.V.2 (p153)',
+      });
+    });
+
+    test('a later trip on it is as open, and a renewed card changes nothing', () => {
+      const later = [{ departed: '2026-04-01', returned: '2026-04-20' }];
+      const p = travel([blue, settled], undefined, later);
+      expect(p.checks.map((c) => c.met)).toEqual([undefined, undefined]);
+      expect(
+        travel([
+          blue,
+          { ...settled, to: '2023-12-31' },
+          {
+            kind: 'settlement',
+            from: '2024-01-01',
+          },
+        ]).status,
+      ).toBe('UNKNOWN');
+    });
+
+    test.each([
+      [
+        'another permit before it',
+        [{ ...blue, kind: 'skilled' as const }, settled],
+      ],
+      ['no permit entered before it', [settled]],
+      [
+        'the Blue Card not the last one before it',
+        [
+          { ...blue, to: '2018-12-31' },
+          { kind: 'skilled' as const, from: '2019-01-01', to: '2020-12-31' },
+          settled,
+        ],
+      ],
+      [
+        // Issued since the settlement permit was taken as lapsed.
+        'a limited permit issued after it',
+        [
+          blue,
+          settled,
+          { kind: 'skilled' as const, from: '2025-11-01', to: '2029-10-31' },
+        ],
+      ],
+    ])('%s: the 6 months of the law', (_, permits) => {
+      const p = travel(permits);
+      expect(p.status).toBe('NOT_MET');
+      expect(p.pendingDetails).not.toContain('PD-758');
+    });
+  });
+
   test('English text', () => {
     const p = evaluateGermany({ ...base, locale: 'en' }).pathways[0];
     expect(p.title).toBe('Settlement permit (Niederlassungserlaubnis)');

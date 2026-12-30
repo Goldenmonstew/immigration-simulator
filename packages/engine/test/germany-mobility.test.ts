@@ -1701,6 +1701,76 @@ describe('independent permit retention, § 51', () => {
   });
 });
 
+// § 51 Abs. 10 does not list permits under § 18c Abs. 2, the ministry's
+// guidance does (PD-758, task 293).
+test('a settlement permit after a Blue Card is open between 6 and 12 months', () => {
+  const assess = (
+    before: 'blue-card' | 'skilled',
+    returned: string,
+    trip: Partial<Trip> = {},
+    title: Partial<Title> = {},
+  ) => {
+    const { pathways } = evaluateGermanyFull({
+      simulationDate: '2026-12-30',
+      firstEntry: '2016-01-01',
+      permits: [
+        { kind: before, from: '2016-01-01', to: '2020-12-31' },
+        { kind: 'settlement', from: '2021-01-01' },
+      ],
+      trips: [{ departed: '2025-03-01', returned }],
+      mobility: {
+        titles: [
+          {
+            ...permanent,
+            lawfulYears: 10,
+            spouseHasQualifyingLongResidence: false,
+            ...title,
+            from: '2021-01-01',
+            trips: [
+              { ...ordinaryTrip, departed: '2025-03-01', returned, ...trip },
+            ],
+          },
+        ],
+      },
+      routes: ['R00'],
+    }).columns[0];
+    return pathways[0].checks.find((c) => c.id === 'DE-C64-settlement')!;
+  };
+  const open = assess('blue-card', '2025-11-01');
+  expect(open.status).toBe('UNKNOWN');
+  expect(open.pendingDetails).toContain('PD-758');
+  expect(open.explanation).toMatch(/^2025-03-01 至 2025-11-01 离境超过 6 个月/);
+  expect(open.explanation).toContain('Nr. 18g.V.2（p153）');
+  expect(assess('blue-card', '2025-09-01').status).toBe('MET');
+  const unanswered = assess('blue-card', '2025-09-01', {
+    nonTemporary: undefined,
+  });
+  expect(unanswered.status).toBe('UNKNOWN');
+  expect(unanswered.pendingDetails).not.toContain('PD-758');
+  expect(assess('blue-card', '2026-03-01').status).toBe('UNKNOWN');
+  expect(assess('blue-card', '2026-03-02').status).toBe('NOT_MET');
+  expect(assess('skilled', '2025-11-01').status).toBe('NOT_MET');
+  // Leaving for good ends it at once; an approval or 15 years keep it.
+  expect(assess('blue-card', '2025-11-01', { nonTemporary: true }).status).toBe(
+    'NOT_MET',
+  );
+  expect(
+    assess('blue-card', '2025-11-01', { approvedReturnBy: '2025-12-31' })
+      .status,
+  ).toBe('MET');
+  expect(
+    assess(
+      'blue-card',
+      '2025-11-01',
+      {},
+      {
+        lawfulYears: 15,
+        livelihoodSecured: true,
+      },
+    ).status,
+  ).toBe('MET');
+});
+
 // The title is one and the same: a trip entered under the old document counts
 // for the one that renewed it (task 293).
 describe('a document that starts during a trip, § 51 Abs. 1 Nr. 6, 7', () => {

@@ -10,6 +10,7 @@ import {
   evaluateGermanyTimeline,
   followTitle,
   lapseMonths,
+  settledFromBlueCard,
   type DeRequest,
   type DePermit,
   type DePathway,
@@ -28,7 +29,6 @@ import {
   type DeSettlementAnswers,
 } from './germany-settlement';
 import {
-  awayReason,
   blueCardFloors,
   blueCardPayGap,
   blueCardTimeInputs,
@@ -38,6 +38,7 @@ import {
   openDetail,
   retainedTitle,
   titleTripRetained,
+  tripReason,
   type DeMobilityAnswers,
   type DocumentReviews,
   type TitleReview,
@@ -443,7 +444,7 @@ function currentTitleCheck(
       : retainedTitle(req, kind, reviews),
     [src(100, '§§ 51 Abs. 1–4, 7, 9–10, 81 Abs. 4')],
     'PD-124 PD-353' + openDetail(document, reviews),
-    awayReason(document, req.simulationDate, reviews),
+    tripReason(document, req.simulationDate, reviews),
   );
 }
 
@@ -559,6 +560,7 @@ function mergeDocumentFacts(permit: FullPermit, title: TitleReview) {
  * Trips on which a document was renewed or switched to. The title is the one
  * held when leaving (§ 51 Abs. 1 Nr. 6, 7, SRC-100), so a trip entered under
  * the document that was replaced, or under none, counts for the new one too.
+ * `open` are the trips whose effect on a document the law leaves unclear.
  */
 function tripsAcross(
   permits: FullPermit[],
@@ -566,10 +568,13 @@ function tripsAcross(
   trips: TitleTrip[],
   reviewed: TitleTrip[],
   on: IsoDate,
-): Pick<DocumentReviews, 'shared' | 'switched'> {
+): Pick<DocumentReviews, 'shared' | 'open'> {
   const sorted = [...permits].sort((a, b) => a.from.localeCompare(b.from));
   const shared = new Map<TitleReview, TitleTrip[]>();
-  const open = new Set<TitleTrip>();
+  const open = new Map<TitleTrip, 'PD-757' | 'PD-758'>();
+  const past = (trip: TitleTrip, kind: DePermitKind) =>
+    [trip.returned ?? on, on].sort()[0] >
+    addMonths(trip.departed, lapseMonths(kind));
   const entries: { trip: TitleTrip; under?: FullPermit }[] = [
     ...sorted.flatMap((under) =>
       (under.trips ?? []).map((trip) => ({ trip, under })),
@@ -609,16 +614,26 @@ function tripsAcross(
           ? trip
           : { ...trip, nonTemporary: trip.nonTemporary ?? false });
       if (!own) shared.set(document, [...(shared.get(document) ?? []), entry]);
-      const until = [trip.returned ?? on, on].sort()[0];
-      if (
-        other &&
-        (entry.nonTemporary ||
-          until > addMonths(trip.departed, lapseMonths(permit.kind)))
-      )
-        open.add(entry);
+      if (other && (entry.nonTemporary || past(trip, permit.kind)))
+        open.set(entry, 'PD-757');
     }
   }
-  return { shared, switched: open };
+  for (const document of documents.values()) {
+    if (document.kind !== 'settlement') continue;
+    for (const trip of [
+      ...(document.trips ?? []),
+      ...(shared.get(document) ?? []),
+    ])
+      if (
+        !open.has(trip) &&
+        !trip.nonTemporary &&
+        past(trip, 'settlement') &&
+        !past(trip, 'blue-card') &&
+        settledFromBlueCard(sorted, trip.departed)
+      )
+        open.set(trip, 'PD-758');
+  }
+  return { shared, open };
 }
 
 function matchDocuments(req: DeFullRequest): {

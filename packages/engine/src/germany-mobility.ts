@@ -5,7 +5,12 @@ import {
 import type { CefrLevel } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import { followTitle, KIND_NAMES, type DePermitKind } from './germany';
+import {
+  followTitle,
+  guidanceReason,
+  KIND_NAMES,
+  type DePermitKind,
+} from './germany';
 import type { DeFullRequest } from './germany-full';
 import { all, any, check, src } from './germany-full-shared';
 import { afterYears, HORIZON_YEARS } from './pilot';
@@ -203,8 +208,11 @@ export interface DocumentReviews {
    * one it replaced: the title is one and the same (§ 51 Abs. 1 Nr. 6, 7).
    */
   shared?: ReadonlyMap<TitleReview, readonly TitleTrip[]>;
-  /** Trips on which a document of another kind was issued (PD-757). */
-  switched?: ReadonlySet<TitleTrip>;
+  /**
+   * Trips that may or may not have ended a document: it was switched to on
+   * the trip (PD-757), or is a settlement permit after a Blue Card (PD-758).
+   */
+  open?: ReadonlyMap<TitleTrip, 'PD-757' | 'PD-758'>;
 }
 
 export interface DeMobilityAnswers {
@@ -1430,7 +1438,7 @@ function individualTitle(
   );
 }
 
-/** With a loss left open on a document switched to while away. */
+/** With the loss left open where the law is not clear. */
 function tripRetained(
   t: TitleReview,
   trip: TitleTrip,
@@ -1438,38 +1446,44 @@ function tripRetained(
   reviews?: DocumentReviews,
 ): Answer {
   const retained = titleTripRetained(t, trip, sim);
-  return retained === false && reviews?.switched?.has(trip)
-    ? undefined
-    : retained;
+  return retained === false && reviews?.open?.has(trip) ? undefined : retained;
 }
 
-/** The open point behind a document switched to while away. */
+const tripsOf = (t: TitleReview | undefined, reviews?: DocumentReviews) =>
+  t ? [...(t.trips ?? []), ...(reviews?.shared?.get(t) ?? [])] : [];
+
+/** The open points behind a document. */
 export const openDetail = (
   t: TitleReview | undefined,
   reviews?: DocumentReviews,
 ) =>
-  t &&
-  [...(t.trips ?? []), ...(reviews?.shared?.get(t) ?? [])].some((trip) =>
-    reviews?.switched?.has(trip),
-  )
-    ? ' / PD-757'
-    : '';
+  [
+    ...new Set(
+      tripsOf(t, reviews).flatMap((trip) => reviews?.open?.get(trip) ?? []),
+    ),
+  ]
+    .map((pd) => ' / ' + pd)
+    .join('');
 
-/** Why a document renewed or switched to while away is lost, or may be. */
-export function awayReason(
+/** Why a trip has ended a document, or may have, beyond its own answers. */
+export function tripReason(
   t: TitleReview | undefined,
   sim: IsoDate,
   reviews?: DocumentReviews,
 ): readonly [string, string] | undefined {
-  if (!t) return undefined;
-  const shared = reviews?.shared?.get(t) ?? [];
-  const trip = [...(t.trips ?? []), ...shared].find(
+  const trip = tripsOf(t, reviews).find(
     (x) =>
-      (shared.includes(x) || reviews?.switched?.has(x)) &&
-      tripRetained(t, x, sim, reviews) !== true,
+      (!t!.trips?.includes(x) || reviews?.open?.has(x)) &&
+      tripRetained(t!, x, sim, reviews) !== true,
   );
-  if (!trip) return undefined;
-  if (reviews?.switched?.has(trip))
+  if (!t || !trip) return undefined;
+  const open = reviews?.open?.get(trip);
+  if (open === 'PD-758')
+    return guidanceReason(
+      trip.departed,
+      trip.returned && trip.returned < sim ? trip.returned : sim,
+    );
+  if (open)
     return [
       `这张许可是在 ${trip.departed} 开始的离境期间换的另一种许可，换之前的离境算不算到它上面，法条没有写（PD-757），所以不能确定它是否已经失效。`,
       `You changed to this kind of permit during the trip that began on ${trip.departed}, and the law does not say whether the time away before the change counts against it (PD-757), so whether it has lapsed is not certain.`,
@@ -1580,7 +1594,7 @@ function titleChecks(
         : permanent
           ? '§ 51 Abs. 1–4, 10'
           : '§ 51 Abs. 1, 1a, 3–4, 7, 10; § 81 Abs. 4';
-    const why = awayReason(t, req.simulationDate, reviews);
+    const why = tripReason(t, req.simulationDate, reviews);
     return check(
       req.locale,
       id,
