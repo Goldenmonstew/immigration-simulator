@@ -313,14 +313,21 @@ const lastPermitEnded = (draft: GermanyDraft) =>
   [...(germanyDocumentPermits(activeGermanyAnswers(draft)) ?? [])].sort(
     (a, b) => b.from.localeCompare(a.from),
   )[0]?.noOtherLossEvent === false;
+// Whether the permit is still held, which no trip decides then.
+const endedHeld = ['DE-C63-current', 'DE-C64-settlement'];
 
 export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
   focusControls: germanyFocusControls,
   focusForRule(id, _pathwayId, draft) {
+    // Neither another date nor no trips change it then.
+    if (
+      (timeHeld.includes(id) || endedHeld.includes(id)) &&
+      draft &&
+      lastPermitEnded(draft)
+    )
+      return undefined;
     if (id.startsWith('DE-C63-') || id.startsWith('DE-C64-')) return 'trips';
-    return draft && timeHeld.includes(id) && lastPermitEnded(draft)
-      ? undefined
-      : focusByCondition[id];
+    return focusByCondition[id];
   },
   initial(stored) {
     const draft = activeGermanyAnswers(stored);

@@ -16,6 +16,7 @@ import {
   undated,
   waitingText,
   waitingTrips,
+  wholeProcedure,
   type DePermitKind,
   type DeResult,
 } from './germany';
@@ -434,11 +435,17 @@ function humanitarianSince(req: DeFullRequest) {
       const claim = procedure(p, permits);
       const next = permits[i - 1];
       const gap = grantGap(claim, next);
+      const whole = wholeProcedure(p, permits);
       return {
         permits,
         trips,
         since: claim.from,
         gap,
+        /** An earlier one without a decision, which may be the same. */
+        same:
+          whole.from < claim.from
+            ? { from: whole.from, claim: claim.from }
+            : undefined,
         /** Shorter trips while waiting for the permit, back without one. */
         waited: waitingTrips(claim, next, trips).filter(
           (trip) => !interrupts(trip) && next && trip.returned < next.from,
@@ -535,14 +542,19 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
   const held = humanitarianSince(req);
   if (!held || !req.firstEntry || unclear(req, held)) return undefined;
   const { since, gap, blank } = held;
-  const start = addDays(since > req.firstEntry ? since : req.firstEntry, gap);
+  const startOf = (from: IsoDate) =>
+    addDays(from > req.firstEntry! ? from : req.firstEntry!, gap);
+  const start = startOf(since);
   const met = (from: IsoDate, more?: number) =>
     atLeastYears(from, req.simulationDate, old.generalYears.value, prior, more);
   // Without the time that is open, and with it.
   const sure = blank
     ? met(blank.granted, certainDays(blank.claim))
     : met(start);
-  return sure === met(start, held.open?.days) ? sure : undefined;
+  const most = held.same ? met(startOf(held.same.from)) : sure;
+  return sure === met(start, held.open?.days) && sure === most
+    ? sure
+    : undefined;
 }
 const humanitarianKinds: readonly DePermitKind[] = [
   'subsidiary',
@@ -588,9 +600,15 @@ function childSentenceBars(req: DeFullRequest) {
   );
 }
 
-function childPermissionTime(req: DeFullRequest, prior?: PriorSettlement) {
+/** Counted from `start`, less `schoolDays` spent at school abroad. */
+function childPermissionTime(
+  req: DeFullRequest,
+  prior?: PriorSettlement,
+  start = req.settlement?.childPermitSince,
+  schoolDays = req.settlement?.childForeignSchoolDays,
+) {
   const a = req.settlement ?? {};
-  if (!req.birthDate || !a.childPermitSince) return undefined;
+  if (!req.birthDate || !a.childPermitSince || !start) return undefined;
   const p = v.childSettlement.value;
   const age = fullYears(req.birthDate, req.simulationDate);
   if (age < p.birthday) return false;
@@ -601,22 +619,14 @@ function childPermissionTime(req: DeFullRequest, prior?: PriorSettlement) {
   // SRC-418 requires the first qualifying permit before the 18th birthday.
   if (fullYears(req.birthDate, a.childPermitSince) >= p.adulthood) return false;
   const since =
-    req.firstEntry && req.firstEntry > a.childPermitSince
-      ? req.firstEntry
-      : a.childPermitSince;
+    req.firstEntry && req.firstEntry > start ? req.firstEntry : start;
   const anniversary = heldYears(since, p.years, prior);
   if (at < anniversary) return false;
-  if (
-    a.childSchoolCredit === 'recognised-full' ||
-    a.childForeignSchoolDays === 0
-  )
+  if (a.childSchoolCredit === 'recognised-full' || schoolDays === 0)
     return true;
-  if (
-    a.childSchoolCredit === 'under-review' ||
-    a.childForeignSchoolDays === undefined
-  )
+  if (a.childSchoolCredit === 'under-review' || schoolDays === undefined)
     return undefined;
-  return at >= addDays(anniversary, a.childForeignSchoolDays);
+  return at >= addDays(anniversary, schoolDays);
 }
 
 // A case-dependent answer should tell the applicant which evidence can resolve it.
@@ -770,6 +780,48 @@ export function settlementChecks(
         ? `${prior.certain ? 'Your earlier settlement permit lapsed abroad:' : 'If your earlier settlement permit lapsed abroad,'} the time you held permits before, less ${offEn}, counts for ${prior.days} days (§ 9 Abs. 4 Nr. 1). `
         : `以前的定居许可${prior.certain ? '' : '如果已'}因离境失效，此前持许可的时间扣除${offZh}后计入 ${prior.days} 天（§ 9 Abs. 4 Nr. 1）。`) +
       time.explanation;
+  };
+  // The last permit that ended by another event (§ 51 Abs. 1 Nr. 2–5a), and
+  // the next one, from which the time starts again, even if it is still to
+  // start.
+  const sorted = [...(req.permits ?? [])].sort((x, y) =>
+    x.from.localeCompare(y.from),
+  );
+  const lost = sorted
+    .filter((p) => p.from <= req.simulationDate && p.noOtherLossEvent === false)
+    .at(-1);
+  const next = lost && sorted.find((p) => p.from > lost.from);
+  const gone = !!lost && !next;
+  /** The next permit's start, where the start entered is before it. */
+  const restart = (since?: IsoDate) =>
+    next && since && since < next.from ? next.from : undefined;
+  /** The start that counts: none while no permit came after the lost one. */
+  const start = (since?: IsoDate) =>
+    gone ? undefined : (restart(since) ?? since);
+  const fromStart = (
+    since: IsoDate | undefined,
+    met: (from?: IsoDate) => Answer,
+  ) => (gone ? false : met(start(since)));
+  /** Met or not either way, and open if it depends on which. */
+  const either = (one: Answer, other: Answer) =>
+    one === other ? one : undefined;
+  const countedFrom = (since?: IsoDate): [string, string] => [
+    `所填的起算日 ${since} 早于 ${next?.from} 开始的下一张许可，失效以前的时间不计入，所以从 ${next?.from} 起算。`,
+    `The start you entered, ${since}, is before the next permit, which began on ${next?.from}, and the time before the permit ended does not count, so the count starts on ${next?.from}.`,
+  ];
+  /** Says why on the time check just added, where the lost permit holds it back. */
+  const saysLost = (since?: IsoDate, [zh, en] = countedFrom(since)) => {
+    const time = checks.at(-1)!;
+    if (!lost || time.status === 'MET' || (next && !restart(since))) return;
+    const [kindZh, kindEn] = KIND_NAMES[lost.kind];
+    const said =
+      req.locale === 'en'
+        ? `The permit from ${lost.from} (${kindEn}) ended for another reason, such as withdrawal, revocation or expulsion (§ 51), so the time starts again with the next permit. ${next ? en : 'No later permit is entered, so this is not met now.'}`
+        : `${lost.from} 生效的${kindZh}已因撤回、废止、驱逐等原因失效（§ 51），时间要从下一张许可起重新计算。${next ? zh : '后面没有录入新的许可，所以这一条现在不满足。'}`;
+    time.sources.push(src(100, '§ 51 Abs. 1 Nr. 2–5a'));
+    time.explanation = next
+      ? said + (req.locale === 'en' ? ' ' : '') + time.explanation
+      : said;
   };
   switch (route) {
     case 'R02': {
@@ -1034,7 +1086,14 @@ export function settlementChecks(
         'C32-time',
         '持证年限达到要求，计入符合条件的先前庇护程序',
         'Required permit period including the qualifying preceding asylum procedure',
-        withPrior((x) => humanitarianTime(req, x)),
+        a.humanitarianCreditedSince
+          ? fromStart(a.humanitarianCreditedSince, (from) =>
+              either(
+                atLeastYears(from, req.simulationDate, old.generalYears.value),
+                humanitarianTime(req),
+              ),
+            )
+          : withPrior((x) => humanitarianTime(req, x)),
         '§§ 26 Abs. 4 Sätze 1, 3, 9 Abs. 2 Satz 1 Nr. 1',
         'PD-126',
         src(108, 'Nr. 26.4.8 (p151)'),
@@ -1062,6 +1121,19 @@ export function settlementChecks(
             ? `You left the date of the decision on the asylum claim blank, so how much of the time before the permit was granted on ${blank.granted} was spent waiting for it cannot be told, and waiting does not count (PD-126). If the procedure lasted until the grant, the ${years} years are complete on ${complete(held.since)}; ${certainText(blank.claim, 'en')}, on ${complete(blank.granted, certainDays(blank.claim))}. Enter the date of the decision to settle this.`
             : `你没有填庇护程序决定的日期，看不出 ${blank.granted} 签发许可以前有多久是在等签发，而等待的时间不计入（PD-126）。庇护程序到签发才结束的，${complete(held.since)} 满 ${years} 年；${certainText(blank.claim)}，${complete(blank.granted, certainDays(blank.claim))} 才满。填上决定的日期可以判断。`);
         const why = open && procedureOpen(open, held!.since, req.locale);
+        // The earlier procedure decides it only where it is met with it.
+        const same = held?.same;
+        const startOf = (from: IsoDate) =>
+          complete(
+            addDays(from > req.firstEntry! ? from : req.firstEntry!, held!.gap),
+          );
+        const asOne =
+          same &&
+          time.status === 'UNKNOWN' &&
+          startOf(same.from) <= req.simulationDate &&
+          (req.locale === 'en'
+            ? `You left the date of the decision on the asylum procedure that began on ${same.from} blank, so whether it was not granted or is the same as the one that began on ${same.claim} cannot be told. The last asylum procedure before the permit was granted counts, and an earlier one that was not granted does not (§ 26 Abs. 4 Satz 3, Nr. 26.4.8, PD-126): if they are the same, the ${years} years are complete on ${startOf(same.from)}; if the first was not granted, on ${startOf(held.since)}. Enter the date of the first decision; if they are the same, enter them in one row.`
+            : `你没有填 ${same.from} 开始的庇护程序的决定日期，看不出它是没有获准，还是和 ${same.claim} 开始的是同一次。签发许可以前的最后一次庇护程序计入，更早、没有获准的不计（§ 26 Abs. 4 Satz 3，Nr. 26.4.8，PD-126）：是同一次的，${startOf(same.from)} 满 ${years} 年；前一次没有获准的，${startOf(held.since)} 才满。请补填前一次的决定日期；是同一次的，请填成一行。`);
         const notWithIt =
           open &&
           time.status === 'NOT_MET' &&
@@ -1073,6 +1145,7 @@ export function settlementChecks(
         if (over) time.sources.push(...berlin.sources);
         time.explanation = [
           why,
+          asOne,
           noDate,
           notWithIt || time.explanation,
           held?.waited.length && waitingText(held.waited, req.locale),
@@ -1083,6 +1156,12 @@ export function settlementChecks(
         ]
           .filter(Boolean)
           .join(req.locale === 'en' ? ' ' : '');
+      } else {
+        const since = a.humanitarianCreditedSince;
+        saysLost(since, [
+          `主管机关确认的起算日 ${since} 早于 ${next?.from} 开始的下一张许可，失效以前的时间不计入。这个起算日如果只计入了下一张许可以前的庇护程序（§ 26 Abs. 4 Satz 3），可以照用；从现有答案看不出，请主管机关按下一张许可重新确认起算日。`,
+          `The start the authority confirmed, ${since}, is before the next permit, which began on ${next?.from}, and the time before the permit ended does not count. If that start counts only the asylum procedure before the next permit (§ 26 Abs. 4 Satz 3), it stands, but the answers do not show this; ask the authority to confirm the start again for the next permit.`,
+        ]);
       }
       item(
         'C32-discretion',
@@ -1109,14 +1188,13 @@ export function settlementChecks(
         'C34-time',
         '在合格许可下连续实际经营达到法定年限',
         'Required period of continuous actual business operation under the qualifying permit',
-        atLeastYears(
-          a.continuousBusinessSince,
-          req.simulationDate,
-          v.businessYears.value,
+        fromStart(a.continuousBusinessSince, (from) =>
+          atLeastYears(from, req.simulationDate, v.businessYears.value),
         ),
         '§ 21 Abs. 4 Satz 2',
         'PD-354',
       );
+      saysLost(a.continuousBusinessSince);
       item(
         'C35-business',
         '现有经营的成功和期间足以证明业务能够持续发展',
@@ -1192,12 +1270,32 @@ export function settlementChecks(
         'C36-time',
         '在法律规定的生日或成年决定日达到可计持证年限',
         'Credited permit period on the statutory birthday or the decision date for an adult',
-        withPrior((x) => childPermissionTime(req, x)),
+        withPrior((x) =>
+          fromStart(a.childPermitSince, (from) =>
+            // The days at school abroad may all be before the next permit.
+            from === a.childPermitSince
+              ? childPermissionTime(req, x)
+              : either(
+                  childPermissionTime(req, x, from),
+                  childPermissionTime(req, x, from, 0),
+                ),
+          ),
+        ),
         '§ 35 Abs. 1 Sätze 1–2, Abs. 2',
         'PD-355',
         src(418, 'Voraussetzungen'),
       );
-      saysPrior(a.childPermitSince);
+      saysPrior(start(a.childPermitSince));
+      const [zh, en] = countedFrom(a.childPermitSince);
+      saysLost(
+        a.childPermitSince,
+        checks.at(-1)!.status === 'UNKNOWN' && a.childForeignSchoolDays
+          ? [
+              `${zh}所填的国外上学天数看不出有多少在 ${next?.from} 以后。`,
+              `${en} The days of school abroad you entered do not show how many were after ${next?.from}.`,
+            ]
+          : [zh, en],
+      );
       const edu = qualifying(a.childEducation, 'unconfirmed', [
         'school',
         'vocational',
@@ -1285,17 +1383,20 @@ export function settlementChecks(
         '申请人本人已持居留许可达到规定期间',
         'Required period holding a residence permit in the applicant’s own right',
         withPrior((x) =>
-          atLeastYears(
-            a.qualifyingSpousePermitSince,
-            req.simulationDate,
-            v.skilledSpouse.value.permitYears,
-            x,
+          fromStart(a.qualifyingSpousePermitSince, (from) =>
+            atLeastYears(
+              from,
+              req.simulationDate,
+              v.skilledSpouse.value.permitYears,
+              x,
+            ),
           ),
         ),
         '§ 9 Abs. 3a Satz 1 Nr. 2',
         'PD-355',
       );
-      saysPrior(a.qualifyingSpousePermitSince);
+      saysPrior(start(a.qualifyingSpousePermitSince));
+      saysLost(a.qualifyingSpousePermitSince);
       item(
         'C38-work',
         `本人实际每周工作至少 ${v.skilledSpouse.value.weeklyHours} 小时`,
@@ -1350,17 +1451,20 @@ export function settlementChecks(
         '正式公务员任用及相应许可达到规定期间',
         'Required period of formal service under the corresponding permit',
         withPrior((x) =>
-          atLeastYears(
-            a.civilServicePermitSince,
-            req.simulationDate,
-            v.civilServiceYears.value,
-            x,
+          fromStart(a.civilServicePermitSince, (from) =>
+            atLeastYears(
+              from,
+              req.simulationDate,
+              v.civilServiceYears.value,
+              x,
+            ),
           ),
         ),
         '§ 19c Abs. 4 Satz 3',
         'PD-356',
       );
-      saysPrior(a.civilServicePermitSince);
+      saysPrior(start(a.civilServicePermitSince));
+      saysLost(a.civilServicePermitSince);
       break;
     case 'R15':
       item(

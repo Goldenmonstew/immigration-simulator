@@ -479,6 +479,29 @@ export const procedure = (last: DePermit, permits: DePermit[]) => {
 };
 type Procedure = ReturnType<typeof procedure>;
 
+/**
+ * The same, taking an earlier row without an end as part of it although
+ * another permit came between, back to the protection last granted before.
+ * Without the decision on that row, whether it is or was another procedure
+ * that was not granted is open (PD-126).
+ */
+export const wholeProcedure = (latest: DePermit, permits: DePermit[]) => {
+  const granted =
+    permits
+      .filter(
+        (p) =>
+          (p.kind === 'protection' || p.kind === 'subsidiary') &&
+          p.from < latest.from,
+      )
+      .map((p) => p.from)
+      .sort()
+      .at(-1) ?? '';
+  return procedure(
+    latest,
+    permits.filter((p) => p.kind === 'asylum' && p.from > granted),
+  );
+};
+
 /** What counts for certain without the date of the decision. */
 export const certainText = ({ from, latest }: Procedure, locale?: Locale) =>
   latest > from
@@ -835,7 +858,7 @@ export function evaluateGermanyTimeline(
       ? [
           {
             claim: procedure(latest, before),
-            whole: procedure(latest, rows),
+            whole: wholeProcedure(latest, before),
             grant,
           },
         ]
@@ -1739,8 +1762,17 @@ export function evaluateGermanyTimeline(
     // it did not is shown separately.
     const never = () => false;
     const waited = route === 'refugee' ? 0 : undefined;
-    const settleCount = (lapsed: boolean) =>
-      count(settleWeight, settleAbroad, lapsed, never, never, waited);
+    const settleCount = (lapsed: boolean, same = false) =>
+      count(
+        settleWeight,
+        settleAbroad,
+        lapsed,
+        never,
+        never,
+        waited,
+        false,
+        same,
+      );
     const c = settleCount(true);
     const notLapsed = doubtful.length ? settleCount(false) : c;
     // § 9 Abs. 4 Nr. 1: when a settlement permit lapsed abroad, all the time
@@ -1861,10 +1893,28 @@ export function evaluateGermanyTimeline(
       notLapsed === c
         ? sureTime
         : timeWith(notLapsed, count(anyWeight, settleAbroad), false);
+    // For a refugee, an earlier procedure without a decision may be the same
+    // one as that before the permit (§ 26 Abs. 3 Satz 1 Nr. 1, PD-126).
+    const asOne = route === 'refugee' && !!unclear;
+    const sameSure = asOne
+      ? timeWith(settleCount(true, true), anyPermit, true)
+      : sureTime;
+    const sameLenient =
+      asOne && doubtful.length
+        ? timeWith(
+            settleCount(false, true),
+            count(anyWeight, settleAbroad),
+            false,
+          )
+        : sameSure;
     // What a permanent title that lapsed leaves can be more than going on
     // with one that did not.
-    const timeOK = (d: IsoDate, allow: Allow) =>
-      sureTime(d, allow) || (allow.has('lapse') && lenientTime(d, allow));
+    const timeOK = (d: IsoDate, allow: Allow) => {
+      const [sure, lenient] = allow.has('same')
+        ? [sameSure, sameLenient]
+        : [sureTime, lenientTime];
+      return sure(d, allow) || (allow.has('lapse') && lenient(d, allow));
+    };
     const euLost =
       route !== 'blue-card' &&
       permanentLost.some((e) => e.kind === 'eu-long-term');
@@ -1874,6 +1924,7 @@ export function evaluateGermanyTimeline(
       'permit',
       ...(euLost ? (['credit'] as const) : []),
       ...(route === 'refugee' && grants.at(-1) ? (['grant'] as const) : []),
+      ...(asOne ? (['same'] as const) : []),
     ];
     const all: Allow = new Set(conds);
     const time = (d: IsoDate): Verdict =>
@@ -1926,6 +1977,7 @@ export function evaluateGermanyTimeline(
           ],
       lapse: lapsePhrase,
       pending: pendingPhrase,
+      same: samePhrase,
       permit: [
         '你当时所持的许可不排除定居许可（学校职业培训 § 16a Abs. 2 不排除；企业内培训、§ 16d、§ 16f 等排除，PD-122）',
         'the permit you hold then does not rule out a settlement permit (school-based training under § 16a Abs. 2 does not; in-company training, § 16d, § 16f and others do, PD-122)',
@@ -2018,7 +2070,18 @@ export function evaluateGermanyTimeline(
             ...(route === 'refugee' && grants.at(-1) ? grantSources : []),
           ],
         },
-        [creditText, grantText, route === 'refugee' && claimText(c.run)]
+        [
+          creditText,
+          grantText,
+          route === 'refugee' && claimText(c.run),
+          sameText(
+            `§ 26 Abs. 3 Satz ${req.germanC1 ? 3 : 1} Nr. 1 AufenthG`,
+            whyTime,
+            rule.years,
+            timeEarliest,
+            sureOn,
+          ),
+        ]
           .filter(Boolean)
           .join(L('', ' ')),
       ),

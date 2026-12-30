@@ -209,6 +209,36 @@ test.each(timeOnPermits)(
   },
 );
 
+test('no trips link beside the permit still held once the last one was withdrawn', () => {
+  const to = '2028-05-22';
+  const holding = (noOtherLossEvent: boolean): GermanyDraft => ({
+    ...sampleDraft(),
+    permits: [{ kind: 'skilled', from: since, to }],
+    mobility: {
+      titles: [
+        {
+          kind: 'skilled',
+          from: since,
+          validTo: to,
+          noOtherLossEvent,
+          trips: [],
+        },
+      ],
+    },
+  });
+  const focus = (id: string, draft?: GermanyDraft) =>
+    de.whatif.focusForRule(id, 'DE-R01', draft);
+  // Assuming no trips leaves the result as it is (AufenthG § 51 Abs. 1
+  // Nr. 2–5a, SRC-100).
+  for (const id of ['DE-C63-current', 'DE-C64-settlement']) {
+    expect(focus(id, holding(false))).toBeUndefined();
+    expect(focus(id, holding(true))).toBe('trips');
+    expect(focus(id)).toBe('trips');
+  }
+  expect(focus('DE-C63-time', holding(false))).toBe('trips');
+  expect(focus('DE-C64-eu-long-term', holding(false))).toBe('trips');
+});
+
 test('no other condition that offers another date counts time on a permit', () => {
   const { columns } = de.run(
     { ...sampleDraft(), routes: [...DE_FULL_ROUTES] },
