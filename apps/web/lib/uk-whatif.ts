@@ -182,9 +182,6 @@ export function initialWhatIf(draft: Draft, target?: WhatIfTarget): WhatIf {
             : values.earningsThresholdMinimum.value;
     }
   }
-  if (target?.focus === 'date' && target.assessment?.earliestDate) {
-    initial.simulationDate = target.assessment.earliestDate;
-  }
   return initial;
 }
 

@@ -3697,3 +3697,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4662 | 英国游戏的进度面板，到那天英语还不够的，日期不再叫"最早可申请日期（推算）"，改叫"仅按时间条件推算的日期"，与结果页同一口径。技术工作者和家庭伴侣两个角色开局是 B1，日期都在要求 B2 以后，一开局就是这种情形；BN(O) 角色 B1 够用，叫法不变 | `apps/web/app/uk/game/shell.tsx`、`apps/web/test/game-page.test.tsx` |
+| 4663 | 从结果页点日期进"假如"，日期直接填好。查下来只有英国会填，其余 11 国只是把光标放到日期框里、日期还是原来的，要自己再填一遍；新西兰的日期控件没有登记名字，连同一起补上。填的是那条路径给的最早日期，没有的用"仅按时间条件推算的日期"；已经过去的不填。链接单独在新标签页打开时，取第一条有日期可去的路径。随机样本里各国由链接填进去的日期，"假如"都接受（被拒的几份在原来的日期就填得不对） | `apps/web/components/whatif-lab.tsx`、`apps/web/lib/{whatif,uk-whatif,new-zealand-whatif}.ts`、`apps/web/test/{whatif-renewal,whatif-focus,country-views}.test.tsx`、`docs/questionnaire-machine.md` |
