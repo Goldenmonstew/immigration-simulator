@@ -1685,10 +1685,17 @@ describe('a dependant not on the route the main applicant is on', () => {
       explanation: expect.stringContaining('298(ii)(b)'),
     });
     // Also where the parent has settled: by the age on the day of application.
-    const aged = (dateOfBirth: string, since = '2020-09-01') =>
+    const aged = (
+      dateOfBirth: string,
+      since = '2020-09-01',
+      others: ImmigrationEpisode[] = [],
+    ) =>
       assess(december, {
         timeline: person(
-          [ep('SKILLED_WORKER', '2023-09-01', '2028-08-31', childOf)],
+          [
+            ep('SKILLED_WORKER', '2023-09-01', '2028-08-31', childOf),
+            ...others,
+          ],
           { dateOfBirth },
         ),
         principal: {
@@ -1708,10 +1715,10 @@ describe('a dependant not on the route the main applicant is on', () => {
     expect(twenty.rule('CL-FAMILY-CHILD')).toMatchObject({
       status: 'FAIL',
       explanation:
-        '随主申请人定居时已满 18 岁的，要持有 Appendix FM 的子女许可（298(ii)(b)、298(vii)），登记的不是。',
+        '随主申请人定居时已满 18 岁的，要持有或持有过 Appendix FM 的子女许可（298(ii)(b)、298(vii)），登记的许可里没有。',
     });
     expect(twenty.rule('CL-SCOPE')?.explanation).toContain(
-      '已满 18 岁的要持有 Appendix FM 的子女许可（para 298(ii)(b)）',
+      '已满 18 岁的要持有或持有过 Appendix FM 的子女许可（para 298(ii)(b)）',
     );
     // Not by a later day the parent's own permission alone would give.
     for (const minor of [
@@ -1721,6 +1728,46 @@ describe('a dependant not on the route the main applicant is on', () => {
       expect(minor.outcome).toBe('LIKELY_ELIGIBLE');
       expect(minor.decidedBy).toContain('CL-FAMILY-CHILD');
     }
+    // "Has or has had": leave under Appendix FM before the one held now counts,
+    // at whatever age it was granted, but only their own as a child.
+    const came = (as: Partial<ImmigrationEpisode>) =>
+      ep('FAMILY_PARTNER_OR_PARENT', '2020-09-01', '2023-08-31', as);
+    for (const dateOfBirth of ['2006-06-01', '2002-06-01']) {
+      const had = aged(dateOfBirth, undefined, [came(childOf)]);
+      expect(had.outcome).toBe('LIKELY_ELIGIBLE');
+      expect(had.decidedBy).toContain('CL-FAMILY-CHILD');
+      expect(had.rule('CL-FAMILY-CHILD')).toMatchObject({
+        status: 'PASS',
+        explanation:
+          '申请日已满 18 岁，以前的 Appendix FM 子女许可按以定居为目的获批处理（298(ii)(b)）；主申请人已于 2025-09-01 定居（298(i)），子女可申请定居，本人没有合格期。',
+        assumptions: expect.arrayContaining([
+          '298(ii)(b)、298(vii)：以前的 Appendix FM 子女许可视为以定居为目的获批，并视为凭它入境。仅因英语或 Life in the UK 不满足 298(vii) 时，可按 298A 获限期许可，但仍不符合定居。',
+        ]),
+      });
+    }
+    const later = ep(
+      'FAMILY_PARTNER_OR_PARENT',
+      '2028-09-01',
+      '2031-02-28',
+      childOf,
+    );
+    for (const other of [came(partnerOf), later])
+      expect(
+        aged('2006-06-01', undefined, [other]).rule('CL-FAMILY-CHILD')?.status,
+      ).toBe('FAIL');
+    // The parent not settled yet: from the day they can be.
+    expect(
+      assess(december, {
+        timeline: person(
+          [
+            came(childOf),
+            ep('SKILLED_WORKER', '2023-09-01', '2030-08-31', childOf),
+          ],
+          { dateOfBirth: '2010-06-01' },
+        ),
+        principal: person([family('PARTNER_FIVE_YEAR', '2024-01-01')], british),
+      }).earliestDate,
+    ).toBe('2029-01-01');
   });
 
   test('Long Residence and the reform go by their own permission', () => {
