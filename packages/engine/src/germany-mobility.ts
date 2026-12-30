@@ -5,7 +5,7 @@ import {
 import type { CefrLevel } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import { KIND_NAMES, type DePermitKind } from './germany';
+import { followTitle, KIND_NAMES, type DePermitKind } from './germany';
 import type { DeFullRequest } from './germany-full';
 import { all, any, check, src } from './germany-full-shared';
 import { afterYears, HORIZON_YEARS } from './pilot';
@@ -148,7 +148,7 @@ interface FreeMovement {
 }
 
 type TitleKind = DePermitKind | 'blue-card-family' | 'ict' | 'visa';
-interface TitleTrip {
+export interface TitleTrip {
   departed: IsoDate;
   returned?: IsoDate;
   nonTemporary?: boolean;
@@ -198,6 +198,13 @@ export interface TitleReview {
 export interface DocumentReviews {
   current?: TitleReview;
   unresolved?: ReadonlySet<TitleReview>;
+  /**
+   * Trips on which a document was renewed or switched to, entered under the
+   * one it replaced: the title is one and the same (§ 51 Abs. 1 Nr. 6, 7).
+   */
+  shared?: ReadonlyMap<TitleReview, readonly TitleTrip[]>;
+  /** Trips on which a document of another kind was issued (PD-757). */
+  switched?: ReadonlySet<TitleTrip>;
 }
 
 export interface DeMobilityAnswers {
@@ -1414,37 +1421,106 @@ function individualTitle(
           t.validTo === undefined ? undefined : sim <= t.validTo,
           t.continuingUnder81,
         );
-  const trips = t.trips?.map((trip) => titleTripRetained(t, trip, sim));
-  return all(t.noOtherLossEvent, unexpired, trips && all(...trips));
+  const retained = (trip: TitleTrip) => tripRetained(t, trip, sim, reviews);
+  return all(
+    t.noOtherLossEvent,
+    unexpired,
+    t.trips && all(...t.trips.map(retained)),
+    ...(reviews?.shared?.get(t) ?? []).map(retained),
+  );
+}
+
+/** With a loss left open on a document switched to while away. */
+function tripRetained(
+  t: TitleReview,
+  trip: TitleTrip,
+  sim: IsoDate,
+  reviews?: DocumentReviews,
+): Answer {
+  const retained = titleTripRetained(t, trip, sim);
+  return retained === false && reviews?.switched?.has(trip)
+    ? undefined
+    : retained;
+}
+
+/** The open point behind a document switched to while away. */
+export const openDetail = (
+  t: TitleReview | undefined,
+  reviews?: DocumentReviews,
+) =>
+  t &&
+  [...(t.trips ?? []), ...(reviews?.shared?.get(t) ?? [])].some((trip) =>
+    reviews?.switched?.has(trip),
+  )
+    ? ' / PD-757'
+    : '';
+
+/** Why a document renewed or switched to while away is lost, or may be. */
+export function awayReason(
+  t: TitleReview | undefined,
+  sim: IsoDate,
+  reviews?: DocumentReviews,
+): readonly [string, string] | undefined {
+  if (!t) return undefined;
+  const shared = reviews?.shared?.get(t) ?? [];
+  const trip = [...(t.trips ?? []), ...shared].find(
+    (x) =>
+      (shared.includes(x) || reviews?.switched?.has(x)) &&
+      tripRetained(t, x, sim, reviews) !== true,
+  );
+  if (!trip) return undefined;
+  if (reviews?.switched?.has(trip))
+    return [
+      `这张许可是在 ${trip.departed} 开始的离境期间换的另一种许可，换之前的离境算不算到它上面，法条没有写（PD-757），所以不能确定它是否已经失效。`,
+      `You changed to this kind of permit during the trip that began on ${trip.departed}, and the law does not say whether the time away before the change counts against it (PD-757), so whether it has lapsed is not certain.`,
+    ];
+  return tripRetained(t, trip, sim, reviews) === false
+    ? [
+        `这张许可是在 ${trip.departed} 开始的离境期间续期的，离境时持有的许可已因这次离境失效，它也一起失效（§ 51）。`,
+        `This permit was renewed during the trip that began on ${trip.departed}, which ended the permit you held when you left, so it lapsed as well (§ 51).`,
+      ]
+    : [
+        `这张许可是在 ${trip.departed} 开始的离境期间续期的，离境时持有的许可如果因这次离境失效，它也一起失效（§ 51）。请在那次出境里写明是否属于非暂时性原因、外国人管理局是否批准过更长的返回期限；没有填在任何一份文书下面的，请填在这一份下面。`,
+        `This permit was renewed during the trip that began on ${trip.departed}, and if that trip ended the permit you held when you left, it lapsed as well (§ 51). For that trip, state whether you left for a reason that was not temporary and whether the immigration authority approved a later date for coming back. If the trip is under none of the documents, add it under this one.`,
+      ];
 }
 
 /** SRC-100 § 51(1) no. 6: a non-temporary departure can end the document
- * on departure. A short return does not restore it. */
+ * on departure. A short return does not restore it, nor does a renewal while
+ * away. */
 export function naturalisationTitleLosses(req: DeFullRequest) {
   const permits = [...(req.permits ?? [])].sort((a, b) =>
     a.from.localeCompare(b.from),
   );
-  return permits.flatMap((permit, i) => {
-    const next = permits[i + 1]?.from;
-    return (permit.trips ?? []).flatMap((trip) => {
-      if (
-        !trip.nonTemporary ||
-        trip.departed < permit.from ||
-        (next && trip.departed >= next)
-      )
-        return [];
+  const trips = [
+    ...(req.trips ?? []),
+    ...permits.flatMap((permit) => permit.trips ?? []),
+  ];
+  return permits.flatMap((permit) =>
+    (permit.trips ?? []).flatMap((trip) => {
+      const held = permits.filter((p) => p.from <= trip.departed).at(-1);
+      if (!trip.nonTemporary || !held) return [];
+      const { taken, switched, next } = followTitle(
+        permits,
+        trip,
+        held.kind,
+        () => trip.departed,
+        trips,
+      );
+      if (permit !== held && !taken.includes(permit)) return [];
       const retained = titleTripRetained(permit, trip, trip.departed);
-      return retained === true
-        ? []
-        : [
-            {
-              from: trip.departed,
-              to: next && addDays(next, -1),
-              uncertain: retained === undefined,
-            },
-          ];
-    });
-  });
+      if (retained === true) return [];
+      const to = next && addDays(next.from, -1);
+      return [
+        {
+          from: trip.departed,
+          to: switched ? addDays(switched.from, -1) : to,
+          uncertain: retained === undefined,
+        },
+        ...(switched ? [{ from: switched.from, to, uncertain: true }] : []),
+      ];
+    }),
+  );
 }
 
 export function retainedTitle(
@@ -1504,6 +1580,7 @@ function titleChecks(
         : permanent
           ? '§ 51 Abs. 1–4, 10'
           : '§ 51 Abs. 1, 1a, 3–4, 7, 10; § 81 Abs. 4';
+    const why = awayReason(t, req.simulationDate, reviews);
     return check(
       req.locale,
       id,
@@ -1511,10 +1588,12 @@ function titleChecks(
       `Retention of document ${index + 1} (${en})`,
       individualTitle(t, req.simulationDate, reviews),
       [src(100, loc), src(108, 'Nr. 51.1.6.6–7, pp236–237')],
-      'PD-124 / PD-353',
+      'PD-124 / PD-353' + openDetail(t, reviews),
       [
-        '按这份文书的独立失效原因、出境性质、法定或获准返回期限和例外判断。',
-        'Assessed against this document’s termination events, purpose of absence, return deadline and exceptions.',
+        (why ? why[0] : '') +
+          '按这份文书的独立失效原因、出境性质、法定或获准返回期限和例外判断。',
+        (why ? why[1] + ' ' : '') +
+          'Assessed against this document’s termination events, purpose of absence, return deadline and exceptions.',
       ],
     );
   });

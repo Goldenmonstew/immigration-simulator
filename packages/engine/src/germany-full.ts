@@ -8,6 +8,8 @@ import {
   DE_UNLIMITED_KINDS,
   dePermitToRenew,
   evaluateGermanyTimeline,
+  followTitle,
+  lapseMonths,
   type DeRequest,
   type DePermit,
   type DePathway,
@@ -26,16 +28,19 @@ import {
   type DeSettlementAnswers,
 } from './germany-settlement';
 import {
+  awayReason,
   blueCardFloors,
   blueCardPayGap,
   blueCardTimeInputs,
   blueTier,
   mobilityChecks,
   naturalisationTitleLosses,
+  openDetail,
   retainedTitle,
   type DeMobilityAnswers,
   type DocumentReviews,
   type TitleReview,
+  type TitleTrip,
 } from './germany-mobility';
 import { commonChecks, type DeCommonAnswers } from './germany-full-common';
 import { feeChecks, type DeFeeAnswers } from './germany-fees';
@@ -404,6 +409,7 @@ function currentTitleCheck(
   let kind: DePermitKind | undefined = currentPermit(req)?.kind;
   if (route === 'R03') kind = 'blue-card';
   if (route === 'R04') kind = 'german-family';
+  const document = reviews.current?.kind === kind ? reviews.current : undefined;
   return check(
     req.locale,
     'DE-C63-current',
@@ -413,7 +419,8 @@ function currentTitleCheck(
       ? req.mobility?.blueCard?.cardHeldAtDecision
       : retainedTitle(req, kind, reviews),
     [src(100, '§§ 51 Abs. 1–4, 7, 9–10, 81 Abs. 4')],
-    'PD-124 PD-353',
+    'PD-124 PD-353' + openDetail(document, reviews),
+    awayReason(document, req.simulationDate, reviews),
   );
 }
 
@@ -525,6 +532,72 @@ function mergeDocumentFacts(permit: FullPermit, title: TitleReview) {
   };
 }
 
+/**
+ * Trips on which a document was renewed or switched to. The title is the one
+ * held when leaving (§ 51 Abs. 1 Nr. 6, 7, SRC-100), so a trip entered under
+ * the document that was replaced, or under none, counts for the new one too.
+ */
+function tripsAcross(
+  permits: FullPermit[],
+  documents: ReadonlyMap<FullPermit, TitleReview>,
+  trips: TitleTrip[],
+  reviewed: TitleTrip[],
+  on: IsoDate,
+): Pick<DocumentReviews, 'shared' | 'switched'> {
+  const sorted = [...permits].sort((a, b) => a.from.localeCompare(b.from));
+  const shared = new Map<TitleReview, TitleTrip[]>();
+  const open = new Set<TitleTrip>();
+  const entries: { trip: TitleTrip; under?: FullPermit }[] = [
+    ...sorted.flatMap((under) =>
+      (under.trips ?? []).map((trip) => ({ trip, under })),
+    ),
+    ...trips
+      .filter((t) => !reviewed.some((r) => r.departed === t.departed))
+      .map((trip) => ({ trip })),
+  ];
+  for (const { trip, under } of entries) {
+    const held = sorted.filter((p) => p.from <= trip.departed).at(-1);
+    if (!held) continue;
+    const { taken, switched } = followTitle(
+      sorted,
+      trip,
+      held.kind,
+      // The later of the usual and an approved deadline.
+      (kind) =>
+        trip.nonTemporary
+          ? trip.departed
+          : [
+              addMonths(trip.departed, lapseMonths(kind)),
+              trip.approvedReturnBy ?? '',
+            ].sort()[1],
+      [...trips, ...reviewed],
+    );
+    if (under && under !== held && !taken.includes(under)) continue;
+    for (const permit of taken) {
+      const document = documents.get(permit);
+      if (!document) continue;
+      const other = !!switched && permit.from >= switched.from;
+      const own = document.trips?.find((t) => t.departed === trip.departed);
+      // Leaving for good ends the title then held, not one of another kind,
+      // and a trip entered under no document was not asked about its purpose.
+      const entry =
+        own ??
+        (under && !other
+          ? trip
+          : { ...trip, nonTemporary: trip.nonTemporary ?? false });
+      if (!own) shared.set(document, [...(shared.get(document) ?? []), entry]);
+      const until = [trip.returned ?? on, on].sort()[0];
+      if (
+        other &&
+        (entry.nonTemporary ||
+          until > addMonths(trip.departed, lapseMonths(permit.kind)))
+      )
+        open.add(entry);
+    }
+  }
+  return { shared, switched: open };
+}
+
 function matchDocuments(req: DeFullRequest): {
   req: DeFullRequest;
   reviews: DocumentReviews;
@@ -567,6 +640,7 @@ function matchDocuments(req: DeFullRequest): {
     return present.length ? present : unclaimed;
   });
   const timeline = new Map<FullPermit, FullPermit>();
+  const documents = new Map<FullPermit, TitleReview>();
   const unresolved = new Set<TitleReview>();
   // A dated review of another card of the same kind cannot prove retention
   // of the timeline's current permit.
@@ -587,25 +661,34 @@ function matchDocuments(req: DeFullRequest): {
     }
     const merged = mergeDocumentFacts(permit, title);
     timeline.set(permit, merged.permit);
+    documents.set(merged.permit, merged.title);
     if (merged.conflict) unresolved.add(merged.title);
     if (permit === current) currentReview = merged.title;
     return merged.title;
   });
+  const rows = permits.map(
+    (p) =>
+      timeline.get(p) ??
+      (p.validTo !== undefined || p.continuingUnder81 !== undefined
+        ? mergeDocumentFacts(p, { kind: p.kind }).permit
+        : p),
+  );
   return {
     req: {
       ...req,
-      permits: permits.map(
-        (p) =>
-          timeline.get(p) ??
-          (p.validTo !== undefined || p.continuingUnder81 !== undefined
-            ? mergeDocumentFacts(p, { kind: p.kind }).permit
-            : p),
-      ),
+      permits: rows,
       ...(detailed && { mobility: { ...req.mobility, titles: reviewed } }),
     },
     reviews: {
       current: currentReview,
       unresolved: unresolved.size ? unresolved : undefined,
+      ...tripsAcross(
+        rows,
+        documents,
+        req.trips ?? [],
+        [...rows, ...reviewed].flatMap((t) => t.trips ?? []),
+        req.simulationDate,
+      ),
     },
   };
 }

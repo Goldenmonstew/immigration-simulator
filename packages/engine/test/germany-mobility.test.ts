@@ -1,5 +1,6 @@
 import { germanyFull2026_11 } from '@uk-immigration/policy-data/germany';
 import { describe, expect, test } from 'vitest';
+import { addDays } from '../src/dates';
 import { evaluateGermanyFull, type DeFullRequest } from '../src/germany-full';
 import {
   blueCardTimeInputs,
@@ -1697,5 +1698,212 @@ describe('independent permit retention, § 51', () => {
     expect(retainedTitle(both)).toBe(true);
     expect(status('R00', 'C64-eu-long-term', both)).toBe('NOT_MET');
     expect(status('R00', 'C64-settlement', both)).toBe('MET');
+  });
+});
+
+// The title is one and the same: a trip entered under the old document counts
+// for the one that renewed it (task 293).
+describe('a document that starts during a trip, § 51 Abs. 1 Nr. 6, 7', () => {
+  const start = '2021-01-01';
+  const away = { departed: '2025-03-01', returned: '2025-10-01' };
+  const short = { departed: '2025-05-01', returned: '2025-08-01' };
+  const answered = (trip: typeof away, fields: Partial<Trip> = {}): Trip => ({
+    ...ordinaryTrip,
+    ...trip,
+    ...fields,
+  });
+  const document = (
+    kind: 'study' | 'skilled',
+    from: string,
+    validTo: string,
+    trips: Trip[],
+  ) => ({
+    kind,
+    from,
+    validTo,
+    noOtherLossEvent: true,
+    continuingUnder81: false,
+    trips,
+  });
+  type Document = ReturnType<typeof document>;
+  const assess = (
+    titles: Document[],
+    trip: typeof away = away,
+    locale: 'en' | 'zh-CN' = 'zh-CN',
+  ) => {
+    const { pathways } = evaluateGermanyFull({
+      simulationDate: day,
+      firstEntry: start,
+      permits: titles.map(({ kind, from, validTo }) => ({
+        kind,
+        from,
+        to: validTo,
+      })),
+      trips: [trip],
+      contributionMonths: 60,
+      mobility: { titles },
+      routes: ['R00', 'R01', 'R07'],
+      locale,
+    }).columns[0];
+    const [retention, settlement, naturalisation] = pathways;
+    const current = settlement.checks.find((c) => c.id === 'DE-C63-current')!;
+    const newest = retention.checks.filter((c) =>
+      c.id.startsWith('DE-C63-' + titles.at(-1)!.kind),
+    );
+    return {
+      current,
+      newest: newest.at(-1)!,
+      outcome: {
+        retention: retention.status,
+        current: current.status,
+        dates: [settlement, naturalisation].map((p) => [
+          p.checks[0].status,
+          p.earliestDate ?? p.timeEarliestDate,
+        ]),
+      },
+    };
+  };
+  const one = (trip: Trip) => [
+    document('skilled', start, '2028-12-31', [trip]),
+  ];
+  const two = (
+    trip: Trip,
+    changed = '2025-07-01',
+    kind: 'study' | 'skilled' = 'skilled',
+  ) => [
+    document(kind, start, addDays(changed, -1), [trip]),
+    document('skilled', changed, '2028-12-31', []),
+  ];
+
+  test('renewed while away: lost, although the trip is under the old document', () => {
+    const lost = assess(two(answered(away)));
+    expect(lost.outcome).toEqual({
+      retention: 'NOT_MET',
+      current: 'NOT_MET',
+      dates: [
+        ['NOT_MET', undefined],
+        ['NOT_MET', undefined],
+      ],
+    });
+    expect(lost.outcome).toEqual(assess(one(answered(away))).outcome);
+    for (const check of [lost.current, lost.newest])
+      expect(check.explanation).toMatch(/^这张许可是在[^。]*它也一起失效/);
+    expect(
+      assess(two(answered(away)), away, 'en').current.explanation,
+    ).toContain('so it lapsed as well');
+  });
+
+  test('an approved later return keeps both documents', () => {
+    const trip = answered(away, { approvedReturnBy: '2025-12-31' });
+    const kept = assess(two(trip)).outcome;
+    expect(kept).toMatchObject({ retention: 'MET', current: 'MET' });
+    expect(kept).toEqual(assess(one(trip)).outcome);
+    // Back after it: lost with a card issued before it passed, though not
+    // with a visa issued later. The old card runs on in both.
+    const late = { departed: '2025-03-01', returned: '2025-11-01' };
+    const issued = (from: string) =>
+      assess(
+        [
+          document('skilled', start, '2026-12-31', [
+            answered(late, { approvedReturnBy: '2025-10-15' }),
+          ]),
+          document('skilled', from, '2028-12-31', []),
+        ],
+        late,
+      ).outcome.current;
+    expect(issued('2025-09-20')).toBe('NOT_MET');
+    expect(issued('2025-10-20')).toBe('MET');
+  });
+
+  test('a document issued after coming back stands on its own', () => {
+    const { outcome, current } = assess(two(answered(away), '2025-11-15'));
+    expect(outcome).toMatchObject({ retention: 'MET', current: 'MET' });
+    expect(current.explanation).not.toContain('一起失效');
+  });
+
+  test('leaving for good ends the title at once, whatever is renewed abroad', () => {
+    const trip = answered(short, { nonTemporary: true });
+    const lost = assess(two(trip), short).outcome;
+    expect(lost).toMatchObject({ retention: 'NOT_MET', current: 'NOT_MET' });
+    // Naturalisation stops at the departure, with the trip under either one.
+    expect(lost.dates[1]).toEqual(['NOT_MET', undefined]);
+    expect(lost).toEqual(assess(one(trip), short).outcome);
+    const [before, after] = two(trip);
+    expect(
+      assess(
+        [
+          { ...before, trips: [] },
+          { ...after, trips: [trip] },
+        ],
+        short,
+      ).outcome,
+    ).toEqual(lost);
+    // A visa for another purpose obtained abroad is a new title.
+    expect(
+      assess(two(trip, '2025-07-01', 'study'), short).outcome,
+    ).toMatchObject({ retention: 'MET', current: 'MET' });
+    // Renewed after coming back: from the new document on (PD-353).
+    expect(assess(two(trip, '2025-09-01'), short).outcome.dates[1]).toEqual([
+      'NOT_MET',
+      '2030-09-01',
+    ]);
+  });
+
+  test('a long trip entered under no document leaves the renewal open', () => {
+    const open = assess(two(answered(away)).map((t) => ({ ...t, trips: [] })));
+    expect(open.outcome).toMatchObject({
+      retention: 'UNKNOWN',
+      current: 'UNKNOWN',
+    });
+    expect(open.current.explanation).toContain('请填在这一份下面');
+    // A trip back in time changes nothing.
+    expect(
+      assess(
+        two(answered(short)).map((t) => ({ ...t, trips: [] })),
+        short,
+      ).outcome,
+    ).toMatchObject({ retention: 'MET', current: 'MET' });
+  });
+
+  test('an unanswered purpose is as open for the renewal as for the old one', () => {
+    const trip = answered(short, { nonTemporary: undefined });
+    const open = assess(two(trip), short).outcome;
+    expect(open.current).toBe('UNKNOWN');
+    expect(open).toEqual(assess(one(trip), short).outcome);
+  });
+
+  test('switched to another kind and back after its months: open (PD-757)', () => {
+    const [before, after] = two(answered(away), '2025-07-01', 'study');
+    for (const titles of [
+      [before, after],
+      [
+        { ...before, trips: [] },
+        { ...after, trips: [answered(away)] },
+      ],
+    ]) {
+      const { outcome, current, newest } = assess(titles);
+      expect(outcome.current).toBe('UNKNOWN');
+      for (const check of [current, newest]) {
+        expect(check.status).toBe('UNKNOWN');
+        expect(check.pendingDetails).toContain('PD-757');
+        expect(check.explanation).toContain('法条没有写（PD-757）');
+      }
+    }
+    // In time for the new permit too: it stands, or waits for an answer only.
+    const [old, issued] = two(answered(short), '2025-07-01', 'study');
+    expect(assess([old, issued], short).outcome).toMatchObject({
+      retention: 'MET',
+      current: 'MET',
+    });
+    const unanswered = answered(short, { nonTemporary: undefined });
+    const { current } = assess(
+      [
+        { ...old, trips: [] },
+        { ...issued, trips: [unanswered] },
+      ],
+      short,
+    );
+    expect(current.status).toBe('UNKNOWN');
+    expect(current.pendingDetails).not.toContain('PD-757');
   });
 });
