@@ -986,6 +986,20 @@ export function keepFourDigitYears(
 export const wrongYear = (date?: string) =>
   !!date && /^\d{4}-/.test(date) && (date < '1900' || date >= '2101');
 
+/**
+ * Once the errors of a step are shown: opens the collapsed sections with one
+ * in them, also those closed by hand since it was first shown, and moves to
+ * the first.
+ */
+export function goToErrors(ids: string[]) {
+  requestAnimationFrame(() => {
+    const fields = ids.map((id) => document.getElementById(id));
+    for (const field of fields)
+      field?.closest('details')?.setAttribute('open', '');
+    fields[0]?.focus();
+  });
+}
+
 // Each questionnaire form checks the years of its date inputs before the step
 // itself is: a clearly mistyped one keeps the page there, its field says why
 // and takes the focus. Only here, and not while it is typed: 2029 is first
@@ -1009,13 +1023,7 @@ export function stopAtWrongYears(
   event.preventDefault();
   event.stopPropagation();
   setErrors(Object.fromEntries(ids.map((id) => [id, 'error.year'])));
-  // Once shown. The message opens the section the field is in, but not again
-  // where it was closed by hand since.
-  requestAnimationFrame(() => {
-    const first = document.getElementById(ids[0]);
-    first?.closest('details')?.setAttribute('open', '');
-    first?.focus();
-  });
+  goToErrors(ids);
 }
 
 // A year message explains only the change it stopped. The next change written

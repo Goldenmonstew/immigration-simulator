@@ -16,6 +16,7 @@ import {
   assessesSettledWorkerDependant,
   currentEpisode,
   familyMaintenancePrincipal,
+  goToErrors,
   neededAssumptions,
   needsPrincipal,
   stepSequence,
@@ -210,9 +211,7 @@ export function useFormKit() {
       nextErrors['cash-savings'] = errors['cash-savings'];
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
-      requestAnimationFrame(() =>
-        document.getElementById(Object.keys(nextErrors)[0])?.focus(),
-      );
+      goToErrors(Object.keys(nextErrors));
       return;
     }
     const date = draft.simulationDate;

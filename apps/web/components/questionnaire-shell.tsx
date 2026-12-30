@@ -13,6 +13,7 @@ import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import {
+  goToErrors,
   keepFourDigitYears,
   stopAtWrongYears,
   withoutYearErrors,
@@ -148,11 +149,11 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
     const toCheck = last ? sequence : [sequence[position]];
     for (const { step } of toCheck) {
       const issues = country.validateStep({ ...draft, step });
-      const first = Object.keys(issues)[0];
-      if (first) {
+      const faulty = Object.keys(issues);
+      if (faulty.length) {
         setErrors(issues);
         if (step !== draft.step) setDraft({ ...draft, step });
-        requestAnimationFrame(() => document.getElementById(first)?.focus());
+        goToErrors(faulty);
         return;
       }
     }

@@ -275,7 +275,11 @@ beforeEach(() => {
   });
   vi.stubGlobal('document', {
     visibilityState: 'hidden',
-    getElementById: () => ({ focus: focusMain, scrollIntoView: vi.fn() }),
+    getElementById: () => ({
+      focus: focusMain,
+      scrollIntoView: vi.fn(),
+      closest: () => null,
+    }),
     addEventListener: documentEvents.addEventListener.bind(documentEvents),
     removeEventListener:
       documentEvents.removeEventListener.bind(documentEvents),
@@ -3195,23 +3199,58 @@ test.each(misshapenDrafts)(
   },
 );
 
+/**
+ * What is done to the fields with an error once it is shown: the sections
+ * they are in, closed by hand, that are opened, and the one moved to.
+ */
+function watchFields() {
+  const done = vi.fn();
+  vi.stubGlobal('requestAnimationFrame', (run: () => void) => run());
+  vi.spyOn(document, 'getElementById').mockImplementation(
+    (id) =>
+      ({
+        closest: (section: string) => ({
+          setAttribute: (name: string) => done(`${section} of ${id}`, name),
+        }),
+        focus: () => done(id),
+      }) as unknown as HTMLElement,
+  );
+  return done;
+}
+
+test.each(writeCountries)(
+  'going on from a %s step with errors opens every section with one in it and moves to the first, each time (task 296)',
+  (_, country, questionnaire) => {
+    location.pathname = countryPath(country.id, 'simulate');
+    draftStorage(country, country.createDraft());
+    const done = watchFields();
+    const page = questionnaire();
+    page.settle();
+    page.edit({ simulationDate: '' });
+    for (let time = 0; time < 2; time++) {
+      done.mockClear();
+      const [form] = page.find((element) => element.type === 'form');
+      (form.props.onSubmit as (event: object) => void)({
+        preventDefault: () => {},
+      });
+      page.settle();
+      const ids = Object.keys(page.errors());
+      expect(ids.length).toBeGreaterThan(0);
+      expect(done.mock.calls).toEqual([
+        ...ids.map((id) => [`details of ${id}`, 'open']),
+        [ids[0]],
+      ]);
+    }
+    page.unmount();
+  },
+);
+
 test.each(writeCountries)(
   'going on from a %s step with a clearly mistyped year stops there, beside the first such box, and nothing saved is touched (task 296)',
   (_, country, questionnaire) => {
     location.pathname = countryPath(country.id, 'simulate');
     const key = `${country.id}-immigration-draft-v${country.version}`;
-    const focus = vi.fn();
-    vi.stubGlobal('requestAnimationFrame', (run: () => void) => run());
-    // In a section closed by hand, which has to open to show the field.
-    vi.spyOn(document, 'getElementById').mockImplementation(
-      (id) =>
-        ({
-          closest: (section: string) => ({
-            setAttribute: (name: string) => focus(section, name),
-          }),
-          focus: () => focus(id),
-        }) as unknown as HTMLElement,
-    );
+    const focus = watchFields();
     const page = questionnaire();
     page.settle();
     page.edit({ simulationDate: '2026-01-05' });
@@ -3258,7 +3297,11 @@ test.each(writeCountries)(
         born: 'error.year',
         left: 'error.year',
       });
-      expect(focus.mock.calls).toEqual([['details', 'open'], ['born']]);
+      expect(focus.mock.calls).toEqual([
+        ['details of born', 'open'],
+        ['details of left', 'open'],
+        ['born'],
+      ]);
     }
     expect(page.draft().simulationDate).toBe('2026-01-05');
     expect(storage.get(key)).toBe(saved);
