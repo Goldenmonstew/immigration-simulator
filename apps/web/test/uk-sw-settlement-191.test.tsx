@@ -366,16 +366,10 @@ test('G-SW-5Y-ON-DAY completes the questionnaire without Row E answers', () => {
   );
   next(3);
   next(4);
-  // The step has state of its own, so a page has to show it.
-  let income: ReactNode;
-  const Income = () => {
-    income = IncomeStep({ form: kit() });
-    return null;
-  };
-  for (const year of ['2021-22', '2022-23', '2023-24', '2024-25', '2025-26']) {
-    renderToStaticMarkup(<Income />);
-    expect(changeField(income, `${year}-earnings`, '52000')).toBe(true);
-  }
+  for (const year of ['2021-22', '2022-23', '2023-24', '2024-25', '2025-26'])
+    expect(
+      changeField(IncomeStep({ form: kit() }), `${year}-earnings`, '52000'),
+    ).toBe(true);
   next(5);
   next(6);
   next(7);

@@ -958,6 +958,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'income.assumedYear':
     'The comparison takes this as the same as {year} (£{amount}). You did not enter it.',
   'income.copyAbove': 'Same as {year}',
+  'income.earlier': 'Earlier tax years (optional)',
+  'income.earlierHint':
+    'Sustained contribution on Protection Work and Study is assessed over the whole qualifying period: personal earnings must reach £{amount} in {years} tax years. Years before the 7 above are therefore listed too. You can leave these blank. Where a blank year could change the outcome, this requirement shows as to be confirmed.',
   'income.earnings': 'Personal annual earnings',
   'income.partner': 'Partner annual earnings (optional)',
   'income.partnerHint':

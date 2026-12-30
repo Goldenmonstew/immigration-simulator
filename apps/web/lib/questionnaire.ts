@@ -5,6 +5,7 @@ import {
   activeUkStudentFunds,
   bnoCriminalityText,
   conflictingSevereDisabilityPremiums,
+  continuousRun,
   evaluate,
   evaluateUkStudentFunds,
   excessPremiumCounts,
@@ -116,13 +117,16 @@ export function stepSequence(draft: Draft): number[] {
   return [0, 1, 2, ...(needsPrincipal(draft) ? [9] : []), 3, 4, 5, 6, 7, 8];
 }
 
-export function taxYearsBefore(date: string): string[] {
+/** The tax year a date falls in, as the year it starts in. */
+const taxYearOf = (date: string) =>
+  Number(date.slice(0, 4)) - (date.slice(5) < '04-06' ? 1 : 0);
+
+export function taxYearsBefore(date: string, count = 7): string[] {
   // Typed digit by digit, 2029 is first reported as 0002, 0020 and 0202.
   if (!validDate(date) || date.startsWith('0')) return [];
-  const year = Number(date.slice(0, 4));
-  const currentStart = date.slice(5) >= '04-06' ? year : year - 1;
-  return Array.from({ length: 7 }, (_, index) => {
-    const start = currentStart - index - 1;
+  const current = taxYearOf(date);
+  return Array.from({ length: count }, (_, index) => {
+    const start = current - index - 1;
     return `${start}-${String(start + 1).slice(-2)}`;
   });
 }
@@ -345,14 +349,17 @@ export function draftReducer(state: Draft, action: Action): Draft {
         },
       };
     case 'date': {
-      const withIncomeWindow = (timeline: PersonTimeline) => {
-        const incomeYears = [...timeline.incomeYears];
-        for (const taxYear of taxYearsBefore(action.date)) {
-          if (!incomeYears.some((row) => row.taxYear === taxYear))
-            incomeYears.push({ taxYear });
-        }
-        return { ...timeline, incomeYears };
-      };
+      const withIncomeWindow = (timeline: PersonTimeline) => ({
+        ...timeline,
+        incomeYears: [
+          ...timeline.incomeYears,
+          ...visibleIncomeYears({
+            ...state,
+            timeline,
+            simulationDate: action.date,
+          }).filter((row) => !timeline.incomeYears.includes(row)),
+        ],
+      });
       return {
         ...state,
         completed: false,
@@ -405,36 +412,39 @@ export function neededAssumptions(draft: Draft): Draft {
 }
 
 /**
- * The tax years before the date, latest first. Protection Work and Study
- * counts the whole qualifying period (ES-PROTECTION-CONTRIBUTION), so there
- * the earlier ones filled in for another date stay too, and so do those in
- * `kept`, blank or not.
+ * How many tax years are asked about: seven or, for someone working on
+ * Protection Work and Study, every complete one since that permission began,
+ * which is all its rule can count (ES-PROTECTION-CONTRIBUTION).
  */
-export function visibleIncomeYears(
-  draft: Draft,
-  kept: readonly string[] = [],
-): IncomeYear[] {
+function incomeYearCount({ timeline, simulationDate }: Draft): number {
+  if (
+    !validDate(simulationDate) ||
+    timeline.episodes.some(
+      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
+    )
+  )
+    return 7;
+  const { episodes } = continuousRun(
+    timeline,
+    simulationDate,
+    ({ route }) => route === 'PROTECTION_WORK_AND_STUDY',
+  );
+  const current = episodes.at(-1);
+  if (current?.role !== 'MAIN' || current.sustainedActivity !== 'WORK')
+    return 7;
+  // Never from before birth, however the start was mistyped.
+  const [, from] = [timeline.dateOfBirth, episodes[0].validFrom].sort();
+  const first = taxYearOf(from) + (from.slice(5) === '04-06' ? 0 : 1);
+  return Math.max(7, taxYearOf(simulationDate) - first);
+}
+
+/** The tax years asked about, latest first, with what was filled in. */
+export function visibleIncomeYears(draft: Draft): IncomeYear[] {
   const { incomeYears } = draft.timeline;
-  const years = taxYearsBefore(draft.simulationDate);
-  const earlier =
-    currentEpisode(draft)?.route === 'PROTECTION_WORK_AND_STUDY'
-      ? incomeYears
-          .filter(
-            (row) =>
-              row.taxYear < years.at(-1)! &&
-              (kept.includes(row.taxYear) ||
-                (row.earnings ?? row.partnerEarnings ?? row.assumed) !==
-                  undefined),
-          )
-          .sort((a, b) => b.taxYear.localeCompare(a.taxYear))
-      : [];
-  return [
-    ...years.map(
-      (taxYear) =>
-        incomeYears.find((row) => row.taxYear === taxYear) ?? { taxYear },
-    ),
-    ...earlier,
-  ];
+  return taxYearsBefore(draft.simulationDate, incomeYearCount(draft)).map(
+    (taxYear) =>
+      incomeYears.find((row) => row.taxYear === taxYear) ?? { taxYear },
+  );
 }
 
 // Keep only the given answers that are present.

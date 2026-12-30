@@ -861,6 +861,9 @@ export const zhCN = {
     '这份答案来自情景实验室（What-if）的比较：有的 tax year 没有填，当作收入不变，已在那一年旁边写明。改动任何一年的收入，都会取消这个假设。',
   'income.assumedYear': '比较时当作与 {year} 相同（£{amount}），不是你填的。',
   'income.copyAbove': '与 {year} 相同',
+  'income.earlier': '更早的 tax year（选填）',
+  'income.earlierHint':
+    'Protection Work and Study 的持续贡献看整个合格期：需要 {years} 个 tax year 的个人年收入达到 £{amount}。所以除了上面的 7 个 tax year，也列出更早的。这些可以不填；没有填的年度可能影响结论时，这项要求按待确认算。',
   'income.earnings': '个人年收入',
   'income.partner': '伴侣年收入（可选）',
   'income.partnerHint': '伴侣收入留空表示不依赖伴侣收入。',

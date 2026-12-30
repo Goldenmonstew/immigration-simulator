@@ -39,8 +39,10 @@ import { portugalModule as pt } from '../lib/portugal-module';
 import { portugalStepList, type PortugalDraft } from '../lib/portugal-draft';
 import type { PortugalWhatIf } from '../lib/portugal-whatif';
 import {
+  activePersonDraft,
   createDraft,
   draftReducer,
+  taxYearsBefore,
   visibleIncomeYears,
   withoutYearErrors,
   type Draft,
@@ -2696,12 +2698,14 @@ test.each([
   ['en', false],
   ['en', true],
 ] as const)(
-  'an earlier income year of the refugee work route that is cleared stays to be entered again until the step is left (%s, principal: %s)',
+  'the earlier tax years of the refugee work route are asked about as optional, and can be cleared and entered again (%s, principal: %s)',
   (locale, principal) => {
     language.locale = locale;
     const blank = createDraft();
+    // Only the last seven tax years are stored: no date has been changed yet.
     const refugee: Draft['timeline'] = {
       ...blank.timeline,
+      dateOfBirth: '1988-04-02',
       episodes: [
         {
           route: 'PROTECTION_WORK_AND_STUDY',
@@ -2711,10 +2715,8 @@ test.each([
           sustainedActivity: 'WORK',
         },
       ],
-      // Filled in for a date in 2026: the first two are over seven years back.
-      incomeYears: ['2021-22', '2020-21', '2019-20'].map((taxYear) => ({
+      incomeYears: taxYearsBefore('2029-01-10').map((taxYear) => ({
         taxYear,
-        earnings: 30000,
       })),
     };
     const draft: Draft = {
@@ -2735,33 +2737,68 @@ test.each([
     location.hash = '';
     const page = ukQuestionnaire();
     page.settle();
-    const open = () =>
-      mount(() =>
+    const step = () => {
+      const shown = mount(() =>
         IncomeStep({
           form: page.find((element) => element.props.form !== undefined)[0]
             .props.form as FormKit,
         }),
       );
-    const step = open();
-    const box = (view = step) => {
-      view.settle();
-      return view.find(
+      shown.settle();
+      return shown;
+    };
+    const found = (match: Parameters<ReturnType<typeof step>['find']>[0]) =>
+      step().find(match);
+    const box = (whose = 'earnings') =>
+      found(
         ({ type, props }) =>
-          type === 'input' && props.id === '2019-20-earnings',
-      )[0]?.props;
-    };
-    const type = (value: string) => {
-      (box().onChange as (event: object) => void)({ target: { value } });
+          type === 'input' && props.id === `2019-20-${whose}`,
+      )[0].props;
+    const type = (value: string, whose?: string) => {
+      (box(whose).onChange as (event: object) => void)({ target: { value } });
       page.settle();
-      return box()?.value;
+      return box(whose).value;
     };
-    expect(box().value).toBe(30000);
-    expect(type('')).toBe('');
-    expect(type('26000')).toBe(26000);
-    expect(box(open()).value).toBe(26000);
-    // Left blank, it is as if it had never been filled in.
-    expect(type('')).toBe('');
-    expect(box(open())).toBeUndefined();
+    expect(box().value).toBe('');
+    expect(type('5000', 'partner')).toBe(5000);
+    for (const [typed, value] of [
+      ['30000', 30000],
+      ['', ''],
+      ['26000', 26000],
+    ] as const)
+      expect(type(typed)).toBe(value);
+    const { timeline } = activePersonDraft(page.draft() as Draft);
+    expect(timeline.incomeYears).toEqual([
+      ...refugee.incomeYears,
+      { taxYear: '2019-20', earnings: 26000, partnerEarnings: 5000 },
+    ]);
+    // The same as the year above, still blank.
+    const copy = found(({ type }) => type === 'button').at(-1)!;
+    (copy.props.onClick as () => void)();
+    page.settle();
+    expect(box().value).toBe('');
+    // Said once, between the seven years and the two before them.
+    const parts = found(({ type }) => type === 'legend' || type === 'h2').map(
+      ({ props }) => props.children,
+    );
+    expect(parts).toEqual([
+      ...taxYearsBefore('2029-01-10'),
+      t('income.earlier', locale),
+      '2020-21',
+      '2019-20',
+    ]);
+    const hint = found(({ type }) => type === 'p')
+      .map(({ props }) => String(props.children))
+      .filter((text) => text.includes('Protection Work and Study'));
+    expect(hint).toHaveLength(1);
+    expect(hint[0]).toContain(
+      locale === 'en'
+        ? 'personal earnings must reach £12,571 in 3 tax years'
+        : '需要 3 个 tax year 的个人年收入达到 £12,571',
+    );
+    // Seven tax years need no such words.
+    page.edit({ simulationDate: '2026-12-30' });
+    expect(found(({ type }) => type === 'h2')).toEqual([]);
   },
 );
 

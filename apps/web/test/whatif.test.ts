@@ -113,7 +113,7 @@ test('date changes synchronize tax years before applying income and retain older
   expect(visibleIncomeYears(dateOnly)[3]).toEqual(visibleIncomeYears(draft)[0]);
 });
 
-test('the refugee work route counts every year since it began, so those filled in stay when the date moves on', () => {
+test('the refugee work route counts every year since it began, so all of them stay when the date moves on', () => {
   const on = (route: 'PROTECTION_WORK_AND_STUDY' | 'SKILLED_WORKER'): Draft => {
     const draft = draftReducer(createDraft(), {
       type: 'date',
@@ -168,12 +168,24 @@ test('the refugee work route counts every year since it began, so those filled i
   const linked = decodeDraft(encodeDraft({ ...later, completed: true }))!;
   expect(years(linked)).toEqual(years(later));
   expect(reform(linked)).toEqual(reform(later));
-  // One left blank is not added.
+  // One left blank too, to be filled in.
   const blank = on('PROTECTION_WORK_AND_STUDY');
   blank.timeline.incomeYears = blank.timeline.incomeYears.map((row) =>
     row.taxYear === '2020-21' ? { taxYear: row.taxYear } : row,
   );
-  expect(years(moved(blank))).toEqual([...taxYearsBefore(date), '2019-20']);
+  expect(years(moved(blank))).toEqual(years(later));
+  // Those after the last one filled in are all taken as the same, however far.
+  refugee.timeline.episodes[0].validTo = '2045-01-09';
+  const far = applyWhatIf(refugee, {
+    ...initialWhatIf(refugee),
+    simulationDate: '2037-06-01',
+  });
+  expect(years(far)).toHaveLength(18);
+  expect(
+    visibleIncomeYears(far)
+      .filter(({ taxYear }) => taxYear > '2025-26')
+      .map(({ assumed }) => assumed?.taxYear),
+  ).toEqual(Array.from({ length: 11 }, () => '2025-26'));
   // Other routes look at the seven years alone.
   const worker = moved(on('SKILLED_WORKER'));
   expect(years(worker)).toEqual(taxYearsBefore(date));

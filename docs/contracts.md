@@ -346,7 +346,7 @@ M = 强制要求；P = `ES-PROTECTION-PATHWAY`；+10 = 成年后非法入境且�
 
 ### 11.6 给 3.5（问卷与结果页）
 
-- 当前片段为 `SAFE_AND_LEGAL` 时问 `resettlementScheme`；为 `PROTECTION_WORK_AND_STUDY` 时问 `sustainedActivity`（`WORK` 时收入按 tax year 照常填 `incomeYears`）；当前为 PWS 或 Core Protection 时问 `asylumSupportRepayment`；违规里选了 `ILLEGAL_ENTRY` 时问 `article31`。
+- 当前片段为 `SAFE_AND_LEGAL` 时问 `resettlementScheme`；为 `PROTECTION_WORK_AND_STUDY` 时问 `sustainedActivity`（`WORK` 时收入按 tax year 照常填 `incomeYears`，合格期内的税年都问，见第 24 节）；当前为 PWS 或 Core Protection 时问 `asylumSupportRepayment`；违规里选了 `ILLEGAL_ENTRY` 时问 `article31`。
 - "寻求受监管建议"提示：Earned Settlement 栏 `routeGroup === 'PROTECTION'`（或当前片段路线属 `PROTECTION` 分组）时显示，文案由 web 自己的 i18n 提供；引擎另在 `assumptions` 里带一句同义提示。
 - `ES-ENGLISH-B2` 的 ID 与标题不变，实际等级（A2 / B2）看解释。
 
@@ -1284,7 +1284,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 7. 改到那天再评估，结论一致。已知的例外：
    - 主申请人先满期、伴侣晚几年才满期的（p31，Individual B）：本栏没有"主申请人当作已定居"的假设，到伴侣那天主申请人的收入按沿用已不够的，会变成不成立。
    - 已停用的 public funds 到那天可能已移出回看期，可以走较短的路径。
-   - Protection Work and Study 看整个合格期，问卷只问申请前 7 个税年：更早的年度没有问过的，仍算没有填。以前填过、改日期后落在 7 个税年以外的，要照样传给引擎；网页在当天持这条路线时把它们留在收入一步里，分享链接也带着（`visibleIncomeYears`，任务 293）。在这一步里清空的，输入框留到离开这一步为止，方便重填（把打开这一步时显示的年度传给 `visibleIncomeYears` 可选的第二个参数）；离开以后按没有填处理。
+   - Protection Work and Study 看整个合格期，问卷把合格期内的税年都问到（网页的 `visibleIncomeYears`，任务 293）：当天以 `MAIN` 身份持这条路线、`sustainedActivity` 为 `WORK` 的，除申请前 7 个税年，还往前列到这条路线的连续许可（`continuousRun`）开始后的第一个完整税年。多出来的几年标为选填，没有填的仍算没有填。随行家属、从事教育或培训的和其他路线只问 7 个。填过的都要传给引擎，分享链接也带着。离境太久、合格期重新起算的，会多列重算以前的几年，引擎不计。
 
 **改评估日后要重新问的答案。** 这几组答案只对一个递交日有效，改日期以后不能沿用，也不要替用户假设达到。结果页推算日期时把它们写成待确认，或当作届时仍满足；改到那一天没有答，就是"信息不足"，或者没有日期。
 

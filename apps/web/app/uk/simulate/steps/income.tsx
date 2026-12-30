@@ -1,8 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment } from 'react';
+import type { IncomeYear } from '@uk-immigration/engine';
 import { PARAMETERS } from '@uk-immigration/policy-data';
-import { visibleIncomeYears } from '../../../../lib/questionnaire';
+import {
+  taxYearsBefore,
+  visibleIncomeYears,
+} from '../../../../lib/questionnaire';
 import styles from '../../../simulate/form.module.css';
 import type { FormKit } from '../form-kit';
 import { Field } from '../../../simulate/field';
@@ -19,12 +23,18 @@ export function IncomeStep({ form }: { form: FormKit }) {
     fieldProps,
     amount,
   } = form;
-  // An earlier year cleared here stays, to be entered again, until the step
-  // is left.
-  const [opened] = useState(() =>
-    visibleIncomeYears(active).map(({ taxYear }) => taxYear),
-  );
-  const years = visibleIncomeYears(active, opened);
+  const years = visibleIncomeYears(active);
+  const recent = taxYearsBefore(active.simulationDate).length;
+  const reform = PARAMETERS['earned-settlement-2026-11'].values;
+  const enter = (taxYear: string, income: Partial<IncomeYear>) => {
+    const rows = timeline.incomeYears;
+    const known = rows.some((row) => row.taxYear === taxYear);
+    update({
+      incomeYears: (known ? rows : [...rows, { taxYear }]).map((row) =>
+        row.taxYear === taxYear ? { ...row, ...income } : row,
+      ),
+    });
+  };
   return (
     <>
       <p>{t('income.hint')}</p>
@@ -71,74 +81,83 @@ export function IncomeStep({ form }: { form: FormKit }) {
         </Field>
       )}
       {years.map((row, index, rows) => (
-        <fieldset className={styles.incomeRow} key={row.taxYear}>
-          <legend>{row.taxYear}</legend>
-          {index > 0 && (
-            <button
-              type="button"
-              className={styles.copyRow}
-              onClick={() =>
-                update({
-                  incomeYears: timeline.incomeYears.map((year) =>
-                    year.taxYear === row.taxYear
-                      ? {
-                          ...year,
-                          earnings: rows[index - 1].earnings,
-                          partnerEarnings: rows[index - 1].partnerEarnings,
-                        }
-                      : year,
-                  ),
-                })
-              }
-            >
-              {t('income.copyAbove').replace('{year}', rows[index - 1].taxYear)}
-            </button>
+        <Fragment key={row.taxYear}>
+          {index === recent && (
+            <>
+              <h2>{t('income.earlier')}</h2>
+              <p className={styles.hint}>
+                {t('income.earlierHint')
+                  .replace(
+                    '{years}',
+                    String(reform.protectionWorkQualifyingYears.value),
+                  )
+                  .replace(
+                    '{amount}',
+                    reform.earningsThresholdMinimum.value.toLocaleString(
+                      'en-GB',
+                    ),
+                  )}
+              </p>
+            </>
           )}
-          <div className={styles.incomeFields}>
-            {(['earnings', 'partnerEarnings'] as const).map((key) => {
-              const suffix = key === 'earnings' ? 'earnings' : 'partner';
-              const id = `${row.taxYear}-${suffix}`;
-              const assumed =
-                row[key] === undefined ? row.assumed?.[key] : undefined;
-              const hint =
-                assumed !== undefined
-                  ? t('income.assumedYear')
-                      .replace('{year}', row.assumed!.taxYear)
-                      .replace('{amount}', assumed.toLocaleString('en-GB'))
-                  : undefined;
-              return (
-                <Field
-                  key={key}
-                  id={id}
-                  label={t(`income.${suffix}`)}
-                  hint={hint}
-                  error={errors[id]}
-                >
-                  <input
-                    {...fieldProps(id, !!hint)}
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="any"
-                    value={row[key] ?? ''}
-                    onChange={(event) =>
-                      update({
-                        incomeYears: timeline.incomeYears.map((year) =>
-                          year.taxYear === row.taxYear
-                            ? {
-                                ...year,
-                                [key]: amount(event.target.value),
-                              }
-                            : year,
-                        ),
-                      })
-                    }
-                  />
-                </Field>
-              );
-            })}
-          </div>
-        </fieldset>
+          <fieldset className={styles.incomeRow}>
+            <legend>{row.taxYear}</legend>
+            {index > 0 && (
+              <button
+                type="button"
+                className={styles.copyRow}
+                onClick={() =>
+                  enter(row.taxYear, {
+                    earnings: rows[index - 1].earnings,
+                    partnerEarnings: rows[index - 1].partnerEarnings,
+                  })
+                }
+              >
+                {t('income.copyAbove').replace(
+                  '{year}',
+                  rows[index - 1].taxYear,
+                )}
+              </button>
+            )}
+            <div className={styles.incomeFields}>
+              {(['earnings', 'partnerEarnings'] as const).map((key) => {
+                const suffix = key === 'earnings' ? 'earnings' : 'partner';
+                const id = `${row.taxYear}-${suffix}`;
+                const assumed =
+                  row[key] === undefined ? row.assumed?.[key] : undefined;
+                const hint =
+                  assumed !== undefined
+                    ? t('income.assumedYear')
+                        .replace('{year}', row.assumed!.taxYear)
+                        .replace('{amount}', assumed.toLocaleString('en-GB'))
+                    : undefined;
+                return (
+                  <Field
+                    key={key}
+                    id={id}
+                    label={t(`income.${suffix}`)}
+                    hint={hint}
+                    error={errors[id]}
+                  >
+                    <input
+                      {...fieldProps(id, !!hint)}
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="any"
+                      value={row[key] ?? ''}
+                      onChange={(event) =>
+                        enter(row.taxYear, {
+                          [key]: amount(event.target.value),
+                        })
+                      }
+                    />
+                  </Field>
+                );
+              })}
+            </div>
+          </fieldset>
+        </Fragment>
       ))}
     </>
   );

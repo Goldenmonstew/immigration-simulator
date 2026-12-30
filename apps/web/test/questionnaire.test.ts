@@ -486,3 +486,74 @@ test('a date typed digit by digit leaves the same answers as one set at once, fo
   expect(typed).toEqual(dated(draft, '2029-01-10'));
   expect(ukModule.decodeDraft(typed)).toEqual(typed);
 });
+
+test('working on Protection Work and Study, every tax year its rule counts is asked about; for anyone else, seven', () => {
+  type Episode = engine.ImmigrationEpisode;
+  const on = (patch: Partial<Episode> = {}): Episode => ({
+    route: 'PROTECTION_WORK_AND_STUDY',
+    role: 'MAIN',
+    validFrom: '2015-04-06',
+    validTo: '2035-01-09',
+    sustainedActivity: 'WORK',
+    ...patch,
+  });
+  const base = createDraft();
+  const person = (...episodes: Episode[]): Draft => ({
+    ...base,
+    simulationDate: '2029-01-10',
+    timeline: { ...base.timeline, dateOfBirth: '1988-04-02', episodes },
+  });
+  const asked = (draft: Draft) =>
+    visibleIncomeYears(draft).map(({ taxYear }) => taxYear);
+  const recent = taxYearsBefore('2029-01-10');
+  expect(asked(person(on()))).toEqual([
+    ...recent,
+    ...['2020-21', '2019-20', '2018-19', '2017-18', '2016-17', '2015-16'],
+  ]);
+  // The rule counts as many, down to the oldest. The tax year it began in
+  // counts only from its first day.
+  for (const [validFrom, count] of [
+    ['2015-04-05', 13],
+    ['2015-04-06', 13],
+    ['2015-04-07', 12],
+  ] as const) {
+    const draft = person(on({ validFrom }));
+    draft.timeline.incomeYears = visibleIncomeYears(draft).map(
+      ({ taxYear }, i, { length }) => ({
+        taxYear,
+        earnings: i < length - 3 ? 0 : 30000,
+      }),
+    );
+    expect(asked(draft)).toHaveLength(count);
+    expect(
+      runSimulation(draft, 'en').byRuleSet[
+        'earned-settlement-2026-11'
+      ]!.rules.find(({ id }) => id === 'ES-PROTECTION-CONTRIBUTION'),
+    ).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining(
+        `3 of ${count} complete tax years with earnings of at least £12,571`,
+      ),
+    });
+  }
+  // An earlier permission on the route counts if nothing came between.
+  const later = on({ validFrom: '2025-01-10' });
+  expect(asked(person(on({ validTo: '2025-01-09' }), later))).toHaveLength(13);
+  expect(asked(person(on({ validTo: '2024-12-01' }), later))).toEqual(recent);
+  // Its rule does not look at the earnings of these.
+  for (const other of [
+    on({ role: 'DEPENDANT', dependantOf: 'PARTNER' }),
+    on({ sustainedActivity: 'EDUCATION' }),
+    on({ sustainedActivity: undefined }),
+    on({ route: 'CORE_PROTECTION' }),
+    on({ route: 'SKILLED_WORKER' }),
+    // Not filled in yet.
+    on({ validFrom: '' }),
+  ])
+    expect(asked(person(other))).toEqual(recent);
+  expect(asked(person(on(), on({ validFrom: '', validTo: '' })))).toEqual(
+    recent,
+  );
+  // A mistyped start does not go back to before birth.
+  expect(asked(person(on({ validFrom: '1019-01-10' }))).at(-1)).toBe('1988-89');
+});
