@@ -2307,10 +2307,15 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     expect(JSON.stringify(whole.sources)).not.toContain('SRC-428');
   });
 
-  test('up to a year, with no trip and no other permit in it', () => {
-    const until = (from: string) => [claim, permit('protection', from)];
-    expect(on('R06', until('2025-06-11')).date).toBe('2027-01-01');
-    expect(on('R06', until('2025-06-12')).date).toBe('2030-06-12');
+  test('however long, with no trip and no other permit in it', () => {
+    // § 25 Abs. 1 Satz 3 has no limit: a year and two days, or two years.
+    for (const from of ['2025-06-12', '2026-06-12'])
+      for (const route of ['R06', 'R07'] as const)
+        expect(
+          on(route, [claim, permit('protection', from)], {
+            simulationDate: '2026-07-01',
+          }).date,
+        ).toBe('2027-01-01');
     for (const [departed, returned, date] of [
       ['2024-06-20', '2024-06-25', broken],
       ['2024-06-01', '2024-06-12', broken],
@@ -2339,7 +2344,6 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
       returned: '2024-06-25',
       foundWithoutRightElsewhere: false,
     };
-    const late = permit('protection', '2025-07-20');
     const seeking = permit('job-seeking', '2024-06-20', '2024-07-10');
     const work = permit('skilled', '2024-06-20', '2024-07-31');
     const said = (why: string, since: string, to = since) =>
@@ -2351,15 +2355,6 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
         [claim, granted],
         [away],
         said('中间有 2024-06-20 至 2024-06-25 的离境', '2024-08-01'),
-      ],
-      [
-        'more than a year, and a trip',
-        [claim, late],
-        [away],
-        said(
-          '从结束日 2024-06-10 到签发隔了 404 天，超过 1 年，而且中间有 2024-06-20 至 2024-06-25 的离境',
-          '2025-07-20',
-        ),
       ],
       [
         'another permit',
@@ -2392,8 +2387,8 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
 
     test('for the last claim, not one before it', () => {
       const failed = permit('asylum', '2020-01-01', '2021-10-01');
-      expect(on('R06', [failed, claim, late]).explanation).toMatch(
-        /^2022-01-01 开始的庇护程序没有接上 2025-07-20 签发的许可/,
+      expect(on('R06', [failed, claim, seeking, granted]).explanation).toMatch(
+        /^2022-01-01 开始的庇护程序没有接上 2024-08-01 签发的许可/,
       );
       expect(on('R06', [failed, claim, granted]).explanation).not.toContain(
         '没有接上',
@@ -2401,9 +2396,9 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     });
 
     test('for § 26 Abs. 4 as well', () => {
-      const rows = [claim, permit('humanitarian', '2025-07-20')];
+      const rows = [claim, work, permit('humanitarian', '2024-08-01')];
       expect(on('R09', rows).explanation).toMatch(
-        /^2022-01-01 开始的庇护程序没有接上 2025-07-20 签发的许可：从结束日 2024-06-10 到签发隔了 404 天，超过 1 年。所以从 2025-07-20 重新起算（PD-126）。/,
+        /^2022-01-01 开始的庇护程序没有接上 2024-08-01 签发的许可：中间有别的许可（技术工人许可，2024-06-20 起）。所以从 2024-08-01 重新起算（PD-126）。/,
       );
     });
 
@@ -2417,13 +2412,21 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
         ['R09', [claim, permit('subsidiary', '2024-08-01')]],
       ] as const)
         expect(on(route, [...rows]).explanation).not.toContain('没有接上');
-      const met = on('R06', [claim, late], { simulationDate: '2030-07-20' });
+      const met = on('R06', [claim, seeking, granted], {
+        simulationDate: '2029-08-01',
+      });
       expect(met.status).toBe('MET');
       expect(met.explanation).not.toContain('没有接上');
     });
   });
 
   test('§ 26 Abs. 4 counts the procedure whatever came between (AVwV 26.4.8)', () => {
+    // A year and two days of waiting, which do not count themselves.
+    const long = [claim, permit('subsidiary', '2025-06-12')];
+    const status = (simulationDate: string) =>
+      on('R09', long, { simulationDate }).status;
+    expect(status('2028-01-01')).toBe('NOT_MET');
+    expect(status('2028-01-02')).toBe('MET');
     for (const kind of ['subsidiary', 'humanitarian'] as const) {
       const rows = [claim, permit(kind, '2024-08-01')];
       const day = (simulationDate: string) =>

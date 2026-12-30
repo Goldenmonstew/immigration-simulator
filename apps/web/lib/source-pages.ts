@@ -240,7 +240,6 @@ export const sourcePages: Record<
     [undefined, 'https://www.gesetze-im-internet.de/aufenthg_2004/__104.html'],
     [undefined, 'https://www.gesetze-im-internet.de/aufenthg_2004/__18.html'],
     [undefined, 'https://www.gesetze-im-internet.de/aufenthg_2004/__25.html'],
-    [undefined, 'https://www.gesetze-im-internet.de/aufenthg_2004/__85.html'],
   ],
   'SRC-101': [
     [undefined, 'https://www.gesetze-im-internet.de/stag/__12a.html'],

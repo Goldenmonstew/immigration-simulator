@@ -430,8 +430,9 @@ interface SettlementRule {
 
 /**
  * The days from the end entered for an asylum procedure to the permit that
- * followed it, if they break nothing: no other permit, no trip and no more
- * than a year in between (PD-126).
+ * followed it, however many: the stay is deemed permitted until the permit is
+ * granted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3). A trip in between breaks them
+ * (PD-126).
  */
 export function grantGap(
   claim: DePermit,
@@ -442,7 +443,6 @@ export function grantGap(
   const { to } = claim;
   const from = addDays(to, 1);
   return next.from > from &&
-    next.from <= addYears(from, v.protectionGapYears.value) &&
     !trips.some((t) => t.departed < next.from && t.returned > to)
     ? daysBetween(from, next.from)
     : 0;
@@ -465,50 +465,39 @@ export function claimNotJoined(
   const permit = after.find((p) => granted.includes(p.kind));
   if (!permit) return undefined;
   const { to } = claim;
-  const why: string[] = [];
-  if (after[0] !== permit) {
-    const [other] = after;
-    const [zh, en] = KIND_NAMES[other.kind];
-    why.push(
-      L(
-        `中间有别的许可（${zh}，${other.from} 起）`,
-        `there is another permit in between (${en} from ${other.from})`,
-      ),
-    );
-  } else if (to && !claim.renewing && addDays(to, 1) < permit.from) {
-    const days = daysBetween(addDays(to, 1), permit.from);
-    const years = v.protectionGapYears.value;
-    if (permit.from > addYears(addDays(to, 1), years))
-      why.push(
-        L(
-          `从结束日 ${to} 到签发隔了 ${days} 天，超过 ${years} 年`,
-          `${days} days lie between its end on ${to} and the permit, more than ${years} year`,
-        ),
-      );
-    const away = trips.find((t) => t.departed < permit.from && t.returned > to);
-    if (away)
-      why.push(
+  const [other] = after;
+  const [zh, en] = KIND_NAMES[other.kind];
+  const away =
+    to && !claim.renewing && addDays(to, 1) < permit.from
+      ? trips.find((t) => t.departed < permit.from && t.returned > to)
+      : undefined;
+  const why =
+    other !== permit
+      ? L(
+          `中间有别的许可（${zh}，${other.from} 起）`,
+          `there is another permit in between (${en} from ${other.from})`,
+        )
+      : away &&
         L(
           `中间有 ${away.departed} 至 ${away.returned} 的离境`,
           `you were abroad in between (${away.departed} to ${away.returned})`,
-        ),
-      );
-  }
-  return why.length
+        );
+  return why
     ? {
         claimed: claim.from,
         granted: permit.from,
         text: (since: IsoDate) =>
           L(
-            `${claim.from} 开始的庇护程序没有接上 ${permit.from} 签发的许可：${why.join('，而且')}。所以从 ${since} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`,
-            `The asylum procedure that began on ${claim.from} is not joined to the permit granted on ${permit.from}: ${why.join(', and ')}. So the count starts again on ${since} (PD-126). Check the end date of the asylum procedure and what you entered in between.`,
+            `${claim.from} 开始的庇护程序没有接上 ${permit.from} 签发的许可：${why}。所以从 ${since} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`,
+            `The asylum procedure that began on ${claim.from} is not joined to the permit granted on ${permit.from}: ${why}. So the count starts again on ${since} (PD-126). Check the end date of the asylum procedure and what you entered in between.`,
           ),
       }
     : undefined;
 }
 
 const grantSources: SourceRef[] = [
-  ...v.protectionGapYears.sources,
+  aufenthG('§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3', '25'),
+  { srcId: 'SRC-108', locator: 'Nr. 25.1.7, 25.2.3 (p134)' },
   {
     srcId: 'SRC-428',
     locator:
@@ -820,8 +809,8 @@ export function evaluateGermanyTimeline(
   const gapNote = gapDays
     ? [
         L(
-          `庇护程序结束到许可签发之间隔了 ${gapDays} 天。认定以后到签发以前的居留视为准许（§ 25 Abs. 1 Satz 3、Abs. 2 Satz 3），不算中断：欧盟长期居留（§ 9b Abs. 1 Satz 1 Nr. 5）和入籍计入这段时间，难民定居计不计入没有写明（PD-126）。超过 ${v.protectionGapYears.value} 年，或期间有出境、有别的许可的，仍按中断计。`,
-          `${gapDays} days lie between the end of the asylum procedure and the permit. From recognition until the permit is granted the stay is deemed permitted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3), so they break nothing: they count for EU long-term residence (§ 9b Abs. 1 Satz 1 Nr. 5) and naturalisation, while for a refugee’s settlement permit it is not stated (PD-126). More than ${v.protectionGapYears.value} year, or a trip abroad or another permit in between, still breaks the count.`,
+          `庇护程序结束到许可签发之间隔了 ${gapDays} 天。认定以后到签发以前的居留视为准许（§ 25 Abs. 1 Satz 3、Abs. 2 Satz 3），不算中断：欧盟长期居留（§ 9b Abs. 1 Satz 1 Nr. 5）和入籍计入这段时间，难民定居计不计入没有写明（PD-126）。期间有出境、有别的许可的，仍按中断计。`,
+          `${gapDays} days lie between the end of the asylum procedure and the permit. From recognition until the permit is granted the stay is deemed permitted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3), so they break nothing: they count for EU long-term residence (§ 9b Abs. 1 Satz 1 Nr. 5) and naturalisation, while for a refugee’s settlement permit it is not stated (PD-126). A trip abroad or another permit in between still breaks the count.`,
         ),
       ]
     : [];

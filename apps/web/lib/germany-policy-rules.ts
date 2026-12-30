@@ -15,6 +15,15 @@ const ref = (srcId: string, locator: string, url?: string): SourceRef => ({
 });
 const aufenthG = (locator: string) => ref('SRC-100', locator);
 const stAG = (locator: string) => ref('SRC-101', locator);
+// After recognition the stay is deemed permitted until the permit is granted.
+const untilGranted = [
+  ref(
+    'SRC-100',
+    '§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3',
+    'https://www.gesetze-im-internet.de/aufenthg_2004/__25.html',
+  ),
+  ref('SRC-108', 'Nr. 25.1.7, 25.2.3 (p134)'),
+];
 
 function rule(
   id: keyof typeof germanyConditionTitles,
@@ -269,7 +278,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.refugeeYears.sources,
       ...time.abroadCreditMonths.sources,
       ...time.priorSettlementCreditYears.sources,
-      ...time.protectionGapYears.sources,
+      ...untilGranted,
       ref(
         'SRC-428',
         'Voraussetzungen: Besitz der Aufenthaltserlaubnis seit 3 oder 5 Jahren',
@@ -296,7 +305,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.refugeeC1Years.sources,
       ...time.abroadCreditMonths.sources,
       ...time.priorSettlementCreditYears.sources,
-      ...time.protectionGapYears.sources,
+      ...untilGranted,
       ref(
         'SRC-428',
         'Voraussetzungen: Besitz der Aufenthaltserlaubnis seit 3 oder 5 Jahren',
@@ -317,7 +326,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.euSingleAbsenceMonths.sources,
       ...time.euTotalAbsenceMonths.sources,
       ...time.euPriorResidenceCreditYears.sources,
-      ...time.protectionGapYears.sources,
+      ...untilGranted,
       ...time.euProtectionFoundFrom.sources,
       aufenthG('§ 2 Abs. 13'),
       ...full.euMobility.sources,
@@ -574,7 +583,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.priorResidenceCreditYears.sources,
       ...time.turboAbolishedFrom.sources,
       ref('SRC-103', 'AsylG § 55 Abs. 3'),
-      ...time.protectionGapYears.sources,
+      ...untilGranted,
       ref('SRC-105', 'BT-Drs. 20/9044 (p39)'),
     ],
     ['PD-127', 'PD-128', 'PD-129'],
@@ -594,7 +603,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.spouseMarriageYears.sources,
       ...time.priorResidenceCreditYears.sources,
       ref('SRC-103', 'AsylG § 55 Abs. 3'),
-      ...time.protectionGapYears.sources,
+      ...untilGranted,
       ref('SRC-105', 'BT-Drs. 20/9044 (p39)'),
     ],
     ['PD-128', 'PD-359'],
