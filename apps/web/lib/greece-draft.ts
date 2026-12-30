@@ -416,6 +416,8 @@ function checkFields(
           errors[id] = 'gr.error.number';
         else if (field.type === 'integer' && !Number.isSafeInteger(value))
           errors[id] = 'gr.error.integer';
+        else if (field.type === 'number' && field.max && value > field.max)
+          errors[id] = 'gr.error.tooLong';
         break;
     }
   }

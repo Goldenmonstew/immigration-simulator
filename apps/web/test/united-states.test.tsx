@@ -1170,6 +1170,26 @@ const spouseAdjustment = (admission: UsDraft['admission'] = {}): UsDraft => ({
   },
 });
 
+test('an age no one reaches is corrected in the questionnaire, not counted back to a date of birth', () => {
+  const base = spouseAdjustment();
+  const aged = (petitionerAge: number, sponsorAge: number): UsDraft => ({
+    ...base,
+    family: { ...base.family, petitionerAge },
+    support: { ...base.support, sponsorAge },
+  });
+  const oldest = aged(150, 150);
+  expect(us.decodeDraft(oldest)).toEqual(oldest);
+  expect(us.run(oldest, 'en').columns).not.toHaveLength(0);
+  for (const [draft, step, id] of [
+    [aged(151, 40), 7, 'us-family-petitionerAge'],
+    [aged(40, 1_000_000), 11, 'us-support-sponsorAge'],
+  ] as const) {
+    const reopened = us.decodeDraft(draft)!;
+    expect(reopened).toEqual({ ...draft, completed: false, step });
+    expect(us.validateStep(reopened)).toEqual({ [id]: 'us.error.age' });
+  }
+});
+
 test('an untouched availability control keeps the answer for the month the decision falls in (review96-2 #1)', () => {
   const compare = (draft: UsDraft, change: Partial<UnitedStatesWhatIf>) => {
     const knobs = { ...us.whatif.initial(draft), ...change };

@@ -31,6 +31,7 @@ export const grFormZh = {
   'gr.error.date': '请填写有效日期。',
   'gr.error.number': '请填写不小于 0 的数字。',
   'gr.error.integer': '请填写不小于 0 的整数。',
+  'gr.error.tooLong': '这个数字太大，请检查后重填。',
   'gr.error.order': '这个日期不能早于开始的日期。',
   'gr.error.pathways': '请至少选择一条路径。',
   'gr.error.tripsComplete':
@@ -823,6 +824,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.error.date': 'Enter a valid date.',
   'gr.error.number': 'Enter a number of 0 or more.',
   'gr.error.integer': 'Enter a whole number of 0 or more.',
+  'gr.error.tooLong': 'This number is too large. Check it and enter it again.',
   'gr.error.order': 'This date cannot be before the start date.',
   'gr.error.pathways': 'Choose at least one route.',
   'gr.error.tripsComplete':

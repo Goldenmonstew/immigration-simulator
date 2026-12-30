@@ -70,6 +70,8 @@ export type UsField = {
   alternatives?: readonly UsOption[];
   // Amounts such as net income can be negative.
   signed?: true;
+  // Above it the number is a slip, and an age gives no date of birth.
+  max?: number;
 } & (
   | {
       type:
@@ -109,6 +111,9 @@ const bool = field('boolean');
 const date = field('date');
 const number = field('number');
 const integer = field('integer');
+const MAX_AGE = 150;
+const age = <N extends string>(name: N, options = {} as Options<N>) =>
+  integer(name, { max: MAX_AGE, ...options });
 const review = field('review');
 const choice = <N extends string>(
   name: N,
@@ -506,7 +511,7 @@ const crimeFields: UsField[] = [
   integer('cimtCount'),
   number('cimtMaximumMonths'),
   number('cimtSentenceMonths'),
-  integer('cimtAgeAtOffense'),
+  age('cimtAgeAtOffense'),
   date('cimtOffenseOrReleaseOn'),
   integer('convictionCount'),
   number('combinedSentenceMonths'),
@@ -520,7 +525,7 @@ const crimeFields: UsField[] = [
 const partyFields: UsField[] = [
   choice('membership', ['none', 'current', 'former']),
   date('endedOn', { label: 'partyEndedOn' }),
-  integer('ageEnded'),
+  age('ageEnded'),
   bool('rulingParty'),
   choice(
     'exception',
@@ -583,7 +588,7 @@ const joinedOfNecessity = inRecord('exception', ['law', 'necessities']);
 const naturalizationPartyFields: UsField[] = [
   choice('membership', ['none', 'current', 'former']),
   date('endedOn', { label: 'partyEndedOn', when: wasMember }),
-  integer('ageEnded', { when: wasMember }),
+  age('ageEnded', { when: wasMember }),
   choice(
     'exception',
     ['involuntary', 'unknowing', 'law', 'necessities', 'none'],
@@ -811,15 +816,19 @@ export const familyFields: UsField[] = [
     ['spouse', 'unmarried-child', 'married-child', 'parent', 'sibling'],
     { required: onlyFamilyPathway },
   ),
-  integer('petitionerAge'),
-  integer('beneficiaryAge'),
+  age('petitionerAge'),
+  age('beneficiaryAge'),
   choice('childRelationship', ['biological', 'step', 'adopted']),
-  integer('relationshipEstablishedAtAge'),
+  age('relationshipEstablishedAtAge'),
   bool('siblingAdoption'),
   number('custodyYears'),
   number('livedTogetherYears'),
   review('relationshipValid'),
-  number('cspaAge', { alternatives: ['pending'], hint: 'cspaAge' }),
+  number('cspaAge', {
+    alternatives: ['pending'],
+    hint: 'cspaAge',
+    max: MAX_AGE,
+  }),
   date('priorMarriageLprSince', { alternatives: ['not-applicable'] }),
   review('priorMarriageException'),
   bool('marriageDuringRemoval'),
@@ -1264,7 +1273,7 @@ export const supportFields: UsField[] = [
       'vawa',
     ]),
   }),
-  integer('sponsorAge'),
+  age('sponsorAge'),
   choice('relationshipToBeneficiary', [
     'spouse',
     'unmarried-child',
@@ -1272,7 +1281,7 @@ export const supportFields: UsField[] = [
     'other',
   ]),
   choice('sponsorStatus', ['citizen', 'national', 'lpr', 'other']),
-  integer('beneficiaryAge', { label: 'supportBeneficiaryAge' }),
+  age('beneficiaryAge', { label: 'supportBeneficiaryAge' }),
   review('domiciledInUs'),
   bool('affidavitSubmitted'),
   group('household', householdFields, { hint: 'supportHousehold' }),

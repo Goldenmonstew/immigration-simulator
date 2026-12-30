@@ -564,7 +564,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 | 可确认为空的记录（186 提名清单） | `type: 'group'`，新增 `canConfirmNone: true`；`state` 为 `none`（已确认没有提名）、`answered`（有任一类提名记录）或 `unanswered` | `confirmNone` `true` 写入空清单，`false` 清空；清单里已有记录时不接受 |
 | 带字面答案的组（英语学历、考试、邀请、新打分表的伴侣情况、入籍考试、最近刑期等） | `type: 'group'`，`options` 是字面答案加 `details`（默认"填写具体情况"，伴侣一题另有文字），选 `details` 时才有 `children` | `switchGroup` 选项值；再次选 `details` 保留已填详情；`null` 清空 |
 | 成绩四元组 | `type: 'set'`，4 个 `number` 子题 | 对子题 `set`；四项都清空即未答 |
-| 财年列表 | `type: 'list'`，行是 `number`（`integer`，`min` 1900，`max` 2100），空行值为空 | `addRow` 加空行，对行 `set`，`removeRow`；`confirmNone` |
+| 财年列表 | `type: 'list'`，行是 `number`（`integer`，`min` 1900，`max` 2100），空行值为空 | `addRow` 加空行，对行 `set`，`removeRow`；`confirmNone`。没填完的草稿里带小数的年份照样读回，由那一步报错（任务 293） |
 | 评估范围 `au-pathway` | `type: 'choice'`，第一个选项值为空串，名称是"同时评估全部 11 条路径" | 选空串即清空（评估全部） |
 | 对比页假设 `au-noTrips` | `type: 'multiChoice'`，只有一个选项 `yes` | `set` `['yes']` 或 `[]`；`null` 撤回假设 |
 
@@ -906,6 +906,7 @@ App 三个模板建议的范围：
 - 分段不折叠；`id` 用分段标题键（如 `greenCard`、`trips`、`spouse`），没有标题的用步骤名加路径（如 `character-naturalization`），第 0 步第一个分段是 `scenario`。
 - `choice`、`boolean` 都带 `blankLabel`（必填"请选择"，选填"不清楚／待确认"）。"已确认符合／已确认不符合／证据已提交，待审核"一类结论题也是 `choice`。
 - 共享类型的两处扩展：`Option` 可带 `description`（选路径时每条的说明，网页把这样的 `choice` 画成单选列表）；可为负的金额（雇主净收入、净流动资产）的 `number` 没有 `min`。App 的两个范围用不到这两处。
+- 年龄类的 `number`（担保人、受益人、关系成立时、CSPA、定罪和退党时的年龄）带 `max: 150`；超过的那一步报 `us.error.age`，否则引擎倒推出生日期会算出无效日期（任务 293）。
 - 评估日期清空时草稿存空字符串，算未答；其他答案清空即去掉。带替代值的日期、数字也一样：网页选了“填写日期”还没填的状态由页面自己记着，不写进草稿。
 - 入籍的品格一步（第 4 步）按答案展开追问：退党日期与年龄、党籍例外与职务、CIMT 刑期、合并刑期、大麻克数、酒驾推定、未登记是否有意、誓词获批，只在引擎会读到它时才问；入籍不读的几项（如 `cimtAgeAtOffense`、`rulingParty`、党籍豁免）不问，旧草稿里的留作隐藏答案。旧草稿里次数没填、追问已有答案的，引擎仍会用，所以照样显示；填了次数就按次数判断，清空这个答案就收起。结论与全部问出时相同。
 - 刑事记录组 `us-naturalization-statutoryPeriodCrime` 带 `canConfirmNone: true`（第 9.3 节）。`state` 为 `unanswered` 时 `confirmNone: true` 写入一份全部为"没有"的记录，组里只剩隐藏的旧答案时也照写并覆盖。草稿里正好是这份记录时 `state` 为 `none`、`children` 为空，`confirmNone: false` 清空整组。组里有显示着的答案时 `state` 为 `answered`，两种都不接受。

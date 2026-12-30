@@ -64,6 +64,10 @@ const messages = {
   ],
   'us.error.number': ['请填写零或正数。', 'Enter zero or a positive number.'],
   'us.error.integer': ['请填写整数。', 'Enter a whole number.'],
+  'us.error.age': [
+    '这个年龄太大，请检查后重填。',
+    'This age is too high. Check it and enter it again.',
+  ],
   'us.error.order': [
     '这个日期不能早于开始的日期。',
     'This date cannot be before the start date.',
