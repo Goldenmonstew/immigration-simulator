@@ -827,12 +827,16 @@ test('review33a-3 #2 BN(O) departure-day uncertainty preserves a later joint ret
   const filed = current(facts, projected.earliestDate!, principal);
   expect(filed.outcome).toBe('LIKELY_ELIGIBLE');
   expect(filed.decidedBy).toContain('CL-HKBNO-DEPENDANT');
+  // Nothing to go by for that day: their own Long Residence is left (task 293).
   const noReturn = { ...principal, absences: [{ from: '2026-11-01', to: '' }] };
-  expect(current(facts, '2026-11-01', noReturn).earliestDate).toBeUndefined();
-  expect(
-    current(facts, '2026-11-01', { ...principal, english: undefined })
-      .earliestDate,
-  ).toBeUndefined();
+  for (const unsure of [noReturn, { ...principal, english: undefined }])
+    expect(current(facts, '2026-11-01', unsure)).toMatchObject({
+      earliestDate: '2031-11-04',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+      summary: expect.stringContaining(
+        '按 BN(O) 路线随主申请人定居，还排不出日期，原因见「Hong Kong BN(O) 子女或 adult dependant relative 随主申请人定居」一项。',
+      ),
+    });
 });
 
 test.each(['RELATIVE', 'PARENT'] as const)(
@@ -1071,8 +1075,15 @@ test('review33a-4 #2 a BN(O) child who turns 18 can file on their own five years
       '2026-11-01',
       principal,
     );
-    expect(incomplete.outcome).toBe('INSUFFICIENT_INFORMATION');
-    expect(incomplete.earliestDate).toBeUndefined();
+    // A date like any other route's, with the answer still to confirm.
+    expect(incomplete).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2026-11-12',
+    });
+    expect(incomplete.decidedBy).toContain('CL-HKBNO-RESIDENCE-5Y');
+    expect(
+      incomplete.rules.filter(({ status }) => status === 'UNKNOWN'),
+    ).toHaveLength(1);
   }
 });
 

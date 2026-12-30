@@ -393,13 +393,13 @@ describe('a date where only the English falls short (§23)', () => {
     });
     expect(both.earliestDate).toBeUndefined();
     expect(both.summary).toBe('达到 B1 的话，长居现在就可以递交。');
-    // Nor where enough English would leave something else to be answered.
+    // Nor where enough English would leave only something else to be answered.
     const unanswered = (english: object) =>
       assess(december, {
         timeline: person(
           [
-            ep('STUDENT', '2019-01-01', '2025-05-31'),
-            ep('GLOBAL_TALENT', '2025-06-01', until),
+            ep('STUDENT', '2019-01-01', '2023-05-31'),
+            ep('GLOBAL_TALENT', '2023-06-01', until),
           ],
           english,
         ),
@@ -837,5 +837,230 @@ describe('a gap or another route in the permissions recorded for later', () => {
       }).earliestDate;
     expect(waiting('2028-01-01')).toBe('2038-07-01');
     expect(waiting('2028-03-01')).toBe('2043-03-01');
+  });
+});
+
+// Contracts §23: a date first, then what cannot be dated.
+describe('a route without a day does not hide the date of another', () => {
+  const nurse = (from: string, to: string, salary: number) =>
+    ep('SKILLED_WORKER', from, to, { socCode: '3211', salary });
+
+  test('nor one that is known to fail on its day (as the App reported)', () => {
+    const worker = (second: number, extra: object = {}) => ({
+      timeline: person(
+        [
+          nurse('2023-10-08', '2026-10-07', 30000),
+          nurse('2026-10-08', '2031-10-07', second),
+          nurse('2031-10-08', '2034-10-07', 30000),
+        ],
+        { dateOfBirth: '1995-09-24', ...extra },
+      ),
+    });
+    const day = '2027-03-26';
+    // The ten years on Skilled Worker fail on their day for the salary, which
+    // today is only open.
+    const law = assess(day, worker(30000));
+    expect(law).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2033-09-10',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+    });
+    expect(law.rule('CL-SW-SALARY')).toMatchObject({
+      status: 'FAIL',
+      explanation:
+        '按技术工作者（10 年）最早的申请日 2033-09-10 判断：年薪 £30,000，低于 SW 24.3 的一般薪资门槛（row C: £31,300）。',
+    });
+    expect(assess(day, worker(50000)).earliestDate).toBe('2033-09-10');
+    expect(onDay('2033-09-10', day, worker(30000)).outcome).toBe(
+      'LIKELY_ELIGIBLE',
+    );
+    // With English that falls short, the same day (§23, rule 4).
+    expect(assess(day, worker(30000, a2))).toMatchObject({
+      earliestDate: '2033-09-10',
+      summary: '达到 B2 的话，长居 2033-09-10 就可以递交。',
+    });
+  });
+
+  test('the five years as well, under the salary rules before the reform', () => {
+    // Complete on 2026-12-30, on a grant that pays too little from the 29th.
+    const law = assess(december, {
+      timeline: person([
+        ep('SKILLED_WORKER', '2022-01-27', '2026-12-28', engineer),
+        ep('SKILLED_WORKER', '2026-12-29', '2031-12-28', {
+          ...engineer,
+          salary: 20000,
+        }),
+      ]),
+    });
+    expect(law.earliestDate).toBe('2031-12-30');
+    expect(law.rule('CL-SW-SALARY')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringMatching(
+        /^按技术工作者（5 年）最早的申请日 2026-12-30 判断：.*低于/,
+      ),
+    });
+  });
+
+  test('with Life in the UK not filled in either', () => {
+    // On Skilled Worker for less than five years, and a student after that.
+    const leaving = {
+      timeline: person(
+        [
+          ep('SKILLED_WORKER', '2024-08-04', '2028-06-30', engineer),
+          ep('STUDENT', '2028-07-01', '2032-06-30'),
+        ],
+        { lifeInTheUk: undefined },
+      ),
+    };
+    const law = assess(december, leaving);
+    expect(law).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2034-07-07',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+    });
+    expect(law.rule('CL-KOL')!.status).toBe('UNKNOWN');
+    expect(law.assumptions.join('')).toContain(
+      '预计申请日 2034-07-07 仍待满足或确认：未填写是否已通过 Life in the UK 考试',
+    );
+  });
+
+  test.each([
+    [
+      'GLOBAL_TALENT',
+      '2024-01-24',
+      '按全球人才路线定居，还排不出日期，原因见「Global Talent 连续 3 年或 5 年」一项。',
+      'No date can be worked out yet for settling under Global Talent; see “Global Talent: 3 or 5 continuous years” for why.',
+    ],
+    [
+      'FAMILY_PARTNER_OR_PARENT',
+      '2021-12-27',
+      '按家庭伴侣或父母路线定居，还排不出日期，原因见「家庭伴侣路线的连续居留」一项。',
+      'No date can be worked out yet for settling under Family Partner or Parent; see “Continuous residence on the family partner route” for why.',
+    ],
+    [
+      'FAMILY_AND_PRIVATE_LIFE',
+      '2022-01-24',
+      '按家庭与私人生活路线定居，还排不出日期，原因见「Private Life 连续 5 年或 10 年」一项。',
+      'No date can be worked out yet for settling under Family and Private Life; see “Private Life: 5 or 10 continuous years” for why.',
+    ],
+  ] as const)(
+    '%s, without the answer its years turn on',
+    (route, from, text, english) => {
+      const holder = (start: string, locale?: 'en', extra: object = {}) =>
+        assess(december, {
+          timeline: person(
+            [
+              ep('STUDENT', '2018-01-01', addDays(start, -1)),
+              ep(route, start, '2032-12-31'),
+            ],
+            {
+              ...extra,
+              relationships: [
+                { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+              ],
+              cashSavings: 100000,
+            },
+          ),
+          locale,
+        });
+      // Complete today by the shortest period, 28 days early where that is
+      // allowed (CR 1.1(b)): only that answer is missing.
+      expect(holder(from).outcome).toBe('INSUFFICIENT_INFORMATION');
+      expect(holder(from).summary).toBeUndefined();
+      // A day later, not by any: another route has a date.
+      const later = holder(addDays(from, 1));
+      expect(later).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2027-12-04',
+        summary: text,
+      });
+      expect(holder(addDays(from, 1), 'en').summary).toBe(english);
+      // The same date where English falls short on it.
+      expect(holder(addDays(from, 1), undefined, a2)).toMatchObject({
+        earliestDate: '2027-12-04',
+        summary: `达到 B2 的话，长居 2027-12-04 就可以递交。${text}`,
+      });
+    },
+  );
+
+  test('a dependant whose principal has something to confirm', () => {
+    // The principal could apply today, but for Life in the UK.
+    const family = (
+      from: string,
+      kind: typeof partnerOf | typeof childOf,
+      extra: object = {},
+    ) =>
+      assess(december, {
+        timeline: person(
+          [
+            ep('STUDENT', '2018-01-01', addDays(from, -1)),
+            ep('GLOBAL_TALENT', from, '2032-12-31', kind),
+          ],
+          { ...extra, ...(kind === childOf && { dateOfBirth: '2012-01-01' }) },
+        ),
+        principal: person(
+          [ep('GLOBAL_TALENT', '2021-01-01', '2032-12-31', prize)],
+          { lifeInTheUk: undefined },
+        ),
+      });
+    // The partner's own five years are complete, or the child needs none: it is
+    // for the principal to confirm today.
+    expect(family('2022-01-24', partnerOf).outcome).toBe(
+      'INSUFFICIENT_INFORMATION',
+    );
+    expect(family('2022-01-25', partnerOf).outcome).toBe('LIKELY_NOT_ELIGIBLE');
+    expect(family('2025-01-01', childOf).outcome).toBe(
+      'INSUFFICIENT_INFORMATION',
+    );
+    // With English that falls short, what is still for the principal.
+    const short = family('2022-01-24', partnerOf, a2);
+    expect(short.earliestDate).toBeUndefined();
+    expect(short.summary).toBe(
+      '达到 B1 的话，全球人才现在就可以递交；还要确认：主申请人的「通过 Life in the UK 考试」。',
+    );
+    // Dated by their own 65th birthday, the check keeps its title.
+    const at65 = family('2022-01-24', partnerOf, {
+      ...a2,
+      dateOfBirth: '1962-06-01',
+    });
+    expect(at65.earliestDate).toBe('2027-06-01');
+    expect(at65.summary).toContain(
+      '还要确认：主申请人的「通过 Life in the UK 考试」。2027-06-01 时你已满 65 岁',
+    );
+    expect(at65.rule('CL-GT-DEPENDANT')).toMatchObject({
+      status: 'UNKNOWN',
+      title: 'Global Talent dependent partner / child 随主申请人定居',
+    });
+    // Not complete: their own Long Residence has a date.
+    expect(family('2025-01-01', partnerOf)).toMatchObject({
+      earliestDate: '2027-12-04',
+      summary:
+        '按全球人才路线随主申请人定居，还排不出日期，原因见「Global Talent dependent partner / child 随主申请人定居」一项。',
+    });
+  });
+
+  test('a BN(O) relative’s own five years are known where the principal’s last grant is not', () => {
+    const relative = (from: string) =>
+      assess(december, {
+        timeline: person([
+          ep('HONG_KONG_BNO', from, '2032-12-31', {
+            role: 'DEPENDANT',
+            dependantOf: 'RELATIVE',
+          }),
+        ]),
+        principal: {
+          ...person([
+            ep('HONG_KONG_BNO', '2019-01-01', '2024-12-31', {
+              role: 'DEPENDANT',
+              dependantOf: 'RELATIVE',
+            }),
+          ]),
+          settled: { date: '2025-01-01', route: 'HONG_KONG_BNO' },
+        },
+      });
+    expect(relative('2021-06-01').outcome).toBe('INSUFFICIENT_INFORMATION');
+    const later = relative('2024-06-01');
+    expect(later.earliestDate).toBe('2029-05-04');
+    expect(later.rule('CL-HKBNO-DEPENDANT')!.status).toBe('UNKNOWN');
   });
 });

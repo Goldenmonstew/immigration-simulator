@@ -1234,7 +1234,8 @@ describe('a child abroad on the simulation date applies on the day of the return
       pathwayYears: 5,
       earliestDate: '2032-01-13',
     });
-    // Not where the location today is unknown, or 18 comes after the return.
+    // The same where 18 comes after the return, but not where the location
+    // today is unknown.
     const leaving = on('2027-09-20', adult(open));
     expect(leaving.outcome).toBe('INSUFFICIENT_INFORMATION');
     expect(leaving.assumptions.join()).toContain(
@@ -1246,7 +1247,7 @@ describe('a child abroad on the simulation date applies on the day of the return
         adult({ ...open, dateOfBirth: '2009-12-05' }),
         '2027-10-06',
       ).earliestDate,
-    ).toBe('2037-01-13');
+    ).toBe('2032-01-13');
   });
 
   test('an adult dependant relative still needs their own five years', () => {

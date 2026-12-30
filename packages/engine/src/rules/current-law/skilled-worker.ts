@@ -2975,10 +2975,18 @@ export function skilledWorkerFiling(
 type Filing = (CurrentResidence & { requirements?: RuleOutcome[] }) | undefined;
 const ownFilings = new WeakMap<RuleContext, Filing>();
 
+/**
+ * The first day the years are complete, whatever it still takes: where
+ * skilledWorkerFiling finds none, what rules it out on that day.
+ */
+export const firstSkilledWorkerFiling = (ctx: RuleContext, years: number) =>
+  searchFiling(ctx, undefined, years, true);
+
 function searchFiling(
   ctx: RuleContext,
   jointFrom?: IsoDate,
   years = cl.values.skilledWorkerQualifyingYears.value,
+  first = false,
 ): Filing {
   let residence = skilledWorkerResidence(ctx, jointFrom, years);
   if (!residence?.applicationDate) return residence;
@@ -3044,6 +3052,7 @@ function searchFiling(
         : [clSwSalary, clSwGoingRate, clEnglish, clKol]
     ).map((rule) => runRule(rule, filing));
     if (
+      first ||
       only ||
       (!requirements.some(blocks) &&
         !(

@@ -402,6 +402,17 @@ export function hongKongBnoDependantPathway(
         },
       };
     }
+    const own = hongKongBnoResidence(ctx)!;
+    if (!own.applicationDate) {
+      return {
+        years,
+        result: {
+          status: 'FAIL',
+          explanation: residencePending(own, years, L),
+          assumptions,
+        },
+      };
+    }
     const last = lastPermissionBefore(
       principal.timeline.episodes,
       settled.date,
@@ -412,23 +423,14 @@ export function hongKongBnoDependantPathway(
     ) {
       return {
         years,
+        start: own.start,
+        applicationDate: own.applicationDate,
         result: {
           status: 'UNKNOWN',
           explanation: L(
             '现有资料未能确认主申请人定居前最后获批的是 BN(O) Status Holder、BN(O) Adult Child 或其伴侣许可（HK 59.1(b)）。若主申请人是英国公民，可独立满足 HK 59.1(c)；问卷无法确认其公民身份。',
             'The information provided does not confirm that the principal applicant’s last grant before settlement was as a BN(O) Status Holder, BN(O) Adult Child or their partner (HK 59.1(b)). British citizenship independently meets HK 59.1(c); the questionnaire does not establish whether the principal is a British citizen.',
           ),
-          assumptions,
-        },
-      };
-    }
-    const own = hongKongBnoResidence(ctx)!;
-    if (!own.applicationDate) {
-      return {
-        years,
-        result: {
-          status: 'FAIL',
-          explanation: residencePending(own, years, L),
           assumptions,
         },
       };
