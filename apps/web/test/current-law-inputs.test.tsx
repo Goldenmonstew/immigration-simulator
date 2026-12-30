@@ -455,6 +455,30 @@ test('the result page names the permissions entered as Other that would bring th
   expect(said(two, undefined, 'zh-CN')).toBe(
     '2022-01-01 至 2023-05-31、2023-06-01 至 2024-05-31',
   );
+  // One still to start is named where the date waits for it, and not where it
+  // comes after.
+  expect(
+    said([
+      { ...worker, validTo: '2027-05-31' },
+      other('2027-06-01', '2028-05-31'),
+      { ...worker, validFrom: '2028-06-01', validTo: '2033-05-31' },
+    ]),
+  ).toBe('from 2027-06-01 to 2028-05-31');
+  expect(
+    said([earlier('OTHER'), worker, other('2029-06-01', '2031-05-31')]),
+  ).toBe(last);
+  // However many there are.
+  const months = [
+    ['2023-12-01', '2023-12-31'],
+    ['2024-01-01', '2024-01-31'],
+    ['2024-02-01', '2024-02-29'],
+    ['2024-03-01', '2024-03-31'],
+    ['2024-04-01', '2024-04-30'],
+    ['2024-05-01', '2024-05-31'],
+  ];
+  expect(said([...months.map(([from, to]) => other(from, to)), worker])).toBe(
+    months.map(([from, to]) => `from ${from} to ${to}`).join(', '),
+  );
   // With both, the five years are up and the job is asked for: no date at all.
   expect(
     said([

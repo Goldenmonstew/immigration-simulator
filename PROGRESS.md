@@ -3716,6 +3716,7 @@
 | 4673 | 分享链接里的答案有误或没有填完、没有载入的，各国结果页和"假如"都写"这个分享链接无法读取……里面的答案没有载入。你原来保存的问卷没有改动"，不再说"请返回问卷"（原来 8 国这样说，点进去是空问卷；美国的"假如"在 4671 以后也会）。这时不再接一句"还没有结果，请先填写问卷"。从链接打开空白问卷时同样写明原来保存的没有改动。本机草稿有误时的说明不变 | `apps/web/lib/{page-result,country-module,greece-draft}.ts`、`apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/{japan,japan-questionnaire,share-backup}.test.tsx`、`apps/web/test/readback-cases.ts`、`apps/e2e/tests/japan.spec.ts` |
 | 4674 | 英国难民工作路线（Protection Work and Study）的收入看整个合格期。"假如"把日期往后改时，以前填过、已落在申请前 7 个税年以外的年度照样保留：问卷收入一步看得到，分享链接带着，引擎也用。原来会变成"没有填"，与结果页给的日期对不上。抽 1,500 份持这条路线的问卷核对：填过的年度丢掉的由 332 份变为 0 份，其余对不上的 263 份都是有年度本来就没有填或没有问过。其他路线不变 | `apps/web/lib/questionnaire.ts`、`apps/web/test/whatif.test.ts`、`docs/contracts.md` |
 | 4675 | 英国难民工作路线（Protection Work and Study），收入一步里清空 7 个税年以外的年度准备重填时，那一行不再立刻消失（Codex 复审 4674）。打开这一步时显示的年度一直留到离开这一步，焦点也留在框里；重填照常，留空的在离开或提交时按没有填处理。本人和主申请人、中英文都一样 | `apps/web/app/uk/simulate/steps/income.tsx`、`apps/web/lib/questionnaire.ts`、`apps/web/test/{share-backup,uk-sw-settlement-191}.test.tsx`、`docs/contracts.md` |
+| 4676 | 英国"其他"改选以前签证的提示不再只看最近 5 段（Codex 复审 4672）。本人和主申请人各自从最晚的一段往回，一段一段加上试算，取日期最早的一种，再去掉不影响那一天的，段数不设上限。连续六段"其他"的例子六段都写出来，对应 2028-12-04。与逐种组合比对随机家庭（含以后才开始的许可），没有漏掉更早的日期；5 段以内的 7,621 份，写出的与原来完全相同。一个人 5 段由 91 毫秒降到约 23 毫秒，9 段也差不多；本人和主申请人各 3 段约 0.14 秒，各 7 段约 0.6 秒 | `apps/web/lib/uk-module.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/contracts.md` |
 
 ## 2026-12-30 任务 294（线上小修复，英国说明文字）
 

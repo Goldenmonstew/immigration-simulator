@@ -56,16 +56,14 @@ function othersThatWouldCount(draft: Draft, result: CountryResult) {
   const law = currentLaw2026_11.ruleSetId;
   const now = result.columns.find(({ id }) => id === law)?.pathways[0]
     ?.earliestDate;
-  const others = (['timeline', 'principal'] as const)
-    .flatMap((person) =>
-      (draft[person]?.episodes ?? []).map((episode) => ({ person, episode })),
-    )
-    .filter(({ episode }) => episode.route === 'OTHER')
-    .sort((a, b) => a.episode.validFrom.localeCompare(b.episode.validFrom))
-    // Every combination is tried: more than these would take too long.
-    .slice(-5);
   if (!now) return [];
-  const dateWith = (changed: typeof others) => {
+  const others = (person: 'timeline' | 'principal') =>
+    (draft[person]?.episodes ?? [])
+      .filter(({ route }) => route === 'OTHER')
+      .sort((a, b) => b.validFrom.localeCompare(a.validFrom))
+      .map((episode) => ({ person, episode }));
+  const [own, principal] = [others('timeline'), others('principal')];
+  const dateWith = (changed: typeof own) => {
     const asOlder = (person: PersonTimeline): PersonTimeline => ({
       ...person,
       episodes: person.episodes.map((episode) =>
@@ -82,15 +80,22 @@ function othersThatWouldCount(draft: Draft, result: CountryResult) {
       }),
     ).byRuleSet[law]?.earliestDate;
   };
-  let best = { date: now, changed: [] as typeof others };
-  const combinations = Array.from({ length: 2 ** others.length }, (_, bits) =>
-    others.filter((_, i) => bits & (2 ** i)),
-  ).sort((a, b) => a.length - b.length);
-  for (const changed of combinations.slice(1)) {
-    const date = dateWith(changed);
-    if (date && date < best.date) best = { date, changed };
-  }
-  return best.changed;
+  // What counts runs back from the date: the latest of each person's, one more
+  // at a time.
+  let best = { date: now, changed: [] as typeof own };
+  for (let i = 0; i <= own.length; i++)
+    for (let j = 0; j <= principal.length; j++) {
+      const changed = [...own.slice(0, i), ...principal.slice(0, j)];
+      const date = changed.length ? dateWith(changed) : now;
+      if (date && date < best.date) best = { date, changed };
+    }
+  // Without each one that date does not need, such as one held after it.
+  return best.changed
+    .reduce((needed, other) => {
+      const rest = needed.filter((one) => one !== other);
+      return dateWith(rest) === best.date ? rest : needed;
+    }, best.changed)
+    .sort((a, b) => a.episode.validFrom.localeCompare(b.episode.validFrom));
 }
 
 export const ukModule: CountryModule<Draft, WhatIf> = {
