@@ -37,6 +37,7 @@ import {
   naturalisationTitleLosses,
   openDetail,
   retainedTitle,
+  titleTripRetained,
   type DeMobilityAnswers,
   type DocumentReviews,
   type TitleReview,
@@ -140,11 +141,11 @@ function currentPermit(req: DeFullRequest) {
 function pilotReader(req: DeFullRequest) {
   const cache = new Map<string, ReturnType<typeof evaluateGermanyTimeline>>();
   const titleLosses = naturalisationTitleLosses(req);
-  const read = (
+  const timeline = (
     route: PilotRoute,
     trained = req.trainedInGermany,
     credited = req.contributionMonths,
-  ): DePathway | undefined => {
+  ) => {
     if (!req.firstEntry || !req.permits || !req.trips) return undefined;
     const settlementRoute = pilotSettlement[route];
     const naturalisationRoute = route === 'R08' ? 'spouse' : 'general';
@@ -199,6 +200,11 @@ function pilotReader(req: DeFullRequest) {
       );
       cache.set(key, result);
     }
+    return result;
+  };
+  const read = (
+    ...[route, ...inputs]: Parameters<typeof timeline>
+  ): DePathway | undefined => {
     const id =
       route === 'R00'
         ? 'DE-TRAVEL'
@@ -207,15 +213,17 @@ function pilotReader(req: DeFullRequest) {
           : route === 'R07' || route === 'R08'
             ? 'DE-NATURALISATION'
             : 'DE-SETTLEMENT';
-    return result.pathways.find((pathway) => pathway.id === id);
+    return timeline(route, ...inputs)?.pathways.find(
+      (pathway) => pathway.id === id,
+    );
   };
-  return { read, timelines: cache };
+  return { read, timeline, timelines: cache };
 }
 
 function timeCheck(
   route: PilotRoute,
   req: DeFullRequest,
-  read: ReturnType<typeof pilotReader>['read'],
+  { read, timeline }: ReturnType<typeof pilotReader>,
   checks: CountryCheck[],
   unresolvedDocument: boolean,
 ) {
@@ -267,14 +275,29 @@ function timeCheck(
   }
   // A title which survived under § 51 does not automatically supply residence days.
   // Preserve the absence history until its credit under the route is established.
+  // A planned trip is judged as the timeline has it, unless a document keeps
+  // the title on it, and never reaches a date before it.
+  const reviewed = (test: (title: TitleReview, trip: TitleTrip) => boolean) =>
+    !!req.mobility?.titles?.some((title) =>
+      title.trips?.some((trip) => test(title, trip)),
+    );
   const conflict =
     route !== 'R03' &&
     retention?.status === 'MET' &&
     first !== true &&
-    req.mobility?.titles?.some((title) =>
-      title.trips?.some((t) => t.departed <= req.simulationDate),
-    ) &&
-    read('R00')?.checks.some((c) => c.met !== true);
+    timeline('R00')?.lapses.some(
+      ({ trip: { departed, returned }, ...lapse }) =>
+        departed <= req.simulationDate
+          ? reviewed((_, trip) => trip.departed <= req.simulationDate)
+          : lapse.late &&
+            !(old?.earliestDate && old.earliestDate <= departed) &&
+            reviewed(
+              (title, trip) =>
+                title.kind === lapse.kind &&
+                trip.departed === departed &&
+                titleTripRetained(title, trip, returned) === true,
+            ),
+    );
   if (conflict) {
     first = undefined;
     changed = true;
@@ -724,7 +747,7 @@ function untimedCard(req: DeFullRequest) {
 export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
   const { req, reviews } = matchDocuments(input);
   const L = textFor(req);
-  const { read, timelines } = pilotReader(req);
+  const reader = pilotReader(req);
   const pathways = [...new Set(req.routes ?? DE_FULL_ROUTES)].map(
     (route): CountryPathway => {
       const national = ['R07', 'R08', 'R16', 'R17'].includes(route);
@@ -744,7 +767,7 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
           ? timeCheck(
               route as PilotRoute,
               req,
-              read,
+              reader,
               checks,
               !!reviews.unresolved,
             )
@@ -922,8 +945,8 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
       },
     ],
     ...renewedCards(
-      timelines.size
-        ? [...timelines.values()].map((time) => time.renewedCard)
+      reader.timelines.size
+        ? [...reader.timelines.values()].map((time) => time.renewedCard)
         : [relyOnPermit ? untimedCard(req) : undefined],
     ),
   };

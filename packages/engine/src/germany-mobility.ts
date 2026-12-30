@@ -1291,7 +1291,7 @@ function freedomChecks(req: DeFullRequest): CountryCheck[] {
   ];
 }
 
-function titleTripRetained(
+export function titleTripRetained(
   t: TitleReview,
   trip: TitleTrip,
   sim: IsoDate,

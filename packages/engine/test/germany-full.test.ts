@@ -9,6 +9,7 @@ import {
 } from '../src';
 import { commonChecks, type DeCommonAnswers } from '../src/germany-full-common';
 import { feeChecks, type DeFeeAnswers } from '../src/germany-fees';
+import { addDays } from '../src/dates';
 import { expectSameFigures } from './helpers';
 
 const day = '2026-11-23';
@@ -742,6 +743,126 @@ test('a documented return extension resolves retention while long-absence reside
   });
   expect(card.checks[0].status).toBe('MET');
   expect(card.status).toBe('UNKNOWN');
+});
+
+describe('a planned long trip and the dates around it (task 293)', () => {
+  // On one permit since 2023; the five years end on 2028-01-01.
+  const from = '2023-01-01';
+  const past = { departed: '2024-07-01', returned: '2024-07-20' };
+  const answered = {
+    nonTemporary: false,
+    approvedReturnBy: null,
+    exception: 'none' as const,
+  };
+  const dates = (
+    planned: { departed: string; returned: string },
+    entered: object[],
+  ) =>
+    (['R01', 'R07'] as const).map((route) => {
+      const p = pathway(route, {
+        firstEntry: from,
+        permits: [{ kind: 'other', from, to: '2031-12-31' }],
+        trips: [past, planned],
+        mobility: {
+          titles: [
+            {
+              kind: 'other',
+              from,
+              validTo: '2031-12-31',
+              noOtherLossEvent: true,
+              trips: entered as (typeof past)[],
+            },
+          ],
+        },
+      });
+      return [p.checks[0].status, p.earliestDate ?? p.timeEarliestDate];
+    });
+  const later = { departed: '2029-02-01', returned: '2029-10-01' };
+  const sooner = { departed: '2027-02-01', returned: '2027-10-01' };
+  const held = { ...past, ...answered };
+
+  test('after the date: the date stands, whatever past trip the document lists', () => {
+    const stands = [
+      ['NOT_MET', '2028-01-01'],
+      ['NOT_MET', '2028-01-01'],
+    ];
+    expect(dates(later, [held])).toEqual(stands);
+    expect(dates(later, [])).toEqual(stands);
+    expect(dates(later, [held, { ...later, ...answered }])).toEqual(stands);
+    // An approved return changes nothing before the trip either.
+    expect(
+      dates(later, [
+        held,
+        { ...later, ...answered, approvedReturnBy: '2029-12-31' },
+      ]),
+    ).toEqual(stands);
+  });
+
+  test('before the date: the title lapses, unless a document keeps it', () => {
+    const lapsed = [
+      ['NOT_MET', undefined],
+      ['NOT_MET', undefined],
+    ];
+    expect(dates(sooner, [held])).toEqual(lapsed);
+    expect(dates(sooner, [held, { ...sooner, ...answered }])).toEqual(lapsed);
+    // Approved: retained, with the credit for the time away to be settled.
+    const approved = { ...sooner, ...answered, approvedReturnBy: '2027-12-31' };
+    for (const entered of [[held, approved], [approved]])
+      expect(dates(sooner, entered)).toEqual([
+        ['UNKNOWN', undefined],
+        ['UNKNOWN', undefined],
+      ]);
+  });
+
+  test('a short trip after it does not count as keeping the title', () => {
+    // The study exchange may end the title; the holiday on it does not.
+    const exchange = { departed: '2027-02-01', returned: '2027-10-01' };
+    const holiday = { departed: '2027-12-01', returned: '2027-12-20' };
+    const p = pathway('R01', {
+      firstEntry: from,
+      permits: [{ kind: 'research', from, to: '2031-12-31' }],
+      trips: [exchange, holiday],
+      mobility: {
+        titles: [
+          {
+            kind: 'research',
+            from,
+            validTo: '2031-12-31',
+            noOtherLossEvent: true,
+            trips: [{ ...holiday, ...answered }],
+          },
+        ],
+      },
+    });
+    expect(p.checks[0].status).toBe('NOT_MET');
+  });
+
+  test.each([
+    ['held when leaving', '2027-01-01'],
+    ['switched to while away', '2027-04-01'],
+  ])('the Blue Card’s 12 months do not keep the permit %s', (_, next) => {
+    const trip = { departed: '2027-03-01', returned: '2027-11-01' };
+    const p = pathway('R01', {
+      firstEntry: from,
+      permits: [
+        { kind: 'blue-card', from, to: addDays(next, -1) },
+        { kind: 'other', from: next, to: '2031-12-31' },
+      ],
+      trips: [trip],
+      mobility: {
+        titles: [
+          {
+            kind: 'blue-card',
+            from,
+            validTo: addDays(next, -1),
+            noOtherLossEvent: true,
+            trips: [{ ...trip, ...answered }],
+          },
+        ],
+      },
+    });
+    expect(p.checks[0].status).toBe('NOT_MET');
+  });
 });
 
 test('family reunification and overseas periods are not interchangeable with ordinary residence', () => {

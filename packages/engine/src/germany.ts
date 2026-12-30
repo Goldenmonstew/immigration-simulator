@@ -176,6 +176,12 @@ export type DePathwayId =
 export type DePathway = PilotPathway<DePathwayId>;
 export interface DeResult extends PilotResult<DePathwayId> {
   renewedCard?: RenewedCard;
+  /**
+   * Trips that end the title held when leaving, or may (§ 51), with the kind
+   * last held on them. `late`: back past its months, so an approved return or
+   * an exception would keep it.
+   */
+  lapses: { trip: DeTrip; kind: DePermitKind; late: boolean }[];
 }
 
 const v = de.values;
@@ -2298,5 +2304,22 @@ export function evaluateGermanyTimeline(
     }
   }
 
-  return { policyAsOf: de.asOf, pathways, renewedCard };
+  return {
+    policyAsOf: de.asOf,
+    pathways,
+    renewedCard,
+    lapses: exits.flatMap((e) =>
+      e?.lapses || e?.unsure
+        ? [
+            {
+              trip: e.trip,
+              kind: (e.switched ?? e).kind,
+              late: e.lapses
+                ? !e.expires && !e.studyEnd
+                : ownDoubtFrom(e) !== undefined,
+            },
+          ]
+        : [],
+    ),
+  };
 }
