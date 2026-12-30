@@ -113,7 +113,7 @@ import {
   esProtectionRouteOn,
   esQualifyingResidence,
   esRouteOn,
-  esSameKindOn,
+  esSameBasisOn,
   groupsOf,
 } from './rules/es-residence';
 import type {
@@ -525,21 +525,9 @@ function earnedPaths(
     candidate: Candidate,
   ) => { start: IsoDate; due: IsoDate } | undefined,
 ): EarnedPath[] {
-  const { timeline, simulationDate, principal } = ctx;
-  const on = (day: IsoDate): RuleContext =>
-    day === simulationDate
-      ? ctx
-      : {
-          ...ctx,
-          simulationDate: day,
-          timeline: personOn(timeline, simulationDate, day),
-          ...(principal && {
-            principal: {
-              ...principal,
-              timeline: personOn(principal.timeline, simulationDate, day),
-            },
-          }),
-        };
+  const { timeline, simulationDate } = ctx;
+  const on = (day: IsoDate) =>
+    day === simulationDate ? ctx : onLater(ctx, day);
   const completeFrom = (candidate: Candidate, day: IsoDate) =>
     firstDue(timeline, day, (then) => dueOn(on(then), candidate)?.due);
   const last = incomeOf(timeline, taxYearsBefore(simulationDate, 1)[0]);
@@ -798,7 +786,11 @@ function assessDependant(
   }
   const dueOn = (then: RuleContext) => {
     const on = esDependantSettlement(then);
-    if (!on) return undefined;
+    if (
+      !on ||
+      !esSameBasisOn(then.timeline, ctx.simulationDate, then.simulationDate)
+    )
+      return undefined;
     const own = addYears(on.start, on.years);
     return {
       start: on.start,
@@ -1073,7 +1065,7 @@ function finishEarnedSettlement(
           candidates.filter((c) => barred || !c.fallback),
           (then, { years, entry }) => {
             const start =
-              esSameKindOn(
+              esSameBasisOn(
                 then.timeline,
                 ctx.simulationDate,
                 then.simulationDate,
@@ -1813,26 +1805,32 @@ function personOn(
 }
 
 /**
- * `ctx` on a later `date`, still projected from the date it is for. The
- * principal keeps the result of the day it is for: they can still apply on
- * `date`, or have settled on the day projected for them.
+ * `ctx` on a later `date`. The principal keeps the result of the day it is for:
+ * they can still apply on `date`, or have settled on the day projected for them.
  */
+function onLater(ctx: RuleContext, date: IsoDate): RuleContext {
+  const { principal } = ctx;
+  const on = (person: PersonTimeline) =>
+    personOn(person, ctx.simulationDate, date);
+  return {
+    ...ctx,
+    timeline: on(ctx.timeline),
+    simulationDate: date,
+    ...(principal && {
+      principal: { ...principal, timeline: on(principal.timeline) },
+    }),
+  };
+}
+
+/** The same under current law, still projected from the date it is for. */
 function contextOn(
   ctx: RuleContext,
   rules: Rule[],
   date: IsoDate,
 ): RuleContext {
-  const { principal } = ctx;
-  const on = (person: PersonTimeline) =>
-    personOn(person, ctx.simulationDate, date);
   return withSettling(rules, {
-    ...ctx,
-    timeline: on(ctx.timeline),
-    simulationDate: date,
+    ...onLater(ctx, date),
     projectedFrom: ctx.projectedFrom ?? ctx.simulationDate,
-    ...(principal && {
-      principal: { ...principal, timeline: on(principal.timeline) },
-    }),
   });
 }
 
@@ -3311,6 +3309,117 @@ function assessCurrentLaw(
   };
 }
 
+/** What turns on the permission held, for the reform. */
+const ES_PERMISSION_RULES: RuleId[] = [
+  'ES-ROUTE-GROUP',
+  'ES-RESIDENCE',
+  'ES-DEPENDANT-PATHWAY',
+];
+
+/**
+ * `now` is the reform's assessment by the permission held. By one recorded for
+ * later they can be a dependant, or no longer be one, or be on a route whose
+ * time counts apart: then the assessment on the day it starts, if that gives
+ * the first date. Without any, what leaves that one open (contracts §23).
+ */
+function onLaterBasis(
+  ctx: RuleContext,
+  ruleList: Rule[],
+  now: SettlementAssessment,
+): SettlementAssessment {
+  const { timeline, simulationDate } = ctx;
+  // Something can still be confirmed for today, unless they are not here yet.
+  if (
+    now.outcome !== 'LIKELY_NOT_ELIGIBLE' &&
+    timeline.episodes.some((e) => e.validFrom <= simulationDate)
+  )
+    return now;
+  const L = textFor(ctx);
+  const later = permissionChanges(timeline).flatMap((from) => {
+    const held = episodeOn(timeline, from);
+    if (
+      from <= simulationDate ||
+      !held ||
+      esSameBasisOn(timeline, simulationDate, from) ||
+      // No settlement by it here, or not assessed: with a refugee (PD-067).
+      groupsOf(esRouteOn(timeline, from)!).some((group) =>
+        ['NOT_COUNTING', 'OUTSIDE_FRAMEWORK'].includes(group),
+      ) ||
+      (held.role === 'DEPENDANT' && esProtectionRouteOn(timeline, from))
+    )
+      return [];
+    const then = assessEarnedSettlement(onLater(ctx, from), ruleList);
+    const open = then.rules.find(
+      ({ id, status }) =>
+        ES_PERMISSION_RULES.includes(id) && status === 'UNKNOWN',
+    );
+    const date =
+      then.earliestDate ??
+      then.pathwayCompletionDate ??
+      // Complete by then, with something else to confirm.
+      (open || then.outcome === 'LIKELY_NOT_ELIGIBLE' ? undefined : from);
+    const name = nameIn(L, routeNames[held.route]);
+    // The one that waits for that permission.
+    const key = then.rules.some(({ id }) => id === 'ES-DEPENDANT-PATHWAY')
+      ? 'ES-DEPENDANT-PATHWAY'
+      : 'ES-RESIDENCE';
+    const rules = then.rules.map((rule) => {
+      const today = now.rules.find(({ id }) => id === rule.id);
+      if (
+        !ES_PERMISSION_RULES.includes(rule.id) ||
+        (rule.id !== key && today?.explanation === rule.explanation)
+      )
+        return rule;
+      const met = today?.status === 'PASS';
+      return {
+        ...rule,
+        ...(rule.status === 'PASS' &&
+          (rule.id === key || !met) && { status: 'FAIL' as const }),
+        explanation:
+          L(
+            `你登记的${spaced(name)}许可 ${from} 才开始，按那时判断：${rule.explanation}`,
+            `The ${name} permission you recorded starts on ${from}. Assessed as of that day: ${rule.explanation}`,
+          ) +
+          (today && !met
+            ? L(
+                `按现在的许可判断：${today.explanation}`,
+                ` On your present permission: ${today.explanation}`,
+              )
+            : ''),
+      };
+    });
+    return [{ from, name, then: { ...then, rules }, open: open?.id, date }];
+  });
+  const own = now.earliestDate ?? now.pathwayCompletionDate;
+  const [first] = later
+    .filter(({ date }) => date && (!own || date < own))
+    .sort((a, b) => a.date!.localeCompare(b.date!));
+  if (first) {
+    const { from, name, then, date } = first;
+    return {
+      ...then,
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      ...(!then.pathwayCompletionDate && { earliestDate: date }),
+      summary: L(
+        `这个日期按你登记的 ${from} 起的${spaced(name)}许可推算。`,
+        `This date rests on the ${name} permission you recorded from ${from}.`,
+      ),
+    };
+  }
+  const undecided = !own && later.find(({ open }) => open);
+  if (!undecided) return now;
+  const { from, name, then, open } = undecided;
+  const rule = then.rules.find(({ id }) => id === open)!;
+  return {
+    ...now,
+    rules: [...now.rules.filter(({ id }) => id !== open), rule],
+    summary: L(
+      `按你登记的 ${from} 起的${spaced(name)}许可，还排不出日期，原因见「${rule.title}」一项。`,
+      `No date can be worked out yet on the ${name} permission you recorded from ${from}; see “${rule.title}” for why.`,
+    ),
+  };
+}
+
 /**
  * Where the reform gives no date, that a route recorded for later is outside its
  * framework (SRC-001 p25–p26, ES-ROUTE-GROUP): from then on this column is not
@@ -3423,7 +3532,16 @@ export function assess(
         }
       : law;
   }
-  const assessment = assessEarnedSettlement(ctx, rules, filingDate);
-  const summary = outsideFrameworkLater(ctx, assessment, filingDate);
+  const assessment = onLaterBasis(
+    ctx,
+    rules,
+    assessEarnedSettlement(ctx, rules, filingDate),
+  );
+  const summary = [
+    assessment.summary,
+    outsideFrameworkLater(ctx, assessment, filingDate),
+  ]
+    .filter(Boolean)
+    .join(textFor(ctx)('', ' '));
   return { assessment: { ...assessment, ...(summary && { summary }) } };
 }

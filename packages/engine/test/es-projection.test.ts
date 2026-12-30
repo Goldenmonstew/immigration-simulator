@@ -579,18 +579,22 @@ describe('the permission held on that day', () => {
       earliestDate: '2034-01-01',
       pathwayYears: 10,
     });
-    // Time on a work route does not count with Private Life (p25).
-    expect(
-      reform(december, {
-        timeline: person(
-          [
-            ep('SKILLED_WORKER', '2024-01-01', '2027-12-31', engineer),
-            ep('FAMILY_AND_PRIVATE_LIFE', '2028-01-01', until),
-          ],
-          rich,
-        ),
-      }).earliestDate,
-    ).toBeUndefined();
+    // Time on a work route does not count with Private Life (p25): ten years
+    // from the change, with no shorter pathway (p23).
+    const settled = {
+      timeline: person(
+        [
+          ep('SKILLED_WORKER', '2024-01-01', '2027-12-31', engineer),
+          ep('FAMILY_AND_PRIVATE_LIFE', '2028-01-01', until),
+        ],
+        rich,
+      ),
+    };
+    expect(reform(december, settled)).toMatchObject({
+      earliestDate: '2038-01-01',
+      pathwayYears: 10,
+    });
+    expectHolds(settled);
   });
 
   test('refugees in work: three years of earnings by then (p38)', () => {

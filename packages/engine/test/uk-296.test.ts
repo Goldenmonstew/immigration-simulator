@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { evaluate, permissionWithPrincipal } from '../src';
-import type { ImmigrationEpisode } from '../src';
+import { addDays, evaluate, permissionWithPrincipal } from '../src';
+import type { ImmigrationEpisode, PersonTimeline } from '../src';
 import {
   assess,
   childOf,
@@ -154,10 +154,10 @@ describe('a permission as a dependant recorded for later', () => {
       stopped([student, { ...partner, dependantOf: 'PARENT' }]).summary,
     ).toBe(note);
     // Nor what they leave open for a dependant (PD-014).
-    const publicFunds = (from: string) =>
+    const publicFunds = (...episodes: ImmigrationEpisode[]) =>
       evaluate({
         simulationDate: december,
-        timeline: person([{ ...partner, validFrom: from }]),
+        timeline: person(episodes),
         principal: {
           ...worker.principal!,
           benefits: [
@@ -171,10 +171,11 @@ describe('a permission as a dependant recorded for later', () => {
       }).byRuleSet['earned-settlement-2026-11']!.rules.find(
         ({ id }) => id === 'ES-PUBLIC-FUNDS',
       )?.status;
-    expect([publicFunds('2027-09-01'), publicFunds('2025-09-01')]).toEqual([
-      'PASS',
+    const own = ep('SKILLED_WORKER', '2022-02-01', '2027-08-31', engineer);
+    expect(publicFunds(own, partner)).toBe('PASS');
+    expect(publicFunds({ ...partner, validFrom: '2025-09-01' })).toBe(
       'UNKNOWN',
-    ]);
+    );
     const now = stopped([{ ...partner, validFrom: '2025-09-01' }]);
     expect(now.reason).toBe('CRIMINALITY');
     expect(now.outcome).toBe('REQUIRES_REGULATED_REVIEW');
@@ -262,5 +263,298 @@ describe('a permission as a dependant recorded for later', () => {
         on('SKILLED_WORKER'),
       ),
     ).toBe(first);
+  });
+});
+
+describe('the reform column, by the permission held by then', () => {
+  const REFORM = 'earned-settlement-2026-11';
+  const reform = (simulationDate: string, family: Family) => {
+    const law = evaluate({ ...family, simulationDate }).byRuleSet[REFORM]!;
+    return { ...law, rule: (id: string) => law.rules.find((r) => r.id === id) };
+  };
+  /** Paid enough for the five years, and for the ten. */
+  const paid = (
+    episodes: ImmigrationEpisode[],
+    extra: Partial<PersonTimeline> = {},
+    earnings = 60000,
+  ) =>
+    person(episodes, {
+      incomeYears: Array.from({ length: 13 }, (_, i) => ({
+        taxYear: `${2019 + i}-${20 + i}`,
+        earnings,
+      })),
+      governmentDebt: { outstanding: false },
+      ...extra,
+    });
+  const worker = (from: string, to: string) =>
+    ep('SKILLED_WORKER', from, to, engineer);
+  const partner = (from: string, to: string) =>
+    ep('SKILLED_WORKER', from, to, partnerOf);
+  const student = ep('STUDENT', '2024-09-01', '2027-08-31');
+  const main = paid([worker('2024-09-01', '2033-08-31')]);
+  /** The date, which holds on its day and not on the day before. */
+  const holds = (family: Family) => {
+    const { outcome, earliestDate, pathwayYears } = reform(december, family);
+    expect(outcome).toBe('LIKELY_NOT_ELIGIBLE');
+    expect(reform(earliestDate!, family).outcome).toBe('LIKELY_ELIGIBLE');
+    expect(reform(addDays(earliestDate!, -1), family).outcome).toBe(
+      'LIKELY_NOT_ELIGIBLE',
+    );
+    return [earliestDate, pathwayYears];
+  };
+
+  test('a worker who becomes the child of one settles with them', () => {
+    const family = {
+      timeline: paid(
+        [
+          worker('2023-05-20', '2028-04-21'),
+          ep('SKILLED_WORKER', '2028-04-22', '2033-04-21', childOf),
+        ],
+        { dateOfBirth: '2014-03-03' },
+      ),
+      principal: paid([worker('2025-05-25', '2033-04-21')]),
+    };
+    // Not on their own five years, complete on 2028-05-20.
+    expect(holds(family)).toEqual(['2030-05-25', 5]);
+    const { summary, rule, decidedBy } = reform(december, family);
+    expect(summary).toBe(
+      '这个日期按你登记的 2028-04-22 起的技术工作者许可推算。',
+    );
+    expect(decidedBy).toContain('ES-DEPENDANT-PATHWAY');
+    expect(rule('ES-DEPENDANT-PATHWAY')).toMatchObject({ status: 'FAIL' });
+    expect(rule('ES-DEPENDANT-PATHWAY')!.explanation).toMatch(
+      /^你登记的技术工作者许可 2028-04-22 才开始，按那时判断：/,
+    );
+    // Time on the route goes on.
+    expect(rule('ES-RESIDENCE')).toMatchObject({
+      status: 'PASS',
+      explanation:
+        '你登记的技术工作者许可 2028-04-22 才开始，按那时判断：计入定居的连续居留自 2023-05-20 起，截至 2028-04-22 满 4 年。',
+    });
+    expect(reform(december, { ...family, locale: 'en' }).summary).toBe(
+      'This date rests on the Skilled Worker permission you recorded from 2028-04-22.',
+    );
+  });
+
+  test('so does one whose time does not count today', () => {
+    const later = partner('2027-09-01', '2033-08-31');
+    expect(
+      holds({ timeline: paid([student, later]), principal: main }),
+    ).toEqual(['2032-09-01', 5]);
+    const { rule } = reform(december, {
+      timeline: paid([student, later]),
+      principal: main,
+    });
+    expect(rule('ES-ROUTE-GROUP')).toMatchObject({
+      status: 'FAIL',
+      explanation:
+        '你登记的技术工作者许可 2027-09-01 才开始，按那时判断：当前路线"技术工作者"属核心许可 / 高技能人才分组，计入定居。按现在的许可判断：当前路线"学生"是临时路线，不计入定居；转入计入的路线后才开始累计。',
+    });
+    // Before the first permission too, and on their own.
+    expect(holds({ timeline: paid([later]), principal: main })).toEqual([
+      '2032-09-01',
+      5,
+    ]);
+    expect(
+      holds({ timeline: paid([student, worker('2027-09-01', '2033-08-31')]) }),
+    ).toEqual(['2032-09-01', 5]);
+  });
+
+  test('no longer a dependant, on their own by all the time', () => {
+    const family = {
+      timeline: paid([
+        partner('2024-09-01', '2027-08-31'),
+        worker('2027-09-01', '2032-08-31'),
+      ]),
+      principal: paid([worker('2023-09-01', '2032-08-31')]),
+    };
+    expect(holds(family)).toEqual(['2029-09-01', 5]);
+    expect(reform(december, family).decidedBy).not.toContain(
+      'ES-DEPENDANT-PATHWAY',
+    );
+    // Complete by then, with the debts to confirm.
+    const { timeline } = family;
+    const open = {
+      ...family,
+      timeline: {
+        ...timeline,
+        governmentDebt: undefined,
+        episodes: [
+          partner('2022-01-01', '2027-08-31'),
+          worker('2027-09-01', '2032-08-31'),
+        ],
+      },
+    };
+    expect(reform(december, open)).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2027-09-01',
+    });
+    expect(reform(december, open).rule('ES-RESIDENCE')?.status).toBe('FAIL');
+    expect(reform('2027-09-01', open).outcome).toBe('INSUFFICIENT_INFORMATION');
+    // What may be complete today comes first.
+    const today = {
+      ...open,
+      timeline: {
+        ...open.timeline,
+        episodes: [
+          worker('2021-06-01', '2027-08-31'),
+          partner('2027-09-01', '2032-08-31'),
+        ],
+      },
+    };
+    const now = reform(december, today);
+    expect([now.outcome, now.earliestDate]).toEqual([
+      'INSUFFICIENT_INFORMATION',
+      undefined,
+    ]);
+  });
+
+  test('nothing by a dependant’s time once on a route that does not count', () => {
+    const { earliestDate, summary } = reform(december, {
+      timeline: paid([
+        partner('2024-09-01', '2027-08-31'),
+        ep('STUDENT', '2027-09-01', '2032-08-31', partnerOf),
+      ]),
+      principal: main,
+    });
+    expect([earliestDate, summary]).toEqual([undefined, undefined]);
+    // So there is nothing to fill in for it either.
+    expect(
+      reform(december, {
+        timeline: paid([
+          worker('2024-09-01', '2027-08-31'),
+          ep('STUDENT', '2027-09-01', '2032-08-31', partnerOf),
+        ]),
+      }).summary,
+    ).toBeUndefined();
+    // Nor by a worker’s once a dependant of someone, whoever that is to them.
+    expect(
+      reform(december, {
+        timeline: paid([
+          worker('2024-09-01', '2027-08-31'),
+          ep('SKILLED_WORKER', '2027-09-01', '2032-08-31', {
+            role: 'DEPENDANT',
+          }),
+        ]),
+        principal: main,
+      }).earliestDate,
+    ).toBeUndefined();
+  });
+
+  test('a ten-year partner has the shorter pathways once off that route', () => {
+    const relationships = [
+      { type: 'PARTNER' as const, otherPartyStatus: 'OTHER' as const },
+    ];
+    expect(
+      holds({
+        timeline: paid(
+          [
+            ep(
+              'FAMILY_PARTNER_OR_PARENT',
+              '2024-09-01',
+              '2027-08-31',
+              tenYears,
+            ),
+            worker('2027-09-01', '2032-08-31'),
+          ],
+          { relationships },
+        ),
+      }),
+    ).toEqual(['2029-09-01', 5]);
+  });
+
+  test('a day before the change stays, and a condition does not outlast it', () => {
+    const talent = ep('GLOBAL_TALENT', '2029-01-01', '2033-12-31', partnerOf);
+    expect(
+      holds({
+        timeline: paid([worker('2023-05-20', '2028-12-31'), talent]),
+        principal: main,
+      }),
+    ).toEqual(['2028-05-20', 5]);
+    // Whatever is left open on the later one.
+    expect(
+      reform(december, {
+        timeline: paid([worker('2023-05-20', '2028-12-31'), talent]),
+      }).summary,
+    ).toBeUndefined();
+    // Nor is one on the permission held now, or one still later, given where
+    // theirs comes first.
+    const child = ep('SKILLED_WORKER', '2027-09-01', '2028-08-31', childOf);
+    for (const today of [worker('2024-09-01', '2027-08-31'), student])
+      expect(
+        holds({
+          timeline: paid([today, child, worker('2028-09-01', '2033-08-31')], {
+            dateOfBirth: '2014-03-03',
+          }),
+          principal: paid([worker('2022-12-01', '2033-08-31')]),
+        }),
+      ).toEqual(['2027-12-01', 5]);
+    // Twenty years for now, after public funds: on a condition, but not once
+    // they are a dependant.
+    const funded = (...episodes: ImmigrationEpisode[]) =>
+      reform(december, {
+        timeline: paid(episodes, {
+          benefits: [
+            {
+              benefitType: 'UNIVERSAL_CREDIT',
+              from: '2025-01-01',
+              to: '2025-06-01',
+            },
+          ],
+        }),
+      }).pathwayCompletionDate;
+    expect(funded(worker('2023-05-20', '2033-12-31'))).toBe('2043-05-20');
+    expect(funded(worker('2023-05-20', '2028-12-31'), talent)).toBeUndefined();
+  });
+
+  test('without the main applicant’s details, says what is missing', () => {
+    const timeline = paid([student, partner('2027-09-01', '2032-08-31')]);
+    const { outcome, earliestDate, summary, rule } = reform(december, {
+      timeline,
+    });
+    expect([outcome, earliestDate]).toEqual(['LIKELY_NOT_ELIGIBLE', undefined]);
+    expect(summary).toBe(
+      '按你登记的 2027-09-01 起的技术工作者许可，还排不出日期，原因见「随主申请人定居（dependant）」一项。',
+    );
+    expect(rule('ES-DEPENDANT-PATHWAY')).toMatchObject({ status: 'UNKNOWN' });
+    expect(reform(december, { timeline, locale: 'en' }).summary).toBe(
+      'No date can be worked out yet on the Skilled Worker permission you recorded from 2027-09-01; see “Settle with the principal applicant (dependant)” for why.',
+    );
+  });
+
+  test('a route outside the framework keeps its own sentence', () => {
+    const [first, last] = ['2027-09-01', '2032-08-31'];
+    const { earliestDate, summary } = reform(december, {
+      timeline: paid([
+        worker('2024-09-01', '2027-08-31'),
+        ep('HONG_KONG_BNO', first, last),
+      ]),
+    });
+    expect(earliestDate).toBeUndefined();
+    expect(summary).toMatch(
+      /^你登记的 2027-09-01 起的香港英国国民（海外）许可不在改革框架内/,
+    );
+    // Beside what leaves another one open.
+    expect(
+      reform(december, {
+        timeline: paid([
+          student,
+          partner(first, '2029-08-31'),
+          ep('HONG_KONG_BNO', '2029-09-01', last),
+        ]),
+      }).summary,
+    ).toMatch(
+      /还排不出日期.*你登记的 2029-09-01 起的香港英国国民（海外）许可不在改革框架内/,
+    );
+    // Nor is the dependant of a refugee assessed (PD-067).
+    expect(
+      reform(december, {
+        timeline: paid([
+          student,
+          ep('CORE_PROTECTION', first, last, partnerOf),
+        ]),
+        principal: paid([ep('CORE_PROTECTION', '2024-09-01', last)]),
+      }).summary,
+    ).toBeUndefined();
   });
 });
