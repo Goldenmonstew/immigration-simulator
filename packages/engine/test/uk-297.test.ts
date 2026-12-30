@@ -39,24 +39,28 @@ describe('leaving on the day asked about, after a day they could apply on', () =
       on('GLOBAL_TALENT', partnerOf),
       on('GLOBAL_TALENT', prize),
       {},
+      { srcId: 'SRC-021', locator: 'GT 8.2(d)' },
     ],
     [
       'CL-SW-PARTNER-5Y',
       on('SKILLED_WORKER', partnerOf),
       on('SKILLED_WORKER', engineer),
       {},
+      { srcId: 'SRC-004', locator: 'SW 19.2(d)' },
     ],
     [
       'CL-GT-DEPENDANT',
       on('GLOBAL_TALENT', childOf),
       on('GLOBAL_TALENT', prize),
       child,
+      { srcId: 'SRC-021', locator: 'GT 8.2(d)' },
     ],
     [
       'CL-HKBNO-DEPENDANT',
       on('HONG_KONG_BNO', childOf),
       on('HONG_KONG_BNO'),
       child,
+      { srcId: 'SRC-020', locator: 'HK 55.2(e)' },
     ],
   ] as const;
 
@@ -103,9 +107,10 @@ describe('leaving on the day asked about, after a day they could apply on', () =
       expect(rule(id), id).toMatchObject({
         status: 'UNKNOWN',
         explanation: expect.stringMatching(
-          /^主申请人申报的行程无法确定主申请人 2026-12-30 递交申请时是否在英国。/,
+          /^主申请人申报的行程无法确定其 2026-12-30 递交申请时是否在英国。/,
         ),
       });
+      expect(rule(id)!.explanation, id).toContain('一同申请');
       expect(
         assess(today, { ...family, locale: 'en' }).rule(id)!.explanation,
       ).toMatch(
@@ -121,6 +126,42 @@ describe('leaving on the day asked about, after a day they could apply on', () =
         '2027-01-20',
       ]);
     }
+  });
+
+  test('a Global Talent child still has to wait for a Long Residence grant', () => {
+    const family = {
+      timeline: person(
+        [ep('GLOBAL_TALENT', '2025-10-01', '2028-09-30', childOf)],
+        { dateOfBirth: '2014-03-01' },
+      ),
+      principal: person(
+        [
+          ep('STUDENT', '2016-01-10', '2025-09-30'),
+          ep('GLOBAL_TALENT', '2025-10-01', '2028-09-30', prize),
+        ],
+        { absences: trip },
+      ),
+    };
+    const id = 'CL-GT-DEPENDANT';
+    const zh = assess(today, family);
+    expect(zh).toMatchObject({
+      outcome: 'INSUFFICIENT_INFORMATION',
+      earliestDate: '2027-01-20',
+    });
+    expect(zh.rule(id)).toMatchObject({
+      status: 'UNKNOWN',
+      sources: expect.arrayContaining([
+        { srcId: 'SRC-021', locator: 'GT 27.1' },
+        { srcId: 'SRC-021', locator: 'GT 8.2(d)' },
+      ]),
+    });
+    expect(zh.rule(id)!.explanation).toMatch(
+      /^主申请人申报的行程无法确定其 2026-12-30 递交申请时是否在英国。.*Long Residence.*获批以后/,
+    );
+    const en = assess(today, { ...family, locale: 'en' }).rule(id)!;
+    expect(en.explanation).toMatch(
+      /^The principal applicant’s travel record does not establish whether they were in the UK when applying on 2026-12-30\..*Long Residence.*can apply once they are settled.*GT 27\.1\(b\)/,
+    );
   });
 
   test('not where they can apply today on their own', () => {
@@ -142,6 +183,24 @@ describe('leaving on the day asked about, after a day they could apply on', () =
       },
     );
     expect(assess(today, settled).outcome).toBe('LIKELY_ELIGIBLE');
+    settled.principal!.absences = [{ from: today, to: '' }];
+    expect(assess(today, settled).rule('CL-GT-DEPENDANT')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringMatching(/^主申请人已于 2025-06-01/),
+    });
+    const waiting = theirTrip(
+      [on('GLOBAL_TALENT', partnerOf, '2023-06-01')],
+      main,
+      {},
+      {
+        absences: trip,
+        settled: { date: '2026-06-01', route: 'GLOBAL_TALENT' },
+      },
+    );
+    expect(assess(today, waiting).rule('CL-GT-DEPENDANT')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringMatching(/^主申请人已于 2026-06-01/),
+    });
   });
 
   test('nor where the main applicant could not have applied before leaving', () => {
@@ -161,21 +220,75 @@ describe('leaving on the day asked about, after a day they could apply on', () =
 
   test('without a day to be back, as where they leave themselves', () => {
     const open = [{ from: today, to: '' }];
-    for (const [id, own, main, extra] of dependants) {
-      const theirs = assess(
-        today,
-        theirTrip([own], main, extra, { absences: open }),
-      );
+    const british = {
+      relationships: [{ type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' }],
+    } as const satisfies Partial<PersonTimeline>;
+    for (const [id, own, main, extra, source] of [
+      ...dependants,
+      [
+        'CL-SW-CHILD',
+        on('SKILLED_WORKER', childOf),
+        on('SKILLED_WORKER', engineer),
+        child,
+        { srcId: 'SRC-004', locator: 'SW 19.2(d)' },
+      ],
+      [
+        'CL-FAMILY-CHILD',
+        on('FAMILY_PARTNER_OR_PARENT', childOf),
+        on('FAMILY_PARTNER_OR_PARENT', {
+          familyPermission: 'PARTNER_FIVE_YEAR',
+        }),
+        child,
+        { srcId: 'SRC-024', locator: 'R-ILRP.1.1(a), E-ILRP.1.2' },
+      ],
+    ] as const) {
+      const family = theirTrip([own], main, extra, {
+        absences: open,
+        ...british,
+      });
+      const theirs = assess(today, family);
       const mine = assess(today, {
         timeline: person([own], { ...extra, absences: open }),
-        principal: person([main]),
+        principal: person([main], british),
       });
-      for (const { outcome, earliestDate } of [theirs, mine])
+      for (const { outcome, earliestDate } of id === 'CL-FAMILY-CHILD'
+        ? [theirs]
+        : [theirs, mine])
         expect({ outcome, earliestDate }, id).toEqual({
           outcome: 'INSUFFICIENT_INFORMATION',
           earliestDate: undefined,
         });
+      expect(theirs.rule(id), id).toMatchObject({
+        status: 'UNKNOWN',
+        sources: expect.arrayContaining([source]),
+        explanation:
+          '主申请人申报的行程无法确定其 2026-12-30 递交申请时是否在英国。请补填主申请人的返回日期。',
+      });
+      expect(
+        assess(today, { ...family, locale: 'en' }).rule(id)!.explanation,
+        id,
+      ).toBe(
+        'The principal applicant’s travel record does not establish whether they were in the UK when applying on 2026-12-30. Enter the principal applicant’s return date.',
+      );
     }
+  });
+
+  test('a missing return date does not hide the principal’s missing test result', () => {
+    const [id, own, main, extra] = dependants[2];
+    const family = theirTrip([own], main, extra, {
+      absences: [{ from: today, to: '' }],
+      lifeInTheUk: undefined,
+    });
+    expect(assess(today, family).rule(id)!.explanation).toMatch(
+      /请补填主申请人的返回日期。.*Life in the UK/,
+    );
+    expect(
+      assess(today, { ...family, locale: 'en' }).rule(id)!.explanation,
+    ).toMatch(/Enter the principal applicant’s return date\..*Life in the UK/);
+    family.principal!.absences = [];
+    expect(assess(today, family).rule(id)!.explanation).toMatch(
+      /^主申请人的信息不足.*Life in the UK/,
+    );
   });
 
   describe('a later day only with nothing else left open on it', () => {
@@ -361,7 +474,11 @@ describe('Protection Work and Study, on the day of the twenty years', () => {
       refugee({ ...later, incomeYears: until2034(60000) }),
       day,
     );
-    expect([paid.earliestDate, paid.pathwayYears]).toEqual(['2044-11-15', 20]);
+    expect([
+      paid.earliestDate,
+      paid.pathwayCompletionDate,
+      paid.pathwayYears,
+    ]).toEqual([undefined, '2044-11-15', 20]);
     const { earliestDate, rule } = reform(
       refugee({ ...later, incomeYears: until2034(2000) }),
       day,
@@ -389,4 +506,44 @@ describe('Protection Work and Study, on the day of the twenty years', () => {
       undefined,
     ]);
   });
+
+  test.each(['PROTECTION_WORK_AND_STUDY', 'SKILLED_WORKER'] as const)(
+    'reports only completion on %s if the shorter pathway can reopen',
+    (route) => {
+      const base = refugee({
+        dateOfBirth: '1974-11-15',
+        incomeYears: income(60000),
+      });
+      const episodes = [{ ...base.episodes[0], route }];
+      for (const evidence of [
+        {},
+        { english: { cefrLevel: 'B1' } },
+        { lifeInTheUk: undefined },
+      ] as const) {
+        const { earliestDate, pathwayCompletionDate, pathwayYears } = reform({
+          ...base,
+          episodes,
+          ...evidence,
+        });
+        expect(
+          { earliestDate, pathwayCompletionDate, pathwayYears },
+          JSON.stringify(evidence),
+        ).toEqual({
+          earliestDate: undefined,
+          pathwayCompletionDate: '2044-07-29',
+          pathwayYears: 20,
+        });
+      }
+      const withoutFunds = reform({
+        ...base,
+        episodes,
+        benefits: [],
+        english: { cefrLevel: 'B1' },
+      });
+      expect([
+        withoutFunds.earliestDate,
+        withoutFunds.pathwayCompletionDate,
+      ]).toEqual([undefined, undefined]);
+    },
+  );
 });

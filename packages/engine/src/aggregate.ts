@@ -1166,7 +1166,14 @@ function finishEarnedSettlement(
       (c) =>
         c.years < (decision.pathwayYears ?? Infinity) &&
         c.rules.some((r) => r.id === 'ES-PUBLIC-FUNDS') &&
-        c.rules.every((r) => r.id === 'ES-PUBLIC-FUNDS' || r.status !== 'FAIL'),
+        c.rules.every(
+          (r) =>
+            r.status !== 'FAIL' ||
+            r.id === 'ES-PUBLIC-FUNDS' ||
+            // English and Life in the UK can be met later, including at 65
+            // (p21). The age exemption for debt only applies to children (p29).
+            (ES_AGE_RULES.includes(r.id) && r.id !== 'ES-DEBT'),
+        ),
     );
   const conditionalCompletion =
     completion &&
@@ -2901,6 +2908,12 @@ function assessCurrentLaw(
         )
       : [];
   const theirsMayBeToday = joint.length > 0;
+  const principalReturnMissing =
+    principalLocation?.status === 'UNKNOWN' &&
+    !settledBy(ctx.principal!.timeline, ctx.simulationDate) &&
+    ctx.principal!.timeline.absences.some(
+      ({ from, to }) => from === ctx.simulationDate && !to,
+    );
   // An issue with today's filing still allows a forecast on a known future day.
   const filingCandidates =
     location || mayBeToday || theirsMayBeToday
@@ -3160,22 +3173,45 @@ function assessCurrentLaw(
           pendingDetails: undefined,
         };
       })
-    : withPrincipalToday
-      ? selectedRules.map((rule) =>
-          DEPENDANT_RULES.includes(rule.id) &&
-          joint.some((c) => c.rules.some(({ id }) => id === rule.id))
-            ? {
-                ...rule,
-                status: 'UNKNOWN' as const,
-                explanation: L(
-                  `主申请人申报的行程无法确定主申请人 ${ctx.simulationDate} 递交申请时是否在英国。你随主申请人一同申请，主申请人出境前已经递交的，你当天也可以一同申请；否则要等主申请人回到英国以后。`,
-                  `The principal applicant’s travel record does not establish whether they were in the UK when applying on ${ctx.simulationDate}. You apply together with them: if they applied before leaving, you can apply with them that day; otherwise only after they are back in the UK.`,
-                ),
-                sources: [...rule.sources, ...principalLocation!.sources],
-                pendingDetails: undefined,
-              }
-            : rule,
-        )
+    : withPrincipalToday ||
+        (principalReturnMissing &&
+          decision.outcome === 'INSUFFICIENT_INFORMATION')
+      ? selectedRules.map((rule) => {
+          if (!DEPENDANT_RULES.includes(rule.id)) return rule;
+          const returning =
+            withPrincipalToday &&
+            joint.some((c) => c.rules.some(({ id }) => id === rule.id));
+          const noReturn =
+            principalReturnMissing && !date && rule.status === 'UNKNOWN';
+          if (!returning && !noReturn) return rule;
+          const travel = L(
+            `主申请人申报的行程无法确定其 ${ctx.simulationDate} 递交申请时是否在英国。`,
+            `The principal applicant’s travel record does not establish whether they were in the UK when applying on ${ctx.simulationDate}.`,
+          );
+          const next = noReturn
+            ? L(
+                '请补填主申请人的返回日期。',
+                'Enter the principal applicant’s return date.',
+              )
+            : date &&
+              L(
+                '如果主申请人已在出境前递交，预计日期可能更早。',
+                'If the principal applicant applied before leaving, the projected date could be earlier.',
+              );
+          return {
+            ...rule,
+            status: 'UNKNOWN' as const,
+            explanation: [
+              travel,
+              next,
+              (!noReturn || ctx.principal!.lacks?.length) && rule.explanation,
+            ]
+              .filter(Boolean)
+              .join(L('', ' ')),
+            sources: [...rule.sources, ...principalLocation!.sources],
+            pendingDetails: returning ? undefined : rule.pendingDetails,
+          };
+        })
       : selectedRules;
   const route = projected && filingRoute(projected);
   const otherRoutes = routes(filingCandidates.filter((c) => c !== projected));
@@ -3535,7 +3571,14 @@ function assessCurrentLaw(
       },
       applicationsFrom: (day) =>
         routesFrom(day).map((r) => applicationOf(L, r)),
-      lacks: closest?.open.length ? closest.open : closest?.residence,
+      lacks: closest?.open.length
+        ? closest.open
+        : location?.status === 'UNKNOWN' &&
+            ctx.timeline.absences.some(
+              ({ from, to }) => from === ctx.simulationDate && !to,
+            )
+          ? undefined
+          : closest?.residence,
       undated: undated.find((u) => !u.candidate.recorded)?.route,
     },
     routes,
