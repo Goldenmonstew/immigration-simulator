@@ -88,7 +88,12 @@ export function exemptAgeFrom(
 
 type Counts = (episode: ImmigrationEpisode) => boolean;
 
-/** When fifteen years are complete for the run of permissions held on `day`. */
+/**
+ * When fifteen years are complete for the run of permissions held on `day`: "a
+ * continuous period of 15 years in the UK with permission" (EL 1.1(d)(i)) or
+ * "continuous leave" (KoLL 3.2), so one day without any starts them again. What
+ * CR 4.1(d) leaves out is for the qualifying period of the routes it names.
+ */
 function fifteenYearsOn(
   timeline: PersonTimeline,
   day: IsoDate,
@@ -98,6 +103,7 @@ function fifteenYearsOn(
     timelineAtFiling(timeline, day),
     day,
     counts,
+    () => false,
   ).episodes;
   return (
     first &&

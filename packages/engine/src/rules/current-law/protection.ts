@@ -7,7 +7,12 @@ import {
 } from '../../residence';
 import { defineRule, textFor } from '../../rule';
 import type { IsoDate, RuleContext } from '../../types';
-import { RULE_SET, isProtection, protectionPermission } from './shared';
+import {
+  RULE_SET,
+  completesFrom,
+  isProtection,
+  protectionPermission,
+} from './shared';
 
 /**
  * Use the continuous protection permission history to find the start of
@@ -100,9 +105,12 @@ export const clProtectionResidence5Y = defineRule(
       );
     }
     const due = dueFrom(start);
-    // What the permissions recorded for later leave of that day.
-    const filing = protectionFiling(ctx, true);
-    const onTime = filing?.start === start;
+    const completes = completesFrom(
+      start,
+      years,
+      protectionFiling(ctx, true)?.start,
+      L,
+    );
     return due <= ctx.simulationDate
       ? {
           status: 'PASS',
@@ -115,16 +123,8 @@ export const clProtectionResidence5Y = defineRule(
       : {
           status: 'FAIL',
           explanation: L(
-            `自 ${start} 起在英国连续持 refugee status 或 humanitarian protection，截至 ${ctx.simulationDate} 满 ${fullYears(start, ctx.simulationDate)} 年；${
-              onTime
-                ? `${due} 满 ${years} 年`
-                : `登记的许可在 ${due} 满 ${years} 年以前有空档或转到别的路线，${filing ? `从 ${filing.start} 重新起算，${dueFrom(filing.start)} 满 ${years} 年` : '连续期间会中断'}`
-            }（STP 3.1）。`,
-            `Continuously in the UK with refugee status or humanitarian protection since ${start}: ${fullYearsEn(start, ctx.simulationDate)} by ${ctx.simulationDate}; ${
-              onTime
-                ? `${years} years are completed on ${due}`
-                : `the recorded permissions have a gap or change to another route before ${years} years are completed on ${due}, ${filing ? `so the period starts again on ${filing.start} and is completed on ${dueFrom(filing.start)}` : 'which breaks the continuous period'}`
-            } (STP 3.1).`,
+            `自 ${start} 起在英国连续持 refugee status 或 humanitarian protection，截至 ${ctx.simulationDate} 满 ${fullYears(start, ctx.simulationDate)} 年；${completes}（STP 3.1）。`,
+            `Continuously in the UK with refugee status or humanitarian protection since ${start}: ${fullYearsEn(start, ctx.simulationDate)} by ${ctx.simulationDate}; ${completes} (STP 3.1).`,
           ),
           assumptions,
         };

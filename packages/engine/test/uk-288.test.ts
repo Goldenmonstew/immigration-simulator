@@ -1014,7 +1014,9 @@ describe('the salary on the projected day (SW 24.3)', () => {
       expect(now.outcome).toBe('LIKELY_NOT_ELIGIBLE');
       expect(now.earliestDate).toBe('2035-08-04');
       expect(now.decidedBy).toEqual(byLongResidence);
-      expect(now.summary).toBe('达到 B2 的话，长居 2035-08-04 就可以递交。');
+      expect(now.summary).toBe(
+        '达到 B2 的话，长居 2035-08-04 就可以递交。按技术工作者（5 年）定居，条件不满足，原因见「Skilled Worker 5 年定居的依据与薪资（HC 791）」一项。',
+      );
       const zh =
         '按技术工作者（10 年）最早的申请日 2035-08-04 判断：SOC 2136 的 going rate（row A, Table 1: £41,200；row B, Table 1: £41,200）；年薪 £36,000，低于要求。';
       for (const law of [now, assess(asked, { timeline: on(36000) })])
@@ -1230,7 +1232,7 @@ describe('a date that takes English known to fall short by then says so (§23)',
     );
     const principal = person([ep('HONG_KONG_BNO', '2025-07-01', '2030-06-30')]);
     expect(note({ timeline: child, principal }, '2028-06-03')).toBe(
-      '达到 B1 的话，BN(O) 2028-06-03 就可以递交。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+      '达到 B1 的话，BN(O) 2028-06-03 就可以递交。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。按 BN(O) 路线随主申请人定居，条件不满足，原因见「Hong Kong BN(O) 子女或 adult dependant relative 随主申请人定居」一项。',
     );
   });
 

@@ -60,8 +60,11 @@ export function privateLifeQualifying({
         countsForFamilyTenYear,
         period.years,
         {
+          // Not on a later grant known to need other years (contracts §23).
           appliesOn: (e) =>
-            e.route === 'FAMILY_AND_PRIVATE_LIFE' && e.role === 'MAIN',
+            e.route === 'FAMILY_AND_PRIVATE_LIFE' &&
+            e.role === 'MAIN' &&
+            (privateLifePeriod(e) ?? period).years === period.years,
         },
       ),
   };
