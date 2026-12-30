@@ -99,9 +99,9 @@ const LONGEST_WAIT_MONTHS = 12;
 
 /**
  * The gap before an episode, where short enough to have been spent waiting for
- * its decision. Applied for in time, the permission before it stays valid
- * until then (Immigration Act 1971 s 3C, SRC-055), but its papers give the
- * earlier date.
+ * its decision. The permission before it may have stayed valid until then
+ * (Immigration Act 1971 s 3C, SRC-055), while its papers give the earlier
+ * date.
  */
 export function gapBefore(episodes: ImmigrationEpisode[], index: number) {
   const { validFrom } = episodes[index];
