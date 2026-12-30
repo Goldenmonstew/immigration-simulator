@@ -1,6 +1,6 @@
 import { portugalFull2026_11 } from '@uk-immigration/policy-data/portugal';
 import type { CountryCheck } from './country-result';
-import { addYears } from './dates';
+import { addDays, addYears } from './dates';
 import { renewedCards } from './pilot';
 import {
   evaluatePortugal,
@@ -88,6 +88,18 @@ function longTermYears(
   ).pathways[2];
 }
 
+/** Days to try the application on: what it leaves before or after matters. */
+const claimDays = ({ permits, trips }: PtFullRequest) => {
+  const [firstTrip] = trips.map(({ departed }) => departed).sort();
+  return [
+    ...permits.map(({ from }) => from),
+    ...(firstTrip ? [firstTrip] : []),
+  ];
+};
+/** Before the years that end on the simulation date, with study at half. */
+const beforeYears = ({ simulationDate }: PtFullRequest) =>
+  addYears(simulationDate, -2 * time.longTermYears.value - 1);
+
 /**
  * Whether an answer on protection matters to a first application: on the
  * simulation date, or after the trips entered for later, as the result may be
@@ -119,24 +131,22 @@ function nowOrLater(
  * the application that led to protection. No answer gives a sooner date than a
  * permit held all along, so not where the permits entered give that one
  * whatever the day. What can make a difference is which of them began before
- * it, and which absences came after.
+ * it, and which absences came after. One that led to no protection never does.
  */
 export const ptAsksProtectionApplication = (request: PtFullRequest) =>
   request.longTerm?.basis === 'international-protection' &&
+  request.longTerm.qualifyingProtectionGranted !== false &&
   nowOrLater(request, (req) => {
-    const dates = ({ earliestDate, sureDate, possibleDate }: PtPathway) =>
-      [earliestDate ?? sureDate, possibleDate].join();
-    const from = addYears(req.simulationDate, -time.longTermYears.value - 1);
-    const best = dates(
-      longTermYears({ ...req, permits: [{ kind: 'temporary', from }] }),
+    const best = eitherWay(
+      longTermYears({
+        ...req,
+        permits: [{ kind: 'temporary', from: beforeYears(req) }],
+      }),
     );
-    const [firstTrip] = req.trips.map(({ departed }) => departed).sort();
-    const days = [...req.permits.map((permit) => permit.from), firstTrip];
     return (
       !req.permits.length ||
-      days.some(
-        (appliedOn) =>
-          !!appliedOn && dates(longTermYears(req, { appliedOn })) !== best,
+      claimDays(req).some((appliedOn) =>
+        datesDiffer(eitherWay(longTermYears(req, { appliedOn })), best),
       )
     );
   });
@@ -188,6 +198,53 @@ export function ptAsksProtectionGrant(request: PtFullRequest) {
   });
 }
 
+/**
+ * What the claim for protection is to the years for EU long-term resident
+ * status: nothing, where they go by the permits as for anyone; the dates they
+ * may be counted from; or, with its day or whether protection was granted not
+ * answered, only whether some answer completes them on the simulation date.
+ */
+function claimReading(request: PtFullRequest) {
+  if (!ptAsksProtectionApplication(request)) return undefined;
+  const protection = ptProtection(request);
+  if (protection) return { protection };
+  const { simulationDate: at, permits, longTerm } = request;
+  // The dates the permits give, as if it was not granted. Any they may be
+  // complete on, they may be with a grant.
+  const asIs = eitherWay(longTermYears(request));
+  const answered = longTerm?.protectionApplicationDate;
+  // Before it all; the last day with the years since then complete, which has
+  // the fewest absences after it; and beside each permit, begun after it or not.
+  const days = answered
+    ? [answered]
+    : [
+        beforeYears(request),
+        addDays(addYears(at, -time.longTermYears.value), -1),
+        ...claimDays(request),
+        ...permits.map(({ from }) => addDays(from, 1)),
+      ].filter((day) => day <= at);
+  let matters = false;
+  for (const protectionApplicationDate of days) {
+    const claimed = {
+      ...request,
+      longTerm: {
+        ...longTerm,
+        qualifyingProtectionGranted: true,
+        protectionApplicationDate,
+      },
+    };
+    const reading = eitherWay(
+      longTermYears(claimed, ptProtection(claimed)),
+      protectionYears(claimed)!,
+    );
+    if (!datesDiffer(reading, asIs)) continue;
+    if ([reading.sure, reading.possible].includes(at))
+      return { possible: true };
+    matters = true;
+  }
+  return matters ? { possible: false } : undefined;
+}
+
 /** Evaluate the selected procedure in each Portuguese pathway as of the simulation date. */
 export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
   const ctx = fullContext(request);
@@ -214,11 +271,10 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     renewal && pending && pending < renewal.since
       ? timeResult(timed).pathways[0]
       : asOfNow;
-  const claimMatters = ptAsksProtectionApplication(request);
-  const protection = claimMatters ? ptProtection(request) : undefined;
+  const claim = claimReading(request);
   const longTermTime =
-    protection || request.longTerm?.acceptedWorkPostings?.length
-      ? longTermYears(request, protection)
+    claim?.protection || request.longTerm?.acceptedWorkPostings?.length
+      ? longTermYears(request, claim?.protection)
       : longTerm;
   const permanentPath = permanentResidence(ctx, permanent);
   const investmentPath = investmentResidence(ctx, investment, permanentPath);
@@ -252,7 +308,7 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
         pathways: [
           naturalisation(ctx, nationality),
           permanentPath,
-          longTermResidence(ctx, longTermTime, claimMatters),
+          longTermResidence(ctx, longTermTime, claim),
           investmentPath,
           ordinaryRenewal(ctx),
           freeMovementResidence(ctx),

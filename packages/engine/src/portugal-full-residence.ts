@@ -26,7 +26,7 @@ import {
   ptOnTemporaryProtection,
   ptRenewalPeriod,
 } from './portugal';
-import type { PtPathway, PtPermit, PtTrip } from './portugal';
+import type { PtPathway, PtPermit, PtRequest, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
   PtFullRequest,
@@ -639,11 +639,11 @@ export function protectionYears(req: ProtectionInput) {
 /**
  * The certain date by the earlier of the two ways, the years since the
  * application where they serve and those on permits, and the possible one
- * where that comes sooner.
+ * where that comes sooner. Without the first, those on permits alone.
  */
 export function eitherWay(
   pilot: PtPathway,
-  { until, serve }: ProtectionYears,
+  { until, serve }: Partial<Pick<ProtectionYears, 'until' | 'serve'>> = {},
 ) {
   const first = (...dates: (IsoDate | false | undefined)[]) =>
     dates.filter((date) => !!date).sort()[0] as IsoDate | undefined;
@@ -987,8 +987,12 @@ function longTermLoss(ctx: PtFullContext, hasStatus: boolean): Verdict {
 export function longTermResidence(
   ctx: PtFullContext,
   pilot: PtPathway,
-  /** Whether the years can depend on the application for protection. */
-  claimMatters = false,
+  /**
+   * Where the years can depend on the claim for protection: the dates they may
+   * be counted from or, with an answer on it missing, whether they may be
+   * complete on the simulation date.
+   */
+  claim?: { protection?: PtRequest['protection']; possible?: boolean },
 ) {
   const { req, at, L, check, titleCheck, pathway, pilotChecks } = ctx;
   const e = req.longTerm;
@@ -1101,7 +1105,7 @@ export function longTermResidence(
   // The years since the application for protection are enough where they
   // serve, and no others may be complete sooner.
   const since =
-    !claimMatters || isFreeMovement(ctx) ? undefined : protectionYears(req);
+    claim?.protection && !isFreeMovement(ctx) ? protectionYears(req) : undefined;
   const counted =
     since &&
     (!since.serve || (pilot.possibleDate && pilot.possibleDate < since.until))
@@ -1125,13 +1129,17 @@ export function longTermResidence(
         [foreignLaw('arts. 121-I, 125–126'), ...p.blueCard.sources],
         ['PD-389'],
       )
-    : claimMatters && !counted
+    : claim && !counted
       ? check(
           'C01',
-          all(
-            protectionFacts,
-            compare(protectionEligibleOn, (date) => at >= date),
-          ),
+          claim.protection
+            ? all(
+                protectionFacts,
+                compare(protectionEligibleOn, (date) => at >= date),
+              )
+            : claim.possible
+              ? undefined
+              : false,
           '获保护申请起算的连续合法居留',
           'Continuous lawful residence from the successful protection application',
           [foreignLaw('arts. 125, 126(2), (4)–(5), pp100–101')],

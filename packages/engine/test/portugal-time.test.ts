@@ -1042,16 +1042,20 @@ describe('the date time alone gives, with nothing else answered', () => {
         permits: [card('temporary', '2023-06-01')],
         trips: away,
       };
-      for (const qualifyingProtectionGranted of [undefined, false])
-        expect(
-          applied('2019-03-01', request, { qualifyingProtectionGranted }),
-        ).toMatchObject({ time: none, explanation: asBefore, asks: false });
+      const granted = (qualifyingProtectionGranted?: boolean) =>
+        applied('2019-03-01', request, { qualifyingProtectionGranted });
+      expect(granted()).toMatchObject({
+        time: none,
+        explanation: asBefore,
+        asks: false,
+      });
       const ordinary = applied('2019-03-01', request, { basis: 'ordinary' });
       expect(ordinary).toMatchObject({
         time: ['FUTURE', '2028-06-02'],
         asks: false,
       });
       expect(ordinary.explanation).not.toContain('按居留许可算');
+      expect(granted(false)).toEqual(ordinary);
       // The pathway is not for EU nationals, whatever the claim.
       expect(
         applied('2019-03-01', { ...request, route: 'eu' }).explanation,
@@ -1429,6 +1433,148 @@ describe('the date time alone gives, with nothing else answered', () => {
         check(C, 'PT-C01', claim(...args))!.explanation;
       expect(told(permit, since, away)).not.toContain('居留连续性');
       expect(told(permit, since)).toContain('请补答居留连续性是否已核实');
+    });
+
+    // What is known of the claim bears on the years since it, not on those on
+    // permits, so it cannot rule the years out alone.
+    describe('what is not answered leaves the years open', () => {
+      const cards = [
+        card('temporary', '2020-06-01', '2022-05-31'),
+        card('temporary', '2022-06-01', '2025-05-31'),
+        card('temporary', '2025-06-01', '2028-05-31'),
+      ];
+      // Nine months away before the permits, and in the last five years.
+      const before = [trip('2019-01-10', '2019-10-12')];
+      const within = [trip('2024-01-10', '2024-10-12')];
+      const unbroken = [undefined, true, false];
+      const status = (...args: Parameters<typeof claim>) =>
+        unbroken.map(
+          (protectionContinuityVerified) =>
+            check(
+              C,
+              'PT-C01',
+              claim(
+                args[0],
+                { ...args[1], protectionContinuityVerified },
+                args[2],
+              ),
+            )!.status,
+        );
+      const all = <T>(value: T) => unbroken.map(() => value);
+
+      test('the day of the claim', () => {
+        for (const qualifyingProtectionGranted of [true, undefined]) {
+          const blankDay = { qualifyingProtectionGranted };
+          expect(status(cards, blankDay, before)).toEqual(all('UNKNOWN'));
+          expect(status([], blankDay)).toEqual(all('UNKNOWN'));
+          // No day of it completes five years unbroken by then.
+          expect(status(cards, blankDay, within)).toEqual(all('NOT_MET'));
+        }
+        // Some day of it may: after an absence that would interrupt it, for one
+        // whose study permit is told apart from that of the wait...
+        const waiting = (from: string, to: string) =>
+          card('protection-pending', from, to);
+        const studied = [
+          card('study', '2014-08-21'),
+          waiting('2014-11-02', '2019-04-25'),
+        ];
+        const long = [trip('2016-09-03', '2017-08-17')];
+        expect(status(studied, {}, long)).toEqual([
+          'UNKNOWN',
+          'UNKNOWN',
+          'NOT_MET',
+        ]);
+        // ...early enough to make up for study at half...
+        const half = [
+          card('study', '2021-06-09'),
+          waiting('2026-08-14', '2028-07-22'),
+        ];
+        expect(status(half)).toEqual(all('UNKNOWN'));
+        // ...or a second one, after an earlier grant that has ended.
+        const again = [
+          card('temporary', '2020-06-27', '2023-05-12'),
+          own('2022-09-24', '2024-03-23'),
+        ];
+        expect(status(again, {}, [trip('2019-01-10', '2019-10-12')])).toEqual(
+          all('UNKNOWN'),
+        );
+        // None of them is still to come, though a permit entered is: with the
+        // wait told apart, every day until now leaves it to the permits.
+        const awaited = {
+          permits: [
+            waiting('2021-01-22', '2022-06-06'),
+            card('temporary', '2022-06-07', '2027-01-30'),
+            card('study', '2027-01-31'),
+          ],
+          trips: within,
+        };
+        expect(
+          check(C, 'PT-C01', claim(awaited.permits, {}, awaited.trips)),
+        ).toEqual(check(C, 'PT-C01', awaited));
+        // Every day gives the same now, though not after an absence to come:
+        // the next card begins before this one ends.
+        const next = [
+          card('temporary', '2019-06-01', '2026-12-31'),
+          card('temporary', '2026-12-28'),
+        ];
+        const planned = [trip('2027-02-01', '2027-03-01')];
+        expect(asks(next, {}, planned)).toBe(true);
+        expect(status(next, {}, planned)).toEqual(['MET', 'MET', 'UNKNOWN']);
+      });
+
+      test('whether protection was granted', () => {
+        const open = (
+          protectionApplicationDate: string,
+          permits = cards,
+          trips = before,
+        ) =>
+          status(
+            permits,
+            {
+              qualifyingProtectionGranted: undefined,
+              protectionApplicationDate,
+            },
+            trips,
+          );
+        expect(open('2018-06-01')).toEqual(all('UNKNOWN'));
+        // The permits hold for both answers, unless the residence was broken
+        // since a claim made before them.
+        expect(open('2021-01-01')).toEqual(all('MET'));
+        expect(open('2019-12-01')).toEqual(['MET', 'MET', 'UNKNOWN']);
+        // For neither are the years complete.
+        const since = [card('temporary', '2023-06-01')];
+        expect(open('2023-03-01', since, [])).toEqual(all('NOT_MET'));
+        expect(open('2021-03-01', since, [])).toEqual(all('UNKNOWN'));
+      });
+
+      test('not granted, the claim is out of it', () => {
+        const refused = { qualifyingProtectionGranted: false };
+        for (const [permits, trips] of [
+          [cards, before],
+          [cards, within],
+          [[card('temporary', '2023-06-01')], []],
+          [[], []],
+        ] as const) {
+          const request = { permits: [...permits], trips: [...trips] };
+          const plain = check(C, 'PT-C01', request);
+          for (const protectionApplicationDate of [undefined, '2018-06-01'])
+            for (const protectionContinuityVerified of unbroken) {
+              const answered = claim(
+                request.permits,
+                {
+                  ...refused,
+                  protectionApplicationDate,
+                  protectionContinuityVerified,
+                },
+                request.trips,
+              );
+              expect(check(C, 'PT-C01', answered)).toEqual(plain);
+              expect(ptAsksProtectionApplication(answered)).toBe(false);
+              expect(ptAsksProtectionContinuity(answered)).toBe(false);
+            }
+        }
+        expect(status(cards, refused, before)).toEqual(all('MET'));
+      });
     });
 
     test('for a first application on this basis alone', () => {
