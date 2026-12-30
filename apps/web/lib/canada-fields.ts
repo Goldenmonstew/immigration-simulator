@@ -1561,6 +1561,7 @@ export const canadaSteps: CanadaStep[] = [
                 fields: [
                   required(integer('adults')),
                   required(integer('children')),
+                  bool('earlierUndertaking'),
                 ],
                 nonEmpty: true,
               },

@@ -25,7 +25,12 @@ const v = ca.values;
 // Last receipt date under the R117(9)(d)/R125(1)(d) public policy (SRC-570).
 const policyLastReceipt = v.undeclaredMemberPolicyLastReceipt.value;
 type Relationship = 'spouse' | 'common-law' | 'conjugal' | 'child';
-type QuebecGroup = { adults: number; children: number };
+type QuebecGroup = {
+  adults: number;
+  children: number;
+  /** Undertaken before this application; absent = not answered. */
+  earlierUndertaking?: boolean;
+};
 
 export interface FamilyAnswers {
   relationship?: Relationship;
@@ -336,24 +341,26 @@ export function familyChecks({ req, L, check }: Context): Item[] {
     const own = table && scale(q?.ownHouseholdSize, table.own, table.ownExtra);
     const groups = q?.sponsoredGroups;
     // Earlier undertakings take the amounts in force at the examination,
-    // whatever the year of the rest (GPI 3.1 §6.3.4, p.29). The rows do not say
-    // which these are, only the applications how many are new, so the total is
-    // the lowest there can be.
-    const rises =
-      table && examinedTable && groups
-        ? groups
-            .map(
-              (group) =>
-                quebecGroupIncome(group, examinedTable) -
-                quebecGroupIncome(group, table),
-            )
-            .sort((a, b) => b - a)
-        : [];
-    const before = Math.max(
-      0,
-      rises.length - (q?.applications ?? rises.length),
-    );
-    const earlier = sum(rises.slice(rises.length - before));
+    // whatever the year of the rest (GPI 3.1 §6.3.4, p.29). For the rows that
+    // do not say whether they are, only the applications tell how many are
+    // new, so the total is the lowest there can be.
+    const rise = (group: QuebecGroup) =>
+      table && examinedTable
+        ? quebecGroupIncome(group, examinedTable) -
+          quebecGroupIncome(group, table)
+        : 0;
+    const said = (answer?: boolean) =>
+      (groups ?? []).filter((group) => group.earlierUndertaking === answer);
+    const rises = said(undefined)
+      .map(rise)
+      .sort((a, b) => b - a);
+    const added =
+      q?.applications === undefined
+        ? rises.length
+        : Math.max(0, q.applications - said(false).length);
+    const before = Math.max(0, rises.length - added);
+    const least = sum(rises.slice(rises.length - before));
+    const earlier = sum(said(true).map(rise)) + least;
     const total =
       table && own !== undefined && groups
         ? own + sum(groups.map((g) => quebecGroupIncome(g, table))) + earlier
@@ -376,7 +383,7 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       // It has earlier undertakings at the later amounts, and would be higher
       // if they were other rows.
       mixed: earlier > 0,
-      lowest: earlier < sum(rises.slice(0, before)),
+      lowest: least < sum(rises.slice(0, before)),
       termDecides,
       enough: all(
         matches(income, own),

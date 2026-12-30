@@ -193,6 +193,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 
 - 分段：`ca`（根）、`ca-residence`、`ca-federal`、`ca-federal-principal`、`ca-pnp`、`ca-pnp-ontario`、`ca-express`、`ca-quebec`、`ca-atlantic`、`ca-family`。
 - 字段：`<分段>-<字段>`，组内 `<组>-<字段>`，列表行 `<列表>-<序号>`，行内 `<列表>-<序号>-<字段>`；成绩等数值组 `<字段>-<序号>`；逐年报税 `<字段>-<年份>`；"延至某日"的日期 `<字段>-until`；按路径重复的题 `<字段>-<路径 ID>`，例如 `ca-federal-applications-CA-PNP-signed`。
+- 担保群组 `ca-family-province-sponsoredGroups` 的每一行有一道选填的是非题 `…-<序号>-earlierUndertaking`（任务 296，答案是行里的 `earlierUndertaking`）：以前的承诺答“是”，本次新增的答“否”。递交后跨年才审查的，以前的承诺按审查那年的数额计。没有答的行，按“本次申请数”取总额最低的一种算；旧草稿没有这个键，含义不变。
 
 ID 由状态机给出，App 不要自己拼，也不要反解析（路径 ID 本身带 `-`）。
 
