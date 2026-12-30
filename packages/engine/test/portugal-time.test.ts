@@ -2431,7 +2431,7 @@ describe('the renewal period', () => {
     };
     expect(pathway(D, brief).renewalWindow).toBeUndefined();
     expect(check(D, 'PT-D07-WINDOW', brief)).toMatchObject({
-      status: 'NOT_MET',
+      status: 'UNKNOWN',
       title: '在续期期间内（最晚 2026-05-13）',
     });
     expect(check(D, 'PT-D07-WINDOW', brief)?.explanation).toContain(
@@ -2441,7 +2441,7 @@ describe('the renewal period', () => {
       ...blank,
       permits: [card('golden-visa', '2027-02-01', '2027-02-20')],
     }).pathways;
-    expect(ahead).toMatchObject({ id: D, status: 'NOT_MET' });
+    expect(ahead).toMatchObject({ id: D, status: 'UNKNOWN' });
     expect(ahead.renewalWindow).toBeUndefined();
     // A date from before it belongs to the renewal of the card before.
     expect(

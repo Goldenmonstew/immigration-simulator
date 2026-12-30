@@ -843,21 +843,28 @@ export const portugalRules: RuleMeta[] = [
     ],
     ['PD-148', 'PD-392'],
   ),
-  rule('PT-D07-WINDOW', [
-    src('SRC-123', 'art. 78 n.º 1 (p66)'),
-    src(
-      'SRC-123',
-      'Lei 62/2026 art. 4 (art. 78, p7)',
-      'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
-    ),
-    src(
-      'SRC-472',
-      'DR 9/2018 art. 2 (DR 84/2007 art. 63.º n.º 16, p6)',
-      'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
-    ),
-    src('SRC-125', 'Decreto Regulamentar 84/2007 art. 63.º n.º 16'),
-    src('SRC-123', 'art. 90-A n.º 2 (p72)'),
-  ]),
+  rule(
+    'PT-D07-WINDOW',
+    [
+      src('SRC-123', 'art. 78 n.º 1 (p66)'),
+      src(
+        'SRC-123',
+        'Lei 62/2026 art. 4 (art. 78, p7)',
+        'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
+      ),
+      src(
+        'SRC-472',
+        'DR 9/2018 art. 2 (DR 84/2007 art. 63.º n.º 16, p6)',
+        'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
+      ),
+      src('SRC-125', 'Decreto Regulamentar 84/2007 art. 63.º n.º 16'),
+      src('SRC-123', 'art. 90-A n.º 2 (p72)'),
+      src('SRC-123', 'art. 201 (p130)'),
+      src('SRC-546', 'DL 85-B/2025 art. 2(1), p2'),
+      src('SRC-481', 'FAQ 21'),
+    ],
+    ['PD-149'],
+  ),
   rule(
     'PT-D08',
     [

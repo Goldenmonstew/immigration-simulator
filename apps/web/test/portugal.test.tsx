@@ -1333,6 +1333,13 @@ test('what-if controls change copies of the draft and point to their conditions'
 // residence card where the card does not change them (requests without one
 // take several times longer).
 const branches: PtFullRequest[] = [
+  // Renewed late, once the decree had kept the card valid for longer.
+  {
+    simulationDate: '2026-12-30',
+    route: 'other',
+    permits: [{ kind: 'golden-visa', from: '2023-07-01', to: '2025-06-30' }],
+    trips: [],
+  },
   {
     simulationDate: '2026-01-10',
     route: 'other',
@@ -3110,7 +3117,7 @@ test('an investment renewal asks when it was filed, and reads the answer (task 2
     pathway(draft, 'PT-GOLDEN-VISA').checks.find(
       ({ id }) => id === 'PT-D07-WINDOW',
     )!.status;
-  expect(inTime(renewal())).toBe('NOT_MET');
+  expect(inTime(renewal())).toBe('UNKNOWN');
   for (const name of filing) {
     const draft = renewal({ renewal: { [name]: '2026-11-20' } });
     expect(inTime(draft), name).toBe('MET');

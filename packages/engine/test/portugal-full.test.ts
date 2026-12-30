@@ -2432,7 +2432,6 @@ describe('D · investment residence', () => {
       ...[
         { residence: { ...residence, accommodation: 'none' as const } },
         { residence: { ...residence, healthCoverage: 'none' as const } },
-        { simulationDate: '2026-12-24' },
       ].map(
         (patch) =>
           [
@@ -2440,6 +2439,11 @@ describe('D · investment residence', () => {
             'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
           ] as const,
       ),
+      // Late, which is no bar (task 293).
+      [
+        run({ simulationDate: '2026-12-24' }),
+        'The golden visa’s renewal was not applied for in time, so this date depends on AIMA still renewing it.',
+      ],
     ] as const) {
       expect(open.renewal).toBe(
         note.startsWith('Some') ? 'NOT_MET' : 'UNKNOWN',
@@ -2492,8 +2496,9 @@ describe('D · investment residence', () => {
       renewal,
     };
     // Renewal is applied for by 2026-12-01.
-    statuses(D, request, { 'D07-WINDOW': 'NOT_MET', 'D07-STAY': 'MET' });
-    expect(pathway(D, request).status).toBe('NOT_MET');
+    statuses(D, request, { 'D07-WINDOW': 'UNKNOWN', 'D07-STAY': 'MET' });
+    expect(pathway(D, request).status).toBe('UNKNOWN');
+    expect(pathway(D, request).renewalWindow).toBeUndefined();
     for (const filed of [
       { filedOn: '2026-11-10' },
       { receiptIssuedOn: '2026-11-10' },

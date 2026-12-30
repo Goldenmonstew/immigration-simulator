@@ -254,6 +254,12 @@ export const portugal2026_11 = {
         },
       ],
     },
+    // Golden visas that ended from the start of DL 85-B/2025's range to this
+    // date are renewed through AIMA's portal (PD-149).
+    goldenVisaPortalUntil: {
+      value: '2026-12-31',
+      sources: [{ srcId: 'SRC-481', locator: 'FAQ 21' }],
+    },
     // ...and from this many days before it (regulation art. 63 n.º 16, added
     // by DR 9/2018 art. 2, SRC-472; consolidated text SRC-125; PD-149).
     renewalWindowDays: {
