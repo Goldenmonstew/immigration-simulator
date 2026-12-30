@@ -2801,6 +2801,119 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     });
   });
 
+  describe('only the procedure that was granted counts (AsylG § 55 Abs. 3)', () => {
+    const first = permit('asylum', '2020-01-01', '2021-12-31');
+    const blank = { ...first, to: undefined };
+    const then = (kind: DePermitKind = 'skilled') => [
+      permit(kind, '2022-01-01', '2022-12-31'),
+      permit('asylum', '2023-01-01', '2024-07-31'),
+      granted,
+    ];
+    const both = ['R06', 'R07'] as const;
+    const at = (
+      route: 'R06' | 'R07',
+      rows: Row[],
+      simulationDate = '2025-11-01',
+      more: Partial<DeFullRequest> = {},
+    ) => on(route, rows, { simulationDate, ...more });
+    const law = {
+      R06: '§ 9b Abs. 1 Satz 1 Nr. 5 AufenthG',
+      R07: 'AsylG § 55 Abs. 3',
+    };
+
+    test.each(both)('%s: not one before another permit', (route) => {
+      const { status, date, explanation, sources } = at(route, [
+        first,
+        ...then(),
+      ]);
+      expect([status, date]).toEqual(['NOT_MET', '2027-01-01']);
+      expect(explanation).toContain(
+        `2020-01-01 至 2021-12-31 的庇护程序没有计入：后面没有填因它签发的庇护、难民或辅助保护许可，按没有获准处理，只计获准的那一次（${law[route]}，PD-126）。和 2023-01-01 开始的是同一次的，请填成一行；获准过的，请补填那张许可。`,
+      );
+      expect(
+        at(route, [first, ...then()], undefined, { locale: 'en' }).explanation,
+      ).toMatch(
+        /The asylum procedure from 2020-01-01 to 2021-12-31 does not count: .* If it is the same as the one that began on 2023-01-01, enter them in one row; if it was granted, add that permit\./,
+      );
+      const cited = 'Nr. 20b.1.1.11.2 (p205)';
+      expect(JSON.stringify(sources).includes(cited)).toBe(route === 'R07');
+      const met = at(route, [first, ...then()], '2027-01-01');
+      expect(met.status).toBe('MET');
+      expect(JSON.stringify(met)).not.toContain('没有计入');
+      expect(JSON.stringify(met)).not.toContain(cited);
+      // The same without a later one, and by certificates.
+      const alone = at(route, [
+        permit('asylum', '2020-01-01', '2020-06-30'),
+        permit('asylum', '2020-07-01', '2021-12-31'),
+        permit('skilled', '2022-01-01'),
+      ]);
+      expect(alone.date).toBe('2027-01-01');
+      expect(alone.explanation).toContain('2020-01-01 至 2021-12-31 的');
+      expect(alone.explanation).not.toContain('同一次');
+    });
+
+    test.each(both)('%s: with the permit granted on it, it does', (route) => {
+      const rows = [
+        first,
+        permit('subsidiary', '2022-01-01', '2022-12-31'),
+        ...then().slice(1),
+      ];
+      expect(at(route, rows, '2025-01-01').status).toBe('MET');
+      expect(at(route, rows, '2024-12-31').status).not.toBe('MET');
+    });
+
+    test.each(both)('%s: open without the date of its decision', (route) => {
+      for (const row of [blank, { ...first, renewing: true }]) {
+        const open = at(route, [row, ...then()]);
+        expect(open).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: expect.arrayContaining(['PD-126']),
+        });
+        expect(open.explanation).toContain(
+          `你没有填 2020-01-01 开始的庇护程序的决定日期，看不出它是没有获准，还是和 2023-01-01 开始的是同一次。只计获准的那一次（${law[route]}，PD-126）：是同一次的，模拟日已满 5 年；前一次没有获准的，最早 2027-01-01。请补填前一次的决定日期；是同一次的，请填成一行；获准过的，请补填那张许可。`,
+        );
+        expect(open.explanation).not.toContain('没有计入');
+      }
+      expect(at(route, [blank, ...then()], '2027-01-01').status).toBe('MET');
+      expect(
+        at(route, [blank, ...then()], undefined, { locale: 'en' }).explanation,
+      ).toMatch(
+        /if they are the same, you have the 5 years on the simulation date; if the first was not granted, from 2027-01-01\./,
+      );
+      // From the first entry at the earliest.
+      const late = { firstEntry: '2020-12-01' };
+      const day = (d: string) => at(route, [blank, ...then()], d, late).status;
+      expect(day('2025-11-30')).toBe('NOT_MET');
+      expect(day('2025-12-01')).toBe('UNKNOWN');
+    });
+
+    test('as one it counts in full, whatever permit was held (§ 9b Abs. 1 Satz 1 Nr. 5)', () => {
+      const rows = [blank, ...then('study')];
+      // A year at half if it was another one.
+      expect(at('R06', rows, '2024-12-01')).toMatchObject({
+        status: 'NOT_MET',
+        date: '2027-07-03',
+        explanation: expect.stringContaining('最早 2025-01-01 满 5 年'),
+      });
+      expect(at('R06', rows, '2025-01-01').status).toBe('UNKNOWN');
+    });
+
+    test('not one that led to protection of its own', () => {
+      // Nothing was held in 2020 and 2021.
+      const rows = [
+        permit('asylum', '2018-01-01'),
+        permit('subsidiary', '2019-01-01', '2019-12-31'),
+        permit('asylum', '2022-01-01', '2024-07-31'),
+        granted,
+      ];
+      expect(at('R06', rows)).toMatchObject({
+        status: 'NOT_MET',
+        date: '2027-01-01',
+        explanation: expect.stringMatching(/^折算后/),
+      });
+    });
+  });
+
   test('the states can differ in how much of the procedure they count (PD-761)', () => {
     const rows = (from: string, to: string) => [
       permit('asylum', from, to),
