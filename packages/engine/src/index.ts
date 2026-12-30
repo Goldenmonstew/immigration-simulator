@@ -38,6 +38,7 @@ export {
   hasFamilyPartnerFiveYear,
   hasSettledSkilledWorkerPartner,
   onSkilledWorkerChild,
+  permissionWithPrincipal,
   skilledWorkerChildBirthFields,
   usesSkilledWorkerChildBirth,
 } from './rules/current-law/shared';

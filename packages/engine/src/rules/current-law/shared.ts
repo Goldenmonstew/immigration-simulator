@@ -1,11 +1,13 @@
 import {
   currentLaw2026_11 as cl,
+  ROUTE_GROUPS,
   routeNames,
 } from '@uk-immigration/policy-data';
 import { addDays, addYears, fullYears } from '../../dates';
 import {
   applicationLocationIssue,
   episodeOn,
+  replaceSuperseded,
   settledBy,
   timelineAtFiling,
 } from '../../residence';
@@ -502,6 +504,37 @@ export function selectsSkilledWorkerSettledChild(
     timeline.skilledWorkerSettledChild === true &&
     !onSkilledWorkerChild(timeline, date)
   );
+}
+
+/** A dependant on `date`, or a child settling as one from other permission. */
+export const settlesWithPrincipal = (timeline: PersonTimeline, date: IsoDate) =>
+  episodeOn(timeline, date)?.role === 'DEPENDANT' ||
+  selectsSkilledWorkerSettledChild(timeline, date);
+
+/**
+ * The permission on which someone would settle with a main applicant, whose
+ * details are then asked for (contracts §23): today's, if held as a dependant,
+ * or the first recorded for later on which either column reads them.
+ */
+export function permissionWithPrincipal(
+  person: PersonTimeline,
+  date: IsoDate,
+): ImmigrationEpisode | undefined {
+  const timeline = replaceSuperseded(person);
+  const current = episodeOn(timeline, date);
+  if (current?.role === 'DEPENDANT') return current;
+  return timeline.episodes
+    .filter(
+      ({ role, route, validFrom }) =>
+        role === 'DEPENDANT' &&
+        validFrom > date &&
+        (route === 'HONG_KONG_BNO'
+          ? hongKongBnoDependant(timeline, validFrom) !== 'OWN'
+          : ROUTE_GROUPS[route].some((group) =>
+              ['CORE_PERMISSION', 'FAMILY_AND_PRIVATE_LIFE'].includes(group),
+            )),
+    )
+    .sort((a, b) => a.validFrom.localeCompare(b.validFrom))[0];
 }
 
 /** SW 39.1(b)(ii) is an alternative to the permission held at P's settlement. */

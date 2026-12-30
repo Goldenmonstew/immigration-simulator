@@ -72,6 +72,7 @@ import {
   protectionPermission,
   spaced,
   usesSkilledWorkerChildBirth,
+  permissionWithPrincipal,
   selectsSkilledWorkerSettledChild,
   withShortestPeriods,
 } from './rules/current-law/shared';
@@ -1232,6 +1233,9 @@ const CHILD_RULES = [
 const LANGUAGE_RULES = ['CL-ENGLISH', 'CL-KOL'];
 const isLanguage = ({ id }: RuleOutcome) => LANGUAGE_RULES.includes(id);
 
+const restsOnPrincipal = (c: Candidate) =>
+  c.rules.some(({ id }) => DEPENDANT_RULES.includes(id));
+
 /** Nothing has failed but English and Life in the UK. */
 const isOpen = (c: Candidate) =>
   c.rules.every((r) => isLanguage(r) || r.status !== 'FAIL');
@@ -1241,6 +1245,14 @@ const SW_SALARY_RULES = ['CL-SW-SALARY', 'CL-SW-GOING-RATE'];
 
 // Settlement with the principal; each says on which day.
 const DEPENDANT_RULES = [...CHILD_RULES, 'CL-SW-PARTNER-5Y'];
+
+// The routes they are for.
+const DEPENDANT_ROUTES: Route[] = [
+  'SKILLED_WORKER',
+  'GLOBAL_TALENT',
+  'HONG_KONG_BNO',
+  'FAMILY_PARTNER_OR_PARENT',
+];
 
 // Their years turn on an answer: which endorsement, route or basis it was.
 const PERIOD_RULES = [
@@ -1864,6 +1876,11 @@ const applicationOf = (L: Lang, route: FilingRoute): PrincipalApplication => ({
   needs: lacksLanguage(route) ? needsOf(L, route) : undefined,
 });
 
+/** Whether a regulated adviser has to look at the principal first. */
+const principalStopped = ({ principal }: RuleContext) =>
+  principal?.result.byRuleSet['current-law-2026-11']?.outcome ===
+  'REQUIRES_REGULATED_REVIEW';
+
 /**
  * The routes on permissions recorded for later that start before `best`, as an
  * assessment on the day each starts finds them (contracts §23): those that are
@@ -1894,6 +1911,7 @@ function recordedRoutes(
     if (runRule(ruleList[0], on).status !== 'PASS') continue;
     const then = assessCurrentLaw(on, ruleList);
     for (const candidate of then.candidates) {
+      if (principalStopped(ctx) && restsOnPrincipal(candidate)) continue;
       // Open then only at best, or by the shortest period: no day to give.
       const undecided =
         !!candidate.principalAsks ||
@@ -2717,7 +2735,7 @@ function assessCurrentLaw(
         if (!date || date <= ctx.simulationDate) return [];
         let checked = candidate;
         if (
-          !ctx.principal &&
+          !(ctx.principal && restsOnPrincipal(candidate)) &&
           candidate.residence !== 'CL-SW-RESIDENCE-5Y' &&
           candidate.residence !== 'CL-SW-RESIDENCE-10Y'
         ) {
@@ -3348,6 +3366,38 @@ export function bnoFilingDate(
 }
 
 /**
+ * That settling with a main applicant, on a permission recorded for later than
+ * today and before `date`, is not projected: without their details, or where
+ * they need a review.
+ */
+function withPrincipalLater(
+  ctx: RuleContext,
+  date?: IsoDate,
+): string | undefined {
+  const { timeline, simulationDate, principal } = ctx;
+  const later = permissionWithPrincipal(timeline, simulationDate);
+  if (
+    !later ||
+    !DEPENDANT_ROUTES.includes(later.route) ||
+    later.validFrom <= simulationDate ||
+    (date && later.validFrom >= date) ||
+    (principal && !principalStopped(ctx))
+  )
+    return undefined;
+  const L = textFor(ctx);
+  const name = nameIn(L, routeNames[later.route]);
+  return principal
+    ? L(
+        `按你登记的 ${later.validFrom} 起的${spaced(name)}许可随主申请人定居，这里没有推算：主申请人的情况要先由受监管的移民顾问判断。`,
+        `Settling with the main applicant on the ${name} permission you recorded from ${later.validFrom} is not projected here: a regulated immigration adviser has to look at their circumstances first.`,
+      )
+    : L(
+        `按你登记的 ${later.validFrom} 起的${spaced(name)}许可随主申请人定居，填写主申请人的信息后才能推算。`,
+        `Settling with the main applicant on the ${name} permission you recorded from ${later.validFrom} can only be projected once their details are filled in.`,
+      );
+}
+
+/**
  * Assesses `rules` the way rule sets of this `kind` are aggregated (contracts
  * §13.2). `filingDate`: for Hong Kong BN(O), its `bnoFilingDate`.
  */
@@ -3357,7 +3407,22 @@ export function assess(
   ctx: RuleContext,
   filingDate?: IsoDate,
 ): Pick<CurrentLaw, 'assessment' | 'principalSettles' | 'forDependants'> {
-  if (kind !== 'ANNOUNCED') return assessCurrentLaw(ctx, rules);
+  if (kind !== 'ANNOUNCED') {
+    const law = assessCurrentLaw(ctx, rules);
+    const { assessment } = law;
+    const note = withPrincipalLater(ctx, assessment.earliestDate);
+    return note
+      ? {
+          ...law,
+          assessment: {
+            ...assessment,
+            summary: [assessment.summary, note]
+              .filter(Boolean)
+              .join(textFor(ctx)('', ' ')),
+          },
+        }
+      : law;
+  }
   const assessment = assessEarnedSettlement(ctx, rules, filingDate);
   const summary = outsideFrameworkLater(ctx, assessment, filingDate);
   return { assessment: { ...assessment, ...(summary && { summary }) } };

@@ -31,8 +31,9 @@ import { RULES } from './rules';
 import { LR_EXCLUDED } from './rules/current-law/long-residence';
 import {
   hasSettledSkilledWorkerPartner,
+  permissionWithPrincipal,
+  settlesWithPrincipal,
   usesSkilledWorkerChildBirth,
-  selectsSkilledWorkerSettledChild,
 } from './rules/current-law/shared';
 import type {
   ForDependants,
@@ -163,6 +164,7 @@ function assessAll(
   const timeline = notePlanned(asked(request.timeline), simulationDate);
   const principal = request.principal && asked(request.principal);
   const currentLaw = RULES['current-law-2026-11'];
+  const dependant = settlesWithPrincipal(timeline, simulationDate);
   const ctx = withHeldPrincipal(
     currentLaw,
     withSettling(currentLaw, {
@@ -172,8 +174,7 @@ function assessAll(
       // The principal is assessed as a main applicant: their own principal, if
       // any, is not followed.
       ...(principal &&
-        (episodeOn(timeline, simulationDate)?.role === 'DEPENDANT' ||
-          selectsSkilledWorkerSettledChild(timeline, simulationDate)) && {
+        (dependant || permissionWithPrincipal(timeline, simulationDate)) && {
           principal: {
             timeline: notePlanned(principal, simulationDate),
             ...assessAll(
@@ -189,9 +190,12 @@ function assessAll(
         }),
     }),
   );
-  // The dependant's own short circuit first, then the principal's.
+  // The dependant's own short circuit first, then the principal's, unless they
+  // would only settle with them on a permission recorded for later.
   const ownRisk = shortCircuitOf(ctx);
-  const fromPrincipal = ctx.principal?.result.shortCircuit;
+  const fromPrincipal = dependant
+    ? ctx.principal?.result.shortCircuit
+    : undefined;
   const assessChildIndependently = usesSkilledWorkerChildBirth(
     timeline,
     principal,
