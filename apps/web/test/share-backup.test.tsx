@@ -1,4 +1,9 @@
-import { isValidElement, type ReactElement, type ReactNode } from 'react';
+import {
+  isValidElement,
+  type FormEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
 import type { CountryResult } from '@uk-immigration/engine';
 import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
@@ -18,7 +23,9 @@ import { UnitedStatesQuestions } from '../app/united-states/simulate/fields';
 import { Field } from '../app/simulate/field';
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
+import { DateStep } from '../app/uk/simulate/steps/date';
 import { IncomeStep } from '../app/uk/simulate/steps/income';
+import { PrincipalStep } from '../app/uk/simulate/steps/principal';
 import { ResultPage } from '../components/result-page';
 import { ResultView } from '../components/result-view';
 import { QuestionnaireShell } from '../components/questionnaire-shell';
@@ -2694,6 +2701,111 @@ test.each(['zh-CN', 'en'] as const)(
         view.unmount();
       }
     }
+  },
+);
+
+// Task 296: a student with permission as a Skilled Worker's partner recorded
+// from 2027-09-01.
+test.each(['zh-CN', 'en'] as const)(
+  'the principal of a later dependant is asked for as optional, and stops nobody (%s)',
+  (locale) => {
+    language.locale = locale;
+    const blank = createDraft();
+    draftStorage(uk, {
+      ...blank,
+      step: 9,
+      simulationDate: '2026-12-30',
+      screening: { criminality: 'no', breach: 'no', debt: 'no' },
+      timeline: {
+        ...blank.timeline,
+        dateOfBirth: '1990-01-01',
+        nationality: 'IND',
+        episodes: [
+          {
+            route: 'STUDENT',
+            role: 'MAIN',
+            validFrom: '2024-09-01',
+            validTo: '2027-08-31',
+          },
+          {
+            route: 'SKILLED_WORKER',
+            role: 'DEPENDANT',
+            dependantOf: 'PARTNER',
+            validFrom: '2027-09-01',
+            validTo: '2033-08-31',
+          },
+        ],
+      },
+    });
+    location.pathname = countryPath('uk', 'simulate');
+    location.hash = '';
+    push.mockClear();
+    const page = ukQuestionnaire();
+    page.settle();
+    const draft = () => page.draft() as Draft;
+    const form = () =>
+      page.find((element) => element.props.form !== undefined)[0].props
+        .form as FormKit;
+    const act = (change: () => void) => {
+      change();
+      page.settle();
+    };
+    const goOn = () =>
+      act(() =>
+        form().submit({ preventDefault: () => {} } as unknown as FormEvent),
+      );
+    /** What the step says of the principal. */
+    const said = () => {
+      const step = mount(() => PrincipalStep({ form: form() }));
+      step.settle();
+      return step
+        .find(({ type }) => type === 'p')
+        .map(({ props }) => props.children);
+    };
+    const hint = t('principal.laterHint', locale).replaceAll(
+      '{date}',
+      '2027-09-01',
+    );
+    const says = (key: TranslationKey) => [hint, t(key, locale)];
+    expect(said()).toEqual(says('principal.laterEmpty'));
+    goOn();
+    expect(page.errors()).toEqual({});
+    expect(draft().step).toBe(3);
+    act(() => form().goTo(9));
+    act(() => form().dispatch({ type: 'principal-start' }));
+    act(() => form().dispatch({ type: 'principal-return' }));
+    expect(said()).toEqual(says('principal.laterIncomplete'));
+    // An answer that needs advice ends their part, not the questionnaire as it
+    // would for today's dependants.
+    act(() => form().dispatch({ type: 'principal-start' }));
+    act(() => form().goTo(1));
+    act(() => form().screen('criminality', 'yes'));
+    expect(draft().principalStep).toBe(1);
+    goOn();
+    expect(push).not.toHaveBeenCalled();
+    expect([draft().principalStep, draft().step]).toEqual([undefined, 9]);
+    expect(said()).toEqual(says('principal.laterStopped'));
+    goOn();
+    expect(draft().step).toBe(3);
+    // Taken back, the rest is still to fill in.
+    act(() => form().goTo(9));
+    act(() => form().dispatch({ type: 'principal-start' }));
+    act(() => form().screen('criminality', 'no'));
+    act(() => form().dispatch({ type: 'principal-return' }));
+    expect(said()).toEqual(says('principal.laterIncomplete'));
+    act(() => form().dispatch({ type: 'principal-return', completed: true }));
+    expect(said()).toEqual(says('principal.saved'));
+    // The last step leads back to them.
+    act(() => form().goTo(8));
+    const last = mount(() => DateStep({ form: form() }));
+    last.settle();
+    const [edit] = last.find(
+      ({ props }) => props.children === t('principal.edit', locale),
+    );
+    (edit.props.onClick as () => void)();
+    page.settle();
+    expect(draft().step).toBe(9);
+    page.unmount();
   },
 );
 

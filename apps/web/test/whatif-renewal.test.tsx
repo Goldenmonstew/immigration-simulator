@@ -3946,6 +3946,110 @@ describe('the questions another date asks again are answered under it', () => {
   });
 });
 
+// Task 296: on their own Skilled Worker visa when asked, then a dependant.
+describe('a comparison for someone who will be a dependant', () => {
+  const asked = '2027-07-10';
+  const adult = {
+    ...uk.createDraft().timeline,
+    dateOfBirth: '1990-01-01',
+    nationality: 'IND',
+    english: { cefrLevel: 'B2' } as const,
+    lifeInTheUk: { passed: true } as const,
+    relationships: [{ type: 'PARTNER', otherPartyStatus: 'OTHER' } as const],
+    incomeYears: taxYearsBefore(asked).map((taxYear) => ({
+      taxYear,
+      earnings: 90000,
+    })),
+  };
+  const job = {
+    route: 'SKILLED_WORKER',
+    role: 'MAIN',
+    socCode: '2136',
+    salary: 90000,
+  } as const;
+  const answeredNo = { criminality: 'no', breach: 'no', debt: 'no' } as const;
+  const draft: Draft = {
+    ...uk.createDraft(),
+    ...done,
+    simulationDate: asked,
+    screening: answeredNo,
+    timeline: {
+      ...adult,
+      episodes: [
+        { ...job, validFrom: '2022-07-01', validTo: '2028-08-31' },
+        {
+          route: 'SKILLED_WORKER',
+          role: 'DEPENDANT',
+          dependantOf: 'PARTNER',
+          validFrom: '2028-09-01',
+          validTo: '2033-12-31',
+        },
+      ],
+      skilledWorkerFiveYear: { date: asked, refused: true },
+    },
+    principal: {
+      ...adult,
+      episodes: [{ ...job, validFrom: '2025-01-01', validTo: '2033-12-31' }],
+      skilledWorkerFiveYear: { date: asked, refused: false },
+    },
+    principalScreening: answeredNo,
+    principalCompleted: true,
+  };
+
+  test('an answer on a refusal stays with the person it is about', () => {
+    const page = open(uk, draft);
+    const about = (principal: boolean, value: string) => {
+      const [label, answer] = page.refusal()!;
+      expect(String(label).startsWith(t('principal.prefix', 'zh-CN'))).toBe(
+        principal,
+      );
+      expect(answer).toBe(value);
+    };
+    page.move('2027-08-15');
+    about(false, 'yes');
+    page.move('2029-12-10');
+    about(true, 'no');
+    // So does one given here.
+    page.refuse('unknown');
+    about(true, 'unknown');
+    page.move('2027-08-15');
+    about(false, 'yes');
+    page.refuse('unknown');
+    about(false, 'unknown');
+    page.move('2029-12-10');
+    about(true, 'no');
+  });
+
+  test('the notes on later income and renewed visas are about a principal who is used', () => {
+    // Left over from an earlier answer, with no permission as a dependant.
+    const alone = {
+      ...draft,
+      timeline: {
+        ...draft.timeline,
+        episodes: [{ ...job, validFrom: '2022-07-01', validTo: '2033-12-31' }],
+      },
+    };
+    for (const [answers, used] of [
+      [draft, true],
+      [{ ...draft, principalCompleted: undefined }, false],
+      [
+        { ...draft, principalScreening: { ...answeredNo, criminality: 'yes' } },
+        false,
+      ],
+      [alone, false],
+    ] as const) {
+      const page = open(uk, answers);
+      // Still on their own visa, with another tax year over.
+      page.move('2028-05-01');
+      const income = t('whatif.sameIncomePrincipal', 'zh-CN');
+      expect(page.income()!.text.includes(income)).toBe(used);
+      page.move('2034-06-01');
+      const renewed = t('whatif.renewedPrincipal', 'zh-CN');
+      expect(page.hint().includes(renewed)).toBe(used);
+    }
+  });
+});
+
 // Task 296: 0019 or 2205 typed as a year.
 describe('a clearly mistyped year on the comparison page', () => {
   const wrong = t('error.year', 'zh-CN');

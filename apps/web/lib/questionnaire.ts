@@ -16,6 +16,7 @@ import {
   hasSettledSkilledWorkerPartner,
   onSkilledWorkerChild,
   onProtection,
+  permissionWithPrincipal,
   skilledWorkerChildBirthFields,
   skilledWorkerFiveYearFields,
   skilledWorkerSettlementFields,
@@ -129,6 +130,29 @@ export function needsPrincipal(draft: Draft): boolean {
   );
 }
 
+/**
+ * The permission recorded for later that they would settle on with a principal,
+ * where the simulation date itself does not need one: the principal's answers
+ * then only serve to project dates from it on (contracts §23).
+ */
+export function laterDependant(draft: Draft): ImmigrationEpisode | undefined {
+  return needsPrincipal(draft)
+    ? undefined
+    : permissionWithPrincipal(draft.timeline, draft.simulationDate);
+}
+
+/**
+ * The principal whose answers count. Those that only serve a later date are
+ * optional: they count once finished, or once an answer has ended their part.
+ */
+export function activePrincipal(draft: Draft): PersonTimeline | undefined {
+  return needsPrincipal(draft) ||
+    (laterDependant(draft) &&
+      (draft.principalCompleted || screeningRisk(draft.principalScreening)))
+    ? draft.principal
+    : undefined;
+}
+
 export function canChooseSettledWorkerChild(draft: Draft): boolean {
   return !onSkilledWorkerChild(draft.timeline, draft.simulationDate);
 }
@@ -146,7 +170,8 @@ export function activePersonDraft(draft: Draft): Draft {
 
 export function stepSequence(draft: Draft): number[] {
   if (draft.principalStep !== undefined) return [0, 1, 2, 3, 4, 5, 6, 7];
-  return [0, 1, 2, ...(needsPrincipal(draft) ? [9] : []), 3, 4, 5, 6, 7, 8];
+  const principal = needsPrincipal(draft) || laterDependant(draft);
+  return [0, 1, 2, ...(principal ? [9] : []), 3, 4, 5, 6, 7, 8];
 }
 
 /** The tax year a date falls in, as the year it starts in. */
@@ -687,10 +712,11 @@ export function activeUkAnswers(draft: Draft): Draft {
       }),
     };
   };
-  const { principal, principalScreening, principalCompleted, ...applicant } =
-    draft;
+  const { principalScreening, principalCompleted, ...applicant } = draft;
+  const principal = activePrincipal(draft);
   // The step being edited in the principal's answers is not an answer.
   delete applicant.principalStep;
+  delete applicant.principal;
   return {
     ...applicant,
     screening: activeScreening(draft.screening),
@@ -700,8 +726,7 @@ export function activeUkAnswers(draft: Draft): Draft {
       false,
       !simulationScreening(draft).blocked,
     ),
-    ...(needsPrincipal(draft) &&
-      principal &&
+    ...(principal &&
       answered({
         principal: person(
           principal,
@@ -732,7 +757,8 @@ export function assessesSettledWorkerDependant(draft: Draft): boolean {
   );
 }
 
-function screeningRisk(screening?: Screening) {
+/** An answer that ends the questionnaire: it needs regulated advice. */
+export function screeningRisk(screening?: Screening) {
   return shortCircuitKeys.some((key) => screening?.[key] === 'yes');
 }
 
@@ -769,10 +795,11 @@ export function skilledWorkerFiveYearQuestions(
   return skilledWorkerFiveYearFields(timeline, date);
 }
 
-export function familyMaintenancePrincipal(draft: Draft) {
-  return needsPrincipal(draft) && !screeningRisk(draft.principalScreening)
-    ? draft.principal
-    : undefined;
+/** That principal, unless an answer means they need advice first. */
+export function assessedPrincipal(draft: Draft) {
+  return screeningRisk(draft.principalScreening)
+    ? undefined
+    : activePrincipal(draft);
 }
 
 export function simulationScreening(draft: Draft) {
@@ -816,6 +843,11 @@ export function runSimulation(
       },
     };
   }
+  // A principal for later who needs advice does not stop the applicant's own
+  // result. The engine then says that nothing is projected from them; it only
+  // reads that there is a criminal record, of which no details are asked.
+  const principalNeedsAdvice =
+    !!laterDependant(draft) && screeningRisk(draft.principalScreening);
   const result = evaluate({
     locale,
     ruleSetIds: displayedRuleSets
@@ -828,18 +860,23 @@ export function runSimulation(
       governmentDebt: { outstanding: draft.screening.debt === 'yes' },
     },
     ...(draft.principal && {
-      principal: {
-        ...draft.principal,
-        incomeYears: visibleIncomeYears({
-          ...draft,
-          timeline: draft.principal,
-        }),
-        ...(draft.principalScreening?.debt && {
-          governmentDebt: {
-            outstanding: draft.principalScreening.debt === 'yes',
+      principal: principalNeedsAdvice
+        ? {
+            ...createDraft().timeline,
+            criminalRecord: [{ date: draft.simulationDate }],
+          }
+        : {
+            ...draft.principal,
+            incomeYears: visibleIncomeYears({
+              ...draft,
+              timeline: draft.principal,
+            }),
+            ...(draft.principalScreening?.debt && {
+              governmentDebt: {
+                outstanding: draft.principalScreening.debt === 'yes',
+              },
+            }),
           },
-        }),
-      },
     }),
   });
   if (principalOnly) {
@@ -1331,24 +1368,20 @@ export function validateStep(draft: Draft): Errors {
         errors.simulationDate = 'error.dob';
       if (validDate(simulationDate)) {
         validateMaintenance(timeline);
-        const principal = familyMaintenancePrincipal(draft);
+        const principal = assessedPrincipal(draft);
         if (principal) validateMaintenance(principal, true);
         timeline.episodes.forEach((episode, i) => {
           if (episode.skilledWorkerRowE) validateRowE(episode, i, timeline);
         });
-        if (
-          needsPrincipal(draft) &&
-          draft.principal &&
-          !screeningRisk(draft.principalScreening)
-        )
-          draft.principal.episodes.forEach((episode, i) => {
-            if (episode.skilledWorkerRowE)
-              validateRowE(episode, i, draft.principal!, true);
-          });
+        principal?.episodes.forEach((episode, i) => {
+          if (episode.skilledWorkerRowE)
+            validateRowE(episode, i, principal, true);
+        });
       }
       break;
     case 9:
-      if (!draft.principalCompleted) errors.principal = 'principal.required';
+      if (!draft.principalCompleted && !laterDependant(draft))
+        errors.principal = 'principal.required';
       break;
   }
   return errors;

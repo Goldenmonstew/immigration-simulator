@@ -21,7 +21,6 @@ import {
   activeUkAnswers,
   createDraft,
   currentEpisode,
-  needsPrincipal,
   runPrincipalSimulation,
   runSimulation,
   steps,
@@ -111,9 +110,7 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
   run: (draft, locale) =>
     ukResult(runSimulation(activeUkAnswers(draft), locale), locale),
   principal(draft, locale) {
-    const result =
-      needsPrincipal(draft) &&
-      runPrincipalSimulation(activeUkAnswers(draft), locale);
+    const result = runPrincipalSimulation(activeUkAnswers(draft), locale);
     return result ? ukResult(result, locale) : undefined;
   },
   resultNotes(draft, result) {

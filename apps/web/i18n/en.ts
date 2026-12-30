@@ -369,6 +369,14 @@ export const en: Record<keyof typeof zhCN, string> = {
   'principal.sharedDate': 'Shared simulation date:',
   'principal.hint':
     'To assess your settlement as a dependant, enter the principal applicant’s timeline and any details of settlement already granted.',
+  'principal.laterHint':
+    'You recorded permission as a dependant from {date}. Whether and when you can settle on it depends on the principal applicant, so their timeline is asked for here. The assessment on the simulation date does not need it: it is only used to project dates from {date}.',
+  'principal.laterEmpty':
+    'You can leave it for now and continue. Without it, no date can be projected for settling on that permission.',
+  'principal.laterIncomplete':
+    'The principal applicant’s timeline is not finished, so projections do not use it yet. You can finish it or continue.',
+  'principal.laterStopped':
+    'The principal applicant’s screening needs regulated advice, so projections do not use their timeline. You can continue.',
   'principal.start': 'Enter the principal applicant’s timeline',
   'principal.edit': 'Edit the principal applicant’s timeline',
   'principal.return': 'Return to the applicant questionnaire',

@@ -13,15 +13,16 @@ import type { TranslationKey } from '../../../i18n';
 import { countryPath } from '../../../lib/site-countries';
 import {
   activePersonDraft,
+  assessedPrincipal,
   assessesSettledWorkerDependant,
   currentEpisode,
-  familyMaintenancePrincipal,
   goToErrors,
+  laterDependant,
   neededAssumptions,
   needsPrincipal,
   stepSequence,
   draftReducer,
-  shortCircuitKeys,
+  screeningRisk,
   withoutYearErrors,
 } from '../../../lib/questionnaire';
 import type { Draft, Errors, ScreeningKey } from '../../../lib/questionnaire';
@@ -189,21 +190,29 @@ export function useFormKit() {
       answer === 'yes' &&
       key === 'criminality' &&
       editHash === undefined &&
-      !independentPartnerScreening
+      !independentPartnerScreening &&
+      !forLater
     ) {
       finish(draftReducer(draft, { type: 'screening', key, answer }));
     } else dispatch({ type: 'screening', key, answer });
   };
   const independentPartnerScreening =
     editingPrincipal && assessesSettledWorkerDependant(draft);
-  const screeningStopped =
+  // A principal who only serves a later date does not end the applicant's.
+  const forLater = editingPrincipal && !!laterDependant(draft);
+  const stopped =
     active.step === 1 &&
     !independentPartnerScreening &&
-    shortCircuitKeys.some((key) => active.screening[key] === 'yes');
+    screeningRisk(active.screening);
+  const screeningStopped = stopped && !forLater;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (screeningStopped) {
       finish(draft);
+      return;
+    }
+    if (stopped) {
+      dispatch({ type: 'principal-return' });
       return;
     }
     const nextErrors = ukModule.validateStep(active);
@@ -225,7 +234,7 @@ export function useFormKit() {
         dispatch({ type: 'principal-return', completed: true });
       else if (needsPrincipal(draft) && !draft.principalCompleted) goTo(9);
       else {
-        const principal = familyMaintenancePrincipal(draft);
+        const principal = assessedPrincipal(draft);
         finish({
           ...draft,
           timeline: recordFamilyMaintenanceSubmission(timeline, date),

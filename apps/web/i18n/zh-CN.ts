@@ -334,6 +334,14 @@ export const zhCN = {
   'principal.sharedDate': '共用模拟日期：',
   'principal.hint':
     '要评估你作为 dependant 的定居，请填写主申请人的时间线，以及其已获定居的情况（如有）。',
+  'principal.laterHint':
+    '你登记了 {date} 起的随行许可。按这份许可能不能定居、最早哪天，要看主申请人的情况，所以这里问主申请人的时间线。模拟日期那天的结论用不到这部分，它只用来推算 {date} 以后的日期。',
+  'principal.laterEmpty':
+    '可以先不填，直接继续。不填的话，按这份随行许可定居的日期推算不出来。',
+  'principal.laterIncomplete':
+    '主申请人的时间线还没有填完，推算时先不用它。可以接着填，也可以直接继续。',
+  'principal.laterStopped':
+    '主申请人的筛查需要专业复核，推算时不用这份时间线。可以直接继续。',
   'principal.start': '填写主申请人的时间线',
   'principal.edit': '修改主申请人的时间线',
   'principal.return': '返回申请人问卷',

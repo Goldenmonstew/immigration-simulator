@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  familyMaintenancePrincipal,
-  needsPrincipal,
+  assessedPrincipal,
+  stepSequence,
   visibleIncomeYears,
 } from '../../../../lib/questionnaire';
 import site from '../../../site.module.css';
@@ -27,20 +27,12 @@ export function DatedFields({
   compared?: boolean;
 }) {
   const { draft, active } = form;
-  const maintenancePrincipal = familyMaintenancePrincipal(draft);
-  const principal =
-    needsPrincipal(draft) && draft.principalScreening?.criminality !== 'yes'
-      ? draft.principal
-      : undefined;
+  const principal = assessedPrincipal(draft);
   return (
     <>
       <FamilyMaintenanceFields form={form} review />
-      {maintenancePrincipal && (
-        <FamilyMaintenanceFields
-          form={form}
-          review
-          principal={maintenancePrincipal}
-        />
+      {principal && (
+        <FamilyMaintenanceFields form={form} review principal={principal} />
       )}
       <SkilledWorkerChildBirthFields form={form} />
       {active.timeline.episodes.map((episode, index) => (
@@ -96,7 +88,7 @@ export function DateStep({ form }: { form: FormKit }) {
       <button type="button" className={site.secondary} onClick={() => goTo(4)}>
         {t('date.reviewIncome')}
       </button>
-      {needsPrincipal(draft) && draft.principal && (
+      {stepSequence(draft).includes(9) && draft.principal && (
         <button
           type="button"
           className={site.secondary}

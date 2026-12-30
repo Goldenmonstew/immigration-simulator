@@ -11,7 +11,7 @@ import { punct } from '../../../i18n/punctuation';
 import {
   type Draft,
   type Errors,
-  needsPrincipal,
+  assessedPrincipal,
   validateStep,
   visibleIncomeYears,
   MAX_DATE,
@@ -65,7 +65,8 @@ export function UkWhatIfControls({
   const asked = refusalAskedOf(afterDraft, whatIf);
   const assumed =
     asked && afterDraft[asked]!.skilledWorkerFiveYear?.refusedAssumed;
-  const refused = whatIf.refused ?? (assumed ? 'no' : 'unknown');
+  const answer = asked && afterDraft[asked]!.skilledWorkerFiveYear?.refused;
+  const refused = answer === undefined ? 'unknown' : answer ? 'yes' : 'no';
   return (
     <>
       <div className={styles.field}>
@@ -99,7 +100,10 @@ export function UkWhatIfControls({
             value={refused}
             aria-describedby={assumed ? 'whatif-refused-hint' : undefined}
             onChange={(event) =>
-              update({ refused: event.target.value as WhatIf['refused'] })
+              update({
+                refused: event.target.value as WhatIf['refused'],
+                refusedOf: asked,
+              })
             }
           >
             <option value="no">{t('whatif.notRefused')}</option>
@@ -140,7 +144,7 @@ export function UkWhatIfControls({
                   whatIf.lastIncome!,
                 )}
               </p>
-              {needsPrincipal(afterDraft) && (
+              {assessedPrincipal(afterDraft) && (
                 <p>{t('whatif.sameIncomePrincipal')}</p>
               )}
               <p>{t('whatif.sameIncomeUnticked')}</p>
@@ -376,7 +380,7 @@ export const ukWhatIf: CountryWhatIf<Draft, WhatIf> = {
   initial: initialWhatIf,
   apply: applyWhatIf,
   renewedNote: (draft) =>
-    needsPrincipal(draft) ? 'whatif.renewedPrincipal' : undefined,
+    assessedPrincipal(draft) ? 'whatif.renewedPrincipal' : undefined,
   validate(afterDraft, controls) {
     const errors: Errors = {};
     const { simulationDate: dateError, ...dated } = validateStep({
