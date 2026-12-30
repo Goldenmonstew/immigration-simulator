@@ -54,6 +54,7 @@ import {
   DependantPathway,
   afterPrincipal,
   childFiling,
+  firstWhileHeld,
   ifPrincipalMeets,
   jointApplication,
   noJointApplication,
@@ -63,7 +64,6 @@ import {
   principalLacks,
   principalLaw,
   principalNotReady,
-  principalApplications,
   principalOpen,
   principalOpenOn,
   principalToConfirm,
@@ -799,24 +799,25 @@ function fiveYearChildPathway(
   }
   const p = principalLaw(ctx);
   const from = principalFrom(ctx);
-  if (from && p?.pathwayYears) {
-    const [application] = principalApplications(ctx, from, true);
-    const open = application?.open ?? [];
+  const application = from && firstWhileHeld(ctx, from, isChild);
+  if (application) {
+    const { day, open, years } = application;
     return {
-      years: p.pathwayYears,
-      start: addYears(from, -p.pathwayYears),
-      applicationDate: from,
+      years,
+      start: addYears(day, -years),
+      applicationDate: day,
       application,
       result: {
         ...restsOn(open),
         explanation: L(
-          `${age}；随主申请人定居：主申请人 ${from} 可获批定居，届时同时申请（298(i)(d)）${ifPrincipalMeets(L, open)}；子女本人没有合格期。`,
-          `${age}; settling with the principal applicant, who can be granted settlement on ${from}, when they apply together (para 298(i)(d))${ifPrincipalMeets(L, open)}; the child has no qualifying period of their own.`,
+          `${age}；随主申请人定居：主申请人 ${day} 可获批定居，届时同时申请（298(i)(d)）${ifPrincipalMeets(L, open)}；子女本人没有合格期。`,
+          `${age}; settling with the principal applicant, who can be granted settlement on ${day}, when they apply together (para 298(i)(d))${ifPrincipalMeets(L, open)}; the child has no qualifying period of their own.`,
         ),
         assumptions,
       },
     };
   }
+  if (from) return { years, result: noJointApplication(L, assumptions) };
   return {
     years,
     result:

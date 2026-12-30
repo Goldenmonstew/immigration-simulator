@@ -1677,7 +1677,7 @@ const ifPrincipalCould = (
   { law }: PrincipalShort,
   applications?: PrincipalApplication[],
 ): RuleContext => {
-  const { timeline, result, openOn } = ctx.principal!;
+  const { timeline, result, openOn, applicationsFrom } = ctx.principal!;
   return {
     ...ctx,
     principal: {
@@ -1688,6 +1688,7 @@ const ifPrincipalCould = (
       },
       applications,
       openOn,
+      applicationsFrom,
     },
   };
 };
@@ -2640,8 +2641,15 @@ function assessCurrentLaw(
       settlesFirst: candidate.alsoTogether ? undefined : candidate.settlesFirst,
     };
   };
-  const routesFrom = (from: IsoDate) =>
-    assessCurrentLaw(contextOn(ctx, ruleList, from), ruleList).routes();
+  // Dependants ask for the same few days again and again.
+  const known = new Map<IsoDate, FilingRoute[]>();
+  const routesFrom = (from: IsoDate) => {
+    const found =
+      known.get(from) ??
+      assessCurrentLaw(contextOn(ctx, ruleList, from), ruleList).routes();
+    known.set(from, found);
+    return found;
+  };
   // One recorded for later can be open before the first of these on which
   // nobody falls short.
   if (!ctx.projectedFrom && !atBest)
@@ -3299,6 +3307,8 @@ function assessCurrentLaw(
           ? applicationOf(L, filingRoute({ ...own, applicationDate: day }))
           : { open: [] };
       },
+      applicationsFrom: (day) =>
+        routesFrom(day).map((r) => applicationOf(L, r)),
       lacks: closest?.open.length ? closest.open : closest?.residence,
       undated: undated.find((u) => !u.candidate.recorded)?.route,
     },

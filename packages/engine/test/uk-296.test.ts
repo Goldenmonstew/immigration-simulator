@@ -266,6 +266,99 @@ describe('a permission as a dependant recorded for later', () => {
   });
 });
 
+describe('what the main applicant can apply for, by the day it is used', () => {
+  const child = (route: ImmigrationEpisode['route'], from: string) =>
+    person([ep(route, from, '2039-12-31', childOf)], {
+      dateOfBirth: '2020-03-03',
+    });
+
+  test('a gap in their permission starts their years again', () => {
+    // Three years from 2025-01-01, open until the gap; then from 2028-03-12.
+    const family = {
+      timeline: child('GLOBAL_TALENT', '2028-04-01'),
+      principal: person([
+        ep('GLOBAL_TALENT', '2025-01-01', '2028-03-06', prize),
+        ep('GLOBAL_TALENT', '2028-03-12', '2039-12-31', prize),
+      ]),
+    };
+    expect(assess(december, family).earliestDate).toBe('2031-02-12');
+    expectHolds(december, family);
+    // Not where the child has permission as theirs before it.
+    const sooner = {
+      ...family,
+      timeline: child('GLOBAL_TALENT', '2028-02-01'),
+    };
+    expect(assess(december, sooner).earliestDate).toBe('2028-02-01');
+    expectHolds(december, sooner);
+  });
+
+  test('so does a long trip together', () => {
+    // Open from 2027-01-14 until they leave, before the child has permission
+    // as theirs.
+    const absences = [{ from: '2031-02-03', to: '2031-08-24' }];
+    const family = {
+      timeline: { ...child('SKILLED_WORKER', '2031-03-03'), absences },
+      principal: person(
+        [ep('SKILLED_WORKER', '2022-02-11', '2039-12-31', engineer)],
+        {
+          absences,
+          skilledWorkerFiveYear: { date: december, refused: false },
+        },
+      ),
+    };
+    expect(assess(december, family).earliestDate).toBe('2036-07-27');
+    expectHolds(december, family);
+  });
+
+  test('on Appendix FM, not what they could apply for before (para 298)', () => {
+    // On Global Talent from 2027-12-04, which they left on 2028-06-30.
+    const principal = person([
+      ep('GLOBAL_TALENT', '2025-01-01', '2028-06-30', {
+        globalTalentEndorsement: 'RESEARCH_BODY',
+      }),
+      ep('FAMILY_PARTNER_OR_PARENT', '2028-07-01', '2039-12-31', {
+        familyPermission: 'PARTNER_FIVE_YEAR',
+      }),
+    ]);
+    const timeline = child('FAMILY_PARTNER_OR_PARENT', '2029-11-12');
+    const { earliestDate, rule } = assess(december, { timeline, principal });
+    expect(earliestDate).toBe('2033-07-01');
+    expect(rule('CL-FAMILY-CHILD')!.explanation).toContain(
+      '主申请人 2033-07-01 可获批定居',
+    );
+    // Of two on the same day, the one with nothing left to confirm.
+    const either = {
+      timeline: child('FAMILY_PARTNER_OR_PARENT', '2025-01-01'),
+      principal: person([
+        ep('STUDENT', '2016-01-01', '2020-12-31'),
+        ep('FAMILY_PARTNER_OR_PARENT', '2021-01-01', '2039-12-31', {
+          familyPermission: 'PARTNER_FIVE_YEAR',
+        }),
+      ]),
+    };
+    expect(assess(december, either).rule('CL-FAMILY-CHILD')).toMatchObject({
+      status: 'PASS',
+    });
+    // Nor once the child is on another route.
+    const left = person(
+      [
+        ep('FAMILY_PARTNER_OR_PARENT', '2029-11-12', '2031-12-31', childOf),
+        ep('STUDENT', '2032-01-01', '2039-12-31', childOf),
+      ],
+      { dateOfBirth: '2020-03-03' },
+    );
+    expect(
+      assess('2030-01-01', { timeline: left, principal }).rule(
+        'CL-FAMILY-CHILD',
+      ),
+    ).toMatchObject({
+      status: 'FAIL',
+      explanation:
+        '按已申报的许可和行程，无法给出双方都满足条件的同一天申请日。',
+    });
+  });
+});
+
 describe('the reform column, by the permission held by then', () => {
   const REFORM = 'earned-settlement-2026-11';
   const reform = (simulationDate: string, family: Family) => {

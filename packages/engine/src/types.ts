@@ -485,6 +485,8 @@ export interface ForDependants {
   waiting?: PrincipalShort;
   /** What an application on `date`, by that residence, still needs. */
   openOn?: (residence: RuleId, date: IsoDate) => PrincipalNeeds;
+  /** The applications they can make from a later `date` on, as seen then. */
+  applicationsFrom?: (date: IsoDate) => PrincipalApplication[];
   /** Without a date: what the route that comes closest still needs. */
   lacks?: RuleOutcome[];
   /** The route no date can be worked out for yet, as the summary names it. */

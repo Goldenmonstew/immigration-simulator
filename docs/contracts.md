@@ -867,7 +867,7 @@ para 298 要点（SRC-029）：
 | 规则 | 判断 |
 |---|---|
 | `CL-SCOPE`（改） | 上述子女 → `PASS`，解释"按 Immigration Rules Part 8 第 298 段（D-LTRC.1.1 末句）与 Appendix Long Residence 评估"。缺 `principal` → `UNKNOWN`，解释"填写主申请人信息后可判断"，同其他 dependant。不再输出 PD-074，`meta.pendingDetails` 去掉 PD-074。来源补 SRC-029 para 298。 |
-| `CL-FAMILY-CHILD`（改；ID、标题不变） | 主申请人为 `PARTNER_FIVE_YEAR` 时按 para 298 判断。主申请人已定居 → `PASS`，可立即申请（298(i)，具体情形见假设）。未定居、但其现行法律栏有 `earliestDate` → `PASS`，时点即该日期（298(i)(d)：同时获批定居，不论主申请人按哪条路线）。其结论为无日期的 `LIKELY_NOT_ELIGIBLE` → `FAIL`。其余（`INSUFFICIENT_INFORMATION`、短路）→ `UNKNOWN`。年龄：申请日未满 18 岁 → 298(ii)(a)；已满 18 岁 → 当前的 Appendix FM 子女许可视为以定居为目的获批（298(ii)(b)，写进假设）。10 年路线（SETF）、主申请人为 `PARENT` 或缺省、主申请人不在该路线这几种情形的处理不变。`meta.pendingDetails` 去掉 PD-074；来源补 SRC-029 para 298(i)、(ii)、(iii)、(iv)、(v)、(vii) 与 para 298A。 |
+| `CL-FAMILY-CHILD`（改；ID、标题不变） | 主申请人为 `PARTNER_FIVE_YEAR` 时按 para 298 判断。主申请人已定居 → `PASS`，可立即申请（298(i)，具体情形见假设）。未定居、但其现行法律栏有 `earliestDate` → `PASS`，时点是该日期起、子女仍持这条路线的许可时，主申请人能获批定居的第一天（298(i)(d)：同时获批定居，不论主申请人按哪条路线；他后来换了路线的，按那时能申请的算，`firstWhileHeld`）。没有这样一天的 → `FAIL`，写明按已申报的许可和行程排不出同一天。其结论为无日期的 `LIKELY_NOT_ELIGIBLE` → `FAIL`。其余（`INSUFFICIENT_INFORMATION`、短路）→ `UNKNOWN`。年龄：申请日未满 18 岁 → 298(ii)(a)；已满 18 岁 → 当前的 Appendix FM 子女许可视为以定居为目的获批（298(ii)(b)，写进假设）。10 年路线（SETF）、主申请人为 `PARENT` 或缺省、主申请人不在该路线这几种情形的处理不变。`meta.pendingDetails` 去掉 PD-074；来源补 SRC-029 para 298(i)、(ii)、(iii)、(iv)、(v)、(vii) 与 para 298A。 |
 | `CL-ENGLISH`（改） | 上述子女申请日已满 18 岁（且未满 65 岁）时按 298(vii) → Appendix KoLL 2.2：2027-03-26 前为 B1，此后为 B2。复用 `familyPartnerSettlementEnglishBefore` / `familyPartnerSettlementEnglish`，两者来源已含 KoLL 2.2，补 SRC-029 para 298(vii)。解释写"Part 8 第 298(vii) 段、Appendix KoLL 2.2"。未满 18 岁时 298(vii) 不适用，沿用 `ageExempt`（与 KoLL 3.1(a)(b) 一致）→ `PASS`。规则来源补 SRC-029 para 298(vii)、SRC-025 KoLL 3.1。 |
 | `CL-KOL`（改） | 同上：已满 18 岁按 KoLL 2.3，解释写"298(vii)、Appendix KoLL 2.3"；未满 18 岁 → `PASS`。来源补 SRC-029 para 298(vii)、SRC-025 KoLL 3.1。 |
 
@@ -1290,7 +1290,11 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 到家属那天为止，主申请人可能有几次可以递交的申请（`ForDependants.applications`，各路线一次）。家属依据待满足、待确认最少的那一次，一样多的取最早的。例如 5 年定居还差薪资依据，但家属满 5 年以前主申请人的长居已经可以递交、什么都不缺，就依据长居。
 - 主申请人的结论本来就按本路线、家属那天也能按同一年限一同递交、要确认的也不更多的，算一同申请，不用这个假设。主申请人今天就能申请、家属本人也已够条件的，没有日期：规则是 `UNKNOWN`，写明主申请人获批以后就可以申请。
 - 主申请人在某条路线上的申请，只在还持有那条许可时才能递交（`PrincipalApplication.route`）；长居和按以前的 UK Ancestry 许可申请（CR 1.1(d)）不限。所以主申请人登记了以后换路线的（第 23 节），在原路线上能申请的日子，不能当作换了以后仍可申请。
-  - 按长居也一样要看换签：递交日要在当时的路线上满 12 个月（LR 11.3，SRC-005），换签中间有空档的，10 年也重新起算。所以他换了路线以后，按长居规则从换签那天重新算，能递交的第一天当作另一次申请，那天还差哪几项也按那天算（`theirApplications`）。只是续期的不受影响。
+  - 他能申请以后，登记的许可或行程又有变化的（换了路线、有空档、离境），不当作还能申请，改问他那天起能申请什么（`applicationsFrom`，把他的评估日挪到那天算）。
+     - 长居：递交日要在当时的路线上满 12 个月（LR 11.3，SRC-005），中间有空档的，10 年也重新起算。
+     - 其他路线：离开了那条路线就不能再按它申请；有空档、离境太久的，年限重新起算。
+     - 推迟到以后才能递交的，当作另一次申请，那天还差哪几项也按那天算（`theirApplications`）。只是续期、短途出行的不受影响。最后一段许可到期以后按续上处理。
+     - 例：主申请人 2025-01-01 起持 Global Talent（奖项），登记的许可在 2028-03-07 至 03-11 有空档。子女 2028-04-01 起才以子女身份随行的，日期是 2031-02-12，不是 2028-04-01。
   - 家属从主申请人最早能申请的那天往后找；能一同递交的日子以前，他还有别的申请的，再从那一次往后找，取最早的（`principalNext`）。
   - 例：主申请人 2017-03-01 起是学生，登记了 2027-09-01 换成 Skilled Worker，子女同时换成随行许可。他 2027-02-01 起可以按长居申请，但那时是学生，子女不能随他定居；换签以后要到 2028-09-01 才又能按长居申请，子女的日期就是 2028-09-01。
 - Global Talent 主申请人以后换了年限不同的依据的，家属按他递交那天的依据算。
