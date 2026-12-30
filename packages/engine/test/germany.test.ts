@@ -2252,6 +2252,8 @@ describe('trips abroad and loss of residence (§ 51)', () => {
 
     test.each([
       ['the old card ran to the day before', '2025-09-14', undefined],
+      ['the old card has no expiry entered', undefined, undefined],
+      ['the old card still ran', '2026-12-31', undefined],
       ['applied for before the old card ran out', '2025-08-31', true],
     ])(
       'renewed after the title had lapsed, still away: not restored (%s)',
@@ -2267,7 +2269,6 @@ describe('trips abroad and loss of residence (§ 51)', () => {
 
     test.each([
       ['entered from the day of return', '2025-06-30', '2025-10-01'],
-      ['issued while the old card still ran', '2026-12-31', '2025-09-15'],
       ['issued after the old card had run out', '2025-08-31', '2025-09-15'],
     ])('a new visa for the way back is a new title (%s)', (_, to, from) => {
       expect(
@@ -2278,6 +2279,29 @@ describe('trips abroad and loss of residence (§ 51)', () => {
           .slice(0, 3)
           .map((p) => p.earliestDate),
       ).toEqual(['2030-10-01', '2030-10-01', '2030-10-01']);
+    });
+
+    test('the date printed on a settlement permit does not end it', () => {
+      expect(
+        results([
+          permit('settlement', '2022-01-01', '2025-05-31'),
+          permit('settlement', '2025-07-01'),
+        ]).map((p) => [p.status, p.earliestDate]),
+      ).toEqual([lapsed, lapsed, lapsed, lapsed]);
+    });
+
+    test('lost on this trip, a renewal on a later long one is lost too', () => {
+      const later = { departed: '2026-02-01', returned: '2026-10-01' };
+      for (const to of [undefined, '2026-04-30', '2026-12-31'])
+        expect(
+          results(
+            [
+              permit('skilled', '2022-01-01', to),
+              permit('skilled', '2026-05-01', '2028-12-31'),
+            ],
+            [{ departed: '2025-03-01', returned: '2025-10-01' }, later],
+          ).map((p) => p.earliestDate),
+        ).toEqual([undefined, undefined, undefined, undefined]);
     });
 
     test('switched to a Blue Card while away: its 12 months count (Abs. 10)', () => {

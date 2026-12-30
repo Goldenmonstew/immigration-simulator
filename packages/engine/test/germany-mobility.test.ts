@@ -1868,8 +1868,8 @@ describe('a document that starts during a trip, § 51 Abs. 1 Nr. 6, 7', () => {
     const kept = assess(two(trip)).outcome;
     expect(kept).toMatchObject({ retention: 'MET', current: 'MET' });
     expect(kept).toEqual(assess(one(trip)).outcome);
-    // Back after it: lost with a card issued before it passed, though not
-    // with a visa issued later. The old card runs on in both.
+    // Back after it: lost with any card issued while away, even once it had
+    // passed. A visa for the way back is entered from the day of return.
     const late = { departed: '2025-03-01', returned: '2025-11-01' };
     const issued = (from: string) =>
       assess(
@@ -1882,7 +1882,8 @@ describe('a document that starts during a trip, § 51 Abs. 1 Nr. 6, 7', () => {
         late,
       ).outcome.current;
     expect(issued('2025-09-20')).toBe('NOT_MET');
-    expect(issued('2025-10-20')).toBe('MET');
+    expect(issued('2025-10-20')).toBe('NOT_MET');
+    expect(issued(late.returned)).toBe('MET');
   });
 
   test('a document issued after coming back stands on its own', () => {

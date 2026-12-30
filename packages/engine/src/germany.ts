@@ -237,10 +237,10 @@ type Absence = { departed: IsoDate; returned?: IsoDate };
  * and the `next` one, a new title. § 51 Abs. 1 Nr. 6 and 7 look at the
  * absence, not at the card (SRC-107 Nr. 18g.V.2), so a renewal is lost with
  * the title, and one already lost cannot be renewed from abroad: only a visa
- * brings you back (SRC-108 Nr. 71.1.4.1). `limit` is the last day to come back
- * on a kind of title. A permit of another kind is `switched`: whether the time
- * away before it counts is not stated (PD-757). `permits` are sorted by start,
- * `trips` are all of them.
+ * brings you back (SRC-108 Nr. 71.1.4.1), and it is entered from the day you
+ * arrived. `limit` is the last day to come back on a kind of title. A permit of
+ * another kind is `switched`: whether the time away before it counts is not
+ * stated (PD-757). `permits` are sorted by start, `trips` are all of them.
  */
 export function followTitle<T extends DePermit>(
   permits: readonly T[],
@@ -260,12 +260,14 @@ export function followTitle<T extends DePermit>(
     const before = permits[i - 1];
     const away = under(trip, p.from);
     const same = p.kind === kind;
+    const unbroken =
+      DE_UNLIMITED_KINDS.includes(before.kind) ||
+      !before.to ||
+      addDays(before.to, 1) >= p.from;
     // Entered as a renewal or as applied for in time, so not a visa for the
     // way back. That holds on this trip and on a later long one; on a short
     // one the authority in Germany had issued it, which makes a new title.
-    const follows =
-      before.renewing ||
-      (same && !!before.to && addDays(before.to, 1) === p.from);
+    const follows = before.renewing || (same && unbroken);
     const renewed =
       follows &&
       (away ||
@@ -277,12 +279,7 @@ export function followTitle<T extends DePermit>(
                 t.returned > addMonths(t.departed, lapseMonths(kind))),
           )));
     const replaced =
-      away &&
-      p.from <= limit(kind) &&
-      (DE_UNLIMITED_KINDS.includes(before.kind) ||
-        !before.to ||
-        before.renewing ||
-        addDays(before.to, 1) >= p.from);
+      away && p.from <= limit(kind) && (before.renewing || unbroken);
     // The asylum procedure is no title, so none carries over from or to it.
     const asylum = (p.kind === 'asylum') !== (kind === 'asylum');
     if (asylum || !(renewed || replaced)) {
