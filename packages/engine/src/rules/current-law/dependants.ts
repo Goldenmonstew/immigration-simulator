@@ -11,6 +11,7 @@ import type {
   IsoDate,
   PersonTimeline,
   PrincipalApplication,
+  PrincipalNeeds,
   RuleContext,
   RuleId,
   RuleOutcome,
@@ -28,6 +29,8 @@ export interface DependantPathway {
   years: number;
   start?: IsoDate;
   applicationDate?: IsoDate;
+  /** P's that the day rests on, unless both apply on the shared route. */
+  application?: PrincipalApplication;
   /** P settles first (settlesFirst). */
   settlesOn?: IsoDate;
   /** P could apply on `applicationDate` too: it does not rest on this. */
@@ -155,7 +158,7 @@ export const principalOpenOn = (
   ctx: RuleContext,
   residence: RuleId,
   date: IsoDate,
-): RuleOutcome[] => ctx.principal?.openOn?.(residence, date) ?? [];
+): PrincipalNeeds => ctx.principal?.openOn?.(residence, date) ?? { open: [] };
 
 const titlesOf = (rules: RuleOutcome[], L: Lang) =>
   L(
@@ -171,6 +174,19 @@ export const ifPrincipalMeets = (L: Lang, open: RuleOutcome[]) =>
         `, if the principal applicant’s ${titlesOf(open, L)} can be met or confirmed`,
       )
     : '';
+
+/** The status of a result that says so, and the same list as a field. */
+export const restsOn = (
+  open: RuleOutcome[],
+): Pick<RuleResult, 'status' | 'principalNeeds'> =>
+  open.length
+    ? {
+        status: 'UNKNOWN',
+        principalNeeds: open.flatMap(({ id, title, status }) =>
+          status === 'PASS' ? [] : [{ id, title, status }],
+        ),
+      }
+    : { status: 'PASS' };
 
 /** Why P cannot settle yet, for a text that says so. */
 export const principalLacks = (ctx: RuleContext, L: Lang) => {
@@ -271,8 +287,9 @@ export function afterPrincipal(
         `The principal applicant can apply for settlement${how} from ${settles}. ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
       );
   return {
+    ...restsOn(open),
     // Today P has not settled yet.
-    status: open.length || now ? 'UNKNOWN' : 'PASS',
+    ...(now && { status: 'UNKNOWN' }),
     explanation: L(
       `${age ? `${age}；` : ''}${text}${ifPrincipalMeets(L, open)}；${own}。`,
       `${age ? `${age}. ` : ''}${text}${ifPrincipalMeets(L, open)}. ${own}.`,

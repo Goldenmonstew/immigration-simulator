@@ -439,15 +439,24 @@ export interface RuleMeta {
   pendingDetails: string[];
 }
 
-/** A principal's settlement application, on whichever route, as their dependants need it. */
-export interface PrincipalApplication {
+/** What a principal's settlement application still needs on its day. */
+export interface PrincipalNeeds {
+  /** What is still to be met or confirmed. */
+  open: RuleOutcome[];
+  /**
+   * What it takes in English and Life in the UK, where known to fall short,
+   * e.g. "B2 English and the Life in the UK test".
+   */
+  needs?: string;
+}
+
+/** That application, on whichever route, as their dependants need it. */
+export interface PrincipalApplication extends PrincipalNeeds {
   day: IsoDate;
   /** The length of that route. */
   years: number;
   /** The rule on the residence it rests on. */
   residence?: RuleId;
-  /** What is still to be met or confirmed on that day. */
-  open: RuleOutcome[];
 }
 
 /**
@@ -456,9 +465,7 @@ export interface PrincipalApplication {
  * dependants.
  */
 export interface PrincipalShort {
-  /** What it takes, e.g. "B2 English and the Life in the UK test". */
-  needs: string;
-  /** Their result if they had that. */
+  /** Their result if they met them. */
   law: SettlementAssessment;
   application: PrincipalApplication;
 }
@@ -469,7 +476,7 @@ export interface ForDependants {
   applications?: PrincipalApplication[];
   short?: PrincipalShort;
   /** What an application on `date`, by that residence, still needs. */
-  openOn?: (residence: RuleId, date: IsoDate) => RuleOutcome[];
+  openOn?: (residence: RuleId, date: IsoDate) => PrincipalNeeds;
   /** Without a date: what the route that comes closest still needs. */
   lacks?: RuleOutcome[];
 }
@@ -504,6 +511,16 @@ export interface RuleResult {
   pendingDetails?: string[];
   /** Assumptions behind this result; also listed in SettlementAssessment.assumptions. */
   assumptions?: string[];
+  /**
+   * UK dependants: what the principal applicant still has to meet or confirm
+   * for the day this result gives, as its explanation lists it. Absent where
+   * there is nothing.
+   */
+  principalNeeds?: {
+    id: RuleId;
+    title: string;
+    status: Exclude<RuleResult['status'], 'PASS'>;
+  }[];
 }
 
 export interface Rule {
