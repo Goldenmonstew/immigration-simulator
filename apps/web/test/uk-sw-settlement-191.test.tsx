@@ -515,7 +515,13 @@ test.each([
     const statuses = () => checks().map((check) => check?.status);
     const belowFloor = pay < cl.values.skilledWorkerSettlementSalaryRowE.value;
     const beforeEvidence = [belowFloor ? 'FAIL' : 'UNKNOWN', 'UNKNOWN'];
-    const confirmed = [belowFloor ? 'FAIL' : 'PASS', rowEGoing];
+    // Known to fail on the filing date, the going rate leaves a later one
+    // (task 288): the checks are for that day, and say what is short on this.
+    const later = rowEGoing === 'FAIL';
+    const confirmed = later
+      ? ['PASS', 'PASS']
+      : [belowFloor ? 'FAIL' : 'PASS', rowEGoing];
+    const notYet = `Not yet met or confirmed on ${filing}:`;
     expect(getCheck(draft, 'CL-SW-RESIDENCE-5Y')?.status).toBe('PASS');
     if (!knownTier2) {
       const blank = checks();
@@ -562,7 +568,10 @@ test.each([
     );
     const generalHours = cl.values.skilledWorkerGeneralSalaryWeeklyHours.value;
     if (hours > generalHours) {
-      expect(statuses()).toEqual(['UNKNOWN', rowEGoing]);
+      expect(statuses()).toEqual(later ? confirmed : ['UNKNOWN', rowEGoing]);
+      if (later)
+        for (const check of checks())
+          expect(check?.explanation).toContain(notYet);
       expect(checks(readBack(draft))).toEqual(checks());
       expect(
         changeField(
@@ -573,8 +582,9 @@ test.each([
       ).toBe(true);
     }
     expect(statuses()).toEqual(confirmed);
-    expect(checks()[0]?.explanation).toContain('SW 24.3 row E');
+    if (!later) expect(checks()[0]?.explanation).toContain('SW 24.3 row E');
     expect(checks()[0]?.explanation).toContain('£25,000');
+    expect(checks()[1]?.explanation.includes(notYet)).toBe(later);
     const prorated = rate * (hours / cl.values.goingRateWeeklyHours.value);
     expect(checks()[1]?.explanation).toContain(
       `£${prorated.toLocaleString('en-GB')}`,
@@ -693,7 +703,12 @@ test.each([
     expect(changeField(fields(), `${prefix}-cappedPay`, '51840')).toBe(true);
     expect(changeField(fields(), `${prefix}-periods`, 'yes')).toBe(true);
     expect(validate()).toEqual([{}, {}]);
-    expect(statuses(readBack(draft))).toEqual(['PASS', 'FAIL']);
+    // Known to fail on this date, the going rate leaves a later one, for which
+    // row E would have to be confirmed again.
+    expect(statuses(readBack(draft))).toEqual(['UNKNOWN', 'UNKNOWN']);
+    expect(getCheck(readBack(draft), 'CL-SW-GOING-RATE')?.explanation).toMatch(
+      new RegExp(`Not yet met or confirmed on ${filing}: .*£55,333\\.333`),
+    );
 
     expect(changeField(fields(), retained, 'no')).toBe(true);
     expect(statuses()).toEqual(['PASS', 'PASS']);

@@ -2006,12 +2006,29 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
           (c) => c.rules.some(tooLow) && (!date || dueOf(c)! <= date),
         )
       : [];
+  // With the years complete already, today's pay can be what is in the way.
+  const yearsComplete = rules.some(
+    (r) => r.id === projected?.residence && r.status === 'PASS',
+  );
   // A route that waits rests on its rules as on that day, and a Skilled Worker
   // filing on the salary of that day (CL-SW-FIVE-YEAR says so itself).
   const current = rules.map((rule) => {
     const then = projected?.rules.find((r) => r.id === rule.id);
-    if (then && !isLanguage(rule) && (projected!.waits || isPay(rule)))
-      return DEPENDANT_RULES.includes(rule.id) ? then : assessedThen(then);
+    if (then && !isLanguage(rule) && (projected!.waits || isPay(rule))) {
+      if (DEPENDANT_RULES.includes(rule.id)) return then;
+      const shown = assessedThen(then);
+      return isPay(rule) && yearsComplete && rule.status !== 'PASS'
+        ? {
+            ...shown,
+            explanation:
+              shown.explanation +
+              L(
+                `${ctx.simulationDate} 还没有满足或确认：${rule.explanation}`,
+                ` Not yet met or confirmed on ${ctx.simulationDate}: ${rule.explanation}`,
+              ),
+          }
+        : shown;
+    }
     const low = isPay(rule) && forPay?.rules.find((r) => r.id === rule.id);
     if (!low) return rule;
     const { name, day } = filingRoute(forPay);

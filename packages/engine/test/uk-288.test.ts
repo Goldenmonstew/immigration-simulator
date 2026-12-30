@@ -990,6 +990,7 @@ describe('the salary on the projected day (SW 24.3)', () => {
       expect(shown(id).explanation).toMatch(
         /^按预计申请日 2027-01-04 判断：.*年薪 £55,000/,
       );
+      // Nor what is short today: the five years are not complete anyway.
       expect(shown(id).explanation).not.toContain('当前');
     }
     expect(
@@ -1002,6 +1003,27 @@ describe('the salary on the projected day (SW 24.3)', () => {
     expect(law.decidedBy!.filter((id) => shown(id).status === 'FAIL')).toEqual([
       'CL-SW-RESIDENCE-5Y',
     ]);
+  });
+
+  test('where only the pay is short today, that is said as well', () => {
+    const timeline = person([
+      sw('2021-06-01', '2026-12-31', 32000),
+      sw('2027-01-01', '2031-12-31', 55000),
+    ]);
+    const on = (locale?: 'en') => assess('2026-12-03', { timeline, locale });
+    const law = on();
+    expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2027-01-01' });
+    expect(law.rule('CL-SW-RESIDENCE-5Y')!.status).toBe('PASS');
+    expect(law.rule('CL-SW-GOING-RATE')).toMatchObject({
+      status: 'PASS',
+      explanation:
+        '按预计申请日 2027-01-01 判断：SOC 2136 的 going rate（row C, Table 2: £34,500；row D, Table 2: £34,500）；年薪 £55,000，已达到。2026-12-03 还没有满足或确认：SOC 2136 的 going rate（row C, Table 2: £34,500；row D, Table 2: £34,500）；当前年薪 £32,000，低于要求。',
+    });
+    expect(on('en').rule('CL-SW-GOING-RATE')!.explanation).toMatch(
+      /the salary of £55,000 meets it\. Not yet met or confirmed on 2026-12-03: .*the current salary of £32,000 is below it\.$/,
+    );
+    // Enough today already: nothing to add.
+    expect(law.rule('CL-SW-SALARY')!.explanation).not.toContain('还没有满足');
   });
 
   describe('a salary known to be too low by then', () => {
