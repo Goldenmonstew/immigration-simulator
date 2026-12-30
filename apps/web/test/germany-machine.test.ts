@@ -797,7 +797,7 @@ test('rows are added, removed and confirmed absent', () => {
   // A new permit is a skilled worker permit; other records start empty.
   const permits = edit(draft, { type: 'addRow', id: 'de-permits' });
   expect(permits.permits).toEqual([{ kind: 'skilled' }]);
-  // The end of an asylum row is the grant, not the date on the certificate.
+  // An asylum row ends with the decision, not the date on the certificate.
   const claim = edit(permits, set('de-permits-0-kind', 'asylum'));
   for (const locale of ['zh-CN', 'en'] as const) {
     const end = (row: GermanyDraft) =>
