@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import type { ImmigrationEpisode } from '../src/types';
+import { evaluate } from '../src/evaluate';
+import type { ImmigrationEpisode, PersonTimeline } from '../src/types';
 import {
   a2,
   assess,
@@ -15,6 +16,7 @@ import {
   person,
   prize,
 } from './uk-people';
+import type { Family } from './uk-people';
 
 // What the review of task 293 found (contracts §23–24).
 
@@ -462,5 +464,224 @@ describe('the fifteen years of the English exception', () => {
       }).rule('CL-ENGLISH')?.status;
     expect(partner('2028-07-01')).toBe('UNKNOWN');
     expect(partner('2028-07-02')).toBe('FAIL');
+  });
+});
+
+describe('the reform column names what the principal still has to confirm', () => {
+  const income = [2020, 2021, 2022, 2023, 2024, 2025].map((year) => ({
+    taxYear: `${year}-${year - 1999}`,
+    earnings: 60000,
+  }));
+  const talents = (extra: Partial<PersonTimeline> = {}) =>
+    person([ep('GLOBAL_TALENT', '2023-07-01', '2028-12-31', prize)], {
+      incomeYears: income,
+      ...extra,
+    });
+  const follower = (
+    kind: typeof partnerOf | typeof childOf,
+    extra: Partial<PersonTimeline> = {},
+  ) =>
+    person([ep('GLOBAL_TALENT', '2023-07-01', '2028-12-31', kind)], {
+      incomeYears: income,
+      ...extra,
+    });
+  const reform = (family: Family, simulationDate = december) => {
+    const column = evaluate({ ...family, simulationDate }).byRuleSet[
+      'earned-settlement-2026-11'
+    ]!;
+    return {
+      ...column,
+      pathway: column.rules.find((r) => r.id === 'ES-DEPENDANT-PATHWAY')!,
+    };
+  };
+  const noTest = { lifeInTheUk: undefined };
+
+  test('for the day projected, as under current law (§24)', () => {
+    const family = {
+      timeline: follower(partnerOf),
+      principal: talents(noTest),
+    };
+    const result = reform(family);
+    // As their own result: on the same day, with that left to confirm.
+    expect(result.outcome).toBe('LIKELY_NOT_ELIGIBLE');
+    expect(result.earliestDate).toBe('2028-07-01');
+    expect(result.pathway).toMatchObject({
+      status: 'UNKNOWN',
+      explanation:
+        '主申请人的 5 年路径于 2028-07-01 满期，届时伴侣的合格期也已达到同样年限。双方各自满足相关要求即可一同定居。前提是主申请人的「通过 Life in the UK 考试」得到满足或确认。截至 2026-12-27 尚未满期。',
+      principalNeeds: [
+        {
+          id: 'ES-KOL',
+          title: '通过 Life in the UK 考试',
+          status: 'UNKNOWN',
+        },
+      ],
+    });
+    expect(reform({ ...family, locale: 'en' }).pathway.explanation).toContain(
+      'It depends on the principal applicant’s “Pass the Life in the UK test” being met or confirmed.',
+    );
+    // The same answers on that day.
+    expect(reform(family, '2028-07-01').outcome).toBe(
+      'INSUFFICIENT_INFORMATION',
+    );
+    // Answered, only the time is short.
+    const answered = reform({ ...family, principal: talents() });
+    expect(answered.earliestDate).toBe('2028-07-01');
+    expect(answered.pathway.status).toBe('FAIL');
+    expect(answered.pathway.explanation).not.toContain('前提是');
+    expect(answered.pathway.principalNeeds).toBeUndefined();
+  });
+
+  test('all of it, for a child too, and next to what the policy leaves open', () => {
+    const principal = talents({ ...noTest, english: undefined });
+    const child = reform({
+      timeline: follower(childOf, { dateOfBirth: '2015-01-01' }),
+      principal,
+    });
+    expect(child.earliestDate).toBe('2028-07-01');
+    expect(child.pathway.explanation).toContain(
+      '前提是主申请人的「定居英语要求（B2；UKRS 难民 A2）」「通过 Life in the UK 考试」得到满足或确认。',
+    );
+    // What the response itself leaves open is kept: public funds an adult used
+    // (PD-062), the age of 25 with a health exemption (PD-651), and both.
+    const benefits = [{ benefitType: 'UNIVERSAL_CREDIT', from: '2025-01-01' }];
+    const health = { dateOfBirth: '2003-01-01', earningsExemptHealth: true };
+    for (const [timeline, pending] of [
+      [follower(partnerOf, { benefits }), 'PD-062'],
+      [follower(childOf, health), 'PD-651'],
+      [follower(childOf, { ...health, benefits }), 'PD-013'],
+    ] as const)
+      expect(reform({ timeline, principal }).pathway).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining('前提是主申请人的「定居英语要求'),
+        pendingDetails: expect.arrayContaining([pending]),
+        principalNeeds: [{ id: 'ES-ENGLISH-B2' }, { id: 'ES-KOL' }],
+      });
+    // A principal who may be eligible today has no day to come: the partner,
+    // who joined later, is told of the details still to be set.
+    const today = reform(
+      {
+        timeline: {
+          ...follower(partnerOf),
+          episodes: [
+            ep('GLOBAL_TALENT', '2024-07-01', '2028-12-31', partnerOf),
+          ],
+        },
+        principal: talents({
+          benefits: [
+            {
+              benefitType: 'SOMETHING_ELSE',
+              from: '2025-01-01',
+              to: '2025-03-31',
+            },
+          ],
+        }),
+      },
+      '2028-07-01',
+    );
+    expect(today.earliestDate).toBe('2029-07-01');
+    expect(today.pathway.explanation).toContain('取决于政府未定的细节');
+    expect(today.pathway.explanation).not.toContain('前提是');
+    expect(today.pathway.principalNeeds).toBeUndefined();
+  });
+
+  test('nor what they are exempt from by the day of the dependant', () => {
+    // 63 when their five years are complete, 65 on 2030-01-01.
+    const principal = talents({ ...noTest, dateOfBirth: '1965-01-01' });
+    const joining = (from: string) =>
+      reform({
+        timeline: {
+          ...follower(partnerOf),
+          episodes: [ep('GLOBAL_TALENT', from, '2028-12-31', partnerOf)],
+        },
+        principal,
+      });
+    const before = joining('2024-07-01');
+    expect(before.earliestDate).toBe('2029-07-01');
+    expect(before.pathway.explanation).toContain('前提是主申请人的「通过 Life');
+    const after = joining('2025-07-01');
+    expect(after.earliestDate).toBe('2030-07-01');
+    expect(after.pathway.status).toBe('FAIL');
+    expect(after.pathway.explanation).not.toContain('前提是');
+    // Nor what they meet on their own day and not on that later one, in
+    // another job by then.
+    const nurse = reform({
+      timeline: person(
+        [ep('SKILLED_WORKER', '2024-07-01', '2031-12-31', partnerOf)],
+        { incomeYears: income },
+      ),
+      principal: person(
+        [
+          ep('SKILLED_WORKER', '2022-07-01', '2027-12-31', {
+            socCode: '2237',
+            salary: 40000,
+          }),
+          ep('SKILLED_WORKER', '2028-01-01', '2031-12-31', engineer),
+        ],
+        {
+          incomeYears: income.map((year) => ({ ...year, earnings: 40000 })),
+        },
+      ),
+    });
+    expect(nurse).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2029-07-01',
+    });
+    expect(nurse.pathway.explanation).toContain('2027-07-01 满期');
+    expect(nurse.pathway.explanation).not.toContain('前提是');
+  });
+
+  test('residence that is open makes the date conditional, as said already', () => {
+    // Whether time on Tier 1 counts is open (PD-747).
+    const principal = {
+      ...talents(noTest),
+      episodes: [
+        ep('TIER_1', '2022-01-01', '2023-06-30'),
+        ep('GLOBAL_TALENT', '2023-07-01', '2028-12-31', prize),
+      ],
+    };
+    const { pathway, pathwayCompletionDate, assumptions } = reform({
+      timeline: follower(partnerOf),
+      principal,
+    });
+    expect(pathwayCompletionDate).toBe('2028-07-01');
+    expect(assumptions.join('')).toContain('主申请人的路径日期只是条件满期日');
+    expect(pathway.principalNeeds).toEqual([
+      expect.objectContaining({ id: 'ES-KOL' }),
+    ]);
+  });
+
+  test('of pathways of the same length, one with nothing to confirm comes first', () => {
+    // The partner of a British citizen, on low earnings, with the last tax
+    // year left out: five years as one, or on earnings that may be enough.
+    const partner = person(
+      [
+        ep('FAMILY_PARTNER_OR_PARENT', '2024-08-13', '2029-12-31', {
+          familyPermission: 'PARTNER_FIVE_YEAR',
+        }),
+      ],
+      {
+        incomeYears: ['2023-24', '2024-25'].map((taxYear) => ({
+          taxYear,
+          earnings: 30000,
+        })),
+        relationships: [
+          { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+        ],
+      },
+    );
+    const own = reform({ timeline: partner });
+    expect(own.earliestDate).toBe('2029-08-13');
+    expect(own.decidedBy).toContain('ES-BRITISH-CONNECTION');
+    expect(own.decidedBy).not.toContain('ES-EARNINGS-5Y');
+    const child = reform({
+      timeline: person(
+        [ep('FAMILY_PARTNER_OR_PARENT', '2024-08-13', '2029-12-31', childOf)],
+        { dateOfBirth: '2015-01-01' },
+      ),
+      principal: partner,
+    });
+    expect(child.earliestDate).toBe('2029-08-13');
+    expect(child.pathway.explanation).not.toContain('前提是');
   });
 });

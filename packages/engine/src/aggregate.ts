@@ -69,7 +69,11 @@ import {
   selectsSkilledWorkerSettledChild,
   withShortestPeriods,
 } from './rules/current-law/shared';
-import { principalOpenOn, titlesOf } from './rules/current-law/dependants';
+import {
+  principalOpenOn,
+  restsOn,
+  titlesOf,
+} from './rules/current-law/dependants';
 import { familyFiveYearFiling } from './rules/current-law/family';
 import { adultChildResidence } from './rules/current-law/hong-kong-bno';
 import {
@@ -720,6 +724,35 @@ function showOnTheDay(
   });
 }
 
+/**
+ * What a principal with a projected day still has to confirm for it, for a
+ * dependant who applies on `date`: not what they are exempt from by then, nor
+ * their residence, which makes the day itself conditional.
+ */
+function principalToConfirm(
+  { principal, simulationDate, locale }: RuleContext,
+  ruleList: Rule[],
+  date?: IsoDate,
+): RuleOutcome[] {
+  const theirs = principal!.result.byRuleSet['earned-settlement-2026-11']!;
+  if (!date || theirs.outcome !== 'LIKELY_NOT_ELIGIBLE') return [];
+  const then = {
+    timeline: personOn(principal!.timeline, simulationDate, date),
+    simulationDate: date,
+    locale,
+  };
+  return theirs.rules.filter(
+    ({ id, status }) =>
+      status === 'UNKNOWN' &&
+      theirs.decidedBy?.includes(id) &&
+      id !== 'ES-RESIDENCE' &&
+      runRule(
+        ruleList.find(({ meta }) => meta.id === id)!,
+        then,
+      ).status !== 'PASS',
+  );
+}
+
 function assessDependant(
   ctx: RuleContext,
   ruleList: Rule[],
@@ -773,15 +806,27 @@ function assessDependant(
       ? earnedPaths(ctx, ruleList, [candidate], dueOn)
       : [];
   const decision = path ? decide([path], ctx.simulationDate) : today;
+  const onTheDay = path
+    ? showOnTheDay(ctx, rules, [path], decision.earliestDate ? path : undefined)
+    : rules;
+  const open = principalToConfirm(ctx, ruleList, decision.earliestDate);
   const shown = showProjected(
-    path
-      ? showOnTheDay(
-          ctx,
-          rules,
-          [path],
-          decision.earliestDate ? path : undefined,
+    open.length
+      ? onTheDay.map((rule) =>
+          rule.id === 'ES-DEPENDANT-PATHWAY'
+            ? {
+                ...rule,
+                ...restsOn(open),
+                explanation:
+                  rule.explanation +
+                  L(
+                    `前提是主申请人的${titlesOf(open, L)}得到满足或确认。`,
+                    ` It depends on the principal applicant’s ${titlesOf(open, L)} being met or confirmed.`,
+                  ),
+              }
+            : rule,
         )
-      : rules,
+      : onTheDay,
     'ES-DEPENDANT-PATHWAY',
     decision,
     L(
@@ -1029,7 +1074,14 @@ function finishEarnedSettlement(
           },
         )
       : undefined;
-  const decision = paths ? decide(paths, ctx.simulationDate) : today;
+  // Of the pathways of the same length, first one with nothing left open.
+  const toConfirm = (c: Candidate) => Number(statusOf(c) !== 'PASS');
+  const decision = paths
+    ? decide(
+        [...paths].sort((a, b) => toConfirm(a) - toConfirm(b)),
+        ctx.simulationDate,
+      )
+    : today;
   const residenceUnknown =
     rules.find((r) => r.id === 'ES-RESIDENCE')?.status === 'UNKNOWN';
   const used = paths?.find((path) => path === decision.projectedCandidate);
