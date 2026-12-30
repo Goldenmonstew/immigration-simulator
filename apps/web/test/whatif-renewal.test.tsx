@@ -3139,6 +3139,93 @@ describe('the questions another date asks again are answered under it', () => {
   };
   const letter = 'ie-work-employerLetterOn';
   const upgrade = '2027-05-27';
+  const confirmedValid: GermanyDraft = {
+    ...germany,
+    permits: [
+      { kind: 'blue-card', from: '2024-12-24' },
+      { kind: 'skilled', from: '2027-02-01' },
+    ],
+    mobility: {
+      titles: [{ ...germany.mobility!.titles![0], validTo: null }],
+    },
+  };
+  const taxpayer: CanadaDraft = {
+    ...ca.createDraft(),
+    ...done,
+    goals: ['CA-CITIZENSHIP'],
+    answers: {
+      dateOfBirth: '1980-01-01',
+      permanentResident: '2026-06-01',
+      trips: [],
+      residence: {
+        taxYears: { 2023: 'filed', 2024: 'filed', 2025: 'filed' },
+      },
+    },
+  };
+  const traveller = { ...malaysia, passportExpiry: '2030-02-01' };
+
+  // Also the first time the other date is chosen, nothing answered for it yet.
+  test.each<
+    [
+      string,
+      () => Pick<
+        ReturnType<typeof open>,
+        'move' | 'asked' | 'answer' | 'compared'
+      >,
+      string,
+      { date: string; value: string; other: string },
+    ]
+  >([
+    [
+      'Ireland',
+      () => open(ie, work),
+      letter,
+      { date: upgrade, value: '2027-05-10', other: '2027-06-30' },
+    ],
+    [
+      'Japan',
+      () => open(jp, japan),
+      'jp-pr-inJapan',
+      { date: '2027-12-01', value: 'yes', other: '2027-12-02' },
+    ],
+    [
+      'Germany',
+      () => open(de, confirmedValid),
+      'de-titles-0-validTo',
+      { date: '2027-01-24', value: '2028-12-23', other: '2027-01-25' },
+    ],
+    [
+      'Canada',
+      () => open(ca, taxpayer),
+      'ca-residence-taxYears-2027',
+      { date: '2029-05-31', value: 'filed', other: '2029-06-01' },
+    ],
+    [
+      'Malaysia',
+      () => open(my, traveller),
+      'my-passportExpiry',
+      { date: '2029-03-01', value: '2034-01-31', other: '2029-04-01' },
+    ],
+  ])(
+    '%s: what is answered for one date says nothing of another',
+    (_, opened, id, { date, value, other }) => {
+      const untouched = opened();
+      untouched.move(other);
+      const unanswered = untouched.compared();
+      const page = opened();
+      page.move(date);
+      page.answer(id, value);
+      const answered = page.compared();
+      page.move(other);
+      expect(page.asked(id)?.value).toBe('');
+      expect(page.compared()).toEqual(unanswered);
+      // Nor does an answer for the other one take the place of the first.
+      page.answer(id, value);
+      page.move(date);
+      expect(page.asked(id)?.value).toBe(value);
+      expect(page.compared()).toEqual(answered);
+    },
+  );
 
   test('Ireland: the employer letter, once the one entered is too old', () => {
     const before = ie.run(work, 'en');
@@ -3284,6 +3371,17 @@ describe('the questions another date asks again are answered under it', () => {
     ).toEqual(
       [2026, 2027, 2028].map((year) => ({ year, strong: 1, supporting: 1 })),
     );
+    // Ticked for that date only: another may claim more years.
+    page.move('2029-06-02');
+    expect(years()).toEqual({
+      checked: false,
+      label: '以后每一年（2027–2029）都有合格的居住证明',
+    });
+    expect(outcome(page.compared())).toEqual(['UNKNOWN', 'UNKNOWN']);
+    page.choose('ie-whatif-later-years', true);
+    page.move(date);
+    expect(years()?.checked).toBe(true);
+    expect(outcome(page.compared())).toEqual(['MET', 'MET']);
   });
 
   test('Ireland: where the applicant is, if away on the date of the questionnaire', () => {
@@ -3390,16 +3488,7 @@ describe('the questions another date asks again are answered under it', () => {
   });
 
   test('Germany: that each permit is still valid, by the row it is in', () => {
-    const page = open(de, {
-      ...germany,
-      permits: [
-        { kind: 'blue-card', from: '2024-12-24' },
-        { kind: 'skilled', from: '2027-02-01' },
-      ],
-      mobility: {
-        titles: [{ ...germany.mobility!.titles![0], validTo: null }],
-      },
-    });
+    const page = open(de, confirmedValid);
     const outcome = () => status(page.compared(), 'DE-C63-current');
     expect(outcome()).toBe('MET');
     page.move('2027-01-24');
@@ -3419,20 +3508,7 @@ describe('the questions another date asks again are answered under it', () => {
   });
 
   test('Canada: the tax years only the later date looks at', () => {
-    const draft: CanadaDraft = {
-      ...ca.createDraft(),
-      ...done,
-      goals: ['CA-CITIZENSHIP'],
-      answers: {
-        dateOfBirth: '1980-01-01',
-        permanentResident: '2026-06-01',
-        trips: [],
-        residence: {
-          taxYears: { 2023: 'filed', 2024: 'filed', 2025: 'filed' },
-        },
-      },
-    };
-    const page = open(ca, draft);
+    const page = open(ca, taxpayer);
     const year = (of: number) => page.asked(`ca-residence-taxYears-${of}`);
     expect(status(page.compared(), 'CA-R09')).toBe('MET');
     page.move('2029-05-31');
@@ -3450,7 +3526,7 @@ describe('the questions another date asks again are answered under it', () => {
 
   test('Malaysia: the passport, once the one entered is too short', () => {
     const passport = 'my-passportExpiry';
-    const page = open(my, { ...malaysia, passportExpiry: '2030-02-01' });
+    const page = open(my, traveller);
     const outcome = () => status(page.compared(), 'my.pr.passport');
     // Twelve months left.
     page.move('2029-02-01');

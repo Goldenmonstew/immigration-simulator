@@ -93,12 +93,19 @@ export function MalaysiaWhatIfControls({
         <DatedQuestions>
           <EvidenceFields
             fields={[passportField]}
-            values={{ passportExpiry: knobs.nextPassportExpiry }}
+            values={{
+              passportExpiry: knobs.nextPassports?.[knobs.simulationDate],
+            }}
             prefix="my"
             scope={scopeOf(afterDraft)}
             errors={errors}
             change={(_, value) =>
-              update({ nextPassportExpiry: value as string | undefined })
+              update({
+                nextPassports: {
+                  ...knobs.nextPassports,
+                  [knobs.simulationDate]: value as string | undefined,
+                },
+              })
             }
           />
         </DatedQuestions>

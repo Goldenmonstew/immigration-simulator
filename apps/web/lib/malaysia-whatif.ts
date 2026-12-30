@@ -22,8 +22,8 @@ export interface MalaysiaWhatIf {
   salary?: number;
   deRantauIncome?: number;
   mm2hDeposit?: number;
-  /** On the next passport, where the one entered runs out by the date. */
-  nextPassportExpiry?: string;
+  /** On the next passport, by the date compared that the one entered runs out by. */
+  nextPassports?: Readonly<Record<string, string | undefined>>;
   /** Read-only: what the questionnaire says of its own date. */
   entered: Pick<MalaysiaDraft, 'simulationDate' | 'passportExpiry'>;
 }
@@ -152,7 +152,7 @@ export const malaysiaWhatIf: CountryWhatIf<MalaysiaDraft, MalaysiaWhatIf> = {
     if (knobs.mm2hDeposit !== before.mm2hDeposit)
       next.mm2h = { ...draft.mm2h, fixedDepositUsd: knobs.mm2hDeposit };
     if (passportRunsOut(next, knobs))
-      next.passportExpiry = knobs.nextPassportExpiry;
+      next.passportExpiry = knobs.nextPassports?.[knobs.simulationDate];
     return activeMalaysiaAnswers(next);
   },
   validate(draft, knobs) {

@@ -33,8 +33,8 @@ export interface IrelandWhatIf {
   income?: number;
   /** The last year of residence the questionnaire asked proof of, if any was entered. */
   lastProvedYear?: number;
-  /** Proof for each year after it that a later filing claims as well. */
-  laterYearsProved?: boolean;
+  /** Proof for each year after it a later filing claims too, by its date. */
+  laterYearsProved?: Readonly<Record<string, boolean>>;
 }
 
 export const irelandFocusControls = {
@@ -221,7 +221,7 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
         knobs.irpExpiresOn || undefined,
       ),
     };
-    if (knobs.laterYearsProved)
+    if (knobs.laterYearsProved?.[date])
       next.citizenship = withLaterProof(
         next.citizenship,
         laterProofYears(knobs),

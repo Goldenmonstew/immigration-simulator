@@ -95,9 +95,16 @@ export function IrelandWhatIfControls({
             <input
               id="ie-whatif-later-years"
               type="checkbox"
-              checked={!!knobs.laterYearsProved}
+              checked={!!knobs.laterYearsProved?.[knobs.simulationDate]}
               aria-describedby="ie-whatif-later-years-hint"
-              onChange={(e) => update({ laterYearsProved: e.target.checked })}
+              onChange={(e) =>
+                update({
+                  laterYearsProved: {
+                    ...knobs.laterYearsProved,
+                    [knobs.simulationDate]: e.target.checked,
+                  },
+                })
+              }
             />
             {t('ie.whatif.laterYears').replace(
               '{years}',
