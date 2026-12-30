@@ -143,8 +143,8 @@ export const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
 /** What an UNSURE route can include that does lead to settlement. */
 export const SETTLING_EXAMPLES: Partial<Record<Route, [string, string]>> = {
   OTHER: [
-    'Representative of an Overseas Business 或 Tier 1，SRC-861 p54；这两类有单独的选项，请改选',
-    'Representative of an Overseas Business or Tier 1, SRC-861 p54; both have an option of their own, so choose that instead',
+    'Representative of an Overseas Business 或 Tier 1（Entrepreneur、Investor、General），SRC-861 p54；这两类有单独的选项，请改选',
+    'Representative of an Overseas Business or Tier 1 (Entrepreneur, Investor or General), SRC-861 p54; both have an option of their own, so choose that instead',
   ],
   TEMPORARY_WORKER: [
     'International Agreement Worker，SRC-057',

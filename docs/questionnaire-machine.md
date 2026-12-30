@@ -238,6 +238,8 @@ type EditAction =
 - 已完成的答案（本机草稿、情景、分享链接）里有这样的年份的，当作还没有填完：不出结果，结果页和“假如”写明在哪一步、填的是什么日期（`result.yearToCorrect`），问卷打开到那一步，标出那一项（`mistypedYear`）。在哪一步、是哪一项，靠问卷自己的校验找：把那个日期换成不是日期的值，看 `validateStep` 在哪里多报一个错。隐藏的题不会报，也就不管。
 - “假如”：日期框里敲了这样的年份就在旁边提示，改好以前不比较，也不拿它去算。
 
+葡萄牙问卷决定问哪些题时，这样的日期和还没敲完的日期一样不拿来算（任务 297），`steps`、`getQuestions`、`activeAnswers`、`resume` 不会因此抛错；模拟日期是这样的年份时，`run` 按 `today` 算。行程返回日等其他答案里的这种日期仍可能让 `run` 抛错，照上面的做法先查。
+
 App 的问卷不经过这些。能选到这个范围以外的，要在进入下一步以前自己查，用同样的范围和文字；出结果以前，已存的答案也要查。不要在敲字的时候查：2029 会先经过 0002、0020、0202。
 
 新西兰另查：填了一组里的任一项时组内必填项、四项一组须填齐或全空、未返境的行程之后不能有更晚的出境、同一离境日同时有返境与未返境的记录（可答"同日再次出境"）、首次入境早于出生日期、永久居民签证早于居民签证，以及前后步骤互相矛盾的答案（所在地、递交时的签证、驱逐责任），报在后一步的题目上。
@@ -841,6 +843,7 @@ App 三个模板建议的范围：
   - 续期空档 `renewalGapEvidence`（`choice`）：提示写明空档日期，写成 `{ from, to, registrationFrom, registrationTo, answer }`；
   - 依亲居住起始 `dependentResidenceEvidence`（`date`，`canConfirmNone`）：写成 `{ from, to?, starts }`，`confirmNone` 时 `starts: false`（这段登记没有以该身份合法居住）。
 - WA 的起始时间 `ie-wa-wa-relevantStart` 是 `datetime`。
+- 入籍居住证明里的年份（`citizenship.residenceEvidence` 的 `requiredYears` 各行、`years` 各行的 `year`）是日历年，与澳大利亚的财年一样：数值题带 `integer: true`、`min` 1900、`max` 2100；提交这一步时，不是这个范围内整数的报 `ie.error.year`，没填完的行照旧可以留空（任务 297）。同一步的件数、月数等数值题不设这个上限。
 - 改评估日期时清掉法案欠款一题的答案（SRC-826 s4(a)(iv)，p7）；答这一题时 `draftSelfSufficiencyDate` 记为当时的评估日期。换了日期还有哪些答案要重新问，见第 6 节“换了日期要重新回答的题”。
 - 附表 1 罪行（`draftScheduleOffence`）与福利（`draftWelfare`）两题自任务 257 起不再有：法案没有前一项条件，后一项只是部长可以考虑的因素。旧草稿与旧链接里的这两个答案不影响读取，也不参与评估。
 - 爱尔兰没有可不适用的组，`switchGroup` 一律不改草稿。

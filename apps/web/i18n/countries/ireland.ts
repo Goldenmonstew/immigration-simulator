@@ -100,6 +100,7 @@ export const zhCN = {
   'ie.error.list': '请添加记录，或点「确认没有记录」。',
   'ie.error.date': '请填写有效日期。',
   'ie.error.number': '请填写不小于 0 的数字（件数、人数等须为整数）。',
+  'ie.error.year': '请输入 1900 至 2100 之间的四位年份（例如 2024）。',
   'ie.error.fraction': '请填写 0 到 1 之间的比例，例如 0.25 表示 25%。',
   'ie.error.order': '这个日期不能早于开始的日期。',
   'ie.error.pathways': '请至少选择一条要核对的路径。',
@@ -198,6 +199,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ie.error.list': 'Add a record, or choose “Confirm there are none”.',
   'ie.error.date': 'Enter a valid date.',
   'ie.error.number': 'Enter a number of 0 or more (whole numbers for counts).',
+  'ie.error.year':
+    'Enter a four-digit year from 1900 to 2100 (for example 2024).',
   'ie.error.fraction':
     'Enter a fraction from 0 to 1, for example 0.25 for 25%.',
   'ie.error.order': 'This date cannot be before the start date.',

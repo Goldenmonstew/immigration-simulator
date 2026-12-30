@@ -362,6 +362,9 @@ const number = (value: unknown, integer: boolean) =>
   typeof value === 'number' &&
   Number.isFinite(value) &&
   (!integer || Number.isInteger(value));
+// A calendar year, checked as Australia's assessment years are.
+const calendarYear = (value: number) =>
+  Number.isSafeInteger(value) && value >= 1900 && value <= 2100;
 
 // The same definitions check stored values (type only) and submitted steps
 // (required answers and ranges too).
@@ -464,6 +467,8 @@ function checkFields(
       case 'number':
       case 'integer':
         if (!number(value, false)) errors[id] = 'ie.error.number';
+        else if (submit && field.year && !calendarYear(value as number))
+          errors[id] = 'ie.error.year';
         else if (
           submit &&
           field.max !== undefined &&
@@ -491,6 +496,8 @@ function checkFields(
               errors[at] = 'ie.error.date';
           } else if (!number(item, false) || (submit && item < 0))
             errors[at] = 'ie.error.number';
+          else if (submit && field.year && !calendarYear(item))
+            errors[at] = 'ie.error.year';
         });
         break;
       case 'group':

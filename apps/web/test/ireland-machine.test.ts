@@ -798,6 +798,65 @@ test('validation messages follow the locale and match the web’s keys', () => {
   });
 });
 
+// Task 297: the years of residence evidence are calendar years, as Australia's
+// assessment years are.
+test('the years of residence evidence take a whole year from 1900 to 2100', () => {
+  const prefix = 'ie-citizenship-residenceEvidence';
+  const ids = [`${prefix}-requiredYears-0`, `${prefix}-years-0-year`];
+  const evidence = (year: number | '') =>
+    naturalisation({
+      step: 2,
+      citizenship: {
+        entitlement: 'none',
+        character: good,
+        residenceEvidence: {
+          requiredYears: [year as number],
+          years: [{ year: year as number, strong: 1, supporting: 1 }],
+        },
+      },
+    });
+  for (const year of [9999, 1899, 2020.5]) {
+    const errors = irelandModule.validateStep(evidence(year));
+    for (const id of ids)
+      expect(errors[id], `${id} ${year}`).toBe('ie.error.year');
+    const said = (locale: 'zh-CN' | 'en') =>
+      machine.validateStep(evidence(year), 2, locale, today);
+    expect(said('en')[ids[0]]).toBe(
+      'Enter a four-digit year from 1900 to 2100 (for example 2024).',
+    );
+    expect(said('zh-CN')[ids[1]]).toBe(
+      '请输入 1900 至 2100 之间的四位年份（例如 2024）。',
+    );
+    // Kept while the step is not submitted.
+    const stored = machine.encodeStoredDraft(evidence(year));
+    expect(machine.decodeStoredDraft(stored, today).status).toBe('intact');
+  }
+  for (const year of [1900, 2024, 2100]) {
+    const errors = irelandModule.validateStep(evidence(year));
+    for (const id of ids)
+      expect(errors, `${id} ${year}`).not.toHaveProperty(id);
+  }
+  // A row left blank is asked for, as before.
+  expect(irelandModule.validateStep(evidence(''))[ids[0]]).toBe(
+    'ie.error.required',
+  );
+  const shown = questions(evidence(2024), 2);
+  for (const id of ids)
+    expect(find(shown, id), id).toMatchObject({
+      type: 'number',
+      integer: true,
+      min: 1900,
+      max: 2100,
+      value: 2024,
+    });
+  // The counts beside them keep their own bounds.
+  expect(find(shown, `${prefix}-years-0-strong`)).toMatchObject({
+    integer: true,
+    min: 0,
+  });
+  expect(find(shown, `${prefix}-years-0-strong`)).not.toHaveProperty('max');
+});
+
 test('active answers drop the step, completion and hidden answers, with sorted keys', () => {
   const draft: IrelandDraft = {
     ...create(),
