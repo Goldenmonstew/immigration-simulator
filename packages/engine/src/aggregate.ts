@@ -101,6 +101,7 @@ import {
   isTemporary,
   scopeOfLater,
 } from './rules/current-law/scope';
+import { longResidenceCloses } from './rules/current-law/long-residence';
 import {
   isShortFirstYear,
   publicFundsClearDate,
@@ -3147,12 +3148,24 @@ function assessCurrentLaw(
         };
       }),
   );
-  const checks = recordedChecks.length
-    ? ruleList.flatMap(
-        ({ meta }) =>
-          [...recordedChecks, ...displayed].find((r) => r.id === meta.id) ?? [],
-      )
-    : displayed;
+  const closing = longResidenceCloses(L);
+  const checks = (
+    recordedChecks.length
+      ? ruleList.flatMap(
+          ({ meta }) =>
+            [...recordedChecks, ...displayed].find((r) => r.id === meta.id) ??
+            [],
+        )
+      : displayed
+  ).map((rule) =>
+    rule.id === 'CL-LR-RESIDENCE-10Y' && decision.decidedBy?.includes(rule.id)
+      ? {
+          ...rule,
+          sources: [...rule.sources, ...closing.sources],
+          assumptions: [...(rule.assumptions ?? []), closing.assumption],
+        }
+      : rule,
+  );
   // Without a route of their own to settle on, what that date takes comes first.
   const heldThen = episodeOn(
     (projected?.ctx ?? ctx).timeline,
@@ -3514,6 +3527,52 @@ export function bnoFilingDate(
 }
 
 /**
+ * Where the reform gives no date, that time on the permission held, or on one
+ * recorded for later, does not count for it (SRC-001 p24), and that the date
+ * under current law rests on Long Residence, which is to close (p23).
+ */
+function notCounting(
+  ctx: RuleContext,
+  { earliestDate, pathwayCompletionDate, outcome }: SettlementAssessment,
+  onLongResidence: () => boolean,
+): string | undefined {
+  const { timeline, simulationDate } = ctx;
+  const started = timeline.episodes.some((e) => e.validFrom <= simulationDate);
+  // Not where something is still to be filled in or confirmed for today.
+  if (
+    earliestDate ||
+    pathwayCompletionDate ||
+    (started && outcome !== 'LIKELY_NOT_ELIGIBLE')
+  )
+    return undefined;
+  const from = [simulationDate, ...permissionChanges(timeline)].find((day) => {
+    const route = day >= simulationDate && esRouteOn(timeline, day);
+    return route && groupsOf(route).includes('NOT_COUNTING');
+  });
+  if (!from) return undefined;
+  const L = textFor(ctx);
+  const name = nameIn(L, routeNames[episodeOn(timeline, from)!.route]);
+  const worker = nameIn(L, routeNames.SKILLED_WORKER);
+  return (
+    (from === simulationDate
+      ? L(
+          `${name}许可的时间在改革后不计入定居，所以这一栏没有日期：换到计入的签证（例如${spaced(worker)}）以后，才从那天起算。`,
+          `Time on ${name} permission does not count towards settlement after the reform, so this column has no date: the count only starts on the day of a switch to a visa that counts, such as ${worker}.`,
+        )
+      : L(
+          `你登记的 ${from} 起的${spaced(name)}许可在改革后不计入定居${started ? '，本工具按合格期在那天断开来算' : ''}：换到计入的签证（例如${spaced(worker)}）以后，才从那天起算。`,
+          `Time on the ${name} permission you recorded from ${from} does not count towards settlement after the reform${started ? ', and this tool takes the qualifying period as broken off then' : ''}: the count only starts on the day of a switch to a visa that counts, such as ${worker}.`,
+        )) +
+    (onLongResidence()
+      ? L(
+          '现行法律一栏的日期靠的是长居路线，改革会取消这条路线。',
+          ' The date in the current law column rests on the Long Residence route, which the reform will close.',
+        )
+      : '')
+  );
+}
+
+/**
  * That settling with a main applicant, on a permission recorded for later than
  * today and before `date`, is not projected: without their details, or where
  * they need a review.
@@ -3554,6 +3613,7 @@ export function assess(
   rules: Rule[],
   ctx: RuleContext,
   filingDate?: IsoDate,
+  onLongResidence = () => false,
 ): Pick<CurrentLaw, 'assessment' | 'principalSettles' | 'forDependants'> {
   if (kind !== 'ANNOUNCED') {
     const law = assessCurrentLaw(ctx, rules);
@@ -3577,6 +3637,7 @@ export function assess(
     assessEarnedSettlement(ctx, rules, filingDate),
   );
   const summary = [
+    notCounting(ctx, assessment, onLongResidence),
     assessment.summary,
     outsideFrameworkLater(ctx, assessment, filingDate),
   ]

@@ -512,7 +512,10 @@ describe('the reform column, by the permission held by then', () => {
       ]),
       principal: main,
     });
-    expect([earliestDate, summary]).toEqual([undefined, undefined]);
+    expect(earliestDate).toBeUndefined();
+    expect(summary).toMatch(
+      /^你登记的 2027-09-01 起的学生许可在改革后不计入定居，本工具按合格期在那天断开来算：/,
+    );
     // So there is nothing to fill in for it either.
     expect(
       reform(december, {
@@ -521,7 +524,7 @@ describe('the reform column, by the permission held by then', () => {
           ep('STUDENT', '2027-09-01', '2032-08-31', partnerOf),
         ]),
       }).summary,
-    ).toBeUndefined();
+    ).not.toContain('还排不出日期');
     // Nor by a worker’s once a dependant of someone, whoever that is to them.
     expect(
       reform(december, {
@@ -608,12 +611,12 @@ describe('the reform column, by the permission held by then', () => {
       timeline,
     });
     expect([outcome, earliestDate]).toEqual(['LIKELY_NOT_ELIGIBLE', undefined]);
-    expect(summary).toBe(
-      '按你登记的 2027-09-01 起的技术工作者许可，还排不出日期，原因见「随主申请人定居（dependant）」一项。',
+    expect(summary).toMatch(
+      /。按你登记的 2027-09-01 起的技术工作者许可，还排不出日期，原因见「随主申请人定居（dependant）」一项。$/,
     );
     expect(rule('ES-DEPENDANT-PATHWAY')).toMatchObject({ status: 'UNKNOWN' });
-    expect(reform(december, { timeline, locale: 'en' }).summary).toBe(
-      'No date can be worked out yet on the Skilled Worker permission you recorded from 2027-09-01; see “Settle with the principal applicant (dependant)” for why.',
+    expect(reform(december, { timeline, locale: 'en' }).summary).toMatch(
+      / No date can be worked out yet on the Skilled Worker permission you recorded from 2027-09-01; see “Settle with the principal applicant \(dependant\)” for why\.$/,
     );
   });
 
@@ -650,11 +653,12 @@ describe('the reform column, by the permission held by then', () => {
         ]),
         principal: paid([ep('CORE_PROTECTION', '2024-09-01', last)]),
       }).summary,
-    ).toBeUndefined();
+    ).not.toContain('你登记的');
   });
 });
 
 describe('on a route whose own settlement requirements are not covered here', () => {
+  const REFORM = 'earned-settlement-2026-11';
   const held = (
     route: ImmigrationEpisode['route'],
     from = '2023-09-01',
@@ -765,6 +769,37 @@ describe('on a route whose own settlement requirements are not covered here', ()
     expect(law.rule(LR)?.status).toBe('FAIL');
   });
 
+  test('says that the route is to close, wherever the date rests on it', () => {
+    const closes = expect.stringMatching(
+      /^政府已宣布改革后取消长居路线：.*从哪天起还没有公布.*没有提到已经在累计长居年限的人/,
+    );
+    const low = { ...engineer, salary: 30000 };
+    for (const family of [
+      on([student]),
+      on([held('SKILLED_WORKER', '2023-09-01', low)]),
+      on([held('STUDENT', '2016-09-01')]),
+    ]) {
+      const law = assess(december, family);
+      expect(law.decidedBy).toContain(LR);
+      expect(law.rule(LR)!.assumptions).toContainEqual(closes);
+      expect(law.assumptions).toContainEqual(closes);
+      expect(law.rule(LR)!.sources).toEqual(
+        expect.arrayContaining([
+          { srcId: 'SRC-001', locator: 'p23' },
+          { srcId: 'SRC-001', locator: 'p41–p44' },
+          { srcId: 'SRC-003', locator: 'cols 1423–1424' },
+        ]),
+      );
+    }
+    // Not for a date on a route of their own, and not in the summary of those
+    // who have one.
+    const own = on([held('SKILLED_WORKER', '2023-09-01', engineer)]);
+    expect(assess(december, own).assumptions).not.toContainEqual(closes);
+    expect(
+      assess(december, on([held('SKILLED_WORKER', '2023-09-01', low)])).summary,
+    ).not.toContain('长居');
+  });
+
   test('where today is not covered, only the check gives that day', () => {
     const only =
       '只看长居（Long Residence，连续合法居留满 10 年）的话，最早是 2033-08-04，另有英语和 Life in the UK 的要求；政府已宣布改革后取消长居路线，还没有公布从哪天起。';
@@ -854,5 +889,61 @@ describe('on a route whose own settlement requirements are not covered here', ()
       '这个日期按你登记的 2027-09-01 起的学生许可推算。按长居推算：到 2037-08-04 要一直有合法许可、中间不断开，递交那天在当时的签证上满 12 个月。政府已宣布改革后取消长居路线，还没有公布从哪天起。',
     );
     expectHolds(december, family);
+  });
+
+  test('the reform column says why it has no date', () => {
+    const reform = (family: Family) =>
+      evaluate({ ...family, simulationDate: december }).byRuleSet[REFORM]!;
+    const rests = '现行法律一栏的日期靠的是长居路线，改革会取消这条路线。';
+    const none = (name: string) =>
+      `${name}许可的时间在改革后不计入定居，所以这一栏没有日期：换到计入的签证（例如技术工作者）以后，才从那天起算。`;
+    expect(reform(on([student])).summary).toBe(none('学生') + rests);
+    expect(reform({ ...on([student]), locale: 'en' }).summary).toBe(
+      'Time on Student permission does not count towards settlement after the reform, so this column has no date: the count only starts on the day of a switch to a visa that counts, such as Skilled Worker. The date in the current law column rests on the Long Residence route, which the reform will close.',
+    );
+    // The same with that column alone.
+    expect(
+      evaluate({
+        ...on([student]),
+        simulationDate: december,
+        ruleSetIds: [REFORM],
+      }).byRuleSet[REFORM]!.summary,
+    ).toBe(none('学生') + rests);
+    // Nothing on Long Residence where that gives no date.
+    expect(reform(on([held('VISIT')])).summary).toBe(none('访问'));
+    // A visa recorded for later: from then, or before there is any.
+    const visa = ep('STUDENT', '2027-09-01', '2032-08-31');
+    expect(
+      reform(on([held('SKILLED_WORKER', '2024-09-01', engineer), visa]))
+        .summary,
+    ).toBe(
+      `你登记的 2027-09-01 起的学生许可在改革后不计入定居，本工具按合格期在那天断开来算：换到计入的签证（例如技术工作者）以后，才从那天起算。${rests}`,
+    );
+    expect(reform(on([visa])).summary).toBe(
+      `你登记的 2027-09-01 起的学生许可在改革后不计入定居：换到计入的签证（例如技术工作者）以后，才从那天起算。${rests}`,
+    );
+    // Time before today is with the residence check.
+    const low = Array.from({ length: 7 }, (_, i) => ({
+      taxYear: `${2019 + i}-${20 + i}`,
+      earnings: 9000,
+    }));
+    const past = reform(
+      on(
+        [
+          ep('STUDENT', '2019-09-01', '2023-08-31'),
+          held('SKILLED_WORKER', '2023-09-01', engineer),
+        ],
+        { incomeYears: low },
+      ),
+    );
+    expect([past.earliestDate, past.summary]).toEqual([undefined, undefined]);
+    // With a date, or with something to fill in or decide first, not at all.
+    for (const episodes of [
+      [student, later],
+      [held('SKILLED_WORKER', '2023-09-01', engineer)],
+      [held('STUDENT', '2023-09-01', partnerOf)],
+      [held('LEAVE_OUTSIDE_THE_RULES')],
+    ])
+      expect(reform(on(episodes)).summary ?? '').not.toContain('不计入定居');
   });
 });

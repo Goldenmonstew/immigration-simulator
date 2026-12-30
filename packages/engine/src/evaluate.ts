@@ -252,6 +252,12 @@ function assessAll(
       registry.rules[id],
       ctx,
       filingDate,
+      () => {
+        const { earliestDate, decidedBy } =
+          byRuleSet['current-law-2026-11'] ??
+          assess('LAW', currentLaw, ctx).assessment;
+        return !!earliestDate && !!decidedBy?.includes('CL-LR-RESIDENCE-10Y');
+      },
     );
     if (!stopped) {
       principalSettles ??= law.principalSettles;
