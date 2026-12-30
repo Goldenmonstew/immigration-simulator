@@ -22,6 +22,11 @@ export function createCharacterSelect<K extends GameKinds>(
     onSelect: (id: string, action: 'new' | 'continue') => void;
   }) {
     const { t, locale } = useGameText(c.id);
+    const open: typeof onSelect = (id, action) => {
+      // The town opens at its status bar, not where the list was scrolled to.
+      window.scrollTo(0, 0);
+      onSelect(id, action);
+    };
     return (
       <section className={styles.welcome}>
         <WelcomeIntro country={c.id} banner={townBanner} />
@@ -51,7 +56,7 @@ export function createCharacterSelect<K extends GameKinds>(
                   {saves[character.id]?.state && (
                     <button
                       className={styles.button}
-                      onClick={() => onSelect(character.id, 'continue')}
+                      onClick={() => open(character.id, 'continue')}
                     >
                       {t('game.continue')}
                     </button>
@@ -62,7 +67,7 @@ export function createCharacterSelect<K extends GameKinds>(
                         ? styles.secondary
                         : styles.button
                     }
-                    onClick={() => onSelect(character.id, 'new')}
+                    onClick={() => open(character.id, 'new')}
                   >
                     {t('game.startAs').replace(
                       '{name}',

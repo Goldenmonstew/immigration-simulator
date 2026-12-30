@@ -372,8 +372,6 @@ export function createGameClient<K extends GameKinds>(
       if (loadingCharacter.current) return;
       loadingCharacter.current = true;
       setReady(false);
-      // The town opens at its status bar, not where the list was scrolled to.
-      window.scrollTo(0, 0);
       try {
         await game.loadCharacter(id);
         if (action === 'new') {

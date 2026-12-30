@@ -3920,4 +3920,4 @@
 | 4854 | 西班牙 13 道题的题目末尾与澳大利亚游戏的“连续通常居住”提示，去掉中英文的检查项编号（L13、M02、U05 之类）；EX-19 是官方表格号，保留 | `apps/web/i18n/countries/{spain-form,australia-game}.ts`、`apps/web/test/plain-references.test.ts` |
 | 4855 | 葡萄牙家庭团聚续期：没有当前卡的递交日，用 PT-E01 认可的该卡回执或缴费凭证签发日判断适用哪版 art. 101；更早一张卡的凭证不算。没有这些日期时按评估日，ARI 仍用原判断（SRC-689 arts. 8–9，p9，PD-441） | `packages/engine/src/portugal-full-common.ts`、`packages/engine/test/portugal-full.test.ts`、`apps/web/lib/portugal-fields.ts`、`docs/{questionnaire-machine,pending-details}.md`、`docs/tasks/reports/299-leftovers.md` |
 | 4856 | iPhone、iPad 的 Safari（模拟器 iOS 27.3 实测）：原生日期框在“假如”里超出右边 20 点，空着时比别的框矮、选了日期页面会跳，日期居中。`@supports (-webkit-touch-callout: none)` 里去掉原生外观、固定高度、靠左，只对 iOS 生效；“假如”的输入框补上文字颜色与直角，与问卷一致 | `apps/web/app/site.module.css`、`apps/web/app/uk/whatif/whatif.module.css` |
-| 4857 | 各国游戏：选好角色后回到页面顶部。原来停在角色列表滚动到的位置，手机上状态栏被遮住 | `apps/web/app/game-shell/game-client.tsx`、`apps/e2e/tests/game.spec.ts` |
+| 4857 | 各国游戏：选好角色后回到页面顶部。原来停在角色列表滚动到的位置，手机上状态栏被遮住 | `apps/web/app/game-shell/character-select.tsx`、`apps/e2e/tests/game.spec.ts` |
