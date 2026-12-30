@@ -118,7 +118,7 @@ export interface PtRequest {
   residenceApplied?: IsoDate;
   /**
    * Dates that show when the renewal of the card held was filed: the filing
-   * itself, AIMA's receipt or its payment proof.
+   * itself or, without it, AIMA's receipt or its payment proof.
    */
   renewal?: {
     filedOn?: IsoDate;
@@ -426,11 +426,11 @@ export const ptRenewalPeriod = ({ from }: PtPermit, end: IsoDate) => ({
 });
 
 /**
- * When the renewal of a card was filed, by what the answers show by `on`: the
- * filing itself, AIMA's receipt or its payment proof, `by` being which. One of
- * them within the period is enough. Without the filing date, a paper from after
- * it goes before one from ahead of it, which may be left from the renewal
- * before.
+ * When the renewal of a card was filed, by what the answers show by `on`, `by`
+ * being which. The filing date counts alone; without one for this card, AIMA's
+ * receipt or its payment proof does. One paper within the period is enough, and
+ * one from after it goes before one from ahead of it, which may be left from
+ * the renewal before.
  */
 export function ptRenewalFiling(
   renewal: PtRequest['renewal'],
@@ -440,16 +440,17 @@ export function ptRenewalFiling(
 ) {
   const told = (by: keyof NonNullable<PtRequest['renewal']>) => {
     const day = renewal?.[by];
-    return day && day >= card.from && day <= on ? [{ by, day }] : [];
+    return day && day >= card.from ? [{ by, day }] : [];
   };
   const filed = told('filedOn');
-  const papers = [...told('receiptIssuedOn'), ...told('paymentProofIssuedOn')];
-  const inTime = [...filed, ...papers].find(
-    ({ day }) => day >= opens && day <= deadline,
-  );
+  const dates = (
+    filed.length
+      ? filed
+      : [...told('receiptIssuedOn'), ...told('paymentProofIssuedOn')]
+  ).filter(({ day }) => day <= on);
+  const inTime = dates.find(({ day }) => day >= opens && day <= deadline);
   if (inTime) return { ...inTime, when: 'in time' as const };
-  const shown =
-    filed[0] ?? papers.find(({ day }) => day > deadline) ?? papers[0];
+  const shown = dates.find(({ day }) => day > deadline) ?? dates[0];
   return shown
     ? {
         ...shown,

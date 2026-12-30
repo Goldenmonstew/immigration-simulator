@@ -1579,6 +1579,13 @@ describe('the date on the last card (task 273)', () => {
             paymentProofIssuedOn: '2026-12-20',
           }),
         ).toContain('所填的缴费凭证签发日 2026-12-20 晚于这一期限，');
+        // Either of them within the period is enough.
+        expect(
+          both({
+            receiptIssuedOn: '2026-12-20',
+            paymentProofIssuedOn: '2026-12-10',
+          }),
+        ).toContain('按所填日期 2026-12-10，续期已在期限内递交');
         expect(
           both({
             filedOn: '2026-10-01',
@@ -1611,6 +1618,57 @@ describe('the date on the last card (task 273)', () => {
             ).assumptions.at(-1),
             day,
           ).toContain(renewed + told);
+      },
+    );
+
+    // A paper comes after the filing, so it does not tell when that was once
+    // the day itself is given.
+    test.each(['receiptIssuedOn', 'paymentProofIssuedOn'] as const)(
+      'the filing date counts alone, without a look at the paper: %s',
+      (paper) => {
+        for (const [filedOn, issuedOn, status, told] of [
+          [
+            '2026-10-10',
+            '2026-10-13',
+            'UNKNOWN',
+            '；所填日期 2026-10-10 早了 1 天，',
+          ],
+          [
+            '2026-12-11',
+            '2026-12-10',
+            'UNKNOWN',
+            '，所填的递交日期 2026-12-11 晚于这一期限，',
+          ],
+          [
+            '2026-10-11',
+            '2026-12-20',
+            'MET',
+            '按所填日期 2026-10-11，续期已在期限内递交',
+          ],
+          // Not filed yet on the simulation date.
+          ['2026-12-25', '2026-10-13', 'UNKNOWN', '；按所填答案还没有递交，'],
+          // One for the renewal of the card before leaves it to the paper.
+          [
+            '2025-01-09',
+            '2026-10-13',
+            'MET',
+            '按所填日期 2026-10-13，续期已在期限内递交',
+          ],
+        ] as const)
+          expect(
+            pathway(
+              {
+                simulationDate: '2026-12-24',
+                permits,
+                renewal: { filedOn, [paper]: issuedOn },
+              },
+              'PT-GOLDEN-VISA',
+            ),
+            filedOn,
+          ).toMatchObject({
+            status,
+            summary: expect.stringContaining(told),
+          });
       },
     );
 
