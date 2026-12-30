@@ -48,7 +48,7 @@ import {
  * (SRC-861 p54–p55). UNSURE time is not counted, but the result says that it
  * might be (PD-069).
  */
-const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
+export const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   HONG_KONG_BNO: 'YES',
   // Listed on p54.
   SKILLED_WORKER: 'YES',
@@ -103,7 +103,7 @@ const temporary = [{ srcId: 'SRC-001', locator: 'p24' }];
 const protection = [{ srcId: 'SRC-023', locator: 'STP 1.3, 3.1' }];
 
 /** Where CAN_SETTLE comes from for the routes the guidance does not name. */
-const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
+export const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
   SCALE_UP: [
     { srcId: 'SRC-007', locator: 'p31, APP SCU1' },
     { srcId: 'SRC-004', locator: 'SW 21.2(h)' },

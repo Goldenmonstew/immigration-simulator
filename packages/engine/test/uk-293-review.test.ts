@@ -295,6 +295,33 @@ describe('another route recorded for later that is open first', () => {
     expectHolds(december, partner);
   });
 
+  test('a route left and taken up again counts as recorded for later', () => {
+    // The principal has already moved to Global Talent, on five years, so
+    // nothing can be said of the child's present permission. Both are Skilled
+    // Worker again later, where the time on Global Talent counts (SW 21.2(b)).
+    const child = {
+      timeline: person(
+        [
+          ep('SKILLED_WORKER', '2024-04-01', '2027-02-28', childOf),
+          ep('GLOBAL_TALENT', '2027-03-01', '2028-10-31', childOf),
+          ep('SKILLED_WORKER', '2028-11-01', '2033-06-30', childOf),
+        ],
+        { dateOfBirth: '2016-01-01' },
+      ),
+      principal: person([
+        worker('2024-04-01', '2026-09-30'),
+        talent('2026-10-01', '2028-06-30', promise),
+        worker('2028-07-01', '2033-06-30'),
+      ]),
+    };
+    const law = assess(december, child);
+    expect(law.earliestDate).toBe('2029-03-04');
+    expect(law.summary).toContain(
+      '这个日期按你登记的 2028-11-01 起的技术工作者许可推算。',
+    );
+    expectHolds(december, child);
+  });
+
   test('a principal can only apply on a route while they hold it', () => {
     // Their five years for BN(O) are complete in 2029-07. From 2029-12-26 both
     // are on Global Talent, where the principal needs five years of its own.
@@ -409,6 +436,213 @@ describe('another route recorded for later that is open first', () => {
       earliestDate: '2032-11-11',
       decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
     });
+  });
+});
+
+describe('a permission recorded for later, where today’s is not covered', () => {
+  const worker = (from: string, to: string) =>
+    ep('SKILLED_WORKER', from, to, engineer);
+  const student = (from: string, to: string, kind = {}) =>
+    ep('STUDENT', from, to, kind);
+  const covered = '现行规则只建模了';
+
+  test('on a temporary route, it gives the date', () => {
+    const family = {
+      timeline: person([
+        student('2024-09-01', '2026-12-31'),
+        worker('2027-01-01', '2029-12-31'),
+        ep('GLOBAL_TALENT', '2030-01-01', '2034-12-31', prize),
+      ]),
+    };
+    const law = assess(december, family);
+    // Three years, of them as a Skilled Worker (GT 11.1(c), 11.3(c)).
+    expect(law).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 3,
+      earliestDate: '2030-01-01',
+      decidedBy: ['CL-GT-RESIDENCE', 'CL-ENGLISH', 'CL-KOL'],
+      summary: '这个日期按你登记的 2030-01-01 起的全球人才许可推算。',
+    });
+    expect(law.rule('CL-SCOPE')).toMatchObject({
+      status: 'PASS',
+      explanation:
+        '当前的学生许可本身不能直接定居，按长居（Long Residence）和你登记的以后的许可推算。',
+      sources: [
+        { srcId: 'SRC-001', locator: 'p24' },
+        { srcId: 'SRC-005', locator: 'LR 11.1' },
+      ],
+    });
+    expectHolds(december, family);
+    expect(
+      assess(december, { ...family, locale: 'en' }).rule('CL-SCOPE')
+        ?.explanation,
+    ).toBe(
+      'The Student permission held now does not itself lead to settlement; projected under Long Residence and on the permission you recorded for later.',
+    );
+    // With what a few on that route can do instead.
+    expect(
+      assess(december, {
+        timeline: person([
+          ep('TEMPORARY_WORKER', '2026-01-01', '2027-08-31'),
+          worker('2027-09-01', '2032-08-31'),
+        ]),
+      }).rule('CL-SCOPE'),
+    ).toMatchObject({
+      explanation: expect.stringContaining(
+        '本身不能直接定居（少数例外，本工具还没有收录）',
+      ),
+      sources: expect.arrayContaining([
+        expect.objectContaining({ srcId: 'SRC-057' }),
+      ]),
+    });
+  });
+
+  test('Long Residence can be open before it starts', () => {
+    const family = {
+      timeline: person([
+        student('2017-03-01', '2027-12-31'),
+        worker('2028-01-01', '2032-12-31'),
+      ]),
+    };
+    expect(assess(december, family)).toMatchObject({
+      earliestDate: '2027-02-01',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+    });
+    expect(assess(december, family).summary).toBeUndefined();
+    expectHolds(december, family);
+  });
+
+  test('before the first permission too', () => {
+    const family = { timeline: person([worker('2027-03-01', '2032-02-28')]) };
+    const law = assess(december, family);
+    expect(law).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2032-02-02',
+      summary: '这个日期按你登记的 2027-03-01 起的技术工作者许可推算。',
+    });
+    expect(law.rule('CL-SCOPE')).toMatchObject({
+      status: 'PASS',
+      explanation: '2026-12-27 还没有取得许可，按你登记的以后的许可推算。',
+    });
+    expectHolds(december, family);
+  });
+
+  test('a family on it together', () => {
+    const [now, next] = [
+      ['2024-09-01', '2027-08-31'],
+      ['2027-09-01', '2032-08-31'],
+    ] as const;
+    const principal = person([student(...now), worker(...next)]);
+    for (const [kind, born, rule] of [
+      [partnerOf, '1991-01-01', 'CL-SW-PARTNER-5Y'],
+      [childOf, '2018-01-01', 'CL-SW-CHILD'],
+    ] as const) {
+      const family = {
+        timeline: person(
+          [student(...now, kind), ep('SKILLED_WORKER', ...next, kind)],
+          { dateOfBirth: born },
+        ),
+        principal,
+      };
+      expect(assess(december, family)).toMatchObject({
+        earliestDate: '2032-08-04',
+        decidedBy: [rule, 'CL-ENGLISH', 'CL-KOL'],
+      });
+      expectHolds(december, family);
+    }
+  });
+
+  test('today can lead to settlement, or be unknown: only the check says when', () => {
+    const later = worker('2027-09-01', '2032-08-31');
+    const said = (date: string) =>
+      `按你登记的 2027-09-01 起的技术工作者许可推算，最早是 ${date}，那时还要满足那条路线的其他条件。`;
+    for (const [now, date] of [
+      // Scale-up has five years of its own, and counts here (SW 21.2(h)).
+      [ep('SCALE_UP', '2023-09-01', '2027-08-31'), '2028-08-04'],
+      [ep('LEAVE_OUTSIDE_THE_RULES', '2025-01-01', '2027-08-31'), '2032-08-04'],
+      // Expired: an application can still be under way.
+      [student('2024-09-01', '2026-12-20'), '2032-08-04'],
+      // The dependant of someone not filled in.
+      [ep('SKILLED_WORKER', '2024-09-01', '2027-08-31', childOf), '2032-08-04'],
+    ] as const) {
+      const law = assess(december, { timeline: person([now, later]) });
+      expect(law).toMatchObject({
+        outcome: 'INSUFFICIENT_INFORMATION',
+        rules: [
+          {
+            id: 'CL-SCOPE',
+            status: 'UNKNOWN',
+            explanation: expect.stringMatching(new RegExp(`${said(date)}$`)),
+          },
+        ],
+      });
+      expect(law.earliestDate).toBeUndefined();
+      expect(law.summary).toBeUndefined();
+    }
+    // By Long Residence where the endorsement was left out, or the pay is too
+    // low for the five years.
+    for (const next of [
+      ep('GLOBAL_TALENT', '2027-09-01', '2032-08-31'),
+      { ...later, salary: 30000 },
+    ])
+      expect(
+        assess(december, {
+          timeline: person([ep('SCALE_UP', '2023-09-01', '2027-08-31'), next]),
+        }).rule('CL-SCOPE')?.explanation,
+      ).toContain('许可推算，最早是 2033-08-04，');
+    // Nothing where neither gives a day: the last permission is for a visit.
+    expect(
+      assess(december, {
+        timeline: person([
+          ep('SCALE_UP', '2023-09-01', '2027-08-31'),
+          ep('GLOBAL_TALENT', '2027-09-01', '2028-08-31'),
+          ep('VISIT', '2028-09-01', '2029-02-28'),
+        ]),
+      }).rule('CL-SCOPE')?.explanation,
+    ).not.toContain('推算');
+    expect(
+      assess(december, {
+        timeline: person([ep('SCALE_UP', '2023-09-01', '2027-08-31'), later]),
+        locale: 'en',
+      }).rule('CL-SCOPE')?.explanation,
+    ).toContain(
+      ' Projected on the Skilled Worker permission you recorded from 2027-09-01, the earliest day is 2028-08-04, when the other requirements of that route must be met too.',
+    );
+  });
+
+  test('not on one that is not covered either', () => {
+    for (const [episodes, explanation] of [
+      [
+        [
+          student('2024-09-01', '2027-08-31'),
+          ep('GRADUATE', '2027-09-01', '2029-08-31'),
+        ],
+        covered,
+      ],
+      [
+        [
+          student('2024-09-01', '2027-08-31'),
+          ep('SCALE_UP', '2027-09-01', '2029-08-31'),
+        ],
+        covered,
+      ],
+      [[student('2027-09-01', '2030-08-31')], '那天没有有效的许可'],
+      // Renewed, once the ten years of Long Residence are complete.
+      [
+        [
+          student('2017-06-01', '2027-08-31'),
+          student('2027-09-01', '2029-08-31'),
+        ],
+        covered,
+      ],
+    ] as const) {
+      const law = assess(december, { timeline: person([...episodes]) });
+      expect(law.outcome).toBe('INSUFFICIENT_INFORMATION');
+      expect(law.earliestDate).toBeUndefined();
+      expect(law.rules).toHaveLength(1);
+      expect(law.rules[0].explanation).toContain(explanation);
+      expect(law.rules[0].explanation).not.toContain('按你登记的');
+    }
   });
 });
 
