@@ -10,6 +10,7 @@ import {
   withHeldPrincipal,
   withSettling,
 } from './aggregate';
+import { addDays } from './dates';
 import { withAskedFiveYear } from './rules/current-law/skilled-worker';
 import { adultIllegalEntry, bnoCriminalityText } from './rules/es-requirements';
 import { renewedCards } from './pilot';
@@ -36,6 +37,7 @@ import {
   usesSkilledWorkerChildBirth,
 } from './rules/current-law/shared';
 import type {
+  Absence,
   ForDependants,
   IsoDate,
   PersonTimeline,
@@ -151,9 +153,32 @@ export const evaluate = (
   registry: RuleSetRegistry = { ruleSets: RULE_SETS, rules: RULES },
 ): SimulationResult => assessAll(request, registry).result;
 
+/** Whoever leaves on that date, with a day to be back, as leaving a day later. */
+function leavingLater(request: SimulationRequest): SimulationRequest {
+  const { timeline, principal, simulationDate } = request;
+  const on = (person: PersonTimeline): PersonTimeline => ({
+    ...person,
+    absences: person.absences.map((trip) =>
+      leavesOn(trip, simulationDate)
+        ? { ...trip, from: addDays(simulationDate, 1) }
+        : trip,
+    ),
+  });
+  return {
+    ...request,
+    timeline: on(timeline),
+    ...(principal && { principal: on(principal) }),
+  };
+}
+
+const leavesOn = ({ from, to }: Absence, date: IsoDate) =>
+  from === date && to > date;
+
+/** `away`: for a dependant who could not have applied before they both leave. */
 function assessAll(
   request: SimulationRequest,
   registry: RuleSetRegistry,
+  away = false,
 ): { result: SimulationResult } & ForDependants {
   const ids =
     request.ruleSetIds ?? (Object.keys(registry.ruleSets) as RuleSetId[]);
@@ -165,12 +190,22 @@ function assessAll(
   const principal = request.principal && asked(request.principal);
   const currentLaw = RULES['current-law-2026-11'];
   const dependant = settlesWithPrincipal(timeline, simulationDate);
+  const asIfAway =
+    [timeline, principal].some((person) =>
+      person?.absences.some((trip) => leavesOn(trip, simulationDate)),
+    ) &&
+    (away ||
+      evaluate({
+        ...leavingLater(request),
+        ruleSetIds: ['current-law-2026-11'],
+      }).byRuleSet['current-law-2026-11']!.outcome === 'LIKELY_NOT_ELIGIBLE');
   const ctx = withHeldPrincipal(
     currentLaw,
     withSettling(currentLaw, {
       timeline,
       simulationDate,
       locale,
+      asIfAway,
       // The principal is assessed as a main applicant: their own principal, if
       // any, is not followed.
       ...(principal &&
@@ -185,6 +220,7 @@ function assessAll(
                 locale,
               },
               registry,
+              asIfAway,
             ),
           },
         }),

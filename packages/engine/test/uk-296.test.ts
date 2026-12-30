@@ -657,6 +657,131 @@ describe('the reform column, by the permission held by then', () => {
   });
 });
 
+describe('leaving on the day asked about', () => {
+  const trip = { from: december, to: '2027-01-20' };
+  const talent = (from: string) =>
+    ep('GLOBAL_TALENT', from, '2029-12-31', prize);
+  const on = (
+    absences: PersonTimeline['absences'],
+    extra: Partial<PersonTimeline> = {},
+    from = '2024-06-01',
+  ) => ({ timeline: person([talent(from)], { absences, ...extra }) });
+  const blank = { lifeInTheUk: undefined };
+
+  test('is like being away, where they could not apply that day anyway', () => {
+    // Three years from 2024-06-01, with one answer left out.
+    for (const from of ['2026-12-26', december, '2026-12-28']) {
+      const law = assess(december, on([{ ...trip, from }], blank));
+      expect([law.outcome, law.earliestDate], from).toEqual([
+        'LIKELY_NOT_ELIGIBLE',
+        '2027-05-04',
+      ]);
+    }
+    // Without a day to give: the visa runs out first.
+    const ancestry = person(
+      [
+        ep('UK_ANCESTRY', '2024-06-01', '2027-12-31'),
+        ep('VISIT', '2028-01-01', '2028-05-31'),
+      ],
+      { absences: [trip] },
+    );
+    const none = assess(december, { timeline: ancestry });
+    expect([none.outcome, none.earliestDate]).toEqual([
+      'LIKELY_NOT_ELIGIBLE',
+      undefined,
+    ]);
+  });
+
+  test('nor could a dependant, whoever leaves', () => {
+    const child = person(
+      [ep('GLOBAL_TALENT', '2025-01-01', '2029-12-31', childOf)],
+      { dateOfBirth: '2015-01-01' },
+    );
+    const partner = (route: 'GLOBAL_TALENT' | 'SKILLED_WORKER') =>
+      person([ep(route, '2025-01-01', '2029-12-31', partnerOf)]);
+    const worker = (english: Partial<PersonTimeline>) =>
+      person([ep('SKILLED_WORKER', '2024-06-01', '2029-12-31', engineer)], {
+        ...english,
+      });
+    for (const [timeline, principal, day] of [
+      // The principal has one answer left out, or too little English.
+      [child, on([], blank).timeline, '2027-05-04'],
+      [child, on([], a2, '2023-06-01').timeline, '2027-01-20'],
+      [partner('SKILLED_WORKER'), worker(a2), '2029-12-04'],
+      // Complete already, but for one answer: they too as if away.
+      [
+        partner('GLOBAL_TALENT'),
+        on([], blank, '2023-06-01').timeline,
+        '2029-12-04',
+      ],
+    ] as const)
+      for (const who of ['both', 'dependant', 'principal']) {
+        const results = ['2026-12-26', december].map((from) => {
+          const away = (person: PersonTimeline, leaves: boolean) => ({
+            ...person,
+            absences: leaves ? [{ ...trip, from }] : [],
+          });
+          const { outcome, earliestDate, summary } = assess(december, {
+            timeline: away(timeline, who !== 'principal'),
+            principal: away(principal, who !== 'dependant'),
+          });
+          return { outcome, earliestDate, summary };
+        });
+        expect(results[1], who).toEqual(results[0]);
+        if (who === 'both') expect(results[1].earliestDate).toBe(day);
+      }
+  });
+
+  test('is open where they might have applied before', () => {
+    for (const extra of [{}, blank])
+      expect(assess(december, on([trip], extra, '2023-06-01')).outcome).toBe(
+        'INSUFFICIENT_INFORMATION',
+      );
+    // Known not to: too little English.
+    expect(assess(december, on([trip], a2, '2023-06-01'))).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2027-01-20',
+    });
+  });
+
+  test('is open without a day to be back', () => {
+    const open = [{ from: december, to: '' }];
+    for (const { timeline } of [
+      on(open),
+      {
+        timeline: person([ep('STUDENT', '2023-09-01', '2029-12-31')], {
+          absences: open,
+        }),
+      },
+    ]) {
+      const law = assess(december, { timeline });
+      expect([law.outcome, law.earliestDate]).toEqual([
+        'INSUFFICIENT_INFORMATION',
+        undefined,
+      ]);
+    }
+  });
+
+  test('a student abroad is still told how to settle', () => {
+    const law = assess(december, {
+      timeline: person([ep('STUDENT', '2023-09-01', '2029-12-31')], {
+        absences: [{ from: '2026-12-01', to: '2027-01-20' }],
+      }),
+    });
+    expect(law.earliestDate).toBe('2033-08-04');
+    expect(law.rule('CL-SCOPE')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringMatching(
+        /^学生许可本身不能直接定居。.*这里按长居推算。已申报的行程显示申请日 2026-12-27 在英国境外。/,
+      ),
+    });
+    expect(law.rule('CL-SCOPE')!.sources).toContainEqual({
+      srcId: 'SRC-005',
+      locator: 'LR 9.3',
+    });
+  });
+});
+
 describe('on a route whose own settlement requirements are not covered here', () => {
   const REFORM = 'earned-settlement-2026-11';
   const held = (

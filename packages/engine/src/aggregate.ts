@@ -2091,7 +2091,9 @@ function assessCurrentLaw(
   const swChildStart =
     (swChildFiling && principalPeriodStart(ctx, swChildFiling)) ??
     (swChildDate && addYears(swChildDate, -childYears));
-  const presence = applicationPresence(ctx.timeline, ctx.simulationDate, L);
+  const mayBeHere =
+    applicationPresence(ctx.timeline, ctx.simulationDate, L)?.status ===
+      'UNKNOWN' && !ctx.asIfAway;
   const privateLife = privateLifeQualifying(ctx);
   // Dependants (contracts §15).
   const hkKind = hongKongBnoDependant(ctx.timeline, ctx.simulationDate);
@@ -2195,8 +2197,21 @@ function assessCurrentLaw(
                                 : id === 'CL-PRIVATE-LIFE-RESIDENCE'
                                   ? privateLife !== undefined
                                   : true);
+  const routeToday = episodeOn(ctx.timeline, ctx.simulationDate)?.route;
   const rules = [
-    { ...scope, ...location },
+    {
+      ...scope,
+      ...location,
+      // Without a route of their own, how to settle is still to be said.
+      ...(location &&
+        routeToday &&
+        isTemporary(routeToday) && {
+          explanation: [scope.explanation, location.explanation].join(
+            L('', ' '),
+          ),
+          sources: [...scope.sources, ...location.sources],
+        }),
+    },
     ...others
       .filter((rule) => runs(rule.meta.id))
       .map((rule) => runRule(rule, ctx)),
@@ -2422,9 +2437,7 @@ function assessCurrentLaw(
             applicationDate: ancestry.applicationDate,
             rules: [
               ...ancestryLanguage,
-              ...(presence?.status === 'UNKNOWN'
-                ? pick('CL-ANCESTRY-RESIDENCE-5Y')
-                : []),
+              ...(mayBeHere ? pick('CL-ANCESTRY-RESIDENCE-5Y') : []),
             ],
             residence: 'CL-ANCESTRY-RESIDENCE-5Y',
           },
@@ -2500,9 +2513,7 @@ function assessCurrentLaw(
             applicationDate: lrResidence.applicationDate,
             rules: [
               ...lrLanguage,
-              ...(presence?.status === 'UNKNOWN'
-                ? pick('CL-LR-RESIDENCE-10Y')
-                : []),
+              ...(mayBeHere ? pick('CL-LR-RESIDENCE-10Y') : []),
             ],
             residence: 'CL-LR-RESIDENCE-10Y',
           },
@@ -2750,6 +2761,7 @@ function assessCurrentLaw(
       rules: candidate.rules.map((r) => (r === today ? back : r)),
     });
   }
+  const mayBeToday = location?.status === 'UNKNOWN' && !ctx.asIfAway;
   // An issue with today's filing still allows a forecast on a known future day.
   const filingCandidates = location
     ? candidates.flatMap((candidate) => {
@@ -2792,7 +2804,7 @@ function assessCurrentLaw(
             r.status === 'FAIL' ||
             (r.status === 'UNKNOWN' && !DEPENDANT_RULES.includes(r.id)),
         );
-        return location.status === 'UNKNOWN' && open ? [] : [checked];
+        return mayBeToday && open ? [] : [checked];
       })
     : candidates;
   const routes = (list = filingCandidates) =>
@@ -2830,8 +2842,7 @@ function assessCurrentLaw(
   );
   // Today's location can be unknown even when a later filing is supported.
   // Keep that date and its route for simultaneous dependant applications.
-  if (location?.status === 'UNKNOWN')
-    decision.outcome = 'INSUFFICIENT_INFORMATION';
+  if (mayBeToday) decision.outcome = 'INSUFFICIENT_INFORMATION';
   const projected = decision.projectedCandidate;
   const date = decision.earliestDate;
   const assessedThen = (rule: RuleOutcome) => ({

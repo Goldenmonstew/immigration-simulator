@@ -3024,12 +3024,12 @@ function searchFiling(
       current?.skilledWorkerRowE?.qualifying === true &&
       skilledWorkerSettlementFields(ctx.timeline, ctx.simulationDate)?.applies
     );
-  // A date recovered from an uncertain departure needs every requirement.
-  // Otherwise only a recorded grant's salary failing blocks the date: English
-  // and Life in the UK can still be met by then (A6#6), and missing evidence
-  // keeps a dependant's result UNKNOWN (pendingOnJointDay).
+  // A date recovered from an uncertain departure needs every requirement, where
+  // today might be open. Otherwise only a recorded grant's salary failing blocks
+  // the date: English and Life in the UK can still be met by then (A6#6), and
+  // missing evidence keeps a dependant's result UNKNOWN (pendingOnJointDay).
   const blocks = (r: RuleOutcome) =>
-    location === 'UNKNOWN'
+    location === 'UNKNOWN' && !ctx.asIfAway
       ? r.status !== 'PASS'
       : r.status === 'FAIL' && SALARY_RULES.includes(r.id);
   // A refusal confirmed, one answer for every filing date (CL-SW-ONE-OFF;
@@ -3136,6 +3136,7 @@ const principalOf = (ctx: RuleContext): RuleContext => ({
   timeline: ctx.principal!.timeline,
   simulationDate: ctx.simulationDate,
   projectedFrom: ctx.projectedFrom,
+  asIfAway: ctx.asIfAway,
   locale: ctx.locale,
 });
 

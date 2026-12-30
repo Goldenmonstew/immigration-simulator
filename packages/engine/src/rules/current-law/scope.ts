@@ -89,7 +89,9 @@ export function currentLawApplicationPresence(
                       !onUkAncestry(timeline, simulationDate) &&
                         ukAncestryResidence(ctx)
                       ? { srcId: 'SRC-026', locator: 'UKA 10.2(d)' }
-                      : undefined;
+                      : isTemporary(current.route)
+                        ? { srcId: 'SRC-005', locator: 'LR 9.3' }
+                        : undefined;
   return source && { ...presence, sources: [source] };
 }
 

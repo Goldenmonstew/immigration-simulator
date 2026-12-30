@@ -501,6 +501,11 @@ export interface RuleContext {
    * date it was asked for. Everything seen from there is projected (§24).
    */
   projectedFrom?: IsoDate;
+  /**
+   * They or the principal leave on the date asked for, with a day to be back,
+   * and they could not have applied before that: as if already away.
+   */
+  asIfAway?: boolean;
   /** Dependants only: the principal's timeline and result on the same date. */
   principal?: ForDependants & {
     timeline: PersonTimeline;

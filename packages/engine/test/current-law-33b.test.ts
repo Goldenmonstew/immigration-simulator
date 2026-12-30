@@ -499,13 +499,13 @@ test('review33b-1 #2 a joint date recovered on the departure day rechecks the de
     absences: [{ from: SIMULATION_DATE, to: '2026-11-20' }],
   });
   expect(current(partner('B2'), SIMULATION_DATE, principal)).toMatchObject({
-    outcome: 'INSUFFICIENT_INFORMATION',
+    outcome: 'LIKELY_NOT_ELIGIBLE',
     earliestDate: '2027-05-04',
   });
-  // SW 44.1: B2 applies on 2027-05-04, so B1 cannot keep the joint date.
-  expect(
-    current(partner('B1'), SIMULATION_DATE, principal).earliestDate,
-  ).not.toBe('2027-05-04');
+  // SW 44.1: B2 applies on 2027-05-04, so B1 falls short that day.
+  const short = current(partner('B1'), SIMULATION_DATE, principal);
+  expect(short.earliestDate).toBe('2027-05-04');
+  expect(short.rules.find((r) => r.id === 'CL-ENGLISH')?.status).toBe('FAIL');
 });
 
 test('review33b-1 #3 a day without permission ends the pre-April 2024 salary cohort (SW 4.2(b)(ii))', () => {

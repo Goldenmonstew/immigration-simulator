@@ -630,18 +630,22 @@ describe('current law', () => {
       timeline: person('1961-12-01'),
       simulationDate: SIMULATION_DATE,
     }).byRuleSet['current-law-2026-11']!;
+    // The five years are not complete before that: as if away already (§13).
     expect(older).toMatchObject({
-      outcome: 'INSUFFICIENT_INFORMATION',
+      outcome: 'LIKELY_NOT_ELIGIBLE',
       pathwayYears: 5,
       earliestDate: '2026-12-20',
     });
     expect(older.decidedBy).toContain('CL-SW-RESIDENCE-5Y');
-    // Younger, Life in the UK still unknown on that date: no forecast.
+    // Younger, with Life in the UK still to fill in for that date.
     const younger = evaluate({
       timeline: person('1975-01-01'),
       simulationDate: SIMULATION_DATE,
     }).byRuleSet['current-law-2026-11']!;
-    expect(younger.earliestDate).toBeUndefined();
+    expect(younger.earliestDate).toBe('2026-12-20');
+    expect(younger.rules.find((r) => r.id === 'CL-KOL')?.status).toBe(
+      'UNKNOWN',
+    );
   });
 
   test('Skilled Worker for 7 years on £60,000 qualifies after 5 years', () => {
