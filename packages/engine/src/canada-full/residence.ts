@@ -584,6 +584,13 @@ function citizenshipChecks(
               '提供 PR 日期、临时身份期间及完整行程。',
               'Provide the PR date, temporary status periods and full travel record.',
             )) +
+      // Not for those who confirmed they have no such period.
+      (minor52 || useService || a.citizenshipDays?.exclusions?.length === 0
+        ? ''
+        : L(
+            '在加拿大服刑、假释或缓刑的日子不计（s.21）；附条件释放（conditional discharge）的缓刑、少年刑已顺利完成的除外。',
+            ' Days in Canada serving a term of imprisonment, on parole or on probation do not count (s.21), except probation under a conditional discharge and youth sentences that were completed successfully.',
+          )) +
       (base?.earliestDate
         ? L(
             ` 普通实地基线最早签署日 ${base.earliestDate}。`,
@@ -593,7 +600,7 @@ function citizenshipChecks(
     [
       ref('SRC-074', 'Citizenship Act ss.5(1)(c)(i), 5(1.001), 21'),
       ref('SRC-260', 'Citizenship Act ss.5(1.01)–(1.03), 5(3)'),
-      ref('SRC-077', 'Physical Presence Calculator FAQ A3'),
+      ref('SRC-077', 'Physical Presence Calculator FAQ A3, A11'),
     ],
     ['PD-241', ...(base?.pendingDetails ?? [])],
   );

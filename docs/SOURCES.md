@@ -1418,7 +1418,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 
 - 2026-11-29 刷新 PDI 快照 `2026-11-29-ca-ircc-pdi-citizenship-how-physical-presence-calculated.html`：只是页首固定说明 "It is posted" 改为 "It’s posted"，正文未变（此前版本：`2026-11-21-ca-ircc-pdi-citizenship-how-physical-presence-calculated.html`）。
 - PDI `Calculating physical presence for applications received on or after October 11, 2017`：离开与返回加拿大的日子不算缺席；2 月 29 日按普通日计；示例保留 0.5 天（365.5）。同页 `Returning applications`：须在签署前一天满足，签署当天不计。旧规则（2015-06-11 前）只算出入境中的一天，现行不适用。
-- 计算器 FAQ：A2 资格期示例（2018-04-01 申请，期间为 2013-04-01 至 2018-03-31）；A3 出入境当天不算缺席（7 月 1 日至 15 日缺席 13 天，当天往返或次日返回 0 天）。eservices.cic.gc.ca 对 Node 的请求报证书错误，每周核对需人工处理。
+- 计算器 FAQ：A2 资格期示例（2018-04-01 申请，期间为 2013-04-01 至 2018-03-31）；A3 出入境当天不算缺席（7 月 1 日至 15 日缺席 13 天，当天往返或次日返回 0 天）；A11 服刑、假释、缓刑的日子一般不计，两类不用申报：附条件释放（conditional discharge）的缓刑已顺利完成（期间没有被控违反），按 Youth Criminal Justice Act 或以前的 Young Offenders Act 判的少年刑已顺利完成；A12 刑期的首尾两天都算（7 月 1 日至 15 日为 15 天）；A13 缓刑一般从缓刑令当天起算；A14 成为永久居民以前的也要申报。Citizenship Act s.21（SRC-074）的条文没有写这些例外。eservices.cic.gc.ca 对 Node 的请求报证书错误，每周核对需人工处理。
 
 ## SRC-078 永久居民居住义务（IRCC）
 
@@ -3150,7 +3150,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 - b · `2026-11-23-ca-citizenship-adult-guide.html`（2026-06-23）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/cit0002.html)
 - d · `2026-11-23-ca-citizenship-minor-51-guide.html`（2026-03-24）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/cit0403.html)
 - e · `2026-11-23-ca-citizenship-minor-52-details.html`（2025-09-11）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who/minor-types.html)
-- f · `2026-12-29-ca-citizenship-check-eligibility.html`（2025-09-11，54,128 字节）。2026-12-29（任务 292）换上：原来列妨碍入籍情形的页面已返回 404，官网自己的链接也还指着旧地址。逐条对照，旧页列的情形这一页都写了，年限相同：在加拿大服刑、假释或缓刑，在境外服刑，未结的刑事程序，移除令，战争罪与危害人类罪，5 年内因虚报被拒，10 年内因欺诈撤籍，4 年内境内外定罪，成为永久居民后的恐怖主义、叛国、间谍定罪或加入与加拿大交战的武装。这一页另写明恐怖主义须判 5 年以上、叛国与间谍须判无期。旧页另有两句这一页没有，本站没有引用：因欺诈撤籍的不能恢复国籍，审理期间出现这些情形的须联系 IRCC。页面逐题作答才显示下一题，依次答 Yes、No、No 就到 “Do any of the following apply to you”。此前版本：`2026-11-23-ca-citizenship-prohibitions.html`（2025-09-04，sha256 `6b46892272cf0878ec0341fe8da672dcbb6beff147ddf26b280985fcf29186c6`）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who/check-adult-eligibility.html)
+- f · `2026-12-29-ca-citizenship-check-eligibility.html`（2025-09-11，54,128 字节）。2026-12-29（任务 292）换上：原来列妨碍入籍情形的页面已返回 404，官网自己的链接也还指着旧地址。逐条对照，旧页列的情形这一页都写了，年限相同：在加拿大服刑、假释或缓刑，在境外服刑，未结的刑事程序，移除令，战争罪与危害人类罪，5 年内因虚报被拒，10 年内因欺诈撤籍，4 年内境内外定罪，成为永久居民后的恐怖主义、叛国、间谍定罪或加入与加拿大交战的武装。这一页另写明恐怖主义须判 5 年以上、叛国与间谍须判无期。旧页另有两句这一页没有，本站没有引用：因欺诈撤籍的不能恢复国籍，审理期间出现这些情形的须联系 IRCC。服刑、假释、缓刑不计天数的例外，这一页写的与 SRC-077 FAQ A11 相同。页面逐题作答才显示下一题，依次答 Yes、No、No 就到 “Do any of the following apply to you”。此前版本：`2026-11-23-ca-citizenship-prohibitions.html`（2025-09-04，sha256 `6b46892272cf0878ec0341fe8da672dcbb6beff147ddf26b280985fcf29186c6`）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who/check-adult-eligibility.html)
 - g · `2026-12-21-ca-cra-newcomers.html`（2026-12-21）。2026-12-21 刷新（任务 248，103,941 字节）：CRA 新移民税务页按浅白语言整页改写，例如 "For most newcomers, this starts the first day you live in Canada." 改为 "For many newcomers, this begins on the date you arrive to live in Canada."，首次报税的示例年份由 2025／2026 改为 2026／2027；报税期限 April 30、自雇 June 15、魁省另报的说明与 "when you must file a tax return" 链接都还在。CA-R09 引 "Canada’s tax system" 一节（税年为 1 月 1 日至 12 月 31 日，多数人须在次年 4 月 30 日前报税），逐年报税状态由用户确认（PD-242）；原定位 "Do you have to file a tax return?" 在本页新旧两版里都不是标题，2026-12-21 改正（任务 248 第 1 轮审核）。页面当天在定时检查之后又改过一次，本快照是任务 247 分拣时的版本。此前版本：`2026-11-23-ca-cra-newcomers.html`（2026-08-03，sha256 `3046628369b3975bb6409a9efe59cb548dfdfe7a92c8e8b183c10a472921d5be`）。[官方原文](https://www.canada.ca/en/revenue-agency/services/tax/international-non-residents/individuals-leaving-entering-canada-non-residents/newcomers-canada-immigrants.html)
 - h · `2026-11-23-ca-citizenship-minor-52-form.html`（2026-02-24）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/cit0003.html)
 
@@ -4399,7 +4399,7 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
   - §5.8（pp18–19）承诺年数：配偶、伴侣 3 年；子女与随行子女在承诺生效（取得永久居民身份）时未满 16 岁的，10 年或到 18 岁，取较长的；满 16 岁的，3 年或到 25 岁，取较长的；父母、祖父母 10 年。§2（p7）写全部在 3 至 18 年之间。
   - p37（Annexe 1）：津贴类收入看审查申请前 12 个月的。
   - pp39–41（Annexe 1）：能算的资产有定期存款与 GIC、储蓄债券、TFSA、RRSP、LIRA、DPSP、FHSA、RRIF、LIF、投资基金、RESP 里自己供的本金、余额大致稳定满 3 年的储蓄账户；自住房、出租房和土地按净值，合伙企业份额按变现价值。不满一年的投资要证明资金能持续；出租房的净值和租金可能不能同时算（p40）。不能算的有保险赔付（p40）、活期账户、生意的存货与设备、公司名下的资产与未分配利润、劳工基金收入、借条、首饰和艺术品等动产（p41）。问卷提示用其中最容易填错的几项（`familyQcAssets`）。
-- 条例（公报全期 PDF 3,140,752 字节）：art. 77（PDF p25）以审查申请前 12 个月的收入推定财力；art. 79（p26）只说既有承诺要计入；art. 112（p30）规定附件 B、C、D 每年 1 月 1 日调整，没有写在审申请怎么办。2023 年的修订（SRC-278e，PDF pp11–12，arts. 33–35）没有动这几处。现行合并版网站拒绝脚本访问，没有核对。
+- 条例（公报全期 PDF 3,140,752 字节）：art. 77（PDF p25）以审查申请前 12 个月的收入推定财力；art. 79（p26）只说既有承诺要计入；art. 112（p30）规定附件 B、C、D 每年 1 月 1 日按魁省物价的年变动率调整，没有写物价下降时怎么办，也没有写在审申请怎么办。2023 年的修订（SRC-278e，PDF pp11–12，arts. 33–35）没有动这几处。现行合并版网站拒绝脚本访问，没有核对。
 - 魁省网页（SRC-275d）的写法不同：三项金额都在递交时证明，收入看递交前 12 个月。
 - 递交和审查在同一年时没有差别；跨年的见 PD-682。
 
@@ -4408,7 +4408,7 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 
 ### SRC-856 魁省 NPI 2025-001：2026 年附件 B、C、D 的数额（任务 275）
 
-3 页，页码为物理页。p1：移民条例 art. 112 规定附件 B、C、D 每年 1 月 1 日按上一年 10 月至当年 9 月的物价调整，用于担保人的财力和各甄选项目（含 PSTQ）的 "Capacité d’autonomie financière"。p2：2026 年上调 2.05%。p3 是三张表，有效期 2026-01-01 至 2026-12-31。
+3 页，页码为物理页。p1：移民条例 art. 112 规定附件 B、C、D 每年 1 月 1 日按上一年 10 月至当年 9 月的物价调整，用于担保人的财力和各甄选项目（含 PSTQ）的 "Capacité d’autonomie financière"。p2：2026 年上调 2.05%（“majorées”），2025 年递交、还在审的担保据此判断（PD-682）；2025 年的整张表在 [2025 年版 NPI 2025-001](https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/npi/2025/NPI_2025-001.pdf)，还没有归档，没有录入。p3 是三张表，有效期 2026-01-01 至 2026-12-31。
 
 - **附件 C 第二张表**（三个月的基本需要）按人数列数：18 岁以上几人、未满 18 岁几人，不分配偶还是成年子女。1 名成人加 1 名成年子女是 5,803，与夫妻两人相同；第 3 名成人起每人加 1,845，2 名成人带 3 名以上未成年人的每人加 516。
 - 与 2026 年的合同附表（SRC-273f 此前版本）相比，只有 2 名成人加 3 名未成年人差 1 元：这里 7,532，附表 7,531。夫妻按附表，单成人带成年子女的按这里。
