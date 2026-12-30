@@ -820,9 +820,16 @@ test('family maintenance shares dated confirmations and reuses them only for the
     status: 'UNKNOWN',
     pendingDetails: ['PD-075'],
   });
+  // Long Residence says more where the date rests on it.
   const unaffectedRules = (input: Draft) =>
     assessment(input).rules.filter(
-      ({ id }) => !['CL-FAMILY-FINANCIAL', 'CL-ENGLISH', 'CL-KOL'].includes(id),
+      ({ id }) =>
+        ![
+          'CL-FAMILY-FINANCIAL',
+          'CL-ENGLISH',
+          'CL-KOL',
+          'CL-LR-RESIDENCE-10Y',
+        ].includes(id),
     );
 
   const oldV1Link = (input: Draft) =>
