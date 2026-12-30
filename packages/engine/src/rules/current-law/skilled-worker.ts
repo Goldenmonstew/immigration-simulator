@@ -10,7 +10,7 @@ import {
   skilledWorkerNationalPaySource,
   table3DirectPayOccupations,
 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, addYears, fullYears } from '../../dates';
+import { addDays, addMonths, addYears } from '../../dates';
 import {
   applicationLocationIssue,
   continuousRun,
@@ -70,6 +70,7 @@ import type {
 } from '../../types';
 import {
   crResidenceSources,
+  minorOn,
   residenceAssumptions,
   residenceCompleted,
   residencePending,
@@ -3815,9 +3816,10 @@ export const clSwChild = defineRule(
         ),
       };
     }
-    const minor =
-      fullYears(timeline.dateOfBirth, simulationDate) <
-      cl.values.settlementMinorAge.value;
+    const filing = settled ? undefined : skilledWorkerChildFiling(ctx);
+    const date = filing?.applicationDate;
+    // On the day they can apply.
+    const minor = minorOn(timeline, date ?? simulationDate);
     const assumptions = [
       L(
         '假设子女未 leading an independent life（CHI 1A.1）。',
@@ -3859,9 +3861,7 @@ export const clSwChild = defineRule(
           }
         : { status: 'FAIL', explanation: settled.explanation, assumptions };
     }
-    const filing = skilledWorkerChildFiling(ctx);
-    const date = filing?.applicationDate;
-    if (!date) {
+    if (!filing || !date) {
       return principalHasDay(ctx)
         ? noJointApplication(L, assumptions)
         : withoutPrincipalPathway(ctx, 'dependent child', assumptions);

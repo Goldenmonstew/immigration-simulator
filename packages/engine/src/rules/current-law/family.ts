@@ -946,15 +946,16 @@ export function familyChildPathway(
       },
     };
   }
-  const age = minorOn(timeline, simulationDate)
-    ? L(
-        `申请日未满 ${cl.values.settlementMinorAge.value} 岁（SETF 13.1）`,
-        `Under ${cl.values.settlementMinorAge.value} on the date of application (SETF 13.1)`,
-      )
-    : L(
-        `申请日已满 ${cl.values.settlementMinorAge.value} 岁，但最近一次为 dependent child 许可（SETF 13.1）`,
-        `Aged ${cl.values.settlementMinorAge.value} or over on the date of application, but last granted permission as a dependent child (SETF 13.1)`,
-      );
+  const ageOn = (date: IsoDate) =>
+    minorOn(timeline, date)
+      ? L(
+          `申请日未满 ${cl.values.settlementMinorAge.value} 岁（SETF 13.1）`,
+          `Under ${cl.values.settlementMinorAge.value} on the date of application (SETF 13.1)`,
+        )
+      : L(
+          `申请日已满 ${cl.values.settlementMinorAge.value} 岁，但最近一次为 dependent child 许可（SETF 13.1）`,
+          `Aged ${cl.values.settlementMinorAge.value} or over on the date of application, but last granted permission as a dependent child (SETF 13.1)`,
+        );
   if (settled) {
     return {
       years,
@@ -962,8 +963,8 @@ export function familyChildPathway(
       result: {
         status: 'PASS',
         explanation: L(
-          `${age}；主申请人已于 ${settled.date} 以 10 年路线伴侣身份定居（SETF 12.1(b)），子女可申请定居，本人没有居留年限要求。`,
-          `${age}; the principal applicant settled as a partner on the 10-year route on ${settled.date} (SETF 12.1(b)), so the child can apply for settlement and has no residence requirement of their own.`,
+          `${ageOn(simulationDate)}；主申请人已于 ${settled.date} 以 10 年路线伴侣身份定居（SETF 12.1(b)），子女可申请定居，本人没有居留年限要求。`,
+          `${ageOn(simulationDate)}; the principal applicant settled as a partner on the 10-year route on ${settled.date} (SETF 12.1(b)), so the child can apply for settlement and has no residence requirement of their own.`,
         ),
         assumptions,
       },
@@ -990,8 +991,8 @@ export function familyChildPathway(
       result: {
         ...restsOn(taken.open),
         explanation: L(
-          `${age}；${takenAsSettledText(L, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；${none}。`,
-          `${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${age}. ${none}.`,
+          `${ageOn(simulationDate)}；${takenAsSettledText(L, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；${none}。`,
+          `${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${ageOn(simulationDate)}. ${none}.`,
         ),
         assumptions,
       },
@@ -1037,7 +1038,7 @@ export function familyChildPathway(
       alsoTogether: together,
       togetherOn: joint?.applicationDate,
       result: afterPrincipal(ctx, shared, first.application, day, {
-        age,
+        age: ageOn(day),
         own: none,
         assumptions,
       }),
@@ -1057,8 +1058,8 @@ export function familyChildPathway(
     result: {
       ...restsOn(pending),
       explanation: L(
-        `${age}；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（SETF 12.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
-        `${age}; settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (SETF 12.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,
+        `${ageOn(applicationDate)}；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（SETF 12.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
+        `${ageOn(applicationDate)}; settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (SETF 12.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,
       ),
       assumptions,
     },

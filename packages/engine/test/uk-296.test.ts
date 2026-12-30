@@ -1821,6 +1821,143 @@ describe('a dependant not on the route the main applicant is on', () => {
   });
 });
 
+describe('a child who is 18 by the day they can apply', () => {
+  const kid = (
+    route: ImmigrationEpisode['route'],
+    dateOfBirth: string,
+    extra: Partial<PersonTimeline> = {},
+  ) =>
+    person([ep(route, '2024-01-01', '2031-12-31', childOf)], {
+      dateOfBirth,
+      ...extra,
+    });
+  const worker = person([
+    ep('SKILLED_WORKER', '2024-01-01', '2031-12-31', engineer),
+  ]);
+  const partner = (from: string, before: ImmigrationEpisode[] = []) =>
+    person(
+      [
+        ...before,
+        ep('FAMILY_PARTNER_OR_PARENT', from, '2031-12-31', {
+          familyPermission: 'PARTNER_TEN_YEAR',
+        }),
+      ],
+      {
+        relationships: [
+          { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+        ],
+      },
+    );
+  const adultWorker =
+    '申请日已满 18 岁，但当前持有的是 dependent child 许可（CHI 1.2(a)）';
+  const adultFamily =
+    '申请日已满 18 岁，但最近一次为 dependent child 许可（SETF 13.1）';
+
+  test('is said to be, and has to meet what an adult does', () => {
+    for (const [route, principal, id, day, dateOfBirth, age] of [
+      [
+        'SKILLED_WORKER',
+        worker,
+        'CL-SW-CHILD',
+        '2028-12-04',
+        '2010-12-04',
+        adultWorker,
+      ],
+      [
+        'SKILLED_WORKER',
+        worker,
+        'CL-SW-CHILD',
+        '2028-12-04',
+        '2010-12-05',
+        '申请日未满 18 岁（CHI 1.1）',
+      ],
+      [
+        'FAMILY_PARTNER_OR_PARENT',
+        partner('2019-01-01'),
+        'CL-FAMILY-CHILD',
+        '2028-12-04',
+        '2010-12-04',
+        adultFamily,
+      ],
+      [
+        'FAMILY_PARTNER_OR_PARENT',
+        partner('2019-01-01'),
+        'CL-FAMILY-CHILD',
+        '2028-12-04',
+        '2010-12-05',
+        '申请日未满 18 岁（SETF 13.1）',
+      ],
+      // After the parent, who settles first under Long Residence.
+      [
+        'FAMILY_PARTNER_OR_PARENT',
+        partner('2020-06-01', [ep('STUDENT', '2018-06-01', '2020-05-31')]),
+        'CL-FAMILY-CHILD',
+        '2028-05-04',
+        '2010-03-01',
+        adultFamily,
+      ],
+    ] as const) {
+      const people = { timeline: kid(route, dateOfBirth), principal };
+      const law = assess(december, people);
+      expect([law.earliestDate, law.rule(id)?.explanation]).toEqual([
+        day,
+        expect.stringContaining(`${age}；`),
+      ]);
+      expectHolds(december, people);
+      // English and Life in the UK are only asked of an adult.
+      const blank = { english: undefined, lifeInTheUk: undefined };
+      const open = assess(december, {
+        timeline: kid(route, dateOfBirth, blank),
+        principal,
+      });
+      const status = age.includes('已满') ? 'UNKNOWN' : 'PASS';
+      expect(open.earliestDate).toBe(day);
+      expect(open.rule('CL-ENGLISH')?.status).toBe(status);
+      expect(open.rule('CL-KOL')?.status).toBe(status);
+    }
+  });
+
+  test('by the age today where the parent has settled', () => {
+    const settled = (
+      principal: PersonTimeline,
+      route: 'SKILLED_WORKER' | 'FAMILY_PARTNER_OR_PARENT',
+    ) => ({
+      ...principal,
+      settled: { date: '2026-06-01', route },
+    });
+    for (const [route, principal, id] of [
+      ['SKILLED_WORKER', worker, 'CL-SW-CHILD'],
+      ['FAMILY_PARTNER_OR_PARENT', partner('2016-06-01'), 'CL-FAMILY-CHILD'],
+    ] as const)
+      for (const [dateOfBirth, age] of [
+        ['2008-06-01', '申请日已满 18 岁'],
+        // Not by their age when the parent settled either.
+        ['2008-09-01', '申请日已满 18 岁'],
+        ['2010-06-01', '申请日未满 18 岁'],
+      ] as const)
+        expect(
+          assess(december, {
+            timeline: kid(route, dateOfBirth),
+            principal: settled(principal, route),
+          }).rule(id)?.explanation,
+        ).toContain(age);
+  });
+
+  test('needs no care arrangements then (CHI 2.1)', () => {
+    const care = expect.stringContaining('CHI 2.1');
+    for (const [dateOfBirth, held] of [
+      ['2010-06-01', expect.not.arrayContaining([care])],
+      ['2012-06-01', expect.arrayContaining([care])],
+    ] as const)
+      expect(
+        assess(december, {
+          timeline: kid('SKILLED_WORKER', dateOfBirth),
+          principal: worker,
+        }).rule('CL-SW-CHILD')?.assumptions,
+      ).toEqual(held);
+  });
+});
+
 // The page lists what is missing by the first sentence of each check.
 test('the first sentence in English says what is missing, as in Chinese', () => {
   const first = (family: Family, id: string) => {
