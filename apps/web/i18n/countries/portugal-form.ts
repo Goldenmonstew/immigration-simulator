@@ -102,7 +102,8 @@ export const ptFormZh = {
     '用于入籍的成年条件、自由流动后代的年龄和证明费用。可留空。',
   'pt.hint.permits':
     '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算，黄金签证续期无望的只算到到期日。拿到许可前持居留签证的期间也可以填。等候国际保护决定期间的许可（autorização de residência provisória）单独有一项，连着续的可以合成一行；申请受理以前发的证明不是许可，不用填。获得国际保护后依据庇护法签发的居留许可（发给家属的也算）另有一项。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
-  'pt.hint.permitTo': '仍有效可留空；黄金签证请填卡上的到期日。',
+  'pt.hint.permitTo':
+    '照卡面上的日期填；法令延长过的也照卡面填，延长的时间由系统算。卡面日期还没到的可以留空，黄金签证请填上。',
   'pt.hint.trips':
     '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。现在还在境外的，回来日期填计划回来的那天。',
   'pt.hint.pendingApplication':
@@ -756,7 +757,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.permits':
     'Add a row for each permit, then the next one if renewed on time. With or without an expiry date, projected dates take the last permit as renewed on time; a golden visa that can no longer be renewed counts only up to its expiry date. You can also add time on a residence visa before your first permit. The permit held while a claim for international protection is decided (autorização de residência provisória) has its own option, and renewals without a gap can go in one row; the declaration given before a claim is accepted is not a permit, so leave it out. The permit issued under the asylum law once protection is granted, to the family too, has another. Permanent residence and EU long-term resident status have no time limit, so an expired card does not end them.',
   'pt.hint.permitTo':
-    'Leave blank if still valid. For a golden visa, enter the expiry on the card.',
+    'Enter the date on the card. If a decree extended it, still enter that date: the extra time is worked out for you. You can leave it blank while that date has not passed, except for a golden visa.',
   'pt.hint.trips':
     'Add a row for each time you left Portugal. You can include planned trips. If you live mostly abroad, enter each whole stretch from leaving to coming back. If you are abroad now, enter the day you plan to return.',
   'pt.hint.pendingApplication':
