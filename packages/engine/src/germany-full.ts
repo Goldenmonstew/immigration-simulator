@@ -31,6 +31,7 @@ import {
   type DeSettlementAnswers,
 } from './germany-settlement';
 import {
+  asylumStay,
   blueCardFloors,
   blueCardPayGap,
   blueCardTimeInputs,
@@ -423,7 +424,9 @@ function currentTitleCheck(
     route === 'R03' && req.mobility?.titles === undefined
       ? req.mobility?.blueCard?.cardHeldAtDecision
       : retainedTitle(req, kind, reviews),
-    [src(100, '§§ 51 Abs. 1–4, 7, 9–10, 81 Abs. 4')],
+    kind === 'asylum'
+      ? asylumStay
+      : [src(100, '§§ 51 Abs. 1–4, 7, 9–10, 81 Abs. 4')],
     'PD-124 PD-353' + openDetail(document, reviews),
     tripReason(document, req.simulationDate, reviews) ??
       (document && !document.from
@@ -645,7 +648,8 @@ function reviewTrips(
           titleTripRetained(document, entry.trip, on)
       )
         conflicting.add(document);
-      if (other && (facts.nonTemporary || back > usual(permit.kind)))
+      if (permit.kind === 'asylum') entry.open = 'PD-759';
+      else if (other && (facts.nonTemporary || back > usual(permit.kind)))
         entry.open = 'PD-757';
       else if (
         permit.kind === 'settlement' &&

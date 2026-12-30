@@ -205,9 +205,10 @@ export interface DocumentTrip {
   shared?: 'held' | 'renewed';
   /**
    * Whether it ended the document is not settled: it was switched to on the
-   * trip (PD-757), or is a settlement permit after a Blue Card (PD-758).
+   * trip (PD-757), is a settlement permit after a Blue Card (PD-758), or is
+   * the stay for the asylum procedure (PD-759).
    */
-  open?: 'PD-757' | 'PD-758';
+  open?: 'PD-757' | 'PD-758' | 'PD-759';
   /** The last day it is open; after it the document is gone either way. */
   openUntil?: IsoDate;
 }
@@ -1310,6 +1311,9 @@ export function titleTripRetained(
   sim: IsoDate,
 ): Answer {
   if (trip.departed > sim) return true;
+  // No residence title (§ 4 Abs. 1 Satz 2), so § 51 does not end it. § 67 AsylG
+  // names neither leaving nor a deadline.
+  if (t.kind === 'asylum') return undefined;
   const returned = trip.returned && trip.returned < sim ? trip.returned : sim;
   const p = v.permanentTitleAbsence.value;
   const longResidence = any(
@@ -1517,6 +1521,11 @@ export function tripReason(
   if (!found) return undefined;
   const { trip, shared, open } = found;
   const ended = verdict(found) === false;
+  if (open === 'PD-759')
+    return [
+      `不能确定 ${trip.departed} 开始的离境有没有使你在庇护程序中的居留终止（PD-759）。这种居留不是居留许可，不按 § 51 的返回期限判断；它在没有停留权时终止，例如庇护申请已经撤回（AsylG § 67）。离境算不算撤回申请，要看欧盟的庇护程序条例，本站没有收录。请向联邦移民与难民局（BAMF）或外国人管理局确认。`,
+      `Whether the trip that began on ${trip.departed} ended your stay for the asylum procedure is not certain (PD-759). That stay is no residence title, so the deadlines of § 51 do not apply to it; it ends when you no longer have a right to remain, for example once the application is withdrawn (AsylG § 67). Whether leaving Germany counts as withdrawing it depends on the EU Asylum Procedures Regulation, which is not recorded here. Ask the Federal Office for Migration and Refugees (BAMF) or the immigration authority.`,
+    ];
   if (open === 'PD-758')
     return guidanceReason(
       trip.departed,
@@ -1564,6 +1573,13 @@ export function retainedTitle(
   );
 }
 
+/** The stay for the asylum procedure: no residence title, and how it ends. */
+export const asylumStay = [
+  src(100, '§ 4 Abs. 1 Satz 2'),
+  src(103, 'AsylG § 55 Abs. 1'),
+  src(438, 'BGBl. 2026 I Nr. 111 Art. 1 Nr. 72, p18: AsylG § 67'),
+];
+
 const titleNames = {
   ...KIND_NAMES,
   'blue-card-family': ['蓝卡家属许可', 'a Blue Card family permit'],
@@ -1606,20 +1622,27 @@ function titleChecks(
           ? '§ 51 Abs. 1–4, 10'
           : '§ 51 Abs. 1, 1a, 3–4, 7, 10; § 81 Abs. 4';
     const why = tripReason(t, req.simulationDate, reviews);
+    const asylum = t.kind === 'asylum';
+    const basis = asylum
+      ? [
+          '庇护程序中的居留（Aufenthaltsgestattung）不是居留许可，不适用 § 51；按有没有其他终止事由、期间有没有离境判断。',
+          'The stay for the asylum procedure (Aufenthaltsgestattung) is no residence title, so § 51 does not apply; it is assessed by any other event that ended it and by trips abroad.',
+        ]
+      : [
+          '按这份文书的独立失效原因、出境性质、法定或获准返回期限和例外判断。',
+          'Assessed against this document’s termination events, purpose of absence, return deadline and exceptions.',
+        ];
     return check(
       req.locale,
       id,
       `第 ${index + 1} 份文书（${zh}）是否存续`,
       `Retention of document ${index + 1} (${en})`,
       individualTitle(t, req.simulationDate, reviews),
-      [src(100, loc), src(108, 'Nr. 51.1.6.6–7, pp236–237')],
-      'PD-124 / PD-353' + openDetail(t, reviews),
-      [
-        (why ? why[0] : '') +
-          '按这份文书的独立失效原因、出境性质、法定或获准返回期限和例外判断。',
-        (why ? why[1] + ' ' : '') +
-          'Assessed against this document’s termination events, purpose of absence, return deadline and exceptions.',
-      ],
+      asylum
+        ? asylumStay
+        : [src(100, loc), src(108, 'Nr. 51.1.6.6–7, pp236–237')],
+      (asylum ? 'PD-353' : 'PD-124 / PD-353') + openDetail(t, reviews),
+      [(why ? why[0] : '') + basis[0], (why ? why[1] + ' ' : '') + basis[1]],
     );
   });
 }

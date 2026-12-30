@@ -1527,6 +1527,76 @@ describe('what a lapsed permanent title leaves of the time before', () => {
   });
 });
 
+describe('the stay for the asylum procedure is no residence title (PD-759)', () => {
+  const asylum = permit('asylum', '2024-01-01');
+  const on = (trips: TitleTrip[], locale?: DeFullRequest['locale']) => {
+    const { pathways } = evaluateGermanyFull({
+      simulationDate: '2026-12-30',
+      firstEntry: asylum.from,
+      permits: [asylum],
+      trips: [],
+      mobility: { titles: [document(asylum, trips)] },
+      routes: ['R00', 'R01'],
+      locale,
+    }).columns[0];
+    const find = (id: string) =>
+      pathways.flatMap((p) => p.checks).find((c) => c.id === id)!;
+    return [find('DE-C63-asylum'), find('DE-C63-current')];
+  };
+
+  test.each([
+    ['ten days', '2025-03-11'],
+    ['eight months', '2025-11-01'],
+    ['still away', undefined],
+  ])('a trip of any length leaves it open: %s', (_, returned) => {
+    const trip = answered({ departed: '2025-03-01', returned });
+    for (const check of on([trip])) {
+      expect(check).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-759']),
+      });
+      expect(check.explanation).toMatch(
+        /^不能确定 2025-03-01 开始的离境有没有使你在庇护程序中的居留终止（PD-759）。/,
+      );
+      const cited = JSON.stringify(check.sources);
+      expect(cited).toContain('AsylG § 67');
+      expect(cited).not.toMatch(/§§? 51/);
+    }
+    for (const { explanation } of on([trip], 'en'))
+      expect(explanation).toMatch(
+        /^Whether the trip that began on 2025-03-01 ended your stay for the asylum procedure is not certain/,
+      );
+  });
+
+  test('without a trip, or before one, the procedure alone counts', () => {
+    const planned = answered({ departed: '2027-01-10' });
+    for (const trips of [[], [planned]])
+      for (const { status } of on(trips)) expect(status).toBe('MET');
+    const [own] = on([]);
+    expect(own.explanation).toBe(
+      '庇护程序中的居留（Aufenthaltsgestattung）不是居留许可，不适用 § 51；按有没有其他终止事由、期间有没有离境判断。',
+    );
+  });
+
+  test('once protection is granted, the review changes no date', () => {
+    const rows = [
+      permit('asylum', '2023-01-01', '2024-06-30'),
+      permit('protection', '2024-07-01'),
+    ];
+    for (const returned of ['2023-05-10', '2023-12-20']) {
+      const trip = { departed: '2023-05-01', returned };
+      const plain = assess(rows, [trip]);
+      const reviewed = assess(
+        rows,
+        [trip],
+        [document(rows[0], [answered(trip)]), document(rows[1], [])],
+      );
+      expect(reviewed.held).toBe('MET');
+      expect(reviewed.dates).toEqual(plain.dates);
+    }
+  });
+});
+
 test('a naturalisation date is certain only if it holds for both answers', () => {
   // Approved, the 26 months abroad count towards the half of § 12b Abs. 1
   // Satz 5, and the next trip goes over it. Not approved, the years start
