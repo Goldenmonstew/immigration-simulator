@@ -2,7 +2,11 @@ import { portugalFull2026_11 } from '@uk-immigration/policy-data/portugal';
 import type { CountryCheck } from './country-result';
 import { addYears } from './dates';
 import { renewedCards } from './pilot';
-import { evaluatePortugal, ptGoldenVisaToRenew } from './portugal';
+import {
+  evaluatePortugal,
+  ptGoldenVisaToRenew,
+  ptWithRenewal,
+} from './portugal';
 import type { PtPathway, PtPermit, PtRequest } from './portugal';
 import {
   cardUnderRenewal,
@@ -23,32 +27,19 @@ import {
   partnerNationality,
 } from './portugal-full-nationality';
 import {
+  eitherWay,
   longTermResidence,
   ordinaryRenewal,
   permanentResidence,
+  protectionYears,
   ptLongTermTrips,
   ptProtection,
 } from './portugal-full-residence';
 import type { PtFullRequest, PtFullResult } from './portugal-full-types';
 import type { IsoDate } from './types';
 
-/** Evaluate the selected procedure in each Portuguese pathway as of the simulation date. */
-export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
-  const ctx = fullContext(request);
-  // For a historical simulation, evaluate the earlier law on its own filing
-  // date. The legacy time-only entry point only switches on a pending filing.
-  const pending =
-    request.pendingApplication ??
-    (request.simulationDate >= time.oldTextFrom.value &&
-    request.simulationDate < time.lawInForce.value
-      ? request.simulationDate
-      : undefined);
-  const adultOn = ptAdultOn(request);
-  const timed = {
-    ...request,
-    pendingApplication: pending,
-    adultOn: adultOn && adultOn > request.simulationDate ? adultOn : undefined,
-  };
+/** Works out the time results, with what is known of the renewals. */
+function timing(request: PtFullRequest) {
   const late = ptRenewedLate(request);
   const processed = request.renewal?.processedBetweenCards;
   /** The time results, with a card whose renewal is still being decided. */
@@ -71,6 +62,112 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     };
   };
   const renewal = ptLapsedCard(request) && cardUnderRenewal(request);
+  return { timeResult, renewal };
+}
+
+/**
+ * The years for EU long-term resident status, with these dates of protection.
+ * It does not take postings for absences, nor the wait for protection for
+ * certain residence.
+ */
+function longTermYears(
+  request: PtFullRequest,
+  protection?: PtRequest['protection'],
+) {
+  const { timeResult, renewal } = timing(request);
+  return timeResult(
+    { ...request, trips: ptLongTermTrips(request), protection },
+    renewal?.card,
+  ).pathways[2];
+}
+
+/**
+ * Whether an answer on protection matters to a first application: on the
+ * simulation date, or after the trips entered for later, as the result may be
+ * looked at for a day after them.
+ */
+function nowOrLater(
+  request: PtFullRequest,
+  matters: (request: PtFullRequest) => boolean,
+) {
+  if (ptLongTermProcedure(request).operation !== 'grant') return false;
+  const later = request.trips
+    .map(({ returned }) => returned)
+    .filter((day) => day > request.simulationDate)
+    .sort()
+    .at(-1);
+  return (
+    matters(request) ||
+    (!!later &&
+      matters({
+        ...request,
+        simulationDate: later,
+        permits: ptWithRenewal(request),
+      }))
+  );
+}
+
+/**
+ * Whether the years for EU long-term resident status can depend on the day of
+ * the application that led to protection. No answer gives a sooner date than a
+ * permit held all along, so not where the permits entered give that one
+ * whatever the day. Only which of them began before it can make a difference.
+ */
+export const ptAsksProtectionApplication = (request: PtFullRequest) =>
+  request.longTerm?.basis === 'international-protection' &&
+  nowOrLater(request, (req) => {
+    const dates = ({ earliestDate, sureDate, possibleDate }: PtPathway) =>
+      [earliestDate ?? sureDate, possibleDate].join();
+    const from = addYears(req.simulationDate, -time.longTermYears.value - 1);
+    const best = dates(
+      longTermYears({ ...req, permits: [{ kind: 'temporary', from }] }),
+    );
+    return (
+      !req.permits.length ||
+      req.permits.some(
+        (permit) =>
+          dates(longTermYears(req, { appliedOn: permit.from })) !== best,
+      )
+    );
+  });
+
+/**
+ * Whether they can depend on the day protection was granted: its earliest day
+ * and none give different dates.
+ */
+export function ptAsksProtectionGrant(request: PtFullRequest) {
+  const protection = ptProtection(request);
+  if (!protection) return false;
+  const { appliedOn } = protection;
+  return nowOrLater(request, (req) => {
+    const [known, unknown] = [appliedOn, undefined].map((grantedOn) =>
+      eitherWay(
+        longTermYears(req, { appliedOn, grantedOn }),
+        protectionYears(req)!,
+      ),
+    );
+    return known.sure !== unknown.sure || known.possible !== unknown.possible;
+  });
+}
+
+/** Evaluate the selected procedure in each Portuguese pathway as of the simulation date. */
+export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
+  const ctx = fullContext(request);
+  // For a historical simulation, evaluate the earlier law on its own filing
+  // date. The legacy time-only entry point only switches on a pending filing.
+  const pending =
+    request.pendingApplication ??
+    (request.simulationDate >= time.oldTextFrom.value &&
+    request.simulationDate < time.lawInForce.value
+      ? request.simulationDate
+      : undefined);
+  const adultOn = ptAdultOn(request);
+  const timed = {
+    ...request,
+    pendingApplication: pending,
+    adultOn: adultOn && adultOn > request.simulationDate ? adultOn : undefined,
+  };
+  const { timeResult, renewal } = timing(request);
   const { pathways, renewedCard } = timeResult(timed, renewal?.card);
   const [asOfNow, permanent, longTerm, investment] = pathways;
   // An application already filed is judged on its filing day, so a renewal
@@ -79,15 +176,10 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     renewal && pending && pending < renewal.since
       ? timeResult(timed).pathways[0]
       : asOfNow;
-  // EU long-term resident status does not take postings for absences, nor the
-  // wait for international protection for certain residence.
   const protection = ptProtection(request);
   const longTermTime =
     protection || request.longTerm?.acceptedWorkPostings?.length
-      ? timeResult(
-          { ...request, trips: ptLongTermTrips(request), protection },
-          renewal?.card,
-        ).pathways[2]
+      ? longTermYears(request, protection)
       : longTerm;
   const permanentPath = permanentResidence(ctx, permanent);
   const investmentPath = investmentResidence(ctx, investment, permanentPath);
@@ -121,7 +213,11 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
         pathways: [
           naturalisation(ctx, nationality),
           permanentPath,
-          longTermResidence(ctx, longTermTime),
+          longTermResidence(
+            ctx,
+            longTermTime,
+            ptAsksProtectionApplication(request),
+          ),
           investmentPath,
           ordinaryRenewal(ctx),
           freeMovementResidence(ctx),

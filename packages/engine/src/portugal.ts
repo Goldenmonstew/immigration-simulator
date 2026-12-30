@@ -184,15 +184,11 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
       until?: IsoDate;
       also: string;
       /**
-       * Whether the day of the grant, or the permits since, can change what
-       * counts.
+       * Without `until`: works out the dates for the best answer to what is
+       * missing. That is the day of the grant or, where it is known or no
+       * permit has begun since the application, the permits since.
        */
-      grantMatters: boolean;
-      /**
-       * Without `until`: works out the certain date for the best answer to
-       * what is missing, the day of the grant or else the permits since.
-       */
-      sureAtBest: () => IsoDate | undefined;
+      atBest: () => PtPathway;
       /** Whether a question on the renewal of a card is unanswered. */
       asksRenewal: boolean;
     };
@@ -2247,34 +2243,32 @@ export function evaluatePortugal(
       })();
       const wait = (() => {
         if (!protection || !waits) return undefined;
-        const bestAnswer: Partial<PtRequest> = grantedOn
-          ? {
-              permits: [
-                ...req.permits,
-                { kind: 'international-protection', from: grantedOn },
-              ],
-            }
-          : { protection: { ...protection, grantedOn: protection.appliedOn } };
-        // With the permits told apart, the day of the grant can only end the
-        // wait for days without a permit after one begun since the application.
         const first = issued[0];
+        const bestAnswer: Partial<PtRequest> =
+          grantedOn || !first
+            ? {
+                permits: [
+                  ...req.permits,
+                  {
+                    kind: 'international-protection',
+                    from: grantedOn ?? protection.appliedOn,
+                  },
+                ],
+              }
+            : {
+                protection: { ...protection, grantedOn: protection.appliedOn },
+              };
         return {
           until:
             grantedOn || first?.from === own?.from
               ? settled || undefined
               : undefined,
-          grantMatters:
-            !toldApart ||
-            !first ||
-            waiting.except(awaiting).count(toDay(first.from), waits.to) > 0,
-          sureAtBest: () => {
-            const best = evaluatePortugal(
+          atBest: () =>
+            evaluatePortugal(
               { ...req, ...bestAnswer },
               renewing,
               asked,
-            ).pathways.find(({ id }) => id === 'PT-EU-LONG-TERM')!;
-            return best.earliestDate ?? best.sureDate;
-          },
+            ).pathways.find(({ id }) => id === 'PT-EU-LONG-TERM')!,
           asksRenewal: asked.length > 0,
           also: alsoOpen,
         };
@@ -2297,6 +2291,7 @@ export function evaluatePortugal(
               `, when the absences in the period counted are back within ${v.longTermTotalAbsenceMonths.value} months in all`,
             );
       const f = facts(simDay);
+      const ofProtection = protectedDays.stretches.length > 0;
       const shown =
         f.sure ?? f.maybe ?? absences(yearsBefore(simDay, years), simDay - 1);
       const since = fromDay(shown.start);
@@ -2413,8 +2408,8 @@ export function evaluatePortugal(
         checks: [
           {
             text: L(
-              `递交前 ${years} 年一直持临时居留、黄金签证或永久居留许可（学习、无薪实习、志愿期间按一半计），递交当天不是学习类许可`,
-              `Temporary residence, golden visa or permanent residence throughout the ${years} years before applying (study, unpaid traineeship or volunteering at half), and not a study permit on the application day`,
+              `递交前 ${years} 年一直持临时居留、黄金签证${ofProtection ? '、国际保护' : ''}或永久居留许可（学习、无薪实习、志愿期间按一半计），递交当天不是学习类许可`,
+              `Temporary residence, golden visa${ofProtection ? ', international protection' : ''} or permanent residence throughout the ${years} years before applying (study, unpaid traineeship or volunteering at half), and not a study permit on the application day`,
             ),
             met: f.sure ? true : f.maybe ? undefined : false,
             note: resident,

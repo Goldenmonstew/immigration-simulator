@@ -1000,8 +1000,14 @@ App 三个模板建议的范围：
 - 紧接着的一项 `international-protection`（任务 290）是获得国际保护后的居留许可（难民身份或辅助保护，含按庇护法发给家属的，Lei 27/2008 art. 67），标题 `pt.option.permitKind.international-protection`。
 - 类型填 `temporary` 的行，`pt-permits-<n>-kind` 平时没有 `hint`；显示的答案说到国际保护时（目标含欧盟长期居民，并且依据选了国际保护，或依据选了蓝卡又答了已获国际保护，或目前类别选了保护申请审理中），`hint` 是 `pt.form.permitForProtection`，提示可以改选上面两项。不改也不影响校验。
 - 居留连续性是否已核实 `pt-longTerm-protectionContinuityVerified` 有提示 `pt.hint.protectionContinuityVerified`（任务 290），写明怎样算核实过。依据：从申请日起合法、不间断居留，离境另按 n.º 4 判断（Lei 23/2007 art. 126 n.º 1 a、n.º 4，SRC-123 p101）；申请材料里有合法、不间断居留的证明（SRC-126 欧盟长期居民页）；从申请到发证的时间都计入（指令 2003/109 art. 4(2)，SRC-437）；AIMA 的居留年限证明（SRC-858）。
+- 最终获保护的那次申请的日期 `pt-longTerm-protectionApplicationDate` 与居留连续性是否已核实，只在首次申请、选了国际保护依据、并且答案可能改变年限的状态或日期时出现（任务 293）。
+  - 不问的情形：无论哪天提出申请，按居留许可算出的日期都已经是最早的。例如获得国际保护后的居留许可已持满五年；离境满 6 个月以后，五年一律从回来那天重新数。
+  - 判断由引擎入口的 `ptAsksProtectionApplication` 做：把申请日依次放在每张许可开始的那天，看算出的日期是不是都与一直持有一张许可时相同。评估日以后还有离境的，也按最后一次回来那天看一遍，最后一张许可当作已续期。
+  - 不问时答案留在草稿里、不进评估，`PT-C01` 与普通依据一样按许可算，不要求填申请日。
 - 获得保护的日期 `pt-longTerm-protectionGrantedOn`（`date`，选填；答案在 `longTerm.protectionGrantedOn`，标题 `pt.field.protectionGrantedOn`，提示 `pt.hint.protectionGrantedOn`）在第 4 步，排在 `pt-longTerm-protectionContinuityVerified` 后面，平时不问。
-  - 录入了申请日以后开始的 `international-protection` 许可，申请日到它生效之间又没有别的居留许可开始（居留签证与 `protection-pending` 不看）的不问：等候时间到它生效为止。有的仍可能要问：那张可能是获批以后先发的。首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算，更早一次申请的 `protection-pending` 算），按许可算可能更早。
+  - 首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，而且答案会改变年限的状态或日期时才出现（任务 293）。判断由引擎入口的 `ptAsksProtectionGrant` 做：申请当天就获批与没有答，两者算出的确定日期或更早的可能日期不同才问；评估日以后还有离境的，也按最后一次回来那天看一遍（改用以后的评估日期时要用到）。
+  - 因此下面这些不问：申请以后没有录入别的居留许可（居留签证与 `protection-pending` 不算；`PT-C01` 直接请人补填获批以后的许可）；申请以后开始的第一张就是 `international-protection` 许可；录入了 `protection-pending`，其余许可又前后接得上；从申请日起算的五年确定更早满。
+  - 与别的题有关：两张卡之间的续期是不是一直在办理（`pt-renewal-processedBetweenCards`）没答、结果本来就悬着的，答了以后才可能出现。
   - 日期不能晚于评估日期（`pt.error.afterSimulation`），不能早于申请日期（`pt.error.beforeApplication`）。
   - 最后一张许可（居留签证与 `protection-pending` 不看）在申请以后、获批以前开始，又没有获批当天或以后开始的：保护的居留许可在获批以后才发（Lei 27/2008 art. 67 n.º 1–2，SRC-690 p29、SRC-691 p43），所以 `hint` 前面多一段 `pt.form.permitBeforeGrant`，请用户核对日期与类型。填的日期晚于 `international-protection` 许可起始日的，前面那段是 `pt.form.grantAfterPermit`，计算按这张许可的起始日。这不是错误，不影响校验和前进（引擎入口的 `ptTitleBeforeGrant`）。`PT-C01` 的说明请人补填许可时也写一句。
   - 隐藏时答案留在草稿里，不进评估，也不影响结果。换一个评估日期再评估时（如网页的"假如"），`longTerm` 要从原草稿取，不要从略去隐藏答案以后的草稿取：那一天可能要用到隐藏的答案。

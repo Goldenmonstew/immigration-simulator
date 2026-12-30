@@ -561,6 +561,7 @@ type ProtectionInput = Pick<
   PtFullRequest,
   'simulationDate' | 'permits' | 'trips' | 'longTerm'
 >;
+type ProtectionYears = NonNullable<ReturnType<typeof protectionYears>>;
 
 /**
  * The trips that are absences for EU long-term resident status: not those
@@ -597,7 +598,7 @@ const protectionContinuity = (req: ProtectionInput) =>
  * before each day are looked at, up to the simulation date or the day they
  * are first complete; they hold the most absences on a day of return.
  */
-function protectionYears(req: ProtectionInput) {
+export function protectionYears(req: ProtectionInput) {
   const { simulationDate: at, longTerm: e } = req;
   const protection = ptProtection(req);
   if (!protection) return undefined;
@@ -631,6 +632,25 @@ function protectionYears(req: ProtectionInput) {
           trip.returned > from,
       )
       .sort((a, b) => a.departed.localeCompare(b.departed)),
+  };
+}
+
+/**
+ * The certain date by the earlier of the two ways, the years since the
+ * application where they serve and those on permits, and the possible one
+ * where that comes sooner.
+ */
+export function eitherWay(
+  pilot: PtPathway,
+  { until, serve }: ProtectionYears,
+) {
+  const first = (...dates: (IsoDate | false | undefined)[]) =>
+    dates.filter((date) => !!date).sort()[0] as IsoDate | undefined;
+  const sure = first(pilot.earliestDate ?? pilot.sureDate, serve && until);
+  const possible = first(pilot.possibleDate, serve === undefined && until);
+  return {
+    sure,
+    possible: possible && (!sure || possible < sure) ? possible : undefined,
   };
 }
 
@@ -675,31 +695,6 @@ export function ptTitleBeforeGrant({
 }
 
 /**
- * Whether the day protection was granted can change the date: the years since
- * the application may not serve, or a permit held before it may complete the
- * five years of anyone sooner. The trips entered for later count too, as the
- * result may be looked at for a date after them.
- */
-export function ptAsksProtectionGrant(req: ProtectionInput) {
-  const simulationDate = [
-    req.simulationDate,
-    ...req.trips.map(({ returned }) => returned),
-  ]
-    .sort()
-    .at(-1)!;
-  const years = protectionYears({ ...req, simulationDate });
-  if (!years || ptLongTermProcedure(req).operation !== 'grant') return false;
-  // Where the first permit since the application is the one for protection, it
-  // tells when the wait was over. One before it may have come after the grant.
-  const { issued, own } = issuedSince(req.permits, years.from);
-  return (
-    (!own || issued[0].from < own.from) &&
-    (!years.serve ||
-      req.permits.some((p) => p.kind !== 'visa' && p.from < years.from))
-  );
-}
-
-/**
  * The time result of a protected person whose years since the application do
  * not serve for certain, or may be complete sooner on residence permits, as
  * anyone's (art. 126(1)(a), PD-726): the earlier of the two ways.
@@ -707,24 +702,15 @@ export function ptAsksProtectionGrant(req: ProtectionInput) {
 function protectionTime(
   { req, at, L, check }: PtFullContext,
   pilot: PtPathway,
-  {
-    from,
-    complete,
-    until,
-    unbroken,
-    serve,
-    long,
-  }: NonNullable<ReturnType<typeof protectionYears>>,
+  counted: ProtectionYears,
 ) {
+  const { from, complete, until, unbroken, serve, long } = counted;
   const years = time.longTermYears.value;
   const single = time.longTermSingleAbsenceMonths.value;
   const total = time.longTermTotalAbsenceMonths.value;
   const verified = req.longTerm?.protectionContinuityVerified;
-  const first = (...dates: (IsoDate | false | undefined)[]) =>
-    dates.filter((date) => !!date).sort()[0] as IsoDate | undefined;
   const onPermits = pilot.earliestDate ?? pilot.sureDate;
-  const sure = first(onPermits, serve && until);
-  const possible = first(pilot.possibleDate, serve === undefined && until);
+  const { sure, possible } = eitherWay(pilot, counted);
   // With the years since the application for certain, what may come sooner is
   // only told.
   const status =
@@ -744,11 +730,12 @@ function protectionTime(
   // can bring it forward is asked there.
   const open = status === 'UNKNOWN';
   const sooner = (date?: IsoDate) => !sure || (!!date && date < sure);
+  const best = wait && !wait.until && eitherWay(wait.atBest(), counted);
   const asksGrant =
-    wait &&
-    !wait.until &&
-    wait.grantMatters &&
-    (open || sooner(wait.sureAtBest()));
+    best &&
+    (open
+      ? best.sure !== sure || best.possible !== possible
+      : sooner(best.sure));
   const before = asksGrant && ptTitleBeforeGrant(req);
   const listed = (
     separator: string,
@@ -765,10 +752,10 @@ function protectionTime(
         'answer whether the continuity of residence has been verified',
       ),
     asksGrant &&
-      (grantedOn
+      (grantedOn || !issuedSince(req.permits, from).issued.length
         ? L(
-            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（依据庇护法签发的，类型选“获得国际保护后的居留许可”，其余照实际类型填）`,
-            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as permits for international protection where they were issued under the asylum law and as their actual type otherwise`,
+            `把获得保护${grantedOn ? `（${grantedOn}）` : ''}以后发的居留许可都填进居留记录（依据庇护法签发的，类型选“获得国际保护后的居留许可”，其余照实际类型填）`,
+            `enter every residence permit issued since protection was granted${grantedOn ? ` (${grantedOn})` : ''} in your residence record, as permits for international protection where they were issued under the asylum law and as their actual type otherwise`,
           )
         : L('补答获得保护的日期', 'enter the date protection was granted')),
     open &&
@@ -985,7 +972,12 @@ function longTermLoss(ctx: PtFullContext, hasStatus: boolean): Verdict {
   return e?.lossReason === 'none' ? true : undefined;
 }
 
-export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
+export function longTermResidence(
+  ctx: PtFullContext,
+  pilot: PtPathway,
+  /** Whether the years can depend on the application for protection. */
+  claimMatters = false,
+) {
   const { req, at, L, check, titleCheck, pathway, pilotChecks } = ctx;
   const e = req.longTerm;
   const r = req.residence;
@@ -1096,7 +1088,8 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
   const protection = e?.basis === 'international-protection';
   // The years since the application for protection are enough where they
   // serve, and no others may be complete sooner.
-  const since = isFreeMovement(ctx) ? undefined : protectionYears(req);
+  const since =
+    !claimMatters || isFreeMovement(ctx) ? undefined : protectionYears(req);
   const counted =
     since &&
     (!since.serve || (pilot.possibleDate && pilot.possibleDate < since.until))
@@ -1120,7 +1113,7 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
         [foreignLaw('arts. 121-I, 125–126'), ...p.blueCard.sources],
         ['PD-389'],
       )
-    : protection && !counted
+    : claimMatters && !counted
       ? check(
           'C01',
           all(

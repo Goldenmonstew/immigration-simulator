@@ -3677,3 +3677,9 @@
 | 4577 | 技术工作者 10 年本来不晚于所给的日期（或没有日期可给），只因那天薪资已知不够才没有选的，两项薪资检查写那天的结果和金额，例如"按技术工作者（10 年）最早的申请日 2035-08-04 判断：……年薪 £36,000，低于要求"。原来没有日期时只写评估日的"达到"或"待确认"，看不出原因。契约第 22 节另写明居留年限、家属两类检查项的 `FAIL` 是什么意思，供 App 使用 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-288.test.ts`、`docs/contracts.md` |
 | 4578 | 第 2 条（4564）的补正：BN(O) 未成年子女，主申请人的英语或 Life in the UK 没填的，日期没有了，结论变成信息不足。原因是"家属检查项不是满足"被用来判断没有共同递交日，4564 起这种情形写待确认。改为按有没有共同递交日判断，日期恢复。随机样本里未成年子女太少，专门做的 16,000 份家庭样本才查出来，修复后没有一份失去日期或变晚 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-288.test.ts` |
 | 4579 | 第 13 条（4575）的补正：居留年限到评估日已满、日期等的只是薪资（例如 2027-01-01 起涨薪）的，两项薪资检查写预计申请日满足以后，再写评估日当天差在哪里。原来改成只写那天的结果后，每一项都是满足，看不出为什么今天不行；全包测试里 row E 那组查出来的，页面测试跟着改 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-288.test.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md` |
+
+## 2026-12-30 任务 293
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4690 | 葡萄牙欧盟长期居民，国际保护依据的三道题（那次申请的日期、居留连续性、获得保护的日期）只在答案会改变年限的状态或日期时问。保护许可已持满五年、离境满 6 个月后五年一律重新数的，不再问申请日期；申请日期没填的，原来一律待确认，现在直接按居留许可算。获得保护的日期改为拿最早的答案与没答相比，结果不同才问；申请以后没有录入居留许可的，改为请人补填许可，不问日期。每份草稿只算一次，没有 JIT 的 App 里一次作答多用 5–22 毫秒 | `packages/engine/src/portugal-full.ts`、`portugal-full-residence.ts`、`portugal.ts`、`portugal-entry.ts`、`apps/web/lib/portugal-fields.ts`、`docs/questionnaire-machine.md`、`docs/pending-details.md`（PD-726）、`packages/engine/test/portugal-time.test.ts`、`apps/web/test/portugal-machine.test.ts` |
