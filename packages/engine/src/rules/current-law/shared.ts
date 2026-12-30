@@ -1,4 +1,7 @@
-import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
+import {
+  currentLaw2026_11 as cl,
+  routeNames,
+} from '@uk-immigration/policy-data';
 import { addDays, fullYears } from '../../dates';
 import {
   applicationLocationIssue,
@@ -7,12 +10,14 @@ import {
   timelineAtFiling,
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
+import { nameIn } from '../../rule';
 import type { Lang } from '../../rule';
 import type { Route, SourceRef } from '@uk-immigration/policy-data';
 import type {
   ImmigrationEpisode,
   IsoDate,
   PersonTimeline,
+  Rule,
   RuleContext,
   RuleResult,
 } from '../../types';
@@ -256,6 +261,23 @@ export const MAIN_ONLY_ROUTES: Route[] = [
   'FAMILY_AND_PRIVATE_LIFE',
 ];
 
+/**
+ * `timeline` with the answers that the length of a period turns on, where left
+ * out, as the shortest period has them (contracts §23).
+ */
+export const withShortestPeriods = (
+  timeline: PersonTimeline,
+): PersonTimeline => ({
+  ...timeline,
+  episodes: timeline.episodes.map((e) => ({
+    ...e,
+    // Also where the endorsement is given but not its criteria (GT 11.1–11.2).
+    globalTalentEndorsement: 'PRIZE',
+    familyPermission: e.familyPermission ?? 'PARTNER_FIVE_YEAR',
+    privateLifeRoute: e.privateLifeRoute ?? 'YOUNG_ADULT',
+  })),
+});
+
 /** In Chinese text, a name that starts with a Latin letter takes a space. */
 export const spaced = (name: string) =>
   /^[A-Za-z]/.test(name) ? ` ${name}` : name;
@@ -397,6 +419,69 @@ export const absenceAssumption = (L: Lang) =>
     'Absences follow CR 3.1–3.2 and count only whole days abroad between departure and return. The permission start date is used to infer whether the old permission rules apply. CR 3.4 exemptions are outside the model.',
   );
 
+const SECTION_3C = 'Immigration Act 1971 section 3C';
+
+/**
+ * What a filing day that rests on section 3C assumes: the application still
+ * pending on the day counted back from, and no other permission taken up.
+ * `principal`: theirs, for a dependant who applies with them.
+ */
+export function section3CAssumptions(
+  timeline: PersonTimeline,
+  residence: CurrentResidence | undefined,
+  L: Lang,
+  principal = false,
+): string[] {
+  if (!residence?.reliesOnSection3C) return [];
+  const { applicationDate, referenceDate } = residence;
+  const [next] = timeline.episodes
+    .filter((e) => e.validFrom > applicationDate!)
+    .sort((a, b) => a.validFrom.localeCompare(b.validFrom));
+  const route = next && nameIn(L, routeNames[next.route]);
+  return [
+    principal
+      ? L(
+          `共同递交日以主申请人在其许可有效期内递交有效定居申请为前提。假设主申请人留在英国，其申请在 ${referenceDate} 仍待决定且未撤回，原许可按 ${SECTION_3C} 延续至该参考日。`,
+          `The joint filing date assumes the principal applicant makes a valid settlement application while their permission is valid and stays in the UK. Their application must still be pending and not withdrawn on ${referenceDate} for ${SECTION_3C} to extend their permission to that reference date.`,
+        )
+      : L(
+          `此日期以在许可到期前有效递交定居申请为前提。假设你留在英国，申请在 ${referenceDate} 仍待决定且未撤回，原许可按 ${SECTION_3C} 延续至该参考日。`,
+          `This date assumes you make a valid settlement application before your permission expires, stay in the UK, and the application is still pending and has not been withdrawn on ${referenceDate}, so ${SECTION_3C} extends your permission to that reference date.`,
+        ),
+    ...(next
+      ? [
+          principal
+            ? L(
+                `主申请人登记的 ${next.validFrom} 起的${spaced(route!)}许可当作还没有取得：递交定居申请以后、决定以前，假设主申请人不再申请别的许可。`,
+                `The ${route} permission recorded for the principal applicant from ${next.validFrom} is taken as not granted yet: between applying for settlement and the decision, they are assumed to apply for no other permission.`,
+              )
+            : L(
+                `你登记的 ${next.validFrom} 起的${spaced(route!)}许可当作还没有取得：递交定居申请以后、决定以前，假设你不再申请别的许可。`,
+                `The ${route} permission you recorded from ${next.validFrom} is taken as not granted yet: between applying for settlement and the decision, you are assumed to apply for no other permission.`,
+              ),
+        ]
+      : []),
+  ];
+}
+
+/** `rule`, with the basis of section 3C in its sources where its day rests on it. */
+export const citingSection3C = (rule: Rule): Rule => ({
+  ...rule,
+  evaluate: (ctx) => {
+    const result = rule.evaluate(ctx);
+    return result.assumptions?.some((text) => text.includes(SECTION_3C))
+      ? {
+          ...result,
+          sources: [
+            ...result.sources,
+            { srcId: 'SRC-055', locator: 's 3C(1)–(3)' },
+            { srcId: 'SRC-057', locator: 'Time spent on 3C or 3D leave' },
+          ],
+        }
+      : result;
+  },
+});
+
 export function residenceAssumptions(
   timeline: PersonTimeline,
   applied: IsoDate,
@@ -423,14 +508,7 @@ export function residenceAssumptions(
           ),
         ]
       : []),
-    ...(residence.reliesOnSection3C
-      ? [
-          L(
-            `此日期以在许可到期前有效递交定居申请为前提。假设你留在英国，申请在 ${referenceDate} 仍待决定且未撤回，原许可按 Immigration Act 1971 section 3C 延续至该参考日。`,
-            `This date assumes you make a valid settlement application before your permission expires, stay in the UK, and the application is still pending and has not been withdrawn on ${referenceDate}, so Immigration Act 1971 section 3C extends your permission to that reference date.`,
-          ),
-        ]
-      : []),
+    ...section3CAssumptions(timeline, residence, L),
     ...(deductedDays
       ? [
           L(

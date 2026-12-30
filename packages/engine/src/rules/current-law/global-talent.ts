@@ -9,6 +9,8 @@ import {
   residenceCompleted,
   residencePending,
   RULE_SET,
+  section3CAssumptions,
+  withShortestPeriods,
   absenceAssumption,
   countsForSkilledWorker,
   globalTalentDependant,
@@ -243,10 +245,20 @@ export function globalTalentDependantPathway(
       partnerYears,
       { appliesOn: holds, notBefore },
     );
+  const ownFrom = (notBefore: IsoDate) =>
+    kind === 'PARTNER'
+      ? partnerFrom(notBefore)
+      : childFiling(timeline, notBefore, 'GLOBAL_TALENT');
   const own = kind === 'PARTNER' ? partnerFrom() : undefined;
-  assumptions.push(...residenceAssumptions(timeline, simulationDate, own, L));
+  const cite = (residence: ReturnType<typeof ownFrom> = own) =>
+    assumptions.push(
+      ...(residence && 'completion' in residence
+        ? residenceAssumptions(timeline, simulationDate, residence, L)
+        : []),
+    );
   const who = kind === 'PARTNER' ? 'partner' : 'child';
   if (settled) {
+    cite();
     const then = episodeOn(timeline, settled.date);
     const met =
       settled.route === 'GLOBAL_TALENT' &&
@@ -333,14 +345,23 @@ export function globalTalentDependantPathway(
       },
     };
   }
-  const q = globalTalentQualifying({
-    timeline: principal.timeline,
-    simulationDate,
-  });
-  const period = q?.period;
+  const theirs = { timeline: principal.timeline, simulationDate };
+  const known = globalTalentQualifying(theirs)?.period;
   const onRoute = principalSettlesBy(ctx, 'CL-GT-RESIDENCE');
+  // P's day on this route can be by the shortest period, the endorsement or
+  // prize still to be confirmed (contracts §23).
+  const qualifying = (notBefore?: IsoDate) =>
+    globalTalentQualifying(
+      known || !onRoute
+        ? theirs
+        : { ...theirs, timeline: withShortestPeriods(principal.timeline) },
+      notBefore,
+    );
+  const q = qualifying();
+  const period = q?.period;
   const from = principalFrom(ctx);
-  if (!q || !from || (onRoute && !period)) {
+  if (!q || !from) {
+    cite();
     return {
       years: period?.years ?? partnerYears,
       result: principalNotReady(
@@ -351,18 +372,10 @@ export function globalTalentDependantPathway(
       ),
     };
   }
-  const ownFrom = (notBefore: IsoDate) =>
-    kind === 'PARTNER'
-      ? partnerFrom(notBefore)
-      : childFiling(timeline, notBefore, 'GLOBAL_TALENT');
   const joint = jointApplication(
     from,
     ownFrom,
-    (notBefore) =>
-      globalTalentQualifying(
-        { timeline: principal.timeline, simulationDate },
-        notBefore,
-      )?.residence,
+    (notBefore) => qualifying(notBefore)?.residence,
   );
   const pending = joint?.applicationDate
     ? principalOpenOn(ctx, 'CL-GT-RESIDENCE', joint.applicationDate).open
@@ -379,6 +392,8 @@ export function globalTalentDependantPathway(
     day && !(onRoute && together)
       ? settlesFirst(ctx, day, shared.residence, isMain, holds)
       : undefined;
+  // The partner's own period, as on the day used.
+  cite(first ? alone : joint);
   if (day && first) {
     const years = kind === 'PARTNER' ? partnerYears : first.application.years;
     return {
@@ -411,6 +426,9 @@ export function globalTalentDependantPathway(
     };
   }
   const { applicationDate } = joint;
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   if (kind === 'PARENT') {
     return {
       years: period.years,
@@ -419,8 +437,8 @@ export function globalTalentDependantPathway(
       result: {
         ...restsOn(pending),
         explanation: L(
-          `随主申请人定居：主申请人可于 ${applicationDate} 申请（${period.basis}），届时可一同申请（GT 27.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
-          `Settling with the principal applicant, who can apply on ${applicationDate} (${period.basis}), when they can apply together (GT 27.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,
+          `随主申请人定居：主申请人可于 ${applicationDate} 申请${known ? `（${known.basis}）` : ''}，届时可一同申请（GT 27.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
+          `Settling with the principal applicant, who can apply on ${applicationDate}${known ? ` (${known.basis})` : ''}, when they can apply together (GT 27.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,
         ),
         assumptions,
       },

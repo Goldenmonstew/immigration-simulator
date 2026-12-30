@@ -99,10 +99,14 @@ test('A6#1 the Skilled Worker golden boundary and the reference date use separat
     outcome: 'LIKELY_ELIGIBLE',
     earliestDate: '2026-05-31',
   });
+  // Its last day is a day to apply on: section 3C covers the day counted back
+  // from (task 293), but not once they leave the UK.
+  const ending = { episodes: [permit(start, { validTo: '2026-05-31' })] };
+  expect(run(clSwResidence5Y, ending, '2026-05-31').status).toBe('PASS');
   expect(
     run(
       clSwResidence5Y,
-      { episodes: [permit(start, { validTo: '2026-05-31' })] },
+      { ...ending, absences: [{ from: '2026-06-01', to: '2026-06-05' }] },
       '2026-05-31',
     ).status,
   ).toBe('FAIL');
@@ -158,7 +162,17 @@ test('33a review #5 / A3#2 UK Ancestry respects recorded expiry before and after
 test('review33a-1 #1 projected CR 1.1 references respect recorded expiry and switches', () => {
   const sw = permit('2021-06-01', { validTo: '2026-05-15' });
   const student = permit('2026-05-16', { route: 'STUDENT' });
-  const facts = { episodes: [sw, student] };
+  // While the settlement application is pending, the switch is not made (task
+  // 293), unless they are to leave the UK by the day counted back from.
+  expect(current({ episodes: [sw, student] }, '2026-05-01')).toMatchObject({
+    outcome: 'LIKELY_NOT_ELIGIBLE',
+    earliestDate: '2026-05-04',
+    pathwayYears: 5,
+  });
+  const facts = {
+    episodes: [sw, student],
+    absences: [{ from: '2026-05-20', to: '2026-05-25' }],
+  };
   const before = current(facts, '2026-05-01');
   expect(before).toMatchObject({
     outcome: 'LIKELY_NOT_ELIGIBLE',
@@ -179,17 +193,21 @@ test('review33a-1 #1 projected CR 1.1 references respect recorded expiry and swi
   expect(current(qualifyingSwitch, '2026-05-01').earliestDate).toBe(
     '2026-05-04',
   );
-  expect(current(qualifyingSwitch, '2026-05-04').outcome).toBe(
-    'LIKELY_ELIGIBLE',
-  );
+  const switching = current(qualifyingSwitch, '2026-05-04');
+  expect(switching.outcome).toBe('LIKELY_ELIGIBLE');
+  // Time on the next route counts as well: no need of section 3C.
+  expect(switching.assumptions.join()).not.toContain('section 3C');
 
-  const noFurtherRecord = { episodes: [sw] };
+  const noFurtherRecord = { ...facts, episodes: [sw] };
   expect(current(noFurtherRecord, '2026-05-01')).toMatchObject({
     outcome: 'LIKELY_NOT_ELIGIBLE',
     earliestDate: '2026-05-16',
   });
   expect(current(noFurtherRecord, '2026-05-04').outcome).toBe(
     'LIKELY_NOT_ELIGIBLE',
+  );
+  expect(current({ episodes: [sw] }, '2026-05-04').outcome).toBe(
+    'LIKELY_ELIGIBLE',
   );
 });
 
@@ -483,13 +501,21 @@ test('review33a-2 #3 BN(O) can rely on section 3C only for a valid in-time filin
     ...facts,
     episodes: [...facts.episodes, permit('2026-12-01', { route: 'STUDENT' })],
   };
-  for (const recorded of [postExpiryTravel, gap, switchOfRoute]) {
+  const abroad = current(postExpiryTravel, '2026-11-03');
+  expect(
+    abroad.rules.find((r) => r.id === 'CL-HKBNO-RESIDENCE-5Y')?.status,
+  ).toBe('FAIL');
+  expect(abroad.assumptions).not.toContainEqual(
+    expect.stringContaining('section 3C'),
+  );
+  // A permission recorded for later is not taken up meanwhile (task 293).
+  for (const recorded of [gap, switchOfRoute]) {
     const a = current(recorded, '2026-11-03');
     expect(a.rules.find((r) => r.id === 'CL-HKBNO-RESIDENCE-5Y')?.status).toBe(
-      'FAIL',
+      'PASS',
     );
-    expect(a.assumptions).not.toContainEqual(
-      expect.stringContaining('section 3C'),
+    expect(a.assumptions).toContainEqual(
+      expect.stringContaining('许可当作还没有取得'),
     );
   }
 });
@@ -827,12 +853,16 @@ test('review33a-3 #2 BN(O) departure-day uncertainty preserves a later joint ret
   const filed = current(facts, projected.earliestDate!, principal);
   expect(filed.outcome).toBe('LIKELY_ELIGIBLE');
   expect(filed.decidedBy).toContain('CL-HKBNO-DEPENDANT');
+  // Nothing to go by for that day: their own Long Residence is left (task 293).
   const noReturn = { ...principal, absences: [{ from: '2026-11-01', to: '' }] };
-  expect(current(facts, '2026-11-01', noReturn).earliestDate).toBeUndefined();
-  expect(
-    current(facts, '2026-11-01', { ...principal, english: undefined })
-      .earliestDate,
-  ).toBeUndefined();
+  for (const unsure of [noReturn, { ...principal, english: undefined }])
+    expect(current(facts, '2026-11-01', unsure)).toMatchObject({
+      earliestDate: '2031-11-04',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+      summary: expect.stringContaining(
+        '按 BN(O) 路线随主申请人定居，还排不出日期，原因见「Hong Kong BN(O) 子女或 adult dependant relative 随主申请人定居」一项。',
+      ),
+    });
 });
 
 test.each(['RELATIVE', 'PARENT'] as const)(
@@ -902,7 +932,12 @@ test('review33a-3 #4 overlapping grants keep the intervening Student period in t
       permit('2026-05-16', { route: 'STUDENT', validTo: '2026-05-31' }),
       permit('2026-05-30'),
     ],
+    // Out of the UK by the day counted back from: no section 3C (task 293).
+    absences: [{ from: '2026-05-20', to: '2026-05-25' }],
   };
+  expect(current({ episodes: facts.episodes }, '2026-05-04').outcome).toBe(
+    'LIKELY_ELIGIBLE',
+  );
   const projected = current(facts, '2026-05-04');
   expect(projected.outcome).toBe('LIKELY_NOT_ELIGIBLE');
   expect(
@@ -1071,8 +1106,15 @@ test('review33a-4 #2 a BN(O) child who turns 18 can file on their own five years
       '2026-11-01',
       principal,
     );
-    expect(incomplete.outcome).toBe('INSUFFICIENT_INFORMATION');
-    expect(incomplete.earliestDate).toBeUndefined();
+    // A date like any other route's, with the answer still to confirm.
+    expect(incomplete).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2026-11-12',
+    });
+    expect(incomplete.decidedBy).toContain('CL-HKBNO-RESIDENCE-5Y');
+    expect(
+      incomplete.rules.filter(({ status }) => status === 'UNKNOWN'),
+    ).toHaveLength(1);
   }
 });
 

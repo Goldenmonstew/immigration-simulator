@@ -36,6 +36,7 @@ import {
   residenceAssumptions,
   residenceCompleted,
   residencePending,
+  section3CAssumptions,
   RULE_SET,
   absenceAssumption,
   isFiveYearPartnerGrant,
@@ -895,6 +896,8 @@ export function familyChildPathway(
   if (permission !== 'PARTNER_TEN_YEAR') {
     return {
       years,
+      // Once P has settled, there is only that to confirm.
+      ...(settled && { start: addYears(simulationDate, -years) }),
       result: {
         status: 'UNKNOWN',
         explanation: L(
@@ -1006,6 +1009,9 @@ export function familyChildPathway(
     return { years, result: noJointApplication(L, assumptions) };
   }
   const { applicationDate } = joint;
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   return {
     years,
     start: addYears(applicationDate, -years),
