@@ -234,6 +234,12 @@ export const portugal2026_11 = {
     temporaryProtectionUntil: {
       value: '2027-03-04',
       sources: [
+        { srcId: 'SRC-874', locator: 'RCM 53-A/2026 n.º 1 (p1)' },
+        {
+          srcId: 'SRC-873',
+          locator: 'Lei 20-A/2025 art. 2 (Lei 67/2003 art. 7 n.º 2), p1',
+          url: 'https://files.diariodarepublica.pt/1s/2025/02/04001/0000200002.pdf',
+        },
         {
           srcId: 'SRC-542',
           locator: 'Decisión 2025/1460 art. 1 (p2)',
@@ -277,12 +283,6 @@ export const portugal2026_11 = {
           url: LEI_62_2026,
         },
       ],
-    },
-    // Golden visas that ended from the start of DL 85-B/2025's range to this
-    // date are renewed through AIMA's portal (PD-149).
-    goldenVisaPortalUntil: {
-      value: '2026-12-31',
-      sources: [{ srcId: 'SRC-481', locator: 'FAQ 21' }],
     },
     // ...and from this many days before it (regulation art. 63 n.º 16, added
     // by DR 9/2018 art. 2, SRC-472; consolidated text SRC-125; PD-149).

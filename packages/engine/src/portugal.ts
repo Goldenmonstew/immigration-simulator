@@ -264,6 +264,27 @@ const relativesPermit: SourceRef = {
 const protectionScope: SourceRef[] = [
   { srcId: 'SRC-123', locator: 'art. 4 n.º 2 b)–c) (p31)' },
 ];
+/** Golden visas, those that ended too, are renewed on AIMA's portal alone. */
+const goldenVisaPortal: SourceRef[] = [
+  {
+    srcId: 'SRC-878',
+    locator: 'Portal de Renovações: AIMA disponibiliza renovação de ARI',
+  },
+  { srcId: 'SRC-481', locator: 'FAQ 21' },
+];
+/** What the title for temporary protection is, and that it stands alone. */
+const temporaryProtectionTitle: SourceRef[] = [
+  {
+    srcId: 'SRC-873',
+    locator: 'Lei 67/2003 arts. 7, 10 (p3), 21 n.º 1 (p5)',
+  },
+  { srcId: 'SRC-876', locator: 'Pergunta 9' },
+];
+/** The residence permit that comes with it. */
+const temporaryProtectionPermit: SourceRef = {
+  srcId: 'SRC-875',
+  locator: 'Portaria 105-A/2022, preâmbulo e art. 2 (p1)',
+};
 /** Its beneficiaries cannot have EU long-term resident status. */
 const temporaryProtectionBar: SourceRef = {
   srcId: 'SRC-123',
@@ -549,6 +570,7 @@ export function evaluatePortugal(
   const hasDisplaced = displaced.stretches.length > 0;
   const displacedSources = hasDisplaced
     ? [
+        ...temporaryProtectionTitle,
         ...v.temporaryProtectionUntil.sources,
         ...v.temporaryProtectionEuUntil.sources,
       ]
@@ -1258,8 +1280,8 @@ export function evaluatePortugal(
                 `have ${years} years of legal residence`,
               ),
               L(
-                `，要看持临时保护证件的时间算不算${besides(open.also.slice(1))}。国籍法说的合法居留，指持外国人法或庇护法规定的证件（art. 15 n.º 1）；临时保护由另一部法律规定（Lei 67/2003），给予临时保护的决议同时给了居留许可（RCM 29-A/2022），都没有写这段时间算不算（PD-755）。${certificate}`,
-                `, depending on whether time on a temporary protection title counts${besides(open.also.slice(1))}. Legal residence for nationality means a title under the foreigners law or the asylum law (art. 15 n.º 1). Temporary protection has a law of its own (Lei 67/2003), and the resolution that granted it gave a residence permit with it (RCM 29-A/2022); neither says whether that time counts (PD-755). ${certificate}`,
+                `，要看持临时保护证件的时间算不算${besides(open.also.slice(1))}。国籍法说的合法居留，指持外国人法或庇护法规定的证件（art. 15 n.º 1）；临时保护由另一部法律规定（Lei 67/2003），给予临时保护就给予居留许可（Portaria 105-A/2022），都没有写这段时间算不算（PD-755）。${certificate}`,
+                `, depending on whether time on a temporary protection title counts${besides(open.also.slice(1))}. Legal residence for nationality means a title under the foreigners law or the asylum law (art. 15 n.º 1). Temporary protection has a law of its own (Lei 67/2003), and granting it means granting a residence permit (Portaria 105-A/2022); neither says whether that time counts (PD-755). ${certificate}`,
               ),
               L('不算的话', 'If it does not count'),
               sureDate,
@@ -1288,7 +1310,7 @@ export function evaluatePortugal(
       { srcId: 'SRC-122', locator: 'fundamentação D.5' },
       ...asylumSources,
       ...(open?.displaced && !grounds.length
-        ? portugalTimeCertificateSources
+        ? [temporaryProtectionPermit, ...portugalTimeCertificateSources]
         : []),
     ];
     const newCheck = {
@@ -1994,8 +2016,8 @@ export function evaluatePortugal(
               ? openSummary(
                   heldFor,
                   L(
-                    '，要看换证以前持临时保护证件的时间算不算。外国人法不适用于临时保护受益人（art. 4 n.º 2 b），给予临时保护的决议又同时给了居留许可（RCM 29-A/2022）；换成临时居留许可以后，以前的时间算不算没有写（PD-755）。',
-                    ', depending on whether time on a temporary protection title before the change counts. The foreigners law does not apply to beneficiaries of temporary protection (art. 4 n.º 2 b), while the resolution that granted it gave a residence permit with it (RCM 29-A/2022); nothing says whether that time counts once a temporary residence permit follows (PD-755).',
+                    '，要看换证以前持临时保护证件的时间算不算。外国人法不适用于临时保护受益人（art. 4 n.º 2 b）。随临时保护给予的居留许可，部令（Portaria 105-A/2022）称为 autorização de residência provisória，gov.pt 称为 autorização de residência temporária；永久居留要求的是后一种（art. 80 n.º 1 a）。换成临时居留许可以后，以前的时间算不算没有写（PD-755）。',
+                    ', depending on whether time on a temporary protection title before the change counts. The foreigners law does not apply to beneficiaries of temporary protection (art. 4 n.º 2 b). The residence permit that comes with temporary protection is called an autorização de residência provisória in the ordinance (Portaria 105-A/2022) and an autorização de residência temporária on gov.pt; permanent residence requires the latter (art. 80 n.º 1 a). Nothing says whether that time counts once a temporary residence permit follows (PD-755).',
                   ),
                   L('不算的话', 'If it does not count'),
                   sureDate,
@@ -2082,6 +2104,15 @@ export function evaluatePortugal(
               ...(onProtection || hasDisplaced ? protectionScope : []),
               ...(onProtection ? protectionPermit : []),
               ...displacedSources,
+              ...(onDisplaced
+                ? [
+                    temporaryProtectionPermit,
+                    {
+                      srcId: 'SRC-877',
+                      locator: 'Regime de proteção temporária',
+                    },
+                  ]
+                : []),
             ],
           },
           {
@@ -3039,8 +3070,7 @@ export function evaluatePortugal(
           `${p.from} 至 ${p.to} 截至模拟日在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，按之后一直在葡萄牙推算 ${p.date} 达到`,
           `${plural(p.stayed, 'day')} in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}`,
         );
-      const portal = v.goldenVisaPortalUntil;
-      const onPortal = expiry >= expiredFrom && expiry <= portal.value;
+      const onPortal = expiry >= expiredFrom;
       const windowNote = inTime
         ? L(
             `按所填日期 ${inTime}，续期已在期限内递交（${opens} 至 ${deadline}，到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
@@ -3060,8 +3090,8 @@ export function evaluatePortugal(
                 : '',
               onPortal
                 ? L(
-                    `AIMA 的常见问题写明，${expiredFrom} 至 ${portal.value} 到期的黄金签证，都在它的续期平台（Portal de Renovações）申请续期。`,
-                    `AIMA’s FAQ says that golden visas that ended between ${expiredFrom} and ${portal.value} are renewed on its renewals portal (Portal de Renovações).`,
+                    '黄金签证的续期申请和缴费，AIMA 说明只在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）办理。',
+                    'AIMA says that a golden visa is renewed, and the fees paid, only on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt).',
                   )
                 : '',
               L(
@@ -3138,7 +3168,7 @@ export function evaluatePortugal(
                       ? [{ srcId: 'SRC-123', locator: 'art. 201 (p130)' }]
                       : []),
                     ...(passed && extended(expiry) ? [extension.source] : []),
-                    ...(passed && onPortal ? portal.sources : []),
+                    ...(passed && onPortal ? goldenVisaPortal : []),
                   ],
                 },
                 {

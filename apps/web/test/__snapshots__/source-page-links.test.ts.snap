@@ -4306,6 +4306,15 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-858 certidao.aima.gov.pt → https://certidao.aima.gov.pt/",
   "SRC-859 Requisitos para pedir a nacionalidade → https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa",
   "SRC-860 Código Penal art. 19 → https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=109A0019&nid=109&tabela=leis",
+  "SRC-873 Lei 20-A/2025 art. 2 (Lei 67/2003 art. 7 n.º 2), p1 → https://files.diariodarepublica.pt/1s/2025/02/04001/0000200002.pdf#page=1",
+  "SRC-873 Lei 67/2003 arts. 7, 10 (p3), 21 n.º 1 (p5) → https://files.diariodarepublica.pt/1s/2003/08/194a00/54595464.pdf#page=3",
+  "SRC-874 RCM 53-A/2026 n.º 1 (p1) → https://files.diariodarepublica.pt/1s/2026/03/05002/0000200002.pdf#page=1",
+  "SRC-875 Portaria 105-A/2022, preâmbulo e art. 2 (p1) → https://files.diariodarepublica.pt/1s/2022/03/04201/0000200003.pdf#page=1",
+  "SRC-876 Pergunta 9 → https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/protecao-temporaria/9-os-beneficiarios-de-protecao-temporaria-podem-transitar-para-outros-regimes-legais-nacionais",
+  "SRC-877 Regime de proteção temporária → https://www.gov.pt/guias/ucrania-informacoes-e-apoios-disponiveis-em-portugal",
+  "SRC-878 Autorização de Residência expirada entre 22 de fevereiro de 2020 e 30 de junho de 2025 → https://aima.gov.pt/pt/noticias/dskhf",
+  "SRC-878 Autorizações de Residência válidas até 15 de outubro de 2025 → https://aima.gov.pt/pt/documentos-e-vistos-validos-e-aceites-ate-30-de-junho-de-2025-valid-and-accepted-documents-and-visas-until-30-june-2025",
+  "SRC-878 Portal de Renovações: AIMA disponibiliza renovação de ARI → https://aima.gov.pt/pt/noticias/portal-de-renovacoes-aima-disponibiliza-renovacao-de-ari",
 ]
 `;
 

@@ -69,7 +69,7 @@ export function ptLongTermProcedure({
  * The latest residence title begun by the simulation date, if one that ends and
  * is renewed: not that for temporary protection.
  */
-function currentTemporaryCard({
+export function currentTemporaryCard({
   simulationDate: at,
   permits = [],
 }: ResidenceOperationInput) {
