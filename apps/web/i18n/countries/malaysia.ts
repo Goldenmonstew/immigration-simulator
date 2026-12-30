@@ -42,6 +42,8 @@ export const myZh = {
   'my.whatif.deRantauIncome': 'DE Rantau 年收入（美元）',
   'my.whatif.mm2hDeposit': 'MM2H 定期存款（美元）',
   'my.whatif.invalid': '按这个假设，问卷有一步答案不再成立，请先修改问卷。',
+  'my.whatif.tooEarly':
+    '这个模拟日期早于问卷里填的“{question}”（{date}）。请选 {date} 或以后的日期；如果是“{question}”填错了，请回到问卷修改。',
 
   'my.policy.pageTitle': '马来西亚政策依据',
   'my.policy.title': '马来西亚现行规则',
@@ -228,6 +230,8 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.whatif.mm2hDeposit': 'MM2H fixed deposit (USD)',
   'my.whatif.invalid':
     'With this assumption an answer in the questionnaire no longer holds. Change the questionnaire first.',
+  'my.whatif.tooEarly':
+    'This simulation date is before the “{question}” given in the questionnaire ({date}). Choose {date} or later, or go back to the questionnaire if that answer is wrong.',
 
   'my.policy.pageTitle': 'Policy basis for Malaysia',
   'my.policy.title': 'Current Malaysian rules',

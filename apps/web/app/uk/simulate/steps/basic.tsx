@@ -110,9 +110,10 @@ export function BasicStep({ form }: { form: FormKit }) {
               <Field
                 id="principal-settled-route"
                 label={t('principal.settledRoute')}
+                hint={t('principal.settledRouteHint')}
               >
                 <select
-                  id="principal-settled-route"
+                  {...fieldProps('principal-settled-route', true)}
                   value={timeline.settled.route}
                   onChange={(event) =>
                     update({

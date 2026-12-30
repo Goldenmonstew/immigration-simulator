@@ -299,7 +299,8 @@ interface SourceView {
 - 德国不推算年限的路径（R09–R12、R14、R16、R17）也看许可是否有效，所以同样给出，首次入境没有填也一样；只评估 R13、R18 时没有，它们不看许可。
 - 有的国家有两份证件记录，评估用到的各自的最后一张都会列出，到期日相同的只列一次：西班牙的许可（入籍、国内长居）与欧盟居留史（欧盟长居），爱尔兰的许可与 LTR 登记（LTR 主申请），希腊的许可与希腊蓝卡，英国随行家属本人与主申请人的许可。
 - 许可的到期日留空、只在续期一项里填了的卡也会列出：希腊办续期时填的 `currentCardExpiresOn`、`tenYear.cardExpiresOn`、`greekFamily.priorCardExpiry`；爱尔兰评估 EU、WA 永久居留的非欧盟家属，还没有递交（`document.filedOn` 没填）时的 `document.currentCardExpiresOn`。
-- 状态机的 `run` 照引擎结果（`CountryResult.renewedCards`）原样给出。西班牙、希腊、马来西亚和英国还没有迁入状态机，从引擎结果里读；英国的说明在 `docs/contracts.md` 第 24 节。
+- 爱尔兰的 IRP 也单独算一张：选了就业、家庭、Stamp 5 或 LTR 路径（`PATHWAY_GROUPS.stamps`，它们读 IRP 的日期）、`registration.irpExpiresOn` 不早于评估日、最后一段许可又是能续期的种类时，列出 `irpExpiresOn`。许可的到期日留空、只填了 IRP 的，或两个日期不同的，都因此有；日期相同的仍只列一次。这一张由 `irelandResult`（状态机的 `run` 也用它）加上，直接调用爱尔兰引擎的结果里没有。
+- 状态机的 `run` 照引擎结果（`CountryResult.renewedCards`）原样给出，只有爱尔兰另加 IRP 一张（见上）。西班牙、希腊、马来西亚和英国还没有迁入状态机，从引擎结果里读；英国的说明在 `docs/contracts.md` 第 24 节。
 
 网页"假如"的做法：先用原来的日期、其余改动照算评估一次，从这份结果里读这个字段（例如同时假设没有出境的，停留天数不够的黄金签证又能续期）；新日期（日本是拟递交日期）晚于原来的日期和 `to`、又没有晚于 `until` 时，问是否"当作已按时续期"，默认勾上。不勾就照填写的答案评估。勾上时先照下表改答案再评估，分享链接带的也是改过的答案。
 
@@ -323,6 +324,24 @@ interface SourceView {
 - 日期往后改的，`blueCardEmploymentMonths`（蓝卡就业月数）填了、又没有逐月填 `mobility.blueCard.employment` 时，看新日期以前最后开始的一张许可：不是蓝卡的不加；是蓝卡的，从原评估日起每满一个月加 1，前后没有空档的几张蓝卡里最早一张在原评估日以后才开始的，从它的开始日起。加到哪天为止：勾上的，或这张蓝卡没有到期日、还没到期、答了"到期前已申请续期"（`renewing`）的，加到新日期；其余只加到它到期的次日。
 - 日期往后、往前改都一样：只对原评估日成立的确认改为没有回答，包括 `mobility.titles` 里 `validTo` 为 `null` 的、`continuingUnder81` 答了"是"的，以及 `cardHeldAtDecision` 答了"是"的。当作已续期的那张证件照上表改。
 - 日期往后改的，原评估日以后、到新日期那天已经生效的许可，`mobility.titles` 里没有它的核查时，补一行只含 `kind` 与 `from` 的占位核查。哪些要补、哪些不补，与下文德国"逐份文书（`titles`）"一段相同。
+
+### 换了日期要重新回答的题（任务 289）
+
+有些答案只对原来的评估日有效，例如当天是否在日本；有些材料到新日期已经太旧或到期，例如雇主信、护照。结果页推算日期时当作届时仍满足，把评估日改到那一天再评估，这些答案不能沿用，也不要替用户假设达到：改为没有回答，请用户按新日期再答，没有答的是待确认。原评估日的答案不受影响。
+
+| 国家 | 换了日期不能沿用的 | 新日期才用得上的 |
+|---|---|---|
+| 爱尔兰 | `work.employerLetterOn`：晚于新日期，或到新日期已超过 `work.upgrade.employerLetterMonths`（3 个月，SRC-384 Stamp 4 Registrations and Renewals (1)–(2)）的；`citizenship.draftStateDebt`（SRC-826 s4(a)(iv)，状态机改日期时已清掉）；`currentLocation` 答了 `elsewhere` 的 | 填过 `citizenship.residenceEvidence` 的，原评估日（前一天所在的年）以后到新日期前一天的各年：新增 `years` 的行，每年至少一件强证明、一件辅助证明（SRC-095 150-Point Rule） |
+| 日本 | 状态机改日期时清掉的那些（第 10.4 节）。`permanentResidence.evidence.status.valid` 原来留空、靠 `expiresOn` 判断的，到期日过了以后也要问 | — |
+| 德国 | 上面“德国改了日期”第三条列出的确认：`mobility.titles` 的 `validTo`（原来是 `null`）与 `continuingUnder81`、`cardHeldAtDecision` | 同处第四条补上的占位核查：`validTo`、`continuingUnder81`、`noOtherLossEvent`、`trips` |
+| 加拿大 | — | `residence.taxYears` 里原评估日没有问到的税年 |
+| 马来西亚 | `passportExpiry`：到新日期剩余有效期不够所选路径要求的 | — |
+| 英国 | 见 `docs/contracts.md` 第 24 节 | 同左 |
+
+- 哪些题要重新回答，可以比较三份草稿的 `getQuestions`：原草稿、只改日期的草稿、再写进这一天的答案的草稿。只改日期以后是 `unanswered`、原来有答案或没有显示过的，就是要问的题；写进答案以后才出现的题也是。原来显示了、用户留空的不问（日本的 `status.valid` 除外）。
+- 网页"假如"（`apps/web/lib/dated-questions.ts`）就是这样取题，放在日期下面，默认没有回答；答案用 `applyEdit` 写进比较用的草稿，跟着日期走：换一个日期重新问，换回来还在，"重置"清掉，分享链接带着。马来西亚的护照到期日、爱尔兰以后各年居住证明的勾选框不经 `applyEdit`，也按日期分别记，第一次换到的日期同样是没有回答。日本高度人材某一天的积分证据有三十来题，不在这里问，仍请用户到问卷填。
+- 护照、雇主信这类材料，用户填的日期到新日期还有效的，照用，不问。
+- 不能靠回答解决的：政府还没有公布新日期那一年数额的（例如希腊最低工资、西班牙 IPREM），仍是待确认。
 
 ### 日期类型与回写
 
@@ -796,7 +815,7 @@ App 三个模板建议的范围：
   - 续期空档 `renewalGapEvidence`（`choice`）：提示写明空档日期，写成 `{ from, to, registrationFrom, registrationTo, answer }`；
   - 依亲居住起始 `dependentResidenceEvidence`（`date`，`canConfirmNone`）：写成 `{ from, to?, starts }`，`confirmNone` 时 `starts: false`（这段登记没有以该身份合法居住）。
 - WA 的起始时间 `ie-wa-wa-relevantStart` 是 `datetime`。
-- 改评估日期时清掉法案欠款一题的答案（SRC-826 s4(a)(iv)，p7）；答这一题时 `draftSelfSufficiencyDate` 记为当时的评估日期。
+- 改评估日期时清掉法案欠款一题的答案（SRC-826 s4(a)(iv)，p7）；答这一题时 `draftSelfSufficiencyDate` 记为当时的评估日期。换了日期还有哪些答案要重新问，见第 6 节“换了日期要重新回答的题”。
 - 附表 1 罪行（`draftScheduleOffence`）与福利（`draftWelfare`）两题自任务 257 起不再有：法案没有前一项条件，后一项只是部长可以考虑的因素。旧草稿与旧链接里的这两个答案不影响读取，也不参与评估。
 - 爱尔兰没有可不适用的组，`switchGroup` 一律不改草稿。
 - 规范化答案不含 `draftSelfSufficiencyDate`：只要显示欠款一题，它就等于评估日期。

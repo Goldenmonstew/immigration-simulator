@@ -110,9 +110,14 @@ export const zhCN = {
   'ie.whatif.date': '模拟（递交）日期',
   'ie.whatif.dateHint':
     '改动日期只影响对比。所填材料在新日期是否仍然有效，需要另行确认。',
+  'ie.whatif.laterYears': '以后每一年（{years}）都有合格的居住证明',
+  'ie.whatif.laterYearsHint':
+    '到所选日期，这几年的居住也要证明，问卷里还没有填。合格是指每年至少一件强证明和一件辅助证明。勾选：每年按各有一件算。不勾选：居住证明一项显示为待确认。',
   'ie.whatif.noTrips': '假设没有出境记录',
   'ie.whatif.employmentStart': '在爱尔兰凭就业许可开始工作的日期',
   'ie.whatif.irpExpiresOn': '现有 IRP 卡到期日',
+  'ie.whatif.irpPassed':
+    '到所选日期，这张卡已经到期。要按那时所持的新卡核对续期窗口，请把这里改成新卡的到期日。',
   'ie.whatif.irpHint':
     'EU／WA 永久居留卡续期已填写证件到期日时，按证件到期日计算，这一项不影响。',
   'ie.whatif.income': '担保人最近一个税年税前收入（€）',
@@ -204,10 +209,16 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ie.whatif.date': 'Simulation (filing) date',
   'ie.whatif.dateHint':
     'Changing the date only affects the comparison. Check separately whether your documents would still be valid then.',
+  'ie.whatif.laterYears':
+    'Each later year ({years}) also has qualifying proof of residence',
+  'ie.whatif.laterYearsHint':
+    'By the date you chose, residence in these years has to be proved as well, and your answers do not cover them yet. Qualifying proof is at least one strong and one supporting document for each year. Ticked: each year counts as having one of each. Unticked: the proof of residence condition shows as to be confirmed.',
   'ie.whatif.noTrips': 'Assume no trips abroad',
   'ie.whatif.employmentStart':
     'Date you started work in Ireland on the employment permit',
   'ie.whatif.irpExpiresOn': 'Expiry on your current IRP',
+  'ie.whatif.irpPassed':
+    'This card will have expired by the date you chose. To check the renewal window against the new card you will hold then, enter its expiry date here.',
   'ie.whatif.irpHint':
     'An EU or WA permanent residence card renewal uses the card expiry date when you entered it, so this control does not change it.',
   'ie.whatif.income': 'Sponsor’s gross income in the latest tax year (€)',

@@ -28,6 +28,7 @@ export function CanadaWhatIfControls({
   knobs,
   update,
   errors,
+  dated,
 }: WhatIfControlsProps<CanadaDraft, CanadaWhatIf>) {
   const { t } = useTranslation();
   const goals = afterDraft.goals;
@@ -98,6 +99,7 @@ export function CanadaWhatIfControls({
         </p>
         {error('date')}
       </div>
+      {dated}
       {(goals.includes('CA-RESIDENCY') || goals.includes('CA-CITIZENSHIP')) &&
         (!afterDraft.answers.trips ? (
           missing(ids.trip, 'ca.whatif.trip', t('ca.whatif.tripNeedsRecord'))

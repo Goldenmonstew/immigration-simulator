@@ -1207,6 +1207,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - `§11 Tradeable points requirement`（`#tradeable-points`）和 `§12.2 Occupations in Tables 1, 1a, 2, 2aa and 2a`（`#occupations-in-tables-1-1a-2-2aa-and-2a`）用于定位 Option E 及对应 going rate 表。`§16 New entrants`（`#new-entrants`）列六项备选资格，表第 6 项是 Graduate 分支，法律依据为 SRC-004 SW 4.2、12.1–12.3。
 - `§16.1 4-year time limit`（`#year-time-limit`）首段明确 Graduate、Skilled Worker、Tier 2 时间均计入，非连续也计入。指引说明整个申请期都须满足上限，担保人可同意修订 CoS，且没有提前换签的计算示例。`§23.1 Dates of permission granted`（`#dates-granted`）给境内获批起日及 CoS 结束后许可尾段。提前换签的未届尾段和逐日核算见 PD-081。
 - `§13.5 The going rate → Transitional arrangement for PhD-level roles`（`#transitional-arrangement-for-phd-level-roles`）明列 settlement 的申请截止日。`§22.4 Sponsorship and salary`（`#sponsorship-and-salary`）表后首段要求满足 SW 14.5(c) 的全部条件才能在 settlement 使用过渡安排（PD-080）。
+- `§22.1 Qualifying period`（`#qualifying-period`）：列出合格期可以计入的旧签证，并写明移民规则里 Skilled Worker 的定义包括 Tier 2 (General)，不用先换成 Skilled Worker 再申请定居。问卷路线选项旁的说明据此让 Tier 2 (General) 选技术工作者（任务 289）。
 
 ## SRC-051 Appendix Student
 
@@ -1429,6 +1430,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 
 - 快照取 uscode.house.gov 新路径 `/us/usc/t8/s<N>/`（旧的 view.xhtml 链接返回 404），版本为 current through Public Law 119-149（2026-11-23；任务 150 刷新，此前为 119-142）。按 U.S.C. 条款定位，并注明对应的 INA 条号。
 - `8 U.S.C. 1427(a)`（INA 316(a)）：取得永居后连续居住至少 5 年，递交前 5 年内实际在美合计至少一半，在递交地所在州或辖区住满 3 个月。`1427(b)`：离境超过 6 个月不满 1 年推定中断，可反驳；连续 1 年以上即中断。`1430(a)`（INA 319(a)）：公民配偶 3 年、一半时间在美、递交前 3 年婚姻同住且配偶一直是公民。`1186a(d)(2)(A)`、`1186b(d)(2)(A)(i)`：取消条件的申请在取得永居两周年前 90 天内递交；`1186a(c)(2)(A)` 未递交的在两周年当天终止。`1186a(g)(1)`（INA 216(g)(1)）：条件居民或联名配偶是美军、在海外现役期间，(d)(2)(A) 的 90 天递交期暂停计算（tolled），也可以在此期间递交；怎样算见 SRC-297 备注。`1101(a)(13)(C)(ii)`：连续离境超过 180 天的永久居民返美时视为寻求入境。`5 U.S.C. 6103(a)`：法定公共假日（1 月 1 日、1 月第三个周一、2 月第三个周一、5 月最后一个周一、6 月 19 日、7 月 4 日、9 月第一个周一、10 月第二个周一、11 月 11 日、11 月第四个周四、12 月 25 日）；`(b)` 落在周六的以前一个周五、落在周日的以后一个周一为假日。
+- `1430(a)` 的 3 年是递交前紧接着的 3 年（"during the three years immediately preceding the date of filing"），配偶在整段时间里都须是公民（"during all of such period"）。问卷"配偶在法定期间一直是美国公民"的提示据此写（任务 289）。
 
 任务 150（2026-11-29）刷新快照，此前版本：`2026-11-10-us-usc-8usc1427.html`、`2026-11-10-us-usc-8usc1430.html`、`2026-11-10-us-usc-8usc1186a.html`、`2026-11-10-us-usc-8usc1186b.html`、`2026-11-10-us-usc-8usc1101.html`、`2026-11-10-us-usc-5usc6103.html`。uscode.house.gov 页面新增 Chapter／Subchapter／Part 面包屑导航，版本行由 Public Law 119-142（2026-11-10）变为 119-149（2026-11-23）；所引条文、注释与修订记录的文字逐段比对无变化，规则不受影响。
 

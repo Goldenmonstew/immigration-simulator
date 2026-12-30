@@ -67,6 +67,7 @@ const threshold = es.values.earningsThreshold5Year.value; // 50271, SRC-001 p15/
 - 参数集用 `satisfies ParameterSet` 声明，名字保持字面量类型，拼错直接编译失败。门槛随税制变动时只改参数文件。
 - `asOf` 是政策核对日，页面写作"政策核对截至 D"：在 D 这天，该国结果所依据的登记来源都与官网核对过，变化已处理；例外的官网单独列出（`CountryPolicy.uncheckedSites`），并写上次核对到的日期。`asOf` 只用于显示，不参与规则判断；费用等数额核实到哪天另有参数（如 `auCharges.verifiedThrough`、加拿大入籍权利费的 `citRightFeeThrough`）。澳大利亚的费用在核实日之后、下一次年度调整（`auCharges.nextIndexation`）之前仍按现行费率给结论，说明写核对日。
 - 路线分类在 `policy-data/src/routes.ts`：`ROUTE_GROUPS` 把每条 `Route` 映射到一个或多个 `RouteGroup`（Skilled Worker 同时是 core 和 high talent），`ROUTE_GROUP_SOURCES` 给每组来源。表外路线填 `OTHER`。
+  - 旧签证在问卷里怎么填，写在路线选项旁的说明里（`episodes.routeHint`；主申请人定居时所持的路线用 `principal.settledRouteHint`，只有前一半）。Tier 2 (General) 填 `SKILLED_WORKER`（SRC-050 §22.1），Tier 1 (Exceptional Talent) 填 `GLOBAL_TALENT`，Innovator 填 `INNOVATOR_FOUNDER`，Tier 1 (Entrepreneur／Investor／General) 与 Representative of an Overseas Business 填 `OTHER`（SRC-861 p54）。这两种的时间按规则可以计入 BN(O)、Skilled Worker 与 Global Talent 的合格期（SRC-861 p54；SRC-004 SW 21.2(f)–(g)；SRC-021 GT 11.3(f)、(h)），但 `OTHER` 分不出是哪一种，引擎不计入，`episodes.routeHint` 因此写明实际日期可能更早。Short-term Student (English language) 及其前身填 `VISIT`：Long Residence 不计这段时间（SRC-005 LR 11.1(a)），填 `STUDENT` 或 `OTHER` 会让长居的日期偏早；普通 Student 签证的短期课程仍填 `STUDENT`。
 - 数据表在 `policy-data/src/data/`，从包入口导出：
   - `publicFundsBenefits`：`{ publicFunds, notPublicFunds }`，每项 `{ benefitType, name, source }`，来自 SRC-006 各小节。**`benefitType` 命名约定**：SRC-006 上的英文福利名，去掉撇号与括号说明，转大写蛇形（`Universal Credit` → `UNIVERSAL_CREDIT`，`Carer’s Allowance` → `CARERS_ALLOWANCE`，`Statutory Maternity Pay` → `STATUTORY_MATERNITY_PAY`）；原文一条列了两种福利的拆成两项（`CHILD_TAX_CREDIT`、`WORKING_TAX_CREDIT`），英格兰 / 北爱尔兰重复列出的 Social Fund 支付只保留一项；`Job Seekers` / `Jobseeker’s` 统一为 `JOBSEEKERS`，`&` 写作 `AND`；按法条描述的长条目用简称（`COUNCIL_TAX_REDUCTION`、`LOCAL_AUTHORITY_DISCRETIONARY_PAYMENT`、`SCOTTISH_WELFARE_FUND_PAYMENT` 等）。取值以数据表为准。`BenefitEpisode.benefitType` 填这里的值；不在两张表里的值，`ES-PUBLIC-FUNDS` 给 `UNKNOWN`（PD-013）。问卷下拉直接用 `name` 显示。
   - `annexCOccupations`、`careWorkerOccupations`：`{ sources, occupations: { socCode, title }[] }`。Annex C 原文只有职业名，SOC 2020 代码按同名职业取自 Appendix Skilled Worker SW 16.1。`ImmigrationEpisode.socCode` 填 4 位 SOC 2020 代码字符串。
@@ -993,6 +994,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - SRC-014 EL 4.1 与 SRC-025 KoLL 2.2(a)(i)、4.8–4.10 的国籍分支使用 `nationality`，假设申请人能提交规则接受的国籍证明。英国海外领土公民使用护照国籍代码 `GBD`。Long Residence 单独按其适用等级和证据核对英语。
 - `PersonTimeline.englishFifteenYearException` 可记录为指定申请日核对过的在英居留、A2 资格和教师证据。EL 1.1(d)／KOL 1.1(d) 按合格在英许可期限，KoLL 3.2、4.14 另核对适用的许可类别与国籍。缺证据时保留 `UNKNOWN`。问卷沿用现有步骤，分享校验接受可选证据字段。
 - 现行法投影的 `earliestDate` 表示条件性居留日期。入选候选适用的英语与 Life in the UK 规则按该日期、该路线和同日适用的豁免重算。仍待满足或确认的规则同时写入 `assumptions`，由结果页面使用。
+- 网页按英语与 Life in the UK 到那天是否满足，区分这一天的叫法（任务 289，`unmetOnDate`）。入选候选里 `CL-ENGLISH` 或 `CL-KOL` 是 `FAIL` 的：“还差什么”写“{date} 起满足时间条件”，并点名要另外满足的那一条；结果页、分享、打印、“假如”页（含手机摘要）和进度页把日期叫作“仅按时间条件推算的日期”，不叫“最早可申请日期”。“假如”里两侧的日期各用各的叫法：调整前是这种日期的，点进那一天以后仍写着它，不改叫“最早可申请日期”；另一侧有可申请日期的（例如把英语调到 B2），分两行写。只是没填的（`UNKNOWN`）叫法不变。`earliestDate` 的取值不变。
 
 ## 19. 改革栏居留与基本要求（任务 33d）
 
@@ -1210,4 +1212,5 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 **改评估日后要重新问的答案。** 这几组答案只对一个递交日有效，改日期以后不能沿用，也不要替用户假设达到。结果页推算日期时把它们写成待确认，或当作届时仍满足；改到那一天没有答，就是"信息不足"，或者没有日期。
 
 - `skilledWorkerFiveYear` 的 `careEarnings`（SW 23A.5）与 `appliedBefore`（SW 21.2(a)），按递交日各存一份；`episodes[].skilledWorkerRowE`、`skilledWorkerChildBirth.filing` 和 `familyMaintenance`，各自只存一个日期的。新评估日问哪些，看问卷用的同几个函数（`skilledWorkerFiveYearFields`、`skilledWorkerSettlementFields`、`skilledWorkerChildBirthFields`、`familyMaintenanceFields`），随行家属连主申请人的一起看。
+- 其他国家按同一办法处理的题，见 `docs/questionnaire-machine.md` 第 6 节“换了日期要重新回答的题”。
 - 网页"假如"把问卷最后一步的这些题照样放在日期下面，默认"未填 / 不确定"。答案跟着日期走，换一个日期重新问，换回来还在；原评估日的答案不受影响。分享链接带着它们，回到问卷可以看到、可以改。供养与住宿里，"财务证据"和"住宿"两个是非题都带，没有影响结果的金额和家庭构成不带。

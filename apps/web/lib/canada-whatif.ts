@@ -1,7 +1,9 @@
+import { MachineQuestions } from '../app/canada/simulate/fields';
 import { CanadaWhatIfControls } from '../app/canada/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import type { CanadaDraft } from './canada-draft';
 import { maxLevel } from './canada-fields';
+import { canadaMachine } from './canada-machine';
 import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
@@ -206,4 +208,5 @@ export const canadaWhatIf: CountryWhatIf<CanadaDraft, CanadaWhatIf> = {
   apply,
   validate,
   Controls: CanadaWhatIfControls,
+  dated: { machine: canadaMachine, Questions: MachineQuestions },
 };

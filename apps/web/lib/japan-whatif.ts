@@ -2,6 +2,7 @@ import {
   japanTripReturnOn,
   type JpFullReentryRequest,
 } from '@uk-immigration/engine/japan';
+import { JapanQuestions } from '../app/japan/simulate/questions';
 import { JapanWhatIfControls } from '../app/japan/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
@@ -12,6 +13,7 @@ import {
   type JapanDraft,
 } from './japan-draft';
 import { today, validDate } from './dates';
+import { japanMachine } from './japan-machine';
 import type { CountryWhatIf } from './whatif';
 
 type ReentryRoute = JpFullReentryRequest['route'];
@@ -184,4 +186,22 @@ export const japanWhatIf: CountryWhatIf<JapanDraft, JapanWhatIf> = {
     return errors;
   },
   Controls: JapanWhatIfControls,
+  dated: {
+    machine: japanMachine,
+    Questions: JapanQuestions,
+    asks(id, blank, { applicationDate, permanentResidence }) {
+      // The points on a day are for the questionnaire: some thirty questions.
+      if (!blank)
+        return !/^jp-pr-(hsp70|hsp80|j-skip)-(current|historical)/.test(id);
+      // Blank there with the day the status ends given. Once that has passed,
+      // renewed or not, only this answer tells whether it is valid.
+      const ends = permanentResidence.evidence.status?.expiresOn;
+      return (
+        id === 'jp-pr-status-valid' &&
+        !!ends &&
+        !!applicationDate &&
+        ends < applicationDate
+      );
+    },
+  },
 };

@@ -576,12 +576,13 @@ test('comparison knobs change a copy of the answers and point to their condition
     earliestDate: '2027-06-10',
   });
   expect(ie.whatif.validate(later, knobs)).toEqual({});
-  // Moving the date past the employer letter's validity fails B04.
+  // Past the time an employer letter is good for, B04 waits for another one.
   const moved = ie.whatif.apply(workDraft, {
     ...knobs,
     simulationDate: '2027-02-20',
   });
-  expect(pathway(moved, 'IE-STAMP4-21').status).toBe('NOT_MET');
+  expect(moved.work).not.toHaveProperty('employerLetterOn');
+  expect(pathway(moved, 'IE-STAMP4-21').status).toBe('UNKNOWN');
 
   const trips = {
     ...naturalisationDraft,

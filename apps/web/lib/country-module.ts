@@ -5,6 +5,7 @@ import type {
   Locale,
 } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
+import { unmetOnDate } from './gap-summary';
 import type { CountryPolicy } from './policy';
 import type { CountryId } from './site-countries';
 import type { CountryWhatIf } from './whatif';
@@ -120,7 +121,9 @@ export function pathwayDate(
         date: pathway.travelDate.date,
       }
     : {
-        label: earliestLabelFor(pathway, earliestLabel),
+        label: unmetOnDate(pathway).length
+          ? ('country.timeDate' as const)
+          : earliestLabelFor(pathway, earliestLabel),
         date: pathway.earliestDate,
       };
 }

@@ -497,7 +497,8 @@ export const spouseFields: UsField[] = [
   review('livedTogetherRequiredPeriod', {
     hint: 'livedTogetherRequiredPeriod',
   }),
-  ...flags('spouseCitizenRequiredPeriod', 'marriageAndCitizenshipThroughOath'),
+  bool('spouseCitizenRequiredPeriod', { hint: 'spouseCitizenRequiredPeriod' }),
+  bool('marriageAndCitizenshipThroughOath'),
 ];
 
 const crimeFields: UsField[] = [

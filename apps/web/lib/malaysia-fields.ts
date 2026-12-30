@@ -248,6 +248,11 @@ export interface MalaysiaStep {
   sections: MalaysiaSection[];
 }
 
+/** Asked again when a comparison finds the passport entered has run out. */
+export const passportField = date('passportExpiry', {
+  for: [...ALL_PR, 'rp-family', 'pass-de-rantau'],
+});
+
 export const malaysiaSteps: MalaysiaStep[] = [
   {
     title: 'my.form.step0',
@@ -277,9 +282,7 @@ export const malaysiaSteps: MalaysiaStep[] = [
               'pass-de-rantau',
             ],
           }),
-          date('passportExpiry', {
-            for: [...ALL_PR, 'rp-family', 'pass-de-rantau'],
-          }),
+          passportField,
         ],
       },
     ],

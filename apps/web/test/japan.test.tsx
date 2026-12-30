@@ -1113,7 +1113,7 @@ test('the filing date knob clears dated residence and talent answers without alt
     </LocaleContext>,
   );
   expect(html).toContain('aria-describedby="jp-whatif-date-hint"');
-  expect(html).toContain('Set the new filing date in the questionnaire');
+  expect(html).toContain('set the new filing date there first');
 });
 
 test('language, household evidence and travel knobs update only the comparison', () => {

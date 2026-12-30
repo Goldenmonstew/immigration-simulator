@@ -14,6 +14,7 @@ const presence = unitedStatesFull2026_11.values.unlawfulPresence.value;
 const greenCardYears = unitedStates2026_11.values.greenCardReturnYears.value;
 const { followingMonths } = unitedStatesFull2026_11.values.officialOrders.value;
 const filingDays = unitedStates2026_11.values.conditionsWindowDays.value;
+const spouseYears = unitedStates2026_11.values.spouseYears.value;
 const partyRule = unitedStatesFull2026_11.values.party.value;
 const selective = unitedStatesFull2026_11.values.selective.value;
 
@@ -1473,6 +1474,11 @@ const messages = {
   'us.hint.livedTogetherRequiredPeriod': [
     '按预计递交日往前数。婚后一直同住、只是年数还没满的，选“已确认符合”，年数由结婚日期计算。',
     'Counted back from the expected filing date. If you have lived together since the wedding and only the years are still running, choose “Confirmed: met”. The years are worked out from the marriage date.',
+  ],
+  // 8 U.S.C. 1430(a) (SRC-079).
+  'us.hint.spouseCitizenRequiredPeriod': [
+    `法定期间是递交 N-400 之前的 ${spouseYears} 年（INA 319(a)）。这段时间里配偶一直是美国公民的，选“是”，出生就是公民的也选“是”；其中有一段还不是公民的，选“否”。配偶入籍还不满 ${spouseYears} 年的，选“否”，并填好“配偶成为美国公民的日期”，从哪天起满 ${spouseYears} 年由它计算。`,
+    `The required period is the ${spouseYears} years before Form N-400 is filed (INA 319(a)). Choose Yes if your spouse was a U.S. citizen for all of it, which includes a citizen by birth, and No if they were not yet a citizen for part of it. If your spouse naturalized less than ${spouseYears} years ago, choose No and enter the “Date your spouse became a U.S. citizen”. The day the ${spouseYears} years are complete is worked out from it.`,
   ],
   'us.hint.interviewOn': [
     '提前递交时，辖区居住按面谈日核对。尚无面谈通知可留空。',

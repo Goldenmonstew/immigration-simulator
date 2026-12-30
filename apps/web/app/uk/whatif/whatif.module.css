@@ -14,7 +14,8 @@
   margin-bottom: 24px;
 }
 .field label,
-.income legend {
+.income legend,
+.dated > legend {
   font-weight: 700;
 }
 .field input,
@@ -44,7 +45,8 @@
   color: #505a5f;
   font-weight: 400;
 }
-.income {
+.income,
+.dated {
   min-width: 0;
   margin: 0 0 24px;
   padding: 16px;
@@ -80,6 +82,27 @@
 }
 .income .hint + .field {
   margin-top: 16px;
+}
+.dated > .hint {
+  margin: 0 0 16px;
+}
+/* The questionnaire's own fields, at the size of the other controls and
+   without a box in the box. */
+.dated label,
+.dated fieldset > legend {
+  font-size: 1rem;
+}
+.dated fieldset {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.dated fieldset > legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.dated > :last-child {
+  margin-bottom: 0;
 }
 .presets {
   display: flex;

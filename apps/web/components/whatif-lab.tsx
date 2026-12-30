@@ -19,6 +19,13 @@ import {
   pathwayDate,
   pathwayTitle,
 } from '../lib/country-module';
+import {
+  askedAgain,
+  withDatedAnswers,
+  type DatedAnswer,
+} from '../lib/dated-questions';
+import { today, validDate } from '../lib/dates';
+import type { Question } from '../lib/machine';
 import { readPageResult } from '../lib/page-result';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
 import { countryPath } from '../lib/site-countries';
@@ -32,6 +39,7 @@ import {
   takeWhatIfTarget,
   type WhatIfTarget,
 } from '../lib/whatif';
+import { DatedQuestions } from './dated-questions';
 import { PolicyStatus, ruleSetStatusText } from './policy-status';
 import { jumpToAssessment } from './result-view';
 import { ShareLink } from './share-link';
@@ -47,6 +55,46 @@ function pairById<T extends { id: string }>(before: T[], after: T[]) {
     before: before.find((item) => item.id === id),
     after: after.find((item) => item.id === id),
   }));
+}
+
+const timeOnly = (date: ReturnType<typeof pathwayDate>) =>
+  date?.label === 'country.timeDate';
+
+// The date of each side under its own name, as [name, before, after]. The day
+// the time requirements alone are met is no application date, so it has a row
+// of its own, and with none on either side that is the only one.
+function dateRows(
+  before: CountryPathway | undefined,
+  after: CountryPathway | undefined,
+  earliestLabel: EarliestLabel | undefined,
+  t: (key: TranslationKey) => string,
+) {
+  const dates = [before, after].map((side) => pathwayDate(side, earliestLabel));
+  const other = [dates[1], dates[0]].find(
+    (date) => date && !timeOnly(date) && (date.date || !dates.some(timeOnly)),
+  );
+  return [
+    ...(other
+      ? [
+          [
+            t(other.label),
+            ...dates.map((date) =>
+              date
+                ? (!timeOnly(date) && date.date) || t('result.undetermined')
+                : '—',
+            ),
+          ],
+        ]
+      : []),
+    ...(dates.some(timeOnly)
+      ? [
+          [
+            t('country.timeDate'),
+            ...dates.map((date) => (timeOnly(date) && date?.date) || '—'),
+          ],
+        ]
+      : []),
+  ];
 }
 
 function Comparison({
@@ -71,9 +119,6 @@ function Comparison({
     (group) =>
       group !== 'becameInapplicable' || diff.becameInapplicable.length > 0,
   );
-  const beforeDate = pathwayDate(before, earliestLabel);
-  const afterDate = pathwayDate(after, earliestLabel);
-  const primaryDate = afterDate ?? beforeDate;
   const years = (assessment?: CountryPathway) =>
     assessment?.pathwayYears === undefined
       ? t('result.undetermined')
@@ -95,19 +140,7 @@ function Comparison({
           (before && isDecisionOutcome(before.status))
             ? [[t('result.pathway'), years(before), years(after)]]
             : []),
-          ...(primaryDate
-            ? [
-                [
-                  t(primaryDate.label),
-                  beforeDate
-                    ? (beforeDate.date ?? t('result.undetermined'))
-                    : '—',
-                  afterDate
-                    ? (afterDate.date ?? t('result.undetermined'))
-                    : '—',
-                ],
-              ]
-            : []),
+          ...dateRows(before, after, earliestLabel, t),
           ...(before?.timeEarliestDate || after?.timeEarliestDate
             ? [
                 [
@@ -249,9 +282,12 @@ export function MobileSummary({
               <strong>{column.title}</strong>
               {paths.map((path) => {
                 const pathway = (path.after ?? path.before)!;
-                const beforeDate = pathwayDate(path.before, earliestLabel);
-                const afterDate = pathwayDate(path.after, earliestLabel);
-                const date = afterDate ?? beforeDate;
+                const dates = dateRows(
+                  path.before,
+                  path.after,
+                  earliestLabel,
+                  t,
+                );
                 return (
                   <p key={path.id}>
                     {(paths.length > 1 || pathway.title !== column.title) && (
@@ -261,23 +297,17 @@ export function MobileSummary({
                       </>
                     )}
                     {path.after ? pathwayTitle(path.after, t) : '—'}
-                    {date && (
-                      <>
+                    {dates.map(([label, from, to]) => (
+                      <Fragment key={label}>
                         <br />
-                        {t(date.label)}
+                        {label}
                         {p.colon}
                         {/* Both values and the arrow wrap as one unit. */}
                         <span className={styles.values}>
-                          {beforeDate
-                            ? (beforeDate.date ?? t('result.undetermined'))
-                            : '—'}{' '}
-                          →{' '}
-                          {afterDate
-                            ? (afterDate.date ?? t('result.undetermined'))
-                            : '—'}
+                          {from} → {to}
                         </span>
-                      </>
-                    )}
+                      </Fragment>
+                    ))}
                   </p>
                 );
               })}
@@ -343,6 +373,7 @@ function WhatIfLab<D extends CountryDraft, K>({
   }, [controls, target]);
   const [renewed, setRenewed] = useState(true);
   const [settledFirst, setSettledFirst] = useState(true);
+  const [answers, setAnswers] = useState<DatedAnswer[]>([]);
   const renewedNote = controls.renewedNote?.(draft);
   const dateKnob = controls.dateKnob ?? ('simulationDate' as keyof K);
   const start = controls.initial(draft);
@@ -382,13 +413,37 @@ function WhatIfLab<D extends CountryDraft, K>({
     );
   const settling = settles && assessed(settles);
   const ruledOut = !!settling && settling === assessed();
-  const afterDraft = controls.apply(
+  const applied = controls.apply(
     draft,
     knobs,
     renewed ? passed : [],
     settledFirst ? settles : undefined,
   );
+  const { dated } = controls;
+  const answered = (of: D) =>
+    dated ? withDatedAnswers(dated.machine, of, answers, date) : of;
+  const afterDraft = answered(applied);
   const errors = controls.validate(afterDraft, knobs);
+  let asked: Question[] = [];
+  if (dated && date !== first && validDate(date)) {
+    const moved = controls.apply(draft, { ...start, [dateKnob]: date });
+    asked = askedAgain(
+      dated.machine,
+      { draft, moved, answered: answered(moved), after: afterDraft },
+      locale,
+      dated.asks,
+    );
+  }
+  // As in the questionnaire, once one is answered for this date.
+  const askedErrors: Record<string, TranslationKey> =
+    dated && asked.length && answers.some((answer) => answer.date === date)
+      ? Object.assign(
+          {},
+          ...dated.machine
+            .steps(afterDraft, locale, today())
+            .map(({ step }) => country.validateStep({ ...afterDraft, step })),
+        )
+      : {};
   const compared = Object.keys(errors).length
     ? undefined
     : readPageResult(country, locale, afterDraft, 'preview');
@@ -423,6 +478,20 @@ function WhatIfLab<D extends CountryDraft, K>({
             errors={errors}
             update={(patch) =>
               setKnobs((current) => ({ ...current, ...patch }))
+            }
+            dated={
+              dated &&
+              asked.length > 0 && (
+                <DatedQuestions>
+                  <dated.Questions
+                    questions={asked}
+                    errors={askedErrors}
+                    dispatch={(action) =>
+                      setAnswers((given) => [...given, { date, action }])
+                    }
+                  />
+                </DatedQuestions>
+              )
             }
           />
           {passed.length > 0 && (
@@ -483,6 +552,7 @@ function WhatIfLab<D extends CountryDraft, K>({
                 setKnobs(() => controls.initial(draft));
                 setRenewed(true);
                 setSettledFirst(true);
+                setAnswers([]);
               }}
             >
               {t('whatif.reset')}
