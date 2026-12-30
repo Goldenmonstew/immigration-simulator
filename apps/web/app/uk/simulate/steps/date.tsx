@@ -8,6 +8,7 @@ import {
   visibleIncomeYears,
 } from '../../../../lib/questionnaire';
 import site from '../../../site.module.css';
+import styles from '../../../simulate/form.module.css';
 import type { FormKit } from '../form-kit';
 import type { QuestionKit } from '../question-kit';
 import { FamilyMaintenanceFields } from './family-maintenance';
@@ -94,7 +95,9 @@ export function DateStep({ form }: { form: FormKit }) {
       {/* The date set here can be the first to ask for the principal, who can
           be left out all the same. */}
       {laterDependant(draft) && !activePrincipal(draft) ? (
-        <PrincipalQuestion form={form} />
+        <div className={styles.followUp}>
+          <PrincipalQuestion form={form} />
+        </div>
       ) : (
         stepSequence(draft).includes(9) &&
         draft.principal && (
