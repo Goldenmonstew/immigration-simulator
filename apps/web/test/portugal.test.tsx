@@ -3168,15 +3168,24 @@ test('the question on a late renewal says who leaves it blank, and "No" needs a 
   const html = step(draft());
   expect(html).toContain('逾期递交的续期申请，AIMA 是否已经受理');
   expect(html).toContain('还没有递交的，请留空。');
-  const window = (renewal: PortugalDraft['renewal']) =>
-    pathway(
+  // The summary of the result shows the first sentence alone.
+  const window = (renewal: PortugalDraft['renewal']) => {
+    const { status, explanation } = pathway(
       decodeDraft(pt, encodeDraft(pt, draft(renewal)))!,
       'PT-TEMPORARY-RENEWAL',
-    ).checks.find(({ id }) => id === 'PT-E01')!.status;
-  expect(window({ lateSubmissionAccepted: false })).toBe('UNKNOWN');
-  expect(window({ filedOn: '2025-11-03', lateSubmissionAccepted: false })).toBe(
+    ).checks.find(({ id }) => id === 'PT-E01')!;
+    return [status, firstSentence(explanation, 'zh-CN')];
+  };
+  expect(window({ lateSubmissionAccepted: false })).toEqual([
+    'UNKNOWN',
+    '按卡面日期的常规窗口为 2025-03-02 至 2025-05-01，这一期限已过。',
+  ]);
+  expect(
+    window({ filedOn: '2025-11-03', lateSubmissionAccepted: false }),
+  ).toEqual([
     'NOT_MET',
-  );
+    '按卡面日期的常规窗口为 2025-03-02 至 2025-05-01，所填的递交日期 2025-11-03 晚于这一期限，按所填答案 AIMA 没有受理这份续期申请。',
+  ]);
 });
 
 // Task 264: whether a longer gap between two cards may count depends on the

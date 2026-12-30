@@ -1643,40 +1643,43 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         'CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP.',
       ),
     );
-  const fine = L(
-    '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。',
-    'The law allows a fine for a late application and does not say that it is refused (art. 201).',
-  );
+  // In one sentence with the window: the summary of a result shows no more.
+  const outcome = !overdue
+    ? ''
+    : (e?.filedOn
+        ? L(
+            `，所填的递交日期 ${e.filedOn} 晚于这一期限`,
+            `; the filing date you entered, ${e.filedOn}, is later`,
+          )
+        : opens! > deadline
+          ? ''
+          : L('，这一期限已过', ', which has passed')) +
+      (lateAccepted === undefined
+        ? ''
+        : lateAccepted
+          ? L(
+              '，按所填答案 AIMA 已经受理这份续期申请',
+              ', and by your answer AIMA has accepted the application',
+            )
+          : L(
+              '，按所填答案 AIMA 没有受理这份续期申请',
+              ', and by your answer AIMA did not accept the application',
+            ));
   const filingNote = !overdue
     ? whereToFile ||
       L(
         '逾期或例外请核对正式受理。',
         'Verify formal acceptance for late filings and exceptions.',
       )
-    : sentences(
-        e?.filedOn
-          ? L(
-              `所填的递交日期 ${e.filedOn} 晚于这一期限。`,
-              `The filing date you entered, ${e.filedOn}, is later.`,
-            )
-          : L('这一期限已过。', 'That has passed.'),
-        ...(lateAccepted
-          ? [
-              L(
-                '按所填答案，AIMA 已经受理这份逾期递交的申请。',
-                'By your answer, AIMA has accepted this late application.',
-              ),
-            ]
-          : lateAccepted === false
+    : lateAccepted
+      ? ''
+      : sentences(
+          L(
+            '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。',
+            'The law allows a fine for a late application and does not say that it is refused (art. 201).',
+          ),
+          ...(lateAccepted === undefined
             ? [
-                L(
-                  '按所填答案，AIMA 没有受理这份逾期递交的申请。',
-                  'By your answer, AIMA did not accept this late application.',
-                ),
-                fine,
-              ]
-            : [
-                fine,
                 answer === false
                   ? L(
                       '没有填递交日期，按还没有递交算。',
@@ -1688,8 +1691,9 @@ export function ordinaryRenewal(ctx: PtFullContext) {
                   '能不能续，以 AIMA 的决定为准。',
                   'Whether it is renewed is for AIMA to decide.',
                 ),
-              ]),
-      );
+              ]
+            : []),
+        );
   const window = check(
     'E01',
     !card ? false : state === 'UNKNOWN' ? undefined : valid,
@@ -1728,15 +1732,17 @@ export function ordinaryRenewal(ctx: PtFullContext) {
           )
         : opens && deadline
           ? sentences(
-              opens > deadline
+              (opens > deadline
                 ? L(
-                    `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
-                    `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time.`,
+                    `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交`,
+                    `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time`,
                   )
                 : L(
-                    `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
-                    `The ordinary window for this card is ${opens} to ${deadline}.`,
-                  ),
+                    `按卡面日期的常规窗口为 ${opens} 至 ${deadline}`,
+                    `The ordinary window for this card is ${opens} to ${deadline}`,
+                  )) +
+                outcome +
+                L('。', '.'),
               filingNote,
             )
           : undefined,

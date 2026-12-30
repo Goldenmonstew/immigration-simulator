@@ -3254,11 +3254,11 @@ describe('E · ordinary temporary renewal', () => {
     ])
       expect(renewing(to)).toEqual({
         status: 'UNKNOWN',
-        text: `按卡面日期的常规窗口为 ${window}。这一期限已过。${law}${where}${decides}`,
+        text: `按卡面日期的常规窗口为 ${window}，这一期限已过。${law}${where}${decides}`,
         cited: where ? 3 : 1,
       });
     expect(renewing('2025-06-30', { locale: 'en' }).text).toBe(
-      'The ordinary window for this card is 2025-04-01 to 2025-05-31. That has passed. The law allows a fine for a late application and does not say that it is refused (art. 201). For a permit that ended between 2020-02-22 and 2025-06-30, AIMA announced later, on 2025-09-26: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew. CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP. Whether it is renewed is for AIMA to decide.',
+      'The ordinary window for this card is 2025-04-01 to 2025-05-31, which has passed. The law allows a fine for a late application and does not say that it is refused (art. 201). For a permit that ended between 2020-02-22 and 2025-06-30, AIMA announced later, on 2025-09-26: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew. CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP. Whether it is renewed is for AIMA to decide.',
     );
 
     // Before the announcement, its date shows that it came later.
@@ -3271,7 +3271,7 @@ describe('E · ordinary temporary renewal', () => {
       renewing('2025-06-30', { renewal: { filedOn: '2025-11-03' } }),
     ).toMatchObject({
       text: expect.stringMatching(
-        /。所填的递交日期 2025-11-03 晚于这一期限。逾期申请的，.*（art\. 201）。能不能续，/,
+        /，所填的递交日期 2025-11-03 晚于这一期限。逾期申请的，.*（art\. 201）。能不能续，/,
       ),
       cited: 1,
     });
@@ -3280,14 +3280,14 @@ describe('E · ordinary temporary renewal', () => {
       { paymentProofIssuedOn: '2025-11-03' },
     ])
       expect(renewing('2025-06-30', { renewal })).toMatchObject({
-        text: expect.stringContaining(`这一期限已过。${law}${decides}`),
+        text: expect.stringContaining(`，这一期限已过。${law}${decides}`),
         cited: 1,
       });
 
     // The answer on a late filing counts once something shows it was filed.
-    const window = '按卡面日期的常规窗口为 2025-04-01 至 2025-05-31。';
+    const window = '按卡面日期的常规窗口为 2025-04-01 至 2025-05-31，';
     const day = '2025-11-03';
-    const filed = `所填的递交日期 ${day} 晚于这一期限。`;
+    const filed = `所填的递交日期 ${day} 晚于这一期限，`;
     for (const [accepted, filing, expected] of [
       [
         false,
@@ -3303,7 +3303,7 @@ describe('E · ordinary temporary renewal', () => {
         { filedOn: day },
         {
           status: 'NOT_MET',
-          text: `${window}${filed}按所填答案，AIMA 没有受理这份逾期递交的申请。${law}`,
+          text: `${window}${filed}按所填答案 AIMA 没有受理这份续期申请。${law}`,
           cited: 1,
         },
       ],
@@ -3317,7 +3317,7 @@ describe('E · ordinary temporary renewal', () => {
         { filedOn: day },
         {
           status: 'MET',
-          text: `${window}${filed}按所填答案，AIMA 已经受理这份逾期递交的申请。`,
+          text: `${window}${filed}按所填答案 AIMA 已经受理这份续期申请。`,
           cited: 0,
         },
       ],
