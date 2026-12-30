@@ -917,7 +917,11 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
           ? []
           : commonChecks(route, req);
       checks.push(
-        ...settlementChecks(route, req),
+        ...settlementChecks(
+          route,
+          req,
+          () => reader.timeline('R01')?.priorSettlement,
+        ),
         ...mobilityChecks(route, req, reviews),
       );
       const title = currentTitleCheck(req, route, reviews);

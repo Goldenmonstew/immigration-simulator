@@ -14,11 +14,11 @@ function at(
   settlement: DeSettlementAnswers,
   other: Partial<DeFullRequest> = {},
 ) {
-  const row = settlementChecks(route, {
-    simulationDate: day,
-    settlement,
-    ...other,
-  }).find((c) => c.id === 'DE-' + id);
+  const row = settlementChecks(
+    route,
+    { simulationDate: day, settlement, ...other },
+    () => undefined,
+  ).find((c) => c.id === 'DE-' + id);
   expect(row?.sources.length).toBeGreaterThan(0);
   if (row?.status === 'UNKNOWN')
     expect(row.pendingDetails?.length).toBeGreaterThan(0);

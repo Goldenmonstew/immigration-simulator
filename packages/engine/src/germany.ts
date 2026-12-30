@@ -178,6 +178,11 @@ export type DePathwayId =
 export type DePathway = PilotPathway<DePathwayId>;
 export interface DeResult extends PilotResult<DePathwayId> {
   renewedCard?: RenewedCard;
+  /**
+   * What a settlement permit that lapsed abroad leaves for another one (§ 9
+   * Abs. 4 Nr. 1): the days that count, and the day of leaving that ended it.
+   */
+  priorSettlement?: { departed: IsoDate; days: number };
 }
 
 const v = de.values;
@@ -474,7 +479,7 @@ function settlementRule(req: DeRequest): SettlementRule {
           `持技术工人、研究许可或欧盟蓝卡满 ${years.value} 年`,
           `${years.value} years holding a skilled worker or research permit or an EU Blue Card`,
         ],
-        sources: years.sources,
+        sources: [...years.sources, ...v.priorSettlementCreditYears.sources],
       };
     }
     case 'blue-card': {
@@ -499,7 +504,10 @@ function settlementRule(req: DeRequest): SettlementRule {
           `持德国人家属许可满 ${v.germanFamilyYears.value} 年`,
           `${v.germanFamilyYears.value} years holding a permit as family of a German`,
         ],
-        sources: v.germanFamilyYears.sources,
+        sources: [
+          ...v.germanFamilyYears.sources,
+          ...v.priorSettlementCreditYears.sources,
+        ],
       };
     case 'refugee': {
       const years = req.germanC1 ? v.refugeeC1Years : v.refugeeYears;
@@ -512,7 +520,11 @@ function settlementRule(req: DeRequest): SettlementRule {
           `持庇护或难民许可满 ${years.value} 年（此前的庇护程序计入，学习或职业培训期间折半，每次出境最多计 ${v.abroadCreditMonths.value} 个月）`,
           `${years.value} years holding an asylum or refugee permit (the asylum procedure before it counts, study or vocational training at half, at most ${v.abroadCreditMonths.value} months counted for each trip abroad)`,
         ],
-        sources: [...years.sources, ...v.abroadCreditMonths.sources],
+        sources: [
+          ...years.sources,
+          ...v.abroadCreditMonths.sources,
+          ...v.priorSettlementCreditYears.sources,
+        ],
       };
     }
   }
@@ -1397,44 +1409,63 @@ export function evaluateGermanyTimeline(
     'A trip that ended your title (§ 51, see “Trips abroad and loss of residence”) resets the count, which starts again only when the next permit you entered begins.',
   );
   const pathways: DePathway[] = [];
+  let priorSettlement: DeResult['priorSettlement'];
 
   // ---------- Niederlassungserlaubnis ----------
   {
     const route = req.settlementRoute;
     const rule = settlementRule(req);
     const routeName = N(ROUTE_NAMES[route]);
-    const settleWeight = (k: DePermitKind) =>
+    const weightOf = (rule: SettlementRule) => (k: DePermitKind) =>
       rule.full.includes(k) ? 2 : rule.half.includes(k) ? 1 : 0;
+    const settleWeight = weightOf(rule);
     const settleAbroad = (n: number, i: number) =>
       days.date(i) <= creditUntil[n];
     // Certain: a trip that may have ended the title did; a later date when
     // it did not is shown separately.
     const c = count(settleWeight, settleAbroad, true);
     const notLapsed = doubtful.length ? count(settleWeight, settleAbroad) : c;
-    // § 9 Abs. 4 Nr. 1: when a settlement permit lapsed abroad, the time
-    // held before, less that time abroad (AVwV 9.4.1.3), counts for up to
-    // 4 years (365 days each, BGB § 191) once you hold a permit again.
-    const bonusOf = (c: Count) => {
-      const bonus = new Map<number, number>();
-      if (route !== 'general') return bonus;
-      for (const e of exits) {
-        if (!e?.lapses || e.kind !== 'settlement') continue;
-        const dep = days.index(e.trip.departed);
-        const abroad = daysBetween(e.trip.departed, e.trip.returned) - 1;
-        let i = days.index(e.trip.returned);
-        while (i < days.count && c.run[i] !== i) i++;
-        bonus.set(
-          i,
-          Math.max(
-            0,
-            Math.min(
-              2 * v.priorSettlementCreditYears.value * v.daysPerYear.value,
-              c.sums[dep + 1] - c.sums[c.run[dep]] - 2 * abroad,
-            ),
-          ),
+    // § 9 Abs. 4 Nr. 1: when a settlement permit lapsed abroad, the time any
+    // permit was held before, less that time abroad (AVwV 9.4.1.3), counts for
+    // up to 4 years (365 days each, BGB § 191) once you hold a permit again,
+    // towards every settlement permit that asks for years holding one (AVwV
+    // 9.4.1). `every` counts any permit in the same reading as `c`.
+    const anyWeight =
+      route === 'general'
+        ? settleWeight
+        : weightOf(settlementRule({ ...req, settlementRoute: 'general' }));
+    const lapsedSettlements = (every: Count) =>
+      exits.flatMap((e) => {
+        if (!e?.lapses || e.kind !== 'settlement') return [];
+        const { departed, returned } = e.trip;
+        const dep = days.index(departed);
+        const credit = Math.min(
+          2 * v.priorSettlementCreditYears.value * v.daysPerYear.value,
+          every.sums[dep + 1] -
+            every.sums[every.run[dep]] -
+            2 * (daysBetween(departed, returned) - 1),
         );
-      }
+        let back = days.index(returned);
+        while (back < days.count && every.run[back] !== back) back++;
+        return credit > 0 ? [{ departed, credit, back }] : [];
+      });
+    const bonusOf = (c: Count, every: Count) => {
+      const bonus = new Map<number, number>();
+      for (const { departed, credit, back } of lapsedSettlements(every))
+        // Until another title is lost, however often the kind of permit
+        // changes in between. The asylum procedure may come first.
+        for (let i = back; every.run[i] === back; i++)
+          if (c.run[i] > days.index(departed)) bonus.set(c.run[i], credit);
       return bonus;
+    };
+    const anyPermit =
+      route === 'general' ? c : count(anyWeight, settleAbroad, true);
+    const last = lapsedSettlements(anyPermit).find(
+      ({ back }) => back === anyPermit.run[simIndex],
+    );
+    priorSettlement = last && {
+      departed: last.departed,
+      days: Math.floor(last.credit / 2),
     };
     // § 16b Abs. 4 Satz 2: no § 9 while studying. § 16a Abs. 1 Satz 3: none
     // in in-company training either, unless you held a § 18a or § 18b permit
@@ -1460,8 +1491,8 @@ export function evaluateGermanyTimeline(
       );
       return held && (prior || allow.has('permit'));
     };
-    const timeWith = (c: Count) => {
-      const bonus = bonusOf(c);
+    const timeWith = (c: Count, every: Count) => {
+      const bonus = bonusOf(c, every);
       return (d: IsoDate, allow: Allow): boolean => {
         const k = days.index(d);
         if (k < 1 || c.run[k] < 0 || !holdsOK(k, allow)) return false;
@@ -1474,8 +1505,11 @@ export function evaluateGermanyTimeline(
         return have >= 2 * daysBetween(addYears(d, -rule.years), d);
       };
     };
-    const sureTime = timeWith(c);
-    const lenientTime = notLapsed === c ? sureTime : timeWith(notLapsed);
+    const sureTime = timeWith(c, anyPermit);
+    const lenientTime =
+      notLapsed === c
+        ? sureTime
+        : timeWith(notLapsed, count(anyWeight, settleAbroad));
     const timeOK = (d: IsoDate, allow: Allow) =>
       (allow.has('lapse') ? lenientTime : sureTime)(d, allow);
     const conds: Cond[] = ['lapse', 'pending', 'permit'];
@@ -1643,6 +1677,13 @@ export function evaluateGermanyTimeline(
         L(
           `出境时持定居许可而失效的，此前持许可的时间减去那次出境的时间后最多计 ${v.priorSettlementCreditYears.value} 年（§ 9 Abs. 4 Nr. 1，AVwV 9.4.1.3，每年按 ${v.daysPerYear.value} 天，PD-121）。持学习许可（§ 16b）时不能取得；持职业培训许可（§ 16a）的，只有此前持过技术工人许可才能取得，持临时目的许可的另看具体条款；持找工作用的机会卡（§ 20a，含再次签发的）时不能取得，持后续机会卡可以，两者的期间都计入（§ 20a Abs. 6，BMI 20a.5.7、20a.6.1–20a.6.2）；持第 5 节人道许可（含庇护、难民、辅助保护）的，定居许可按 § 26 办理，不走本路径（PD-122）。`,
           `If a settlement permit lapsed abroad, the time held before, less the time abroad that ended it, counts for up to ${v.priorSettlementCreditYears.value} years (§ 9 Abs. 4 Nr. 1, AVwV 9.4.1.3, ${v.daysPerYear.value} days a year, PD-121). You cannot get it on a study permit (§ 16b); on a vocational training permit (§ 16a) only if you held a skilled worker permit before, on a permit for a temporary purpose it depends on the section, and on a job-search opportunity card (§ 20a, one issued again included) you cannot get it while on a follow-up card you can, time on both counting (§ 20a Abs. 6, BMI 20a.5.7, 20a.6.1–20a.6.2); with a Section 5 humanitarian permit (asylum, refugee and subsidiary protection included) the settlement permit is under § 26, not this route (PD-122).`,
+        ),
+      );
+    if (route !== 'general' && route !== 'blue-card')
+      assumptions.push(
+        L(
+          `出境时持定居许可而失效的，此前持任何居留许可的时间减去那次出境的时间后最多计 ${v.priorSettlementCreditYears.value} 年；这一条适用于各种定居许可，不限 § 9（§ 9 Abs. 4 Nr. 1，AVwV 9.4.1–9.4.1.3，每年按 ${v.daysPerYear.value} 天，PD-121、PD-122）。`,
+          `If a settlement permit lapsed abroad, the time any permit was held before, less the time abroad that ended it, counts for up to ${v.priorSettlementCreditYears.value} years; this holds for every settlement permit, not only under § 9 (§ 9 Abs. 4 Nr. 1, AVwV 9.4.1–9.4.1.3, ${v.daysPerYear.value} days a year, PD-121, PD-122).`,
         ),
       );
     if (route === 'refugee')
@@ -2613,8 +2654,8 @@ export function evaluateGermanyTimeline(
         last?.kind === 'settlement'
           ? [
               L(
-                `回德须重新取得许可。${last.trip.departed} 离境时持的是定居许可：再按 § 9 申请定居许可时，此前持许可的时间扣除这次离境后，最多可计 ${credit.value} 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算，法律允许的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去。`,
-                `you need a new title to come back. You held a settlement permit when you left on ${last.trip.departed}: for another one under § 9, the time you held permits before, less that trip, counts for up to ${credit.value} years (§ 9 Abs. 4 Nr. 1). For EU long-term residence the years start again with the next permit; the credit the law allows (§ 9b Abs. 1 Satz 1 Nr. 2) is not worked out here.`,
+                `回德须重新取得许可。${last.trip.departed} 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除这次离境后，最多可计 ${credit.value} 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算，法律允许的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去。`,
+                `you need a new title to come back. You held a settlement permit when you left on ${last.trip.departed}: for another one that asks for years holding a permit, the time you held permits before, less that trip, counts for up to ${credit.value} years (§ 9 Abs. 4 Nr. 1). For EU long-term residence the years start again with the next permit; the credit the law allows (§ 9b Abs. 1 Satz 1 Nr. 2) is not worked out here.`,
               ),
               [...credit.sources, euCredit],
             ]
@@ -2808,5 +2849,5 @@ export function evaluateGermanyTimeline(
     }
   }
 
-  return { policyAsOf: de.asOf, pathways, renewedCard };
+  return { policyAsOf: de.asOf, pathways, renewedCard, priorSettlement };
 }

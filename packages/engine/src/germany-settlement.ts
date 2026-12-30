@@ -5,6 +5,7 @@ import {
 } from '@uk-immigration/policy-data/germany';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween, fullYears } from './dates';
+import type { DeResult } from './germany';
 import type { DeFullRequest } from './germany-full';
 import {
   all,
@@ -195,11 +196,22 @@ const old = germany2026_11.values;
 const v = germanyFull2026_11.values;
 const decided = (d?: Decision) =>
   d === undefined || d === 'pending' ? undefined : d === 'accepted';
+type PriorSettlement = DeResult['priorSettlement'];
+/**
+ * The day the years since a permit are complete. What an earlier settlement
+ * permit leaves (§ 9 Abs. 4 Nr. 1) puts the start back by as many days.
+ */
+const heldYears = (since: IsoDate, years: number, prior?: PriorSettlement) => {
+  if (!prior || since <= prior.departed) return afterYears(since, years);
+  const day = afterYears(addDays(since, -prior.days), years);
+  return day > since ? day : since;
+};
 const atLeastYears = (
   since: IsoDate | undefined,
   asOf: IsoDate,
   years: number,
-) => (since === undefined ? undefined : asOf >= afterYears(since, years));
+  prior?: PriorSettlement,
+) => (since === undefined ? undefined : asOf >= heldYears(since, years, prior));
 const atLeast = (value: number | undefined, min: number) =>
   value === undefined ? undefined : value >= min;
 const qualifying = <T extends string>(
@@ -381,7 +393,7 @@ export function mobilityTime(req: DeFullRequest): boolean | undefined {
   return false;
 }
 
-function humanitarianTime(req: DeFullRequest) {
+function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
   const a = req.settlement ?? {};
   if (a.humanitarianCreditedSince)
     return atLeastYears(
@@ -403,13 +415,14 @@ function humanitarianTime(req: DeFullRequest) {
     if (!humanitarianKinds.includes(p.kind)) break;
     start = p.from;
   }
-  // Ordinary short visits abroad leave the holding period intact. A long
-  // absence or a disputed § 81 extension needs a verified credited period.
+  // Ordinary short visits abroad leave the holding period intact, and so does
+  // a trip over on the day it starts. A long absence or a disputed § 81
+  // extension needs a verified credited period.
   if (
     req.trips.some(
       (trip) =>
         trip.departed <= req.simulationDate &&
-        trip.returned >= start &&
+        trip.returned > start &&
         (trip.returned < req.simulationDate
           ? trip.returned
           : req.simulationDate) >
@@ -431,6 +444,7 @@ function humanitarianTime(req: DeFullRequest) {
     start > req.firstEntry ? start : req.firstEntry,
     req.simulationDate,
     old.generalYears.value,
+    prior,
   );
 }
 const humanitarianKinds = [
@@ -477,7 +491,7 @@ function childSentenceBars(req: DeFullRequest) {
   );
 }
 
-function childPermissionTime(req: DeFullRequest) {
+function childPermissionTime(req: DeFullRequest, prior?: PriorSettlement) {
   const a = req.settlement ?? {};
   if (!req.birthDate || !a.childPermitSince) return undefined;
   const p = v.childSettlement.value;
@@ -493,7 +507,7 @@ function childPermissionTime(req: DeFullRequest) {
     req.firstEntry && req.firstEntry > a.childPermitSince
       ? req.firstEntry
       : a.childPermitSince;
-  const anniversary = afterYears(since, p.years);
+  const anniversary = heldYears(since, p.years, prior);
   if (at < anniversary) return false;
   if (
     a.childSchoolCredit === 'recognised-full' ||
@@ -592,6 +606,7 @@ const evidenceForReview: Record<string, readonly [string, string]> = {
 export function settlementChecks(
   route: string,
   req: DeFullRequest,
+  priorSettlement: () => PriorSettlement,
 ): CountryCheck[] {
   const a = req.settlement ?? {};
   const checks: CountryCheck[] = [];
@@ -616,6 +631,22 @@ export function settlementChecks(
         met === undefined ? evidenceForReview[id] : undefined,
       ),
     );
+  };
+  // These take their start from an answer or the list of permits, so the time
+  // before a settlement permit that lapsed abroad comes from the timeline.
+  const prior = ['R09', 'R11', 'R12', 'R14'].includes(route)
+    ? priorSettlement()
+    : undefined;
+  /** Says so on the time check just added, if that time counted. */
+  const saysPrior = (since?: IsoDate) => {
+    if (!prior || !since || since <= prior.departed) return;
+    const time = checks.at(-1)!;
+    time.sources.push(...old.priorSettlementCreditYears.sources);
+    time.explanation =
+      (req.locale === 'en'
+        ? `Your earlier settlement permit lapsed abroad: the time you held permits before, less that trip, counts for ${prior.days} days (§ 9 Abs. 4 Nr. 1). `
+        : `以前的定居许可因离境失效，此前持许可的时间扣除那次离境后计入 ${prior.days} 天（§ 9 Abs. 4 Nr. 1）。`) +
+      time.explanation;
   };
   switch (route) {
     case 'R02': {
@@ -880,10 +911,12 @@ export function settlementChecks(
         'C32-time',
         '持证年限达到要求，计入符合条件的先前庇护程序',
         'Required permit period including the qualifying preceding asylum procedure',
-        humanitarianTime(req),
+        humanitarianTime(req, prior),
         '§§ 26 Abs. 4 Sätze 1, 3, 9 Abs. 2 Satz 1 Nr. 1',
         'PD-126',
       );
+      // A start the authority has confirmed has it already.
+      if (!a.humanitarianCreditedSince) saysPrior(req.simulationDate);
       item(
         'C32-discretion',
         '人道定居的主管机关裁量决定',
@@ -992,11 +1025,12 @@ export function settlementChecks(
         'C36-time',
         '在法律规定的生日或成年决定日达到可计持证年限',
         'Credited permit period on the statutory birthday or the decision date for an adult',
-        childPermissionTime(req),
+        childPermissionTime(req, prior),
         '§ 35 Abs. 1 Sätze 1–2, Abs. 2',
         'PD-355',
         src(418, 'Voraussetzungen'),
       );
+      saysPrior(a.childPermitSince);
       const edu = qualifying(a.childEducation, 'unconfirmed', [
         'school',
         'vocational',
@@ -1087,10 +1121,12 @@ export function settlementChecks(
           a.qualifyingSpousePermitSince,
           req.simulationDate,
           v.skilledSpouse.value.permitYears,
+          prior,
         ),
         '§ 9 Abs. 3a Satz 1 Nr. 2',
         'PD-355',
       );
+      saysPrior(a.qualifyingSpousePermitSince);
       item(
         'C38-work',
         `本人实际每周工作至少 ${v.skilledSpouse.value.weeklyHours} 小时`,
@@ -1148,10 +1184,12 @@ export function settlementChecks(
           a.civilServicePermitSince,
           req.simulationDate,
           v.civilServiceYears.value,
+          prior,
         ),
         '§ 19c Abs. 4 Satz 3',
         'PD-356',
       );
+      saysPrior(a.civilServicePermitSince);
       break;
     case 'R15':
       item(

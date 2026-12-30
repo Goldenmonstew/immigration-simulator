@@ -1493,16 +1493,193 @@ describe('what a lapsed permanent title leaves of the time before', () => {
     });
     const { explanation, sources } = settled.travel;
     expect(explanation).toContain(
-      '2024-01-01 离境时持的是定居许可：再按 § 9 申请定居许可时，此前持许可的时间扣除这次离境后，最多可计 4 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算',
+      '2024-01-01 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除这次离境后，最多可计 4 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算',
     );
     expect(explanation).not.toContain(all);
     expect(sources).toContainEqual({
       srcId: 'SRC-108',
-      locator: 'Nr. 9.4.1.3 (p69)',
+      locator: 'Nr. 9.4.1–9.4.1.3 (p69)',
     });
     expect(after('settlement', [lapsed], 'en').travel.explanation).toContain(
       'less that trip, counts for up to 4 years (§ 9 Abs. 4 Nr. 1)',
     );
+  });
+
+  describe('it holds for every settlement permit (AVwV 9.4.1)', () => {
+    // Held from 2020-01-01, away from 2024-01-01 to 2025-02-01: 1,462 days
+    // less 396 make 1,066.
+    const back = '2025-02-01';
+    const checks = {
+      R01: 'DE-C13',
+      R02: 'DE-C15-time',
+      R03: 'DE-C19-time',
+      R04: 'DE-C22-time',
+      R05: 'DE-C25-time',
+      'R05-fast': 'DE-C26-time',
+      R09: 'DE-C32-time',
+      R10: 'DE-C34-time',
+      R11: 'DE-C36-time',
+      R12: 'DE-C38-time',
+      R14: 'DE-C41-time',
+    };
+    const on = (
+      route: keyof typeof checks,
+      kind: DePermitKind,
+      simulationDate: string,
+      more: Partial<DeFullRequest> = {},
+    ) => {
+      const [pathway] = evaluateGermanyFull({
+        simulationDate,
+        firstEntry: '2020-01-01',
+        permits: [permit('settlement', '2020-01-01'), permit(kind, back)],
+        trips: [lapsed],
+        contributionMonths: 60,
+        trainedInGermany: false,
+        mobility: {},
+        routes: [route],
+        ...more,
+      }).columns[0].pathways;
+      const check = pathway.checks.find(({ id }) => id === checks[route])!;
+      return {
+        status: check.status,
+        date: pathway.earliestDate ?? pathway.timeEarliestDate,
+        said: check.explanation.startsWith(
+          '以前的定居许可因离境失效，此前持许可的时间扣除那次离境后计入 1066 天（§ 9 Abs. 4 Nr. 1）。',
+        ),
+        cited: check.sources.some(
+          ({ srcId, locator }) =>
+            srcId === 'SRC-108' && locator === 'Nr. 9.4.1–9.4.1.3 (p69)',
+        ),
+      };
+    };
+
+    test.each([
+      // 1,826 and 1,096 days, less 1,066.
+      ['R01', 'skilled', '2027-03-02', '2027-03-03'],
+      ['R02', 'skilled', '2025-03-02', '2025-03-03'],
+      ['R04', 'german-family', '2025-03-02', '2025-03-03'],
+      ['R05', 'protection', '2027-03-02', '2027-03-03'],
+      ['R05-fast', 'protection', '2025-03-02', '2025-03-03'],
+    ] as const)('%s on a %s permit', (route, kind, eve, date) => {
+      expect(on(route, kind, eve)).toMatchObject({
+        status: 'NOT_MET',
+        date,
+        cited: true,
+      });
+      expect(on(route, kind, date).status).toBe('MET');
+    });
+
+    const answers = (since: string) => ({
+      birthDate: '2009-01-01',
+      settlement: {
+        childPermitSince: since,
+        childForeignSchoolDays: 0,
+        continuousBusinessSince: since,
+        qualifyingSpousePermitSince: since,
+        civilServicePermitSince: since,
+      },
+    });
+
+    // The same days. The child was sixteen before the return, so eighteen
+    // counts, in 2027.
+    test.each([
+      ['R09', 'humanitarian', '2027-03-02', '2027-03-03'],
+      ['R11', 'german-family', '2027-03-02', '2027-03-03'],
+      ['R12', 'skilled', '2025-03-02', '2025-03-03'],
+      ['R14', 'other', '2025-03-02', '2025-03-03'],
+    ] as const)(
+      '%s, from the start of a %s permit',
+      (route, kind, eve, date) => {
+        const said = { said: true, cited: true };
+        expect(on(route, kind, eve, answers(back))).toMatchObject({
+          status: 'NOT_MET',
+          ...said,
+        });
+        expect(on(route, kind, date, answers(back))).toMatchObject({
+          status: 'MET',
+          ...said,
+        });
+        // A start before the trip stands alone, as does one the authority
+        // confirmed.
+        const alone =
+          route === 'R09'
+            ? { settlement: { humanitarianCreditedSince: back } }
+            : answers('2024-01-01');
+        expect(on(route, kind, date, alone)).toMatchObject({
+          status: 'NOT_MET',
+          said: false,
+          cited: false,
+        });
+      },
+    );
+
+    test('not for months of employment or years in business', () => {
+      expect(on('R03', 'blue-card', '2025-03-03').cited).toBe(false);
+      expect(on('R10', 'other', '2025-03-03', answers(back))).toMatchObject({
+        status: 'NOT_MET',
+        cited: false,
+      });
+    });
+
+    test('the asylum procedure between the return and the next permit', () => {
+      // The permit starts on 2026-01-01; the procedure counts as well (§ 26
+      // Abs. 3, 4).
+      const permits = (kind: DePermitKind) => ({
+        permits: [
+          permit('settlement', '2020-01-01'),
+          permit('asylum', back, '2025-12-31'),
+          permit(kind, '2026-01-01'),
+        ],
+      });
+      for (const [route, kind] of [
+        ['R05', 'protection'],
+        ['R09', 'humanitarian'],
+      ] as const) {
+        expect(on(route, kind, '2027-03-02', permits(kind)).status).toBe(
+          'NOT_MET',
+        );
+        expect(on(route, kind, '2027-03-03', permits(kind)).status).toBe('MET');
+      }
+    });
+
+    test('through a change of permit, but not a second loss', () => {
+      const then = (kind: DePermitKind, from: string) => ({
+        permits: [
+          permit('settlement', '2020-01-01'),
+          permit('skilled', back, '2025-12-31'),
+          permit(kind, from),
+        ],
+      });
+      expect(
+        on('R04', 'skilled', '2026-01-15', then('german-family', '2026-01-01')),
+      ).toMatchObject({ status: 'NOT_MET', date: '2026-01-31' });
+      const lost = {
+        ...then('skilled', '2026-02-01'),
+        trips: [lapsed, { departed: '2025-06-01', returned: '2026-02-01' }],
+      };
+      expect(on('R02', 'skilled', '2026-03-10', lost)).toMatchObject({
+        status: 'NOT_MET',
+        date: '2029-02-01',
+      });
+      expect(
+        on('R12', 'skilled', '2026-03-10', {
+          ...lost,
+          ...answers('2026-02-01'),
+        }),
+      ).toMatchObject({ status: 'NOT_MET', said: false });
+    });
+
+    test('four years leave nothing to wait for, but a permit must be held', () => {
+      const long = (since: string) => ({
+        ...answers(since),
+        firstEntry: '2012-01-01',
+        permits: [permit('settlement', '2012-01-01'), permit('skilled', back)],
+      });
+      expect(on('R12', 'skilled', back, long(back)).status).toBe('MET');
+      expect(on('R12', 'skilled', back, long('2025-03-01')).status).toBe(
+        'NOT_MET',
+      );
+    });
   });
 
   test('any other permit, or another loss since: nothing', () => {
