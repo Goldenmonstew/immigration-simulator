@@ -783,12 +783,23 @@ test('Québec income uses the filing year alone once decided or examined that ye
   });
   expect(in2028.explanation).toContain('income tables for 2028');
   expect(in2028.explanation).toContain(amounts2026);
-  const short = filedIn2026('2028-01-01', {
-    ...enoughIn2026,
-    eligibleCanadianIncome: 58772,
-  });
+  const means = { ...enoughIn2026, eligibleCanadianIncome: 58772 };
+  const short = filedIn2026('2028-01-01', means);
   expect(short.status).toBe('NOT_MET');
   expect(short.explanation).not.toContain('income tables for 2028');
+  // The result says that it rests on the 2028 amounts not being lower. Art. 112
+  // (SRC-834, PDF p.30) only ties them to the change in prices.
+  expect(short.explanation).toContain('The 2028 tables are not published yet');
+  expect(filedIn2026('2028-01-01', means, 'zh-CN').explanation).toContain(
+    '2028 年的收入表还没有公布，这里按数额逐年上调推断',
+  );
+  expect(short.sources.map(({ locator }) => locator)).toContainEqual(
+    expect.stringContaining('art. 112'),
+  );
+  // The 2027 amounts are published: nothing is assumed about them.
+  expect(filedIn2026('2027-01-01', means).explanation).not.toContain(
+    'not published yet',
+  );
 });
 // The 2025 tables are not recorded. SRC-856 p.2: the 2026 amounts are those of
 // 2025 raised by 2.05%, so reaching a later year's reaches them too; falling

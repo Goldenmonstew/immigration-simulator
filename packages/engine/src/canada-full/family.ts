@@ -410,6 +410,11 @@ export function familyChecks({ req, L, check }: Context): Item[] {
           ' The income and assets you entered reach the amounts of both years.',
         ) + later
       );
+    if (enough === false && !examined.published)
+      return L(
+        `按你填的收入和资产，连 ${filed.year} 年的数额都不够。${examined.year} 年的收入表还没有公布，这里按数额逐年上调推断，也不会够。`,
+        ` The income and assets you entered fall short even of the ${filed.year} amounts. The ${examined.year} tables are not published yet: this result assumes that the amounts keep going up every year.`,
+      );
     if (enough === false)
       return L(
         `按你填的收入和资产，连 ${filed.year} 年的数额都不够，而数额逐年上调。`,
@@ -813,7 +818,9 @@ export function familyChecks({ req, L, check }: Context): Item[] {
           'GPI 3.1 §6.3.4: assets divided by the years of the undertaking (p.28), set in §5.8 (pp.18–19)',
         ),
         ...v.familyQcAssets.sources,
-        ...(unpublished ? [quebecAdjustment] : []),
+        ...(years.every(({ published }) => published)
+          ? []
+          : [quebecAdjustment]),
         ...(examinedLater
           ? [
               ref(
