@@ -3397,16 +3397,34 @@ describe('E · ordinary temporary renewal', () => {
     ).toBe(
       'The regulation’s renewal window is 90 to 30 days before the permit expires, 2027-06-21 to 2027-08-20 for one that expires on 2027-09-19; the date you entered, 2026-07-20, is 336 days early, and whether it is renewed is for AIMA to decide. The regulation only says that renewal may be applied for in that window (DR 84/2007 art. 63 n.º 16), not what happens to an earlier application; the law only sets the latest day, 30 days before expiry (art. 78 n.º 1).',
     );
-    // Taken as in time where AIMA's receipt falls within the window.
-    expect(
-      renewing('2027-09-19', {
-        renewal: {
-          filedOn: '2027-06-20',
-          receiptIssuedOn: '2027-06-21',
-          residencePermitCancelled: false,
-        },
-      }).status,
-    ).toBe('MET');
+    // The filing date counts alone, though a paper is from within the window.
+    // One from before the first card on the record is for another: the paper
+    // tells then.
+    for (const paper of ['receiptIssuedOn', 'paymentProofIssuedOn'])
+      for (const [filedOn, expected] of [
+        ['2027-06-20', early],
+        [
+          '2027-08-21',
+          {
+            status: 'UNKNOWN',
+            text: expect.stringContaining(
+              '，所填的递交日期 2027-08-21 晚于这一期限，',
+            ),
+          },
+        ],
+        ['2017-12-31', { status: 'MET' }],
+      ] as const)
+        expect(
+          renewing('2027-09-19', {
+            simulationDate: '2027-08-25',
+            renewal: {
+              filedOn,
+              [paper]: '2027-06-23',
+              residencePermitCancelled: false,
+            },
+          }),
+          `${filedOn} ${paper}`,
+        ).toMatchObject(expected);
 
     // A date from before the first card on the record is not for this one.
     for (const [to, simulationDate, expected] of [
