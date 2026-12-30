@@ -1669,16 +1669,50 @@ describe('what a lapsed permanent title leaves of the time before', () => {
       ).toMatchObject({ status: 'NOT_MET', said: false });
     });
 
-    test('four years leave nothing to wait for, but a permit must be held', () => {
-      const long = (since: string) => ({
+    describe('four years leave nothing to wait for on the return', () => {
+      const long = (kind: DePermitKind, since = back) => ({
         ...answers(since),
         firstEntry: '2012-01-01',
-        permits: [permit('settlement', '2012-01-01'), permit('skilled', back)],
+        permits: [permit('settlement', '2012-01-01'), permit(kind, back)],
       });
-      expect(on('R12', 'skilled', back, long(back)).status).toBe('MET');
-      expect(on('R12', 'skilled', back, long('2025-03-01')).status).toBe(
-        'NOT_MET',
-      );
+
+      test.each([
+        ['R02', 'skilled'],
+        ['R04', 'german-family'],
+        ['R05-fast', 'protection'],
+        ['R12', 'skilled'],
+        ['R14', 'other'],
+      ] as const)('%s on a %s permit', (route, kind) => {
+        expect(on(route, kind, back, long(kind)).status).toBe('MET');
+        // The day before, that is the date.
+        if (route === 'R12' || route === 'R14') return;
+        const eve = on(route, kind, '2025-01-31', long(kind));
+        expect(eve).toMatchObject({ status: 'NOT_MET', date: back });
+      });
+
+      test('five years still take one more', () => {
+        expect(on('R01', 'skilled', back, long('skilled'))).toMatchObject({
+          status: 'NOT_MET',
+          date: '2026-02-02',
+        });
+      });
+
+      test('but a permit must be held', () => {
+        const later = long('skilled', '2025-03-01');
+        expect(on('R12', 'skilled', back, later).status).toBe('NOT_MET');
+        // Four days back without one.
+        const gap = {
+          ...long('skilled'),
+          permits: [
+            permit('settlement', '2012-01-01'),
+            permit('skilled', '2025-02-05'),
+          ],
+        };
+        expect(on('R02', 'skilled', '2025-02-03', gap)).toMatchObject({
+          status: 'NOT_MET',
+          date: '2025-02-05',
+        });
+      });
     });
   });
 

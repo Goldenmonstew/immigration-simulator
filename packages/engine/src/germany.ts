@@ -1499,8 +1499,9 @@ export function evaluateGermanyTimeline(
         // On a Blue Card only holding it is timed; the months come from the
         // employment you entered.
         if (route === 'blue-card') return true;
-        const r = c.run[k - 1];
-        if (r < 0) return false;
+        // On its first day a stretch has only the bonus, which can be enough
+        // (AVwV 9.4.1.3).
+        const r = c.run[k - 1] < 0 ? k : c.run[k - 1];
         const have = c.sums[k] - c.sums[r] + (bonus.get(r) ?? 0);
         return have >= 2 * daysBetween(addYears(d, -rule.years), d);
       };
