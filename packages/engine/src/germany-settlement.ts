@@ -418,6 +418,10 @@ export function mobilityTime(req: DeFullRequest): boolean | undefined {
   return false;
 }
 
+/** No time before the first entry counts. */
+const sinceEntry = ({ firstEntry }: DeFullRequest, day: IsoDate) =>
+  day > firstEntry! ? day : firstEntry!;
+
 /**
  * How far the Section 5 permits held go back without a break, to the asylum
  * procedure before them if it is joined (§ 26 Abs. 4 Satz 3).
@@ -482,10 +486,13 @@ function humanitarianSince(req: DeFullRequest, after?: IsoDate) {
     // Until the decision, whatever else was held by then; without its date at
     // most until the permits began.
     days: daysBetween(
-      claim.from > req.firstEntry ? claim.from : req.firstEntry,
-      claim.to && !claim.renewing && claim.to < since
-        ? addDays(claim.to, 1)
-        : since,
+      sinceEntry(req, claim.from),
+      sinceEntry(
+        req,
+        claim.to && !claim.renewing && claim.to < since
+          ? addDays(claim.to, 1)
+          : since,
+      ),
     ),
     other: permits
       .slice(0, at)
@@ -544,9 +551,7 @@ function humanitarianTime(
 ) {
   if (!held || !req.firstEntry || unclear(req, held)) return undefined;
   const { since, gap, blank, open, same } = held;
-  const inGermany = (from: IsoDate) =>
-    from > req.firstEntry! ? from : req.firstEntry!;
-  const startOf = (from: IsoDate) => addDays(inGermany(from), gap);
+  const startOf = (from: IsoDate) => addDays(sinceEntry(req, from), gap);
   const start = startOf(since);
   const met = (from: IsoDate, more?: number) =>
     atLeastYears(from, req.simulationDate, old.generalYears.value, prior, more);
@@ -559,7 +564,11 @@ function humanitarianTime(
     ? open
       ? met(
           start,
-          open.days + daysBetween(inGermany(same.from), inGermany(same.claim)),
+          open.days +
+            daysBetween(
+              sinceEntry(req, same.from),
+              sinceEntry(req, same.claim),
+            ),
         )
       : met(startOf(same.from))
     : credited;
@@ -1162,15 +1171,17 @@ export function settlementChecks(
         const why = open && procedureOpen(open, held!.since, req.locale);
         // The earlier procedure decides it only where it is met with it.
         const same = held?.same;
-        const inGermany = (from: IsoDate) =>
-          from > req.firstEntry! ? from : req.firstEntry!;
         const creditedFrom = (from: IsoDate) =>
-          addDays(inGermany(from), held!.gap);
+          addDays(sinceEntry(req, from), held!.gap);
         const startOf = (from: IsoDate) =>
           open
             ? complete(
                 held!.since,
-                open.days + daysBetween(inGermany(from), inGermany(open.from)),
+                open.days +
+                  daysBetween(
+                    sinceEntry(req, from),
+                    sinceEntry(req, open.from),
+                  ),
               )
             : complete(creditedFrom(from));
         const asOne =

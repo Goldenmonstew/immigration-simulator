@@ -2982,6 +2982,15 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
           '是同一次的，2026-01-30 满 5 年；前一次没有获准的，2027-08-02 才满。',
         ),
       });
+      // All of it before the first entry: nothing to add or to take away.
+      const before = [
+        permit('asylum', '2020-01-01', '2020-12-31'),
+        permit('skilled', '2022-01-01', '2022-12-31'),
+        permit('humanitarian', '2023-01-01'),
+      ];
+      const late = { firstEntry: '2022-01-01' };
+      expect(at('2027-12-31', before, late).status).toBe('NOT_MET');
+      expect(at('2028-01-01', before, late).status).toBe('MET');
       // Over six months away: the permit itself is open, so no dates.
       const away = at(today, rows, {
         trips: [{ departed: '2024-04-01', returned: '2024-11-10' }],
