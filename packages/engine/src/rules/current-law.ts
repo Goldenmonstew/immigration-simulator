@@ -27,7 +27,7 @@ export {
   clSwResidence10Y,
   clSwSalary,
   clSwGoingRate,
-  skilledWorkerPartnerResidence,
+  skilledWorkerPartnerRoute,
   clSwPartner5Y,
   skilledWorkerChildFiling,
   clSwChild,
@@ -55,7 +55,7 @@ export {
   clFamilyChild,
 } from './current-law/family';
 export {
-  protectionStart,
+  protectionFiling,
   clProtectionResidence5Y,
   clProtectionStatus,
 } from './current-law/protection';

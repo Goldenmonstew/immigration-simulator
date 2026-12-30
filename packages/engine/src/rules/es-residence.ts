@@ -23,6 +23,13 @@ export function groupsOf(route: Route): readonly RouteGroup[] {
 }
 
 /**
+ * Work routes on neither list in the response (p23, p24). It only says that
+ * Tier 1 (Investor) itself is not affected by the reforms (p27; PD-747).
+ */
+const isOlderWorkRoute = (route: Route) =>
+  route === 'TIER_1' || route === 'OVERSEAS_BUSINESS_REPRESENTATIVE';
+
+/**
  * The arrival date of a UK Resettlement Scheme refugee who arrived before
  * the legacy cut-off: Legacy Safe and Legal Routes, outside the framework
  * (SRC-001 p26 note 13). The arrival is the start of the continuous Safe and
@@ -166,6 +173,7 @@ export const esRouteGroup = defineRule(
     pendingDetails: [
       'PD-022',
       'PD-023',
+      'PD-747',
       'PD-027',
       'PD-028',
       'PD-045',
@@ -257,11 +265,24 @@ export const esRouteGroup = defineRule(
     if (groups.length === 0) {
       return {
         status: 'UNKNOWN',
-        explanation: L(
-          '当前路线不在原文的"计入"或"不计入"清单中，无法判断是否计入定居。',
-          'The current route is on neither the “counting” nor the “not counting” list in the response, so whether it counts towards settlement cannot be determined.',
-        ),
-        pendingDetails: ['PD-023'],
+        explanation:
+          L(
+            '当前路线不在原文的"计入"或"不计入"清单中，无法判断是否计入定居。',
+            'The current route is on neither the “counting” nor the “not counting” list in the response, so whether it counts towards settlement cannot be determined.',
+          ) +
+          (route === 'TIER_1'
+            ? L(
+                '原文只写明 Tier 1 (Investor) 不受这次改革影响（p27）。',
+                ' The response only says that Tier 1 (Investor) is not affected by the reforms (p27).',
+              )
+            : ''),
+        ...(route === 'TIER_1' && {
+          sources: ['p23', 'p24', 'p27'].map((locator) => ({
+            srcId: 'SRC-001',
+            locator,
+          })),
+        }),
+        pendingDetails: [isOlderWorkRoute(route) ? 'PD-747' : 'PD-023'],
       };
     }
     if (groups.includes('NOT_COUNTING')) {
@@ -326,6 +347,20 @@ function kindOf(route: Route): Kind | undefined {
   return 'WORK_OR_FAMILY';
 }
 
+/** Whether time on the permission held on one day counts with the other's. */
+export function esSameKindOn(
+  timeline: PersonTimeline,
+  a: IsoDate,
+  b: IsoDate,
+): boolean {
+  const [x, y] = [a, b].map((day) => esRouteOn(timeline, day));
+  return (
+    !!x &&
+    !!y &&
+    (kindOf(x) === 'PROTECTION' ? x === y : kindOf(x) === kindOf(y))
+  );
+}
+
 interface QualifyingResidence {
   /** Start of the qualifying period after any restart. */
   start: IsoDate;
@@ -358,18 +393,20 @@ export function esQualifyingResidence({
   );
   const previous = run.stoppedAt;
   if (!previous) return { start, run };
-  const canCombine =
-    previous.route === 'LEAVE_OUTSIDE_THE_RULES'
-      ? (e: PersonTimeline['episodes'][number]) =>
-          e.route === 'LEAVE_OUTSIDE_THE_RULES'
-      : route === 'FAMILY_AND_PRIVATE_LIFE' &&
-          isUnclassifiedFamilyPermission(previous)
-        ? isUnclassifiedFamilyPermission
-        : route === 'CORE_PROTECTION' &&
-            previous.route === 'PROTECTION_WORK_AND_STUDY'
-          ? (e: PersonTimeline['episodes'][number]) =>
-              e.route === 'PROTECTION_WORK_AND_STUDY'
-          : undefined;
+  // Whether this time counts is still open (PD-022, PD-747).
+  const undecided = (e: PersonTimeline['episodes'][number]) =>
+    e.route === 'LEAVE_OUTSIDE_THE_RULES' ||
+    (kind === 'WORK_OR_FAMILY' && isOlderWorkRoute(e.route));
+  const canCombine = undecided(previous)
+    ? undecided
+    : route === 'FAMILY_AND_PRIVATE_LIFE' &&
+        isUnclassifiedFamilyPermission(previous)
+      ? isUnclassifiedFamilyPermission
+      : route === 'CORE_PROTECTION' &&
+          previous.route === 'PROTECTION_WORK_AND_STUDY'
+        ? (e: PersonTimeline['episodes'][number]) =>
+            e.route === 'PROTECTION_WORK_AND_STUDY'
+        : undefined;
   if (!canCombine) return { start, run };
   const combined = continuousRun(
     timeline,
@@ -405,6 +442,7 @@ function whyRunStarts(
   const { route } = stoppedAt;
   if (
     route === 'LEAVE_OUTSIDE_THE_RULES' ||
+    (kindOf(first.route) === 'WORK_OR_FAMILY' && isOlderWorkRoute(route)) ||
     (first.route === 'FAMILY_AND_PRIVATE_LIFE' &&
       isUnclassifiedFamilyPermission(stoppedAt))
   )
@@ -419,7 +457,7 @@ function whyRunStarts(
       false,
     ];
   }
-  if (kindOf(route)) {
+  if (kindOf(route) || isOlderWorkRoute(route)) {
     return [
       L(
         `此前的"${rn}"路线与当前路线属不同类型（工作 / 家庭、人权、保护），时间不能合并，自 ${first.validFrom} 转入起重新起算。`,
@@ -466,6 +504,7 @@ export const esResidence = defineRule(
       'PD-053',
       'PD-054',
       'PD-064',
+      'PD-747',
     ],
   },
   (ctx) => {
@@ -526,7 +565,11 @@ export const esResidence = defineRule(
               `Whether the current route, ${rn}, counts towards settlement is not settled, so residence cannot be calculated.`,
             ),
             pendingDetails: [
-              current === 'LEAVE_OUTSIDE_THE_RULES' ? 'PD-022' : 'PD-023',
+              current === 'LEAVE_OUTSIDE_THE_RULES'
+                ? 'PD-022'
+                : isOlderWorkRoute(current)
+                  ? 'PD-747'
+                  : 'PD-023',
             ],
           };
     }
@@ -564,6 +607,24 @@ export const esResidence = defineRule(
           ) + conditionalStart,
         sources: [{ srcId: 'SRC-001', locator: 'p24 note 12' }],
         pendingDetails: ['PD-022'],
+      };
+    }
+    if (possibleStart && previous && isOlderWorkRoute(previous.route)) {
+      const rn = nameIn(L, routeNames[previous.route]);
+      const tier1 = previous.route === 'TIER_1';
+      return {
+        status: 'UNKNOWN',
+        explanation:
+          L(
+            `紧接此前的"${rn}"许可是否计入合格期，政府回应没有写：计入与不计入的两份清单都没有列出${tier1 ? '，只说 Tier 1 (Investor) 这条路线本身不受改革影响' : '这条路线'}。条件推算暂不计入该段许可。`,
+            `The response does not say whether the adjoining ${rn} permission counts towards settlement: neither the list of routes that count nor the list of those that do not has it${tier1 ? ', and it only says that the Tier 1 (Investor) route itself is not affected by the reforms' : ''}. The conditional projection excludes that permission. `,
+          ) + conditionalStart,
+        sources: [
+          { srcId: 'SRC-001', locator: 'p23 notes 9–10' },
+          { srcId: 'SRC-001', locator: 'p24' },
+          ...(tier1 ? [{ srcId: 'SRC-001', locator: 'p27' }] : []),
+        ],
+        pendingDetails: ['PD-747'],
       };
     }
     if (

@@ -64,6 +64,10 @@ const messages = {
   ],
   'us.error.number': ['请填写零或正数。', 'Enter zero or a positive number.'],
   'us.error.integer': ['请填写整数。', 'Enter a whole number.'],
+  'us.error.age': [
+    '这个年龄太大，请检查后重填。',
+    'This age is too high. Check it and enter it again.',
+  ],
   'us.error.order': [
     '这个日期不能早于开始的日期。',
     'This date cannot be before the start date.',
@@ -1605,8 +1609,8 @@ const messages = {
     'Choose approved even if you do not know the receipt date. Choose filed with I-485 for concurrent filing.',
   ],
   'us.hint.petitionFiledOn': [
-    '例如 I-130、I-360。I-140 收件日在职业步骤填写。',
-    'For example I-130 or I-360. Enter the I-140 receipt date in the employment step.',
+    '例如 I-130、I-360，或 EB-5 投资类的 I-526、I-526E。I-140 收件日在职业步骤填写。',
+    'For example I-130, I-360, or I-526 or I-526E for an EB-5 investor. Enter the I-140 receipt date in the employment step.',
   ],
   'us.hint.i485FiledOn': [
     '已递交时填写实际收件日；未递交留空。',

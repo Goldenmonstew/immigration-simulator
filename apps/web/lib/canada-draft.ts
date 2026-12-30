@@ -4,7 +4,7 @@ import type {
   Locale,
 } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
-import type { CountryDraft } from './country-module';
+import type { CountryDraft, DraftReadMode } from './country-module';
 import {
   canadaGoals,
   canadaSteps,
@@ -460,12 +460,15 @@ function cleanAnswers(value: Answers, read: Reader): CanadaDraft['answers'] {
 }
 
 // A finished draft must still pass every step it shows.
-const failsStep = (draft: CanadaDraft) =>
-  canadaStepsFor(draft).some(
+const failingStep = (draft: CanadaDraft) =>
+  canadaStepsFor(draft).find(
     ({ step }) => Object.keys(canadaStepErrors(draft, step)).length > 0,
-  );
+  )?.step;
 
-export function decodeCanadaDraft(value: unknown): CanadaDraft | undefined {
+export function decodeCanadaDraft(
+  value: unknown,
+  mode?: DraftReadMode,
+): CanadaDraft | undefined {
   if (
     !isRecord(value) ||
     value.version !== CANADA_DRAFT_VERSION ||
@@ -491,7 +494,11 @@ export function decodeCanadaDraft(value: unknown): CanadaDraft | undefined {
     goals,
     answers,
   };
-  return draft.completed && failsStep(draft) ? undefined : draft;
+  const step = draft.completed ? failingStep(draft) : undefined;
+  if (step === undefined) return draft;
+  return mode === 'show-correction'
+    ? { ...draft, completed: false, step }
+    : undefined;
 }
 
 const sameGoals = (a: readonly string[], b: readonly string[]) =>
@@ -551,6 +558,7 @@ export function restoreCanadaDraft(
       ),
     answers: cleanAnswers(value.answers, read),
   });
-  if (draft.completed && failsStep(draft)) draft.completed = false;
+  if (draft.completed && failingStep(draft) !== undefined)
+    draft.completed = false;
   return { status: 'partial', draft, dropped: [...read.dropped] };
 }

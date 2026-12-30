@@ -7,6 +7,7 @@ import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addYears } from './dates';
 import {
   ptIsRenewed,
+  ptIsTemporaryProtection,
   ptIsTitle,
   ptNextTitle,
   ptResidenceRightEnds,
@@ -64,13 +65,19 @@ export function ptLongTermProcedure({
   return { operation: longTerm?.operation ?? (hasStatus ? 'retain' : 'grant'), hasStatus };
 }
 
-/** The latest residence title begun by the simulation date, if one that ends. */
-function currentTemporaryCard({
+/**
+ * The latest residence title begun by the simulation date, if one that ends and
+ * is renewed: not that for temporary protection.
+ */
+export function currentTemporaryCard({
   simulationDate: at,
   permits = [],
 }: ResidenceOperationInput) {
   const latest = permits
-    .filter((card) => ptIsTitle(card) && card.from <= at)
+    .filter(
+      (card) =>
+        (ptIsTitle(card) || ptIsTemporaryProtection(card)) && card.from <= at,
+    )
     .sort((a, b) => b.from.localeCompare(a.from))[0];
   return latest && ptIsRenewed(latest) ? latest : undefined;
 }

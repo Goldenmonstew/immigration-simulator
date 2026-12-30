@@ -11,6 +11,7 @@ import {
   canadaMachine,
   canadaResult,
 } from './canada-machine';
+import { canadaSteps } from './canada-fields';
 import { canadaPolicy } from './canada-policy';
 import { canadaWhatIf, type CanadaWhatIf } from './canada-whatif';
 import { today } from './dates';
@@ -29,6 +30,7 @@ export const canadaModule: CountryModule<CanadaDraft, CanadaWhatIf> = {
   activeAnswers: activeCanadaAnswers,
   validateStep: validateCanadaStep,
   decodeDraft: decodeCanadaDraft,
+  stepTitle: (step) => `ca.step.${canadaSteps[step].title}`,
   run: canadaResult,
   earliestLabel: canadaEarliestLabel,
   whatif: canadaWhatIf,

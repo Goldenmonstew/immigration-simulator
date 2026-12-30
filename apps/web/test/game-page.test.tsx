@@ -18,6 +18,7 @@ import {
   LocationMenu,
   Modal,
   ProgressBars,
+  ProgressDetail,
   QuarterSummary,
   StatusBar,
   VisaReminder,
@@ -1513,6 +1514,40 @@ test.each(['zh-CN', 'en'] as const)(
       locale === 'en'
         ? 'Still needed: Pass the Life in the UK test'
         : '还差：通过 Life in the UK 考试',
+    );
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the progress panel calls a date an application date only with enough English for it, in %s',
+  (locale) => {
+    const facts = (id: string, ruleSet: 'current' | 'reform') => {
+      const state = core.newGame(id, 42, locale);
+      const rule =
+        ruleSet === 'current'
+          ? 'current-law-2026-11'
+          : 'earned-settlement-2026-11';
+      const { html } = renderView(
+        () => ProgressDetail({ state, id: rule, onVisit: vi.fn() }),
+        locale,
+      );
+      return { html, date: state.result.byRuleSet[rule]!.earliestDate };
+    };
+    const [earliest, timeOnly] = (
+      ['result.earliest', 'country.timeDate'] as const
+    ).map((key) => t(key, locale));
+    // All start at B1: BN(O) takes it, the others need B2 by their dates.
+    for (const [id, label] of [
+      ['skilled-worker', timeOnly],
+      ['family-partner', timeOnly],
+      ['hong-kong-bno', earliest],
+    ]) {
+      const { html, date } = facts(id, 'current');
+      expect(html, id).toContain(`<dt>${label}</dt><dd>${date}</dd>`);
+    }
+    // No date at all is still an application date not yet known.
+    expect(facts('skilled-worker', 'reform').html).toContain(
+      `<dt>${earliest}</dt><dd>${t('result.undetermined', locale)}</dd>`,
     );
   },
 );

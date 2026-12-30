@@ -11,6 +11,7 @@ import type {
   IsoDate,
   PersonTimeline,
   PrincipalApplication,
+  PrincipalNeeds,
   RuleContext,
   RuleId,
   RuleOutcome,
@@ -18,6 +19,7 @@ import type {
 } from '../../types';
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import type { Route } from '@uk-immigration/policy-data';
+import { longResidence } from './long-residence';
 import { RULE_SET } from './shared';
 
 // Dependants of Hong Kong BN(O), Global Talent and Appendix FM partners
@@ -28,6 +30,8 @@ export interface DependantPathway {
   years: number;
   start?: IsoDate;
   applicationDate?: IsoDate;
+  /** P's that the day rests on, unless both apply on the shared route. */
+  application?: PrincipalApplication;
   /** P settles first (settlesFirst). */
   settlesOn?: IsoDate;
   /** P could apply on `applicationDate` too: it does not rest on this. */
@@ -64,12 +68,65 @@ const holdsOn = (timeline: PersonTimeline, date: IsoDate, holds: Holds) => {
 };
 
 /**
- * P's applications by `by`, for a dependant who applies then: the one that
- * leaves the least open first, then the earliest.
+ * The first day from `date` on which P can make `application`. Under Long
+ * Residence that takes 12 months on the route held by then (LR 11.3), so a
+ * change of route puts it off.
  */
-export const principalApplications = (ctx: RuleContext, by: IsoDate) =>
-  (ctx.principal?.applications ?? [])
-    .filter(({ day }) => day <= by)
+const openFrom = (
+  { residence }: PrincipalApplication,
+  timeline: PersonTimeline,
+  date: IsoDate,
+) =>
+  residence === 'CL-LR-RESIDENCE-10Y'
+    ? longResidence({ timeline, simulationDate: date })?.applicationDate
+    : date;
+
+/** P's applications, with those that a later change of route puts off. */
+const theirApplications = ({ principal }: RuleContext) =>
+  (principal?.applications ?? []).flatMap((application) => [
+    application,
+    ...principal!.timeline.episodes.flatMap(({ validFrom }) => {
+      const day =
+        validFrom > application.day &&
+        openFrom(application, principal!.timeline, validFrom);
+      return day && day > validFrom
+        ? [
+            {
+              ...application,
+              ...principal!.openOn?.(application.residence!, day),
+              day,
+            },
+          ]
+        : [];
+    }),
+  ]);
+
+/** The first day after `from`, and before `due` if any, of one of those. */
+export const principalNext = (ctx: RuleContext, from: IsoDate, due?: IsoDate) =>
+  theirApplications(ctx)
+    .map(({ day }) => day)
+    .filter((day) => day > from && (!due || day < due))
+    .sort()[0];
+
+/**
+ * P's applications by `by`, for a dependant who applies then: the one that
+ * leaves the least open first, then the earliest. P has to settle holding
+ * permission on the dependant's route, so not one made on another that is
+ * recorded for later, except where P can settle on `any`.
+ */
+export const principalApplications = (
+  ctx: RuleContext,
+  by: IsoDate,
+  any = false,
+) =>
+  theirApplications(ctx)
+    .filter(
+      ({ day, route }) =>
+        day <= by &&
+        (any ||
+          !route ||
+          route === episodeOn(ctx.timeline, ctx.simulationDate)?.route),
+    )
     .sort(
       (a, b) =>
         a.open.length - b.open.length ||
@@ -82,27 +139,39 @@ export const principalOpen = (ctx: RuleContext, by: IsoDate): RuleOutcome[] =>
   principalApplications(ctx, by)[0]?.open ?? [];
 
 /**
- * The first day from `from` to `last` on which both held permission on the
- * dependant's route. The last grants are taken as renewed up to `by`, when the
- * dependant applies.
+ * The first day from P's application to `last` on which it can be made and both
+ * held permission on the dependant's route. The last grants are taken as renewed
+ * up to `by`, when the dependant applies.
  */
 export function bothHold(
   ctx: RuleContext,
   by: IsoDate,
-  from: IsoDate,
+  application: PrincipalApplication,
   principalHolds: Holds,
   holds: Holds,
   last = by,
 ): IsoDate | undefined {
   const own = timelineAtFiling(ctx.timeline, by);
   const principal = timelineAtFiling(ctx.principal!.timeline, by);
-  return [from, ...own.episodes.map((e) => e.validFrom)]
-    .filter((day) => from <= day && day <= by && day <= last)
+  const settlesOn = [application.day, ...own.episodes.map((e) => e.validFrom)]
+    .filter((day) => application.day <= day)
+    .flatMap((day) => openFrom(application, principal, day) ?? [])
+    .filter((day) => day <= by && day <= last)
     .sort()
     .find(
       (day) =>
         holdsOn(own, day, holds) && holdsOn(principal, day, principalHolds),
     );
+  // Put off since, it is another application.
+  return theirApplications(ctx).some(
+    ({ residence, day }) =>
+      residence === application.residence &&
+      day > application.day &&
+      !!settlesOn &&
+      day <= settlesOn,
+  )
+    ? undefined
+    : settlesOn;
 }
 
 /** P settles before the dependant applies. */
@@ -125,8 +194,8 @@ export function settlesFirst(
   holds: Holds,
 ): SettlesFirst | undefined {
   for (const application of principalApplications(ctx, by)) {
-    const { day, residence } = application;
-    const settlesOn = bothHold(ctx, by, day, principalHolds, holds);
+    const { residence } = application;
+    const settlesOn = bothHold(ctx, by, application, principalHolds, holds);
     if (settlesOn && (settlesOn < by || residence !== shared))
       return { application, settlesOn };
   }
@@ -155,9 +224,9 @@ export const principalOpenOn = (
   ctx: RuleContext,
   residence: RuleId,
   date: IsoDate,
-): RuleOutcome[] => ctx.principal?.openOn?.(residence, date) ?? [];
+): PrincipalNeeds => ctx.principal?.openOn?.(residence, date) ?? { open: [] };
 
-const titlesOf = (rules: RuleOutcome[], L: Lang) =>
+export const titlesOf = (rules: { title: string }[], L: Lang) =>
   L(
     rules.map((r) => `「${r.title}」`).join(''),
     rules.map((r) => `“${r.title}”`).join(', '),
@@ -171,6 +240,19 @@ export const ifPrincipalMeets = (L: Lang, open: RuleOutcome[]) =>
         `, if the principal applicant’s ${titlesOf(open, L)} can be met or confirmed`,
       )
     : '';
+
+/** The status of a result that says so, and the same list as a field. */
+export const restsOn = (
+  open: RuleOutcome[],
+): Pick<RuleResult, 'status' | 'principalNeeds'> =>
+  open.length
+    ? {
+        status: 'UNKNOWN',
+        principalNeeds: open.flatMap(({ id, title, status }) =>
+          status === 'PASS' ? [] : [{ id, title, status }],
+        ),
+      }
+    : { status: 'PASS' };
 
 /** Why P cannot settle yet, for a text that says so. */
 export const principalLacks = (ctx: RuleContext, L: Lang) => {
@@ -271,8 +353,9 @@ export function afterPrincipal(
         `The principal applicant can apply for settlement${how} from ${settles}. ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
       );
   return {
+    ...restsOn(open),
     // Today P has not settled yet.
-    status: open.length || now ? 'UNKNOWN' : 'PASS',
+    ...(now && { status: 'UNKNOWN' }),
     explanation: L(
       `${age ? `${age}；` : ''}${text}${ifPrincipalMeets(L, open)}；${own}。`,
       `${age ? `${age}. ` : ''}${text}${ifPrincipalMeets(L, open)}. ${own}.`,

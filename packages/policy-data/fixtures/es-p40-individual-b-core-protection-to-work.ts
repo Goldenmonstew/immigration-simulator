@@ -69,6 +69,5 @@ export const esP40IndividualBCoreProtectionToWork: Fixture = {
     outcome: 'LIKELY_NOT_ELIGIBLE',
     pathwayYears: 10,
     earliestDate: '2038-03-01',
-    mustUnknown: ['ES-PROTECTION-CONTRIBUTION'],
   },
 };

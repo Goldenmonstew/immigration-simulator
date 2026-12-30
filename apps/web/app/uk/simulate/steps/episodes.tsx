@@ -6,13 +6,17 @@ import {
   sustainedActivityNames,
 } from '@uk-immigration/policy-data';
 import type { ImmigrationEpisode, Route } from '@uk-immigration/engine';
+import { withCount } from '../../../../i18n';
 import { routeLabel, routeNames } from '../../../../i18n/routes';
 import site from '../../../site.module.css';
 import styles from '../../../simulate/form.module.css';
 import type { FormKit } from '../form-kit';
 import { Field } from '../../../simulate/field';
 import { sourceUrls } from '../../../../lib/sources';
-import { canChooseSettledWorkerChild } from '../../../../lib/questionnaire';
+import {
+  canChooseSettledWorkerChild,
+  gapBefore,
+} from '../../../../lib/questionnaire';
 import { SkilledWorkerRowEFields } from './skilled-worker-settlement';
 import { StudentFundsFields } from './student-funds';
 
@@ -34,21 +38,43 @@ export function EpisodesStep({ form }: { form: FormKit }) {
     <>
       <p>{t('episodes.hint')}</p>
       {!form.editingPrincipal && canChooseSettledWorkerChild(form.draft) && (
-        <Field
-          id="sw-settled-child"
-          label={t('swChild.choose')}
-          hint={t('swChild.chooseHint')}
-        >
-          <input
-            {...fieldProps('sw-settled-child', true)}
-            type="checkbox"
-            checked={timeline.skilledWorkerSettledChild === true}
-            onChange={({ target }) =>
-              update({ skilledWorkerSettledChild: target.checked || undefined })
-            }
-          />
-        </Field>
+        <div className={`${styles.fieldset} ${styles.checkboxes}`}>
+          <label>
+            <input
+              {...fieldProps('sw-settled-child', true)}
+              type="checkbox"
+              checked={timeline.skilledWorkerSettledChild === true}
+              onChange={({ target }) =>
+                update({
+                  skilledWorkerSettledChild: target.checked || undefined,
+                })
+              }
+            />
+            <span>{t('swChild.choose')}</span>
+          </label>
+          <p id="sw-settled-child-hint" className={styles.hint}>
+            {t('swChild.chooseHint')}
+          </p>
+        </div>
       )}
+      {/* Once for all the periods: few need it. */}
+      <details className={styles.field}>
+        <summary>{t('episodes.olderVisas')}</summary>
+        <ul className={styles.hint}>
+          {(
+            [
+              'skilledWorker',
+              'globalTalent',
+              'innovatorFounder',
+              'tier1',
+              'representative',
+              'visit',
+            ] as const
+          ).map((visa) => (
+            <li key={visa}>{t(`episodes.olderVisas.${visa}`)}</li>
+          ))}
+        </ul>
+      </details>
       {!timeline.episodes.length && (
         <p className={site.muted}>{t('episodes.empty')}</p>
       )}
@@ -56,18 +82,15 @@ export function EpisodesStep({ form }: { form: FormKit }) {
         const prefix = `episode-${index}`;
         const innovatorFounder =
           episode.route === 'INNOVATOR_FOUNDER' && episode.role === 'MAIN';
+        const gap = gapBefore(timeline.episodes, index);
         return (
           <fieldset key={index} className={styles.entry}>
             <legend>
               {t('episodes.item')} {index + 1}
             </legend>
-            <Field
-              id={`${prefix}-route`}
-              label={t('episodes.route')}
-              hint={t('episodes.routeHint')}
-            >
+            <Field id={`${prefix}-route`} label={t('episodes.route')}>
               <select
-                {...fieldProps(`${prefix}-route`, true)}
+                id={`${prefix}-route`}
                 value={episode.route}
                 onChange={(event) =>
                   updateEpisode(index, {
@@ -99,6 +122,14 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                   '{date}',
                   episode.recordedTo,
                 ),
+            )}
+            {gap && (
+              <p className={site.notice} role="status">
+                {withCount(t('episodes.gap'), 'days', gap.days)
+                  .replaceAll('{previous}', String(gap.previous + 1))
+                  .replace('{end}', gap.validTo)
+                  .replace('{until}', gap.until)}
+              </p>
             )}
             <Field
               id={`${prefix}-role`}

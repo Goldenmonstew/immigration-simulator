@@ -4,7 +4,12 @@ import {
   RULE_SET_IDS,
 } from '@uk-immigration/policy-data';
 import type { RuleSetId } from '@uk-immigration/policy-data';
-import { assess, bnoFilingDate, withSettling } from './aggregate';
+import {
+  assess,
+  bnoFilingDate,
+  withHeldPrincipal,
+  withSettling,
+} from './aggregate';
 import { withAskedFiveYear } from './rules/current-law/skilled-worker';
 import { adultIllegalEntry, bnoCriminalityText } from './rules/es-requirements';
 import { renewedCards } from './pilot';
@@ -157,29 +162,33 @@ function assessAll(
     withAskedFiveYear(replaceSuperseded(person), simulationDate);
   const timeline = notePlanned(asked(request.timeline), simulationDate);
   const principal = request.principal && asked(request.principal);
-  const ctx = withSettling(RULES['current-law-2026-11'], {
-    timeline,
-    simulationDate,
-    locale,
-    // The principal is assessed as a main applicant: their own principal, if
-    // any, is not followed.
-    ...(principal &&
-      (episodeOn(timeline, simulationDate)?.role === 'DEPENDANT' ||
-        selectsSkilledWorkerSettledChild(timeline, simulationDate)) && {
-        principal: {
-          timeline: notePlanned(principal, simulationDate),
-          ...assessAll(
-            {
-              timeline: principal,
-              simulationDate,
-              ruleSetIds: ids,
-              locale,
-            },
-            registry,
-          ),
-        },
-      }),
-  });
+  const currentLaw = RULES['current-law-2026-11'];
+  const ctx = withHeldPrincipal(
+    currentLaw,
+    withSettling(currentLaw, {
+      timeline,
+      simulationDate,
+      locale,
+      // The principal is assessed as a main applicant: their own principal, if
+      // any, is not followed.
+      ...(principal &&
+        (episodeOn(timeline, simulationDate)?.role === 'DEPENDANT' ||
+          selectsSkilledWorkerSettledChild(timeline, simulationDate)) && {
+          principal: {
+            timeline: notePlanned(principal, simulationDate),
+            ...assessAll(
+              {
+                timeline: principal,
+                simulationDate,
+                ruleSetIds: ids,
+                locale,
+              },
+              registry,
+            ),
+          },
+        }),
+    }),
+  );
   // The dependant's own short circuit first, then the principal's.
   const ownRisk = shortCircuitOf(ctx);
   const fromPrincipal = ctx.principal?.result.shortCircuit;
@@ -226,12 +235,8 @@ function assessAll(
       shortCircuit?.reason === 'IMMIGRATION_BREACH');
   // Hong Kong BN(O) settles under current law, so the announced column judges
   // English on the day that column has for it, also when another route comes
-  // first there (contracts §23).
-  const filingDate =
-    !lawStopped &&
-    episodeOn(timeline, simulationDate)?.route === 'HONG_KONG_BNO'
-      ? bnoFilingDate(RULES['current-law-2026-11'], ctx)
-      : undefined;
+  // first there. Recorded for later, it is named with that day (contracts §23).
+  const filingDate = lawStopped ? undefined : bnoFilingDate(currentLaw, ctx);
   const byRuleSet: SimulationResult['byRuleSet'] = {};
   let principalSettles: IsoDate | undefined;
   let forDependants: ForDependants | undefined;

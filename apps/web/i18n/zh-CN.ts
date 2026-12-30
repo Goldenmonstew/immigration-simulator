@@ -20,13 +20,6 @@ const pre2024Rules =
   currentLaw2026_11.values.skilledWorkerPre2024RulesBefore.value;
 const islHc217From = currentLaw2026_11.values.skilledWorkerIslHc217From.value;
 
-// Older visas under the names in the list: Tier 2 (General) counts as Skilled
-// Worker (SRC-050 §22.1); the others are named in SRC-861 p54. Those entered as
-// Other count towards the 5 years too (also SRC-004 SW 21.2(f)-(g)), which the
-// engine cannot tell from the rest of that option.
-const olderVisas =
-  '旧签证这样选：Tier 2 (General) 选“技术工作者”，Tier 1 (Exceptional Talent) 选“全球人才”，Innovator 选“创新创始人”，Tier 1 (Entrepreneur、Investor、General) 和 Representative of an Overseas Business 选“其他”。';
-
 export const zhCN = {
   ...machineZh,
   'swChild.choose': '按已定居 Skilled Worker 的子女身份申请',
@@ -353,10 +346,14 @@ export const zhCN = {
     '主申请人的筛查需要专业复核。现行 Skilled Worker 伴侣定居按伴侣本人评估（SW 38.1、39.1(b)）。',
   'principal.settled': '主申请人是否已定居',
   'principal.takenAsSettled':
-    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} 作为 Skilled Worker 定居，前提是那次申请符合条件、此前没有被拒过。那次申请需要回答的题在问卷最后一步；修改主申请人的其他答案，会取消这个假设。',
+    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} {by}先定居，前提是那次申请符合条件。修改主申请人的时间线，会取消这个假设。',
+  'principal.takenAsSettledUnrefused':
+    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} {by}先定居，前提是那次申请符合条件、此前没有被拒过。那次申请需要回答的题在问卷最后一步；修改主申请人的其他答案，会取消这个假设。',
+  'principal.takenAsSettledBy': '按“{title}”',
   'principal.settledDate': '定居获批日期',
   'principal.settledRoute': '定居时所持签证路线',
-  'principal.settledRouteHint': olderVisas,
+  'principal.settledRouteHint':
+    '旧签证这样选：Tier 2 (General) 选“技术工作者”，Tier 1 (Exceptional Talent) 选“全球人才”，Innovator 选“创新创始人”，Tier 1 (Entrepreneur、Investor、General) 选“Tier 1（企业家、投资者、普通类）”，Representative of an Overseas Business 选“海外企业代表”。',
   'episodes.immigrationSalaryList':
     '此次获批许可的担保岗位是否在 Immigration Salary List 上',
   'episodes.immigrationSalaryListHint': `Immigration Salary List 是政府公布的一份职业名单，名单内的岗位可用较低的薪资门槛。请按这次 CoS 签发时有效的名单版本核对 SOC 代码，以及条目对地区、岗位的附加条件；${pre2024Rules} 前签发的 CoS 按当时的 Appendix Shortage Occupation List 核对。不确定可留空：模拟器会按 SOC 代码和名单条目推断，推断不了的标为待确认。HC 791 自 ${islDeletedFrom} 起删除这份名单；该日或之后递交的定居申请，答“是”或“否”都按原文的几种读法分别核对，结论可能不同时标为待确认。`,
@@ -488,7 +485,9 @@ export const zhCN = {
   'gap.earliest':
     '按当前情况推算，最早可申请日期为 {date}（假设许可届时连续续接、其余条件仍满足）',
   'gap.timeMet':
-    '按当前情况推算，{date} 起满足时间条件（“{rules}”还要另外满足；假设许可届时连续续接、其余条件仍满足）',
+    '按当前情况推算，{date} 起满足时间条件（{rules}还要另外满足；假设许可届时连续续接、其余条件仍满足）',
+  'gap.ownRule': '“{rule}”',
+  'gap.principalRule': '主申请人的“{rule}”',
   'gap.wait':
     '，距模拟日还有约 {years} 年 {months} 个月（不足一个月按一个月计）',
   'gap.completion':
@@ -503,11 +502,17 @@ export const zhCN = {
   'gap.less': '收起',
   'gap.try': '去 What-if 试试',
   'result.intro': '以下展示可能相关的规则与信息缺口，请连同来源和假设阅读。',
+  'result.olderVisaNotice':
+    '{periods} 的许可在问卷里选的是“其他”，没有计入定居所需的合格年限。如果是 Tier 1（企业家、投资者、普通类）或海外企业代表签证，请回到问卷改选对应的一项，日期会提前。',
+  'result.period': '{from} 至 {to}',
+  'result.principalPeriod': '主申请人 {from} 至 {to}',
   'result.protectionNotice':
     '保护类路线的结论只反映已公布的政策框架；Article 31 保障、路线推出前已有时间是否计入、偿还与 public funds 细则等尚未公布，请连同待定事项阅读。',
   'result.swHc791Notice': `Statement of Changes HC 791 规定，${hc791From} 起递交的 Skilled Worker 定居申请适用其新条件（SRC-814 Implementation，p6）。`,
   'result.loading': '正在读取本机情景…',
   'result.empty': '还没有可显示的模拟结果。请先填写问卷。',
+  'result.returnToStep':
+    '问卷还没有填完，或有答案要更正。请从“{step}”这一步继续，再查看结果。',
   'result.draftUnreadable': '本机保存的草稿无法读取，重新填写问卷会覆盖它。',
   'result.edit': '修改输入',
   'result.mock': '开发预览：以下为虚构示例，不是对你的输入作出的判断。',
@@ -555,9 +560,9 @@ export const zhCN = {
   'share.loaded': '已载入分享的情景，可修改输入',
   'share.viewing': '正在查看分享的情景，本机草稿未改动。',
   'share.unreadable':
-    '这个分享链接无法读取（可能已被改动或来自不兼容的版本）。',
+    '这个分享链接无法读取（可能已被改动或来自不兼容的版本），里面的答案没有载入。你原来保存的问卷没有改动。',
   'share.unreadableForm':
-    '这个分享链接无法读取（可能已被改动或来自不兼容的版本），已改为显示空白问卷。',
+    '这个分享链接无法读取（可能已被改动或来自不兼容的版本），已改为显示空白问卷。你原来保存的问卷没有改动。',
   'share.backedUp':
     '原来的草稿已另存为“打开分享前的草稿”，可在“本机保存的情景”里载入。',
   'whatif.title': '情景实验室 · What-if',
@@ -602,7 +607,7 @@ export const zhCN = {
   'whatif.renewedPrincipal':
     '你和主申请人的许可都这样看：已经到期的，当作按时续期了。',
   'whatif.principalFirst':
-    '结果页给伴侣的日期，前提是主申请人先定居；问卷里主申请人还没有定居。',
+    '结果页给随行家属的日期，前提是主申请人先定居；问卷里主申请人还没有定居。',
   'whatif.principalSettled': '当作主申请人已先定居',
   'whatif.principalSettledTicked':
     '勾选：现行法律一栏当作主申请人已在 {date} 先定居，与结果页推算日期时的假设相同。主申请人还没有满足或确认的条件会照样列出，不当作已经满足。',
@@ -811,10 +816,26 @@ export const zhCN = {
   'studentFunds.loanLetterOn': '学生贷款函日期',
   'episodes.empty': '尚无签证片段。',
   'episodes.route': '签证路线',
-  'episodes.routeHint': `${olderVisas}选“其他”的这段时间，模拟器先不计入定居所需的 5 年，实际日期可能更早。短期学英语的 Short-term Student (English language) 及其前身选“访问”：长居不计这段时间（LR 11.1(a)），选成“学生”或“其他”，长居的日期会偏早。普通 Student 签证的短期课程仍选“学生”。`,
+  // Under the names in the list: Tier 2 (General) counts as Skilled Worker
+  // (SRC-050 §22.1); the others are named in SRC-861 p54. The rules leave out
+  // Graduate Entrepreneur (SRC-004 SW 21.2(g), SRC-021 GT 11.3(f)).
+  'episodes.olderVisas':
+    '以前的签证（Tier 1、Tier 2、Innovator、海外企业代表）或短期英语课程怎么选',
+  'episodes.olderVisas.skilledWorker': 'Tier 2 (General)：选“技术工作者”。',
+  'episodes.olderVisas.globalTalent':
+    'Tier 1 (Exceptional Talent)：选“全球人才”。',
+  'episodes.olderVisas.innovatorFounder': 'Innovator：选“创新创始人”。',
+  'episodes.olderVisas.tier1':
+    'Tier 1 (Entrepreneur、Investor、General)：选“Tier 1（企业家、投资者、普通类）”；Tier 1 (Graduate Entrepreneur) 选“其他”。',
+  'episodes.olderVisas.representative':
+    'Representative of an Overseas Business：选“海外企业代表”。',
+  'episodes.olderVisas.visit':
+    '短期学英语的 Short-term Student (English language) 及其前身：选“访问”。长居不计这段时间（LR 11.1(a)），选成“学生”或“其他”，长居的日期会偏早。普通 Student 签证的短期课程仍选“学生”。',
   'episodes.from': '有效期开始',
   'episodes.to': '有效期结束',
   'episodes.role': '申请人身份',
+  'episodes.gap':
+    '签证片段 {previous} 到 {end} 为止，与这一段之间空了 {days} 天，年限可能要从这一段重新算。如果这一段的申请是在原来的许可到期前、在英国境内递交的，从到期到这一段开始一直在等决定（包括及时申请的行政复核）、没有撤回，人也没有离开英国，原来的许可就一直有效（Immigration Act 1971 s 3C），请把签证片段 {previous} 的“有效期结束”改成 {until}，也就是这一段开始的前一天。其他情况照证件上的日期填。',
   'episodes.takenAsRenewed':
     '这个日期不是你填的：这份答案来自情景实验室（What-if）的比较，那里把这段许可当作已按时续期，写进了一个更晚的日期。原来填的是 {date}。把模拟日期改回 {date} 或更早，或者在它后面另加一段许可，都会恢复原来的日期。',
   'episodes.roleHint':
@@ -842,6 +863,9 @@ export const zhCN = {
     '这份答案来自情景实验室（What-if）的比较：有的 tax year 没有填，当作收入不变，已在那一年旁边写明。改动任何一年的收入，都会取消这个假设。',
   'income.assumedYear': '比较时当作与 {year} 相同（£{amount}），不是你填的。',
   'income.copyAbove': '与 {year} 相同',
+  'income.earlier': '更早的 tax year（选填）',
+  'income.earlierHint':
+    'Protection Work and Study 的持续贡献看整个合格期：需要 {years} 个 tax year 的个人年收入达到 £{amount}。所以除了上面的 7 个 tax year，也列出更早的。这些可以不填；没有填的年度可能影响结论时，这项要求按待确认算。',
   'income.earnings': '个人年收入',
   'income.partner': '伴侣年收入（可选）',
   'income.partnerHint': '伴侣收入留空表示不依赖伴侣收入。',
@@ -954,6 +978,7 @@ export const zhCN = {
   'error.nationality': '请从名单中选择国家或地区，或输入名单内的三位字母代码。',
   'error.range': '结束日期不能早于开始日期。',
   'error.number': '请输入不小于 0 的有效金额。',
+  'error.positive': '请填写大于 0 的数字，不清楚的留空。',
   'error.savings': '请输入不小于 0 的整数储蓄金额，或留空表示未填写。',
   'error.soc': '请输入四位数字的 SOC 2020 岗位代码，或留空。',
   'game.day': '第 {day} 天 / 3',

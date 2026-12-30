@@ -300,13 +300,15 @@ export function ResultPage<D extends CountryDraft, K>({
             </p>
           )}
           <h1>{t('result.title')}</h1>
-          <p>{correction ?? t('result.empty')}</p>
+          {notice !== 'share.unreadable' && (
+            <p>{correction ?? t('result.empty')}</p>
+          )}
           <Link
             className={styles.button}
             href={editHref}
             onNavigate={startEdit}
           >
-            {t(correction && draft ? 'result.edit' : 'home.start')}
+            {t(correction ? 'result.edit' : 'home.start')}
           </Link>
         </div>
       )}

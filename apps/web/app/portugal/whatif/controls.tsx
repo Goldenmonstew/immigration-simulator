@@ -2,7 +2,7 @@
 
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
-import type { PortugalDraft } from '../../../lib/portugal-draft';
+import { lastPastEvent, type PortugalDraft } from '../../../lib/portugal-draft';
 import {
   portugalFocusControls as ids,
   type PortugalWhatIf,
@@ -19,10 +19,19 @@ export function PortugalWhatIfControls({
 }: WhatIfControlsProps<PortugalDraft, PortugalWhatIf>) {
   const { t } = useTranslation();
   const targets = afterDraft.targets;
+  const message = (key: TranslationKey) => {
+    // The answer it is too early for is on another page.
+    const event = key === 'pt.whatif.tooEarly' && lastPastEvent(afterDraft);
+    return event
+      ? t(key)
+          .replaceAll('{question}', t(`pt.field.${event.label}`))
+          .replaceAll('{date}', event.date)
+      : t(key);
+  };
   const error = (field: string) =>
     errors[field] && (
       <p id={`${field}-error`} role="alert" className={styles.error}>
-        {t(errors[field])}
+        {message(errors[field])}
       </p>
     );
   const choice = (

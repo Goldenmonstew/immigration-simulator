@@ -485,8 +485,8 @@ function checkFields(
             if (y === null && !required) return;
             if (
               typeof y !== 'number' ||
-              !Number.isSafeInteger(y) ||
-              (required && (y < 1900 || y > 2100))
+              !Number.isFinite(y) ||
+              (required && (!Number.isSafeInteger(y) || y < 1900 || y > 2100))
             )
               errors[`${id}-${i}`] = 'au.form.yearError';
           });
@@ -1093,7 +1093,7 @@ function cleanField(
       const years = value.filter(
         (year, index) =>
           year === null ||
-          (typeof year === 'number' && Number.isSafeInteger(year)) ||
+          (typeof year === 'number' && Number.isFinite(year)) ||
           read.reject(`${id}-${index}`),
       );
       return leftOrBlank(years, value);

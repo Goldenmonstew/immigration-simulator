@@ -14,12 +14,15 @@ import {
   residenceAssumptions,
   residenceCompleted,
   residencePending,
+  section3CAssumptions,
   RULE_SET,
   absenceAssumption,
   hongKongBnoDependant,
   lastPermissionBefore,
   minorOn,
   onHongKongBno,
+  soonerPeriod,
+  spaced,
 } from './shared';
 import { exemptAgeFrom, settlementEnglish, settlementKol } from './english';
 import {
@@ -37,6 +40,7 @@ import {
   notYetSettledAssumption,
   principalNotReady,
   principalOpenOn,
+  restsOn,
 } from './dependants';
 
 /**
@@ -45,7 +49,7 @@ import {
  * (SRC-861 p54–p55). UNSURE time is not counted, but the result says that it
  * might be (PD-069).
  */
-const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
+export const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   HONG_KONG_BNO: 'YES',
   // Listed on p54.
   SKILLED_WORKER: 'YES',
@@ -53,6 +57,8 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   INNOVATOR_FOUNDER: 'YES',
   MINISTER_OF_RELIGION: 'YES',
   INTERNATIONAL_SPORTSPERSON: 'YES',
+  OVERSEAS_BUSINESS_REPRESENTATIVE: 'YES',
+  TIER_1: 'YES',
   UK_ANCESTRY: 'YES',
   FAMILY_PARTNER_OR_PARENT: 'YES',
   FAMILY_AND_PRIVATE_LIFE: 'YES',
@@ -80,8 +86,6 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   SEASONAL_WORKER: 'NO',
   UKRAINE_SCHEME: 'NO',
 
-  // Representative of an Overseas Business and Tier 1 are listed on p54 but
-  // have no entry of their own.
   OTHER: 'UNSURE',
   // HM Armed Forces leads to settlement, International Armed Forces does not.
   ARMED_FORCES: 'UNSURE',
@@ -100,7 +104,7 @@ const temporary = [{ srcId: 'SRC-001', locator: 'p24' }];
 const protection = [{ srcId: 'SRC-023', locator: 'STP 1.3, 3.1' }];
 
 /** Where CAN_SETTLE comes from for the routes the guidance does not name. */
-const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
+export const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
   SCALE_UP: [
     { srcId: 'SRC-007', locator: 'p31, APP SCU1' },
     { srcId: 'SRC-004', locator: 'SW 21.2(h)' },
@@ -139,8 +143,8 @@ const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
 /** What an UNSURE route can include that does lead to settlement. */
 const SETTLING_EXAMPLES: Partial<Record<Route, [string, string]>> = {
   OTHER: [
-    'Representative of an Overseas Business 或 Tier 1，SRC-861 p54',
-    'Representative of an Overseas Business or Tier 1, SRC-861 p54',
+    'Representative of an Overseas Business 或 Tier 1，SRC-861 p54；这两类有单独的选项，请改选',
+    'Representative of an Overseas Business or Tier 1, SRC-861 p54; both have an option of their own, so choose that instead',
   ],
   TEMPORARY_WORKER: [
     'International Agreement Worker，SRC-057',
@@ -190,17 +194,12 @@ export function hongKongBnoResidence(
         // filing keeps the date (review33a-5).
         appliesOn: (e) => e.route === 'HONG_KONG_BNO',
         notBefore,
-        allowSection3C: true,
       },
     );
-  const whole = period(countsForHongKongBno);
-  // A long trip across the switch to BN(O) restarts the whole period. The
-  // BN(O) permission alone, with fewer days abroad, can be complete sooner.
-  const bno = period((e) => e.route === 'HONG_KONG_BNO');
-  return bno?.applicationDate &&
-    (!whole?.applicationDate || bno.applicationDate < whole.applicationDate)
-    ? bno
-    : whole;
+  return soonerPeriod(
+    period(countsForHongKongBno),
+    period((e) => e.route === 'HONG_KONG_BNO'),
+  );
 }
 
 /** HK 57.1, 62.1(b), 63.1: from adulthood the child can qualify independently. */
@@ -309,7 +308,7 @@ export const clHkbnoResidence5Y = defineRule(
     ];
     const held = others.length
       ? L(
-          `自 ${start} 起连续持可以定居的路线的许可（Hong Kong BN(O)，并计入${names}）`,
+          `自 ${start} 起连续持可以定居的路线的许可（Hong Kong BN(O)，并计入${spaced(names)}）`,
           `Continuous permission since ${start} on routes that lead to settlement (Hong Kong BN(O), with ${names} counted as well)`,
         )
       : L(
@@ -352,11 +351,11 @@ function principalDate(ctx: RuleContext): IsoDate | undefined {
   const language = [settlementEnglish, settlementKol].map(
     (requirement) => requirement(own, date).status,
   );
-  if (language.includes('FAIL')) {
-    const from = exemptAgeFrom(own);
-    return from && hongKongBnoResidence(own, from)?.applicationDate;
-  }
-  // As in P's own result, a missing answer matters once the day has come.
+  // As in P's own result: the exemption at 65 comes first, and what is missing
+  // or falls short leaves a day to come open.
+  const from = language.includes('FAIL') ? exemptAgeFrom(own) : undefined;
+  const exempt = from && hongKongBnoResidence(own, from)?.applicationDate;
+  if (exempt) return exempt;
   return date > askedOn(ctx) || language.every((status) => status === 'PASS')
     ? date
     : undefined;
@@ -400,6 +399,17 @@ export function hongKongBnoDependantPathway(
         },
       };
     }
+    const own = hongKongBnoResidence(ctx)!;
+    if (!own.applicationDate) {
+      return {
+        years,
+        result: {
+          status: 'FAIL',
+          explanation: residencePending(own, years, L),
+          assumptions,
+        },
+      };
+    }
     const last = lastPermissionBefore(
       principal.timeline.episodes,
       settled.date,
@@ -410,23 +420,14 @@ export function hongKongBnoDependantPathway(
     ) {
       return {
         years,
+        start: own.start,
+        applicationDate: own.applicationDate,
         result: {
           status: 'UNKNOWN',
           explanation: L(
             '现有资料未能确认主申请人定居前最后获批的是 BN(O) Status Holder、BN(O) Adult Child 或其伴侣许可（HK 59.1(b)）。若主申请人是英国公民，可独立满足 HK 59.1(c)；问卷无法确认其公民身份。',
             'The information provided does not confirm that the principal applicant’s last grant before settlement was as a BN(O) Status Holder, BN(O) Adult Child or their partner (HK 59.1(b)). British citizenship independently meets HK 59.1(c); the questionnaire does not establish whether the principal is a British citizen.',
           ),
-          assumptions,
-        },
-      };
-    }
-    const own = hongKongBnoResidence(ctx)!;
-    if (!own.applicationDate) {
-      return {
-        years,
-        result: {
-          status: 'FAIL',
-          explanation: residencePending(own, years, L),
           assumptions,
         },
       };
@@ -494,7 +495,7 @@ export function hongKongBnoDependantPathway(
     ctx,
     'CL-HKBNO-RESIDENCE-5Y',
     applicationDate,
-  );
+  ).open;
   if (otherRouteFirst) {
     assumptions.push(
       L(
@@ -503,22 +504,16 @@ export function hongKongBnoDependantPathway(
       ),
     );
   }
-  if (joint.principal.reliesOnSection3C) {
-    const reference = joint.principal.referenceDate;
-    assumptions.push(
-      L(
-        `共同递交日以主申请人在其许可有效期内递交有效定居申请为前提。假设主申请人留在英国，其申请在 ${reference} 仍待决定且未撤回，原许可按 Immigration Act 1971 section 3C 延续至该参考日。`,
-        `The joint filing date assumes the principal applicant makes a valid settlement application while their permission is valid and stays in the UK. Their application must still be pending and not withdrawn on ${reference} for Immigration Act 1971 section 3C to extend their permission to that reference date.`,
-      ),
-    );
-  }
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   if (kind === 'CHILD') {
     return {
       years,
       start: addYears(applicationDate, -years),
       applicationDate,
       result: {
-        status: pending.length ? 'UNKNOWN' : 'PASS',
+        ...restsOn(pending),
         explanation: L(
           `未满 ${cl.values.settlementMinorAge.value} 岁（HK 57.1）；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（HK 57.3(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求（HK 62.1(b)）。`,
           `Under ${cl.values.settlementMinorAge.value} (HK 57.1); settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (HK 57.3(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own (HK 62.1(b)).`,
@@ -532,7 +527,7 @@ export function hongKongBnoDependantPathway(
     start: joint.start,
     applicationDate,
     result: {
-      status: pending.length ? 'UNKNOWN' : 'PASS',
+      ...restsOn(pending),
       explanation: L(
         `随主申请人同时获批定居（HK 59.1(a)）：主申请人与本人最早可于 ${applicationDate} 一同申请${ifPrincipalMeets(L, pending)}；本人也须满 ${years} 年连续居留（HK 62.1(b)）。`,
         `Settling at the same time as the principal applicant (HK 59.1(a)): the earliest joint application date is ${applicationDate}${ifPrincipalMeets(L, pending)}; this person also needs ${years} years of continuous residence (HK 62.1(b)).`,

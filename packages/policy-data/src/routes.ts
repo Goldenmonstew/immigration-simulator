@@ -85,6 +85,14 @@ export const ROUTE_GROUPS = {
   GREW_UP_IN_UK: ['OUTSIDE_FRAMEWORK'],
   DOMESTIC_ABUSE_VICTIM: ['OUTSIDE_FRAMEWORK'],
 
+  // Older work routes, for earlier permission. Neither list in the response
+  // (p23, p24) has them, so whether the time counts is open (PD-747). Tier 1 is
+  // Entrepreneur, Investor or General: Exceptional Talent is GLOBAL_TALENT,
+  // and Graduate Entrepreneur, which the current rules leave out (SRC-004
+  // SW 21.2(g)), is OTHER.
+  TIER_1: [],
+  OVERSEAS_BUSINESS_REPRESENTATIVE: [],
+
   // Any route not listed above; the engine cannot classify it.
   OTHER: [],
 } as const satisfies Record<string, readonly RouteGroup[]>;

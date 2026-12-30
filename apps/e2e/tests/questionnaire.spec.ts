@@ -10,6 +10,8 @@ type Dict = Record<keyof typeof zhCN, string>;
 
 interface Scenario {
   date: string;
+  /** Keys pressed in the date box instead of setting it at once. */
+  typed?: string;
   absence?: [string, string];
   outcome: 'outcome.LIKELY_ELIGIBLE' | 'outcome.LIKELY_NOT_ELIGIBLE';
   earliest: Record<'policy.CURRENT_LAW' | 'policy.ANNOUNCED', string>;
@@ -76,7 +78,10 @@ async function runQuestionnaire(page: Page, t: Dict, s: Scenario) {
     .selectOption({ label: t['english.passed'] });
   await next();
 
-  await page.getByLabel(t['date.label']).fill(s.date);
+  const date = page.getByLabel(t['date.label']);
+  if (s.typed) await date.pressSequentially(s.typed);
+  else await date.fill(s.date);
+  await expect(date).toHaveValue(s.date);
   await page.getByRole('button', { name: t['form.results'] }).click();
 
   await expect(page).toHaveURL('/uk/result');
@@ -108,6 +113,33 @@ test('questionnaire by clicks: 5-year Skilled Worker on the day (G-SW-5Y-ON-DAY)
       'policy.ANNOUNCED': '2026-06-01',
     },
   });
+});
+
+test('a date typed digit by digit gives a result, and the answers are still there after a reload (task 295)', async ({
+  page,
+}) => {
+  await page.goto('/uk');
+  await runQuestionnaire(page, zhCN, {
+    // The same digits whether the browser asks for the day or the month first.
+    date: '2026-06-06',
+    typed: '06062026',
+    outcome: 'outcome.LIKELY_ELIGIBLE',
+    earliest: {
+      'policy.CURRENT_LAW': '2026-06-06',
+      'policy.ANNOUNCED': '2026-06-06',
+    },
+  });
+  await page.reload();
+  await expect(
+    page
+      .getByRole('region', { name: zhCN['policy.CURRENT_LAW'], exact: true })
+      .getByRole('heading', {
+        level: 3,
+        name: zhCN['outcome.LIKELY_ELIGIBLE'],
+      }),
+  ).toBeVisible();
+  await page.goto('/uk/simulate');
+  await expect(page.getByLabel(zhCN['date.label'])).toHaveValue('2026-06-06');
 });
 
 test('questionnaire by clicks in English: 200 days abroad (G-SW-ABSENCE-200-DAYS)', async ({

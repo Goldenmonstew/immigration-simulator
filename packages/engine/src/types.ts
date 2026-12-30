@@ -59,10 +59,11 @@ export interface PersonTimeline {
    */
   settled?: { date: IsoDate; route: Route };
   /**
-   * Principal timelines only: a comparison takes the principal as settled as
-   * a Skilled Worker on this day, as the partner's projected date does
-   * (`principalSettles`, contracts §24). Never asked for; read under current
-   * law only.
+   * Principal timelines only: a comparison takes the principal as settled on
+   * this day, by any route, as the dependant's projected date does
+   * (`principalSettles`, contracts §24). Read for the partners and children of
+   * a Skilled Worker or Global Talent principal and the children of a partner
+   * on the 10-year family route, under current law only. Never asked for.
    */
   takenAsSettledOn?: IsoDate;
   /** Explicit application as the child of an already settled Skilled Worker. */
@@ -439,26 +440,38 @@ export interface RuleMeta {
   pendingDetails: string[];
 }
 
-/** A principal's settlement application, on whichever route, as their dependants need it. */
-export interface PrincipalApplication {
+/** What a principal's settlement application still needs on its day. */
+export interface PrincipalNeeds {
+  /** What is still to be met or confirmed. */
+  open: RuleOutcome[];
+  /**
+   * What it takes in English and Life in the UK, where known to fall short,
+   * e.g. "B2 English and the Life in the UK test".
+   */
+  needs?: string;
+}
+
+/** That application, on whichever route, as their dependants need it. */
+export interface PrincipalApplication extends PrincipalNeeds {
   day: IsoDate;
   /** The length of that route. */
   years: number;
   /** The rule on the residence it rests on. */
   residence?: RuleId;
-  /** What is still to be met or confirmed on that day. */
-  open: RuleOutcome[];
+  /**
+   * The permission they have to hold to make it. Absent where any will do:
+   * Long Residence, and UK Ancestry held before (CR 1.1(d)).
+   */
+  route?: Route;
 }
 
 /**
  * An earlier application of a principal's that is only known to fall short on
- * English or Life in the UK (contracts §23), for what it would give their
- * dependants.
+ * English or Life in the UK, or one today with only something to confirm
+ * (contracts §23), for what it would give their dependants.
  */
 export interface PrincipalShort {
-  /** What it takes, e.g. "B2 English and the Life in the UK test". */
-  needs: string;
-  /** Their result if they had that. */
+  /** Their result if they met them. */
   law: SettlementAssessment;
   application: PrincipalApplication;
 }
@@ -468,10 +481,14 @@ export interface ForDependants {
   /** On each route with a day for it, theirs being the earliest that is open. */
   applications?: PrincipalApplication[];
   short?: PrincipalShort;
+  /** Without a date: today, with only something left to confirm. */
+  waiting?: PrincipalShort;
   /** What an application on `date`, by that residence, still needs. */
-  openOn?: (residence: RuleId, date: IsoDate) => RuleOutcome[];
+  openOn?: (residence: RuleId, date: IsoDate) => PrincipalNeeds;
   /** Without a date: what the route that comes closest still needs. */
   lacks?: RuleOutcome[];
+  /** The route no date can be worked out for yet, as the summary names it. */
+  undated?: string;
 }
 
 export interface RuleContext {
@@ -504,6 +521,16 @@ export interface RuleResult {
   pendingDetails?: string[];
   /** Assumptions behind this result; also listed in SettlementAssessment.assumptions. */
   assumptions?: string[];
+  /**
+   * UK dependants: what the principal applicant still has to meet or confirm
+   * for the day this result gives, as its explanation lists it. Absent where
+   * there is nothing.
+   */
+  principalNeeds?: {
+    id: RuleId;
+    title: string;
+    status: Exclude<RuleResult['status'], 'PASS'>;
+  }[];
 }
 
 export interface Rule {
@@ -555,8 +582,8 @@ export interface SettlementAssessment {
    */
   decidedBy?: RuleId[];
   /**
-   * Current law only: what the reader should see next to the conclusion
-   * (contracts §23). Absent when there is nothing to add.
+   * What the reader should see next to the conclusion (contracts §23). Absent
+   * when there is nothing to add.
    */
   summary?: string;
   /** Every rule that ran, in order, with explanation and sources. */
@@ -579,8 +606,9 @@ export interface SimulationResult {
    */
   renewedCards?: RenewedCard[];
   /**
-   * UK partners: the first day the principal can settle before them, where
-   * the current-law date rests on that (SW 39.1(b)).
+   * UK partners and children: the first day the principal can settle before
+   * them, by any route, where the current-law date rests on that (SW 39.1(b),
+   * GT 27.1(b), SETF 12.1(b); contracts §24).
    */
   principalSettles?: IsoDate;
   shortCircuit?: {

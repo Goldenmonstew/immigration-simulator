@@ -2041,7 +2041,8 @@ test('stored drafts restore intact, migrated, partly or not at all', () => {
       test: { correct: 'many' },
       identity: 'maybe',
     },
-    regional: { assessmentYears: [2024, 'x'] },
+    // A partly typed or decimal year is a number to correct, not to drop.
+    regional: { assessmentYears: [2024, 'x', 2025.5] },
   };
   const restored = machine.decodeStoredDraft(
     { country: 'au', draft: damaged },
@@ -2068,7 +2069,7 @@ test('stored drafts restore intact, migrated, partly or not at all', () => {
     scope: ['AU-CITIZENSHIP'],
     visas: [draft.visas![0], { from: '2025-07-01' }],
     citizenship: { test: {} },
-    regional: { assessmentYears: [2024] },
+    regional: { assessmentYears: [2024, 2025.5] },
   });
   expect(restored.draft).not.toHaveProperty('pathway');
   // Rows that could not be read are not a confirmation of none.

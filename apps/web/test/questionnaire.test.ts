@@ -4,12 +4,14 @@ import {
   activePersonDraft,
   createDraft,
   draftReducer,
+  gapBefore,
   runSimulation,
   shortCircuitKeys,
   stepSequence,
   taxYearsBefore,
   validateStep,
   visibleIncomeYears,
+  type Draft,
 } from '../lib/questionnaire';
 import { readStoredDraft } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
@@ -473,3 +475,154 @@ test.each(['zh-CN', 'en'] as const)(
     expect(unknown).toContain(text['screening.ifBno']);
   },
 );
+
+test('a date typed digit by digit leaves the same answers as one set at once, for both people', () => {
+  const draft: Draft = { ...createDraft(), principal: createDraft().timeline };
+  const dated = (state: Draft, date: string) =>
+    draftReducer(state, { type: 'date', date });
+  // What a browser reports while the year 2029 is typed.
+  const partly = ['0002-01-10', '0020-01-10', '0202-01-10'];
+  expect(partly.flatMap(taxYearsBefore)).toEqual([]);
+  const typed = [...partly, '2029-01-10'].reduce(dated, draft);
+  expect(typed).toEqual(dated(draft, '2029-01-10'));
+  expect(ukModule.decodeDraft(typed)).toEqual(typed);
+});
+
+test('working on Protection Work and Study, every tax year its rule counts is asked about; for anyone else, seven', () => {
+  type Episode = engine.ImmigrationEpisode;
+  const on = (patch: Partial<Episode> = {}): Episode => ({
+    route: 'PROTECTION_WORK_AND_STUDY',
+    role: 'MAIN',
+    validFrom: '2015-04-06',
+    validTo: '2035-01-09',
+    sustainedActivity: 'WORK',
+    ...patch,
+  });
+  const base = createDraft();
+  const person = (...episodes: Episode[]): Draft => ({
+    ...base,
+    simulationDate: '2029-01-10',
+    timeline: { ...base.timeline, dateOfBirth: '1988-04-02', episodes },
+  });
+  const asked = (draft: Draft) =>
+    visibleIncomeYears(draft).map(({ taxYear }) => taxYear);
+  const recent = taxYearsBefore('2029-01-10');
+  expect(asked(person(on()))).toEqual([
+    ...recent,
+    ...['2020-21', '2019-20', '2018-19', '2017-18', '2016-17', '2015-16'],
+  ]);
+  // The rule counts as many, down to the oldest. The tax year it began in
+  // counts only from its first day.
+  for (const [validFrom, count] of [
+    ['2015-04-05', 13],
+    ['2015-04-06', 13],
+    ['2015-04-07', 12],
+  ] as const) {
+    const draft = person(on({ validFrom }));
+    draft.timeline.incomeYears = visibleIncomeYears(draft).map(
+      ({ taxYear }, i, { length }) => ({
+        taxYear,
+        earnings: i < length - 3 ? 0 : 30000,
+      }),
+    );
+    expect(asked(draft)).toHaveLength(count);
+    expect(
+      runSimulation(draft, 'en').byRuleSet[
+        'earned-settlement-2026-11'
+      ]!.rules.find(({ id }) => id === 'ES-PROTECTION-CONTRIBUTION'),
+    ).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining(
+        `3 of ${count} complete tax years with earnings of at least £12,571`,
+      ),
+    });
+  }
+  // An earlier permission on the route counts if nothing came between.
+  const later = on({ validFrom: '2025-01-10' });
+  expect(asked(person(on({ validTo: '2025-01-09' }), later))).toHaveLength(13);
+  expect(asked(person(on({ validTo: '2024-12-01' }), later))).toEqual(recent);
+  // Its rule does not look at the earnings of these.
+  for (const other of [
+    on({ role: 'DEPENDANT', dependantOf: 'PARTNER' }),
+    on({ sustainedActivity: 'EDUCATION' }),
+    on({ sustainedActivity: undefined }),
+    on({ route: 'CORE_PROTECTION' }),
+    on({ route: 'SKILLED_WORKER' }),
+    // Not filled in yet.
+    on({ validFrom: '' }),
+  ])
+    expect(asked(person(other))).toEqual(recent);
+  expect(asked(person(on(), on({ validFrom: '', validTo: '' })))).toEqual(
+    recent,
+  );
+  // A mistyped start does not go back to before birth.
+  expect(asked(person(on({ validFrom: '1019-01-10' }))).at(-1)).toBe('1988-89');
+});
+
+test('a gap before a visa is found where it may have been spent waiting for the decision', () => {
+  const on = (
+    validFrom: string,
+    validTo: string,
+  ): engine.ImmigrationEpisode => ({
+    route: 'SKILLED_WORKER',
+    role: 'MAIN',
+    validFrom,
+    validTo,
+    socCode: '2136',
+    salary: 60000,
+  });
+  const first = on('2022-06-01', '2025-05-31');
+  const from = (validFrom: string) =>
+    gapBefore([first, on(validFrom, '2030-05-31')], 1);
+  // Overlapping, or the day after.
+  expect(from('2025-05-01')).toBeUndefined();
+  expect(from('2025-06-01')).toBeUndefined();
+  expect(from('2025-06-02')).toEqual({
+    previous: 0,
+    validTo: '2025-05-31',
+    until: '2025-06-01',
+    days: 1,
+  });
+  // For a year at most.
+  expect(from('2026-06-01')).toMatchObject({ until: '2026-05-31', days: 365 });
+  expect(from('2026-06-02')).toBeUndefined();
+  // In whatever order they were entered, after the one that ended last.
+  const later = on('2025-08-01', '2030-05-31');
+  const episodes = [
+    later,
+    on('2023-01-01', '2024-12-31'),
+    first,
+    on('2019-06-01', '2022-05-31'),
+  ];
+  expect(episodes.map((_, index) => gapBefore(episodes, index))).toEqual([
+    { previous: 2, validTo: '2025-05-31', until: '2025-07-31', days: 61 },
+    undefined,
+    undefined,
+    undefined,
+  ]);
+  // Not while a date is missing.
+  expect(from('')).toBeUndefined();
+  expect(gapBefore([on('2022-06-01', ''), later], 1)).toBeUndefined();
+  // Filled in as the questionnaire then says, the five years go on.
+  const settles = (...history: engine.ImmigrationEpisode[]) => {
+    const draft = createDraft();
+    return runSimulation(
+      {
+        ...draft,
+        simulationDate: '2026-12-30',
+        timeline: {
+          ...draft.timeline,
+          dateOfBirth: '1990-01-01',
+          nationality: 'IND',
+          english: { cefrLevel: 'B2' },
+          lifeInTheUk: { passed: true },
+          episodes: history,
+        },
+      },
+      'en',
+    ).byRuleSet['current-law-2026-11']!.earliestDate;
+  };
+  expect(settles(first, later)).toBe('2030-07-04');
+  const { until } = gapBefore([first, later], 1)!;
+  expect(settles({ ...first, validTo: until }, later)).toBe('2027-05-04');
+});

@@ -109,6 +109,7 @@ export function GermanyWhatIfControls({
     label: TranslationKey,
     errorKey: string,
     max?: number,
+    hint?: TranslationKey,
   ) {
     return (
       <div className={styles.field}>
@@ -127,8 +128,17 @@ export function GermanyWhatIfControls({
             })
           }
           aria-invalid={!!errors[errorKey]}
-          aria-describedby={errors[errorKey] ? `${errorKey}-error` : undefined}
+          aria-describedby={
+            [hint && `${id}-hint`, errors[errorKey] && `${errorKey}-error`]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
         />
+        {hint && (
+          <p id={`${id}-hint`} className={styles.hint}>
+            {t(hint)}
+          </p>
+        )}
         {error(errorKey)}
       </div>
     );
@@ -150,7 +160,9 @@ export function GermanyWhatIfControls({
           }
           max={MAX_DATE}
         />
-        <p id="de-whatif-date-hint">{t('de.whatif.dateHint')}</p>
+        <p id="de-whatif-date-hint" className={styles.hint}>
+          {t('de.whatif.dateHint')}
+        </p>
         {error('date')}
       </div>
       {dated}
@@ -170,6 +182,8 @@ export function GermanyWhatIfControls({
             ids.contributions,
             'de.whatif.contributions',
             'contributions',
+            undefined,
+            'de.whatif.monthsHint',
           )}
           {yesNo('livelihoodConfirmed', ids.livelihood)}
         </>
@@ -188,6 +202,8 @@ export function GermanyWhatIfControls({
             ids.blueCardMonths,
             'de.whatif.blueCardMonths',
             'blueCardMonths',
+            undefined,
+            'de.whatif.blueCardMonthsHint',
           )
         ))}
       {blueCard &&

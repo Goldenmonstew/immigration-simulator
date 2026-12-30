@@ -11,12 +11,15 @@ import type { Restored } from './machine';
 import {
   PT_TARGETS,
   ariProcedure,
+  categoryNow,
   fieldShown,
   portugalSteps,
   ptPathwayByTarget,
   type PortugalField,
   type PortugalPathwayId,
   type PortugalSection,
+  type PtFieldLabel,
+  type PtLongTermAnswers,
   type PtPath,
   type PtSectionDraft,
   type PtTarget,
@@ -44,7 +47,7 @@ export interface PortugalDraft
   targets: PtTarget[];
   nationality: Evidence<'nationality'>;
   residence: Evidence<'residence'>;
-  longTerm: Evidence<'longTerm'>;
+  longTerm: PtLongTermAnswers;
   investment: Evidence<'investment'>;
   renewal: Evidence<'renewal'>;
   freeMovement: Evidence<'freeMovement'>;
@@ -190,6 +193,14 @@ export function readPath(
   return isRecord(value) ? value : undefined;
 }
 
+/** A section's answers as they stand on the assessment date. */
+export function currentAnswers(draft: PortugalDraft, path: PtPath) {
+  const answers = readPath(draft, path);
+  return answers?.currentCategory
+    ? { ...answers, currentCategory: categoryNow(draft) }
+    : answers;
+}
+
 export function writePath<T extends object>(
   record: T,
   path: PtPath,
@@ -280,7 +291,7 @@ export function activePortugalAnswers(draft: PortugalDraft): PortugalDraft {
   let active = emptyDraft(draft);
   for (const { step } of portugalStepList(draft)) {
     for (const section of visibleSections(draft, step)) {
-      const source = readPath(draft, section.path);
+      const source = currentAnswers(draft, section.path);
       const answers =
         source && shownAnswers(section.fields, source, section.evidenceDate);
       if (!answers || !Object.keys(answers).length) continue;
@@ -331,9 +342,7 @@ function order(errors: Errors, id: string, start: unknown, end: unknown) {
 function validEnumAnswer(field: PortugalField, value: unknown) {
   if (field.type === 'choice')
     return (
-      typeof value === 'string' &&
-      value !== '' &&
-      field.options.includes(value)
+      typeof value === 'string' && value !== '' && field.options.includes(value)
     );
   return (
     field.type === 'multi' &&
@@ -489,6 +498,28 @@ export function validatePortugalStep(draft: PortugalDraft) {
   return checkStep(draft, draft.step, true);
 }
 
+/**
+ * The last of the events the active answers give as past, such as a filing:
+ * the simulation date cannot be before it.
+ */
+export function lastPastEvent(answers: PortugalDraft) {
+  return portugalSteps
+    .flatMap(({ sections }) => sections)
+    .flatMap(({ fields, path }) =>
+      fields
+        .filter((field) => field.filed)
+        .map(({ name, label }) => ({
+          label,
+          date: readPath(answers, path)?.[name],
+        })),
+    )
+    .filter((event): event is { label: PtFieldLabel; date: string } =>
+      Boolean(event.date),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .at(-1);
+}
+
 // A step the draft does not show has nothing to check.
 export const portugalStepErrors = (draft: PortugalDraft, step: number) =>
   portugalStepList(draft).some((item) => item.step === step)
@@ -560,7 +591,8 @@ export function decodePortugalDraft(
     portugalSteps.some(
       (_, step) => Object.keys(checkStep(draft, step, false)).length,
     ) ||
-    draft.permits?.some(({ recordedTo }) => !validRecordedDate(recordedTo))
+    draft.permits?.some(({ recordedTo }) => !validRecordedDate(recordedTo)) ||
+    !validRecordedDate(draft.longTerm.currentCategoryOn)
   )
     return undefined;
   const restored = restoreStoredPortugalDraft(draft, !!mode);
@@ -694,6 +726,8 @@ export function restorePortugalDraft(
         ? row
         : { ...row, recordedTo: undefined },
     );
+  if (!validRecordedDate(typed.longTerm.currentCategoryOn))
+    typed.longTerm = { ...typed.longTerm, currentCategoryOn: undefined };
   const draft = restoreStoredPortugalDraft({
     ...typed,
     step: portugalStepList(typed).some(({ step }) => step === value.step)

@@ -116,8 +116,15 @@ export const portugal2026_11 = {
       value: 3,
       sources: [{ srcId: 'SRC-123', locator: 'art. 91 n.º 2 (p73)' }],
     },
-    // ...and one for international protection: a refugee's.
-    protectionPermitYears: {
+    // ...and one for international protection: under subsidiary protection, and
+    // a refugee's.
+    subsidiaryProtectionPermitYears: {
+      value: 3,
+      sources: [
+        { srcId: 'SRC-690', locator: 'Lei 27/2008 art. 67 n.º 2 (p29)' },
+      ],
+    },
+    refugeePermitYears: {
       value: 5,
       sources: [
         { srcId: 'SRC-690', locator: 'Lei 27/2008 art. 67 n.º 1 (p29)' },
@@ -222,6 +229,36 @@ export const portugal2026_11 = {
         { srcId: 'SRC-546', locator: 'DL 85-B/2025 art. 2(1), p2' },
       ],
     },
+    // Titles for temporary protection with an earlier date on them are valid
+    // until this one (PD-755)...
+    temporaryProtectionUntil: {
+      value: '2027-03-04',
+      sources: [
+        { srcId: 'SRC-874', locator: 'RCM 53-A/2026 n.º 1 (p1)' },
+        {
+          srcId: 'SRC-873',
+          locator: 'Lei 20-A/2025 art. 2 (Lei 67/2003 art. 7 n.º 2), p1',
+          url: 'https://files.diariodarepublica.pt/1s/2025/02/04001/0000200002.pdf',
+        },
+        {
+          srcId: 'SRC-542',
+          locator: 'Decisión 2025/1460 art. 1 (p2)',
+          url: 'https://www.boe.es/doue/2025/1460/L00001-00003.pdf',
+        },
+      ],
+    },
+    // ...and the EU has extended temporary protection to this one, which
+    // Portugal has yet to apply to the titles.
+    temporaryProtectionEuUntil: {
+      value: '2028-03-04',
+      sources: [
+        {
+          srcId: 'SRC-542',
+          locator: 'Decisión 2026/1912 arts. 1, 3 (pp4–5)',
+          url: 'https://www.boe.es/doue/2026/1912/L00001-00005.pdf',
+        },
+      ],
+    },
     // Visas that ended from the start of that range on were accepted until
     // this date; DL 85-B/2025 extends residence permits alone.
     visaAcceptedUntil: {
@@ -261,6 +298,18 @@ export const portugal2026_11 = {
           srcId: 'SRC-125',
           locator: 'Decreto Regulamentar 84/2007 art. 63.º n.º 16',
         },
+      ],
+    },
+    // From this date AIMA renews golden visas on its portal alone, those that
+    // had ended too (PD-149).
+    goldenVisaPortalFrom: {
+      value: '2026-02-16',
+      sources: [
+        {
+          srcId: 'SRC-878',
+          locator: 'Portal de Renovações: AIMA disponibiliza renovação de ARI',
+        },
+        { srcId: 'SRC-481', locator: 'FAQ 21' },
       ],
     },
   },
@@ -474,6 +523,23 @@ export const portugalFull2026_11 = {
       'SRC-546',
       'DL 85-B/2025 arts. 2(1)–(2), 3, p2',
     ),
+    // AIMA announced on this date where to renew ordinary permits that have
+    // ended, by the date on them (PD-149).
+    endedPermitRenewalAnnounced: {
+      value: '2025-09-26',
+      sources: [
+        {
+          srcId: 'SRC-878',
+          locator:
+            'Autorização de Residência expirada entre 22 de fevereiro de 2020 e 30 de junho de 2025',
+        },
+        {
+          srcId: 'SRC-878',
+          locator:
+            'Autorizações de Residência válidas até 15 de outubro de 2025',
+        },
+      ],
+    },
     // Lei 61/2025: renewal procedures for family reunification started from
     // this date need the art. 101 integration conditions.
     familyRenewalIntegrationFrom: input(

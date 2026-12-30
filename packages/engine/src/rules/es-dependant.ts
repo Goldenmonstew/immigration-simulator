@@ -33,7 +33,10 @@ interface DependantSettlement {
   years: number;
   /** The dependant can apply `years` after this. */
   start: IsoDate;
-  /** Principal's qualifying residence start + `years` (PD-060). */
+  /**
+   * Principal's qualifying residence start + `years` (PD-060), or the later
+   * day projected for them where that is not enough on its own.
+   */
   familyEligible: IsoDate;
   /** The partner's own qualifying residence started after the principal's. */
   joinedLater: boolean;
@@ -72,6 +75,11 @@ export function esDependantSettlement(
   })?.start;
   if (!principalStart) return undefined;
   const years = assessment.pathwayYears;
+  const complete = addYears(principalStart, years);
+  const projected =
+    assessment.outcome === 'LIKELY_NOT_ELIGIBLE'
+      ? (assessment.earliestDate ?? assessment.pathwayCompletionDate)
+      : undefined;
   const residence = esQualifyingResidence(ctx);
   // SRC-001 p31, Individual B: the period must be held as a partner dependant.
   let partnerFrom: IsoDate | undefined;
@@ -90,7 +98,7 @@ export function esDependantSettlement(
     years,
     start:
       joinedLater && episode.dependantOf === 'PARTNER' ? own : principalStart,
-    familyEligible: addYears(principalStart, years),
+    familyEligible: projected && projected > complete ? projected : complete,
     joinedLater,
     ...(assessment.routeGroup && { routeGroup: assessment.routeGroup }),
     pendingDetails:

@@ -1609,6 +1609,14 @@ export const sourcePages: Record<
       /^Decisión 2022\/382.*\bp6\b/,
       'https://www.boe.es/doue/2022/071/L00001-00006.pdf',
     ],
+    [
+      /^Decisión 2025\/1460\b/,
+      'https://www.boe.es/doue/2025/1460/L00001-00003.pdf',
+    ],
+    [
+      /^Decisión 2026\/1912\b/,
+      'https://www.boe.es/doue/2026/1912/L00001-00005.pdf',
+    ],
   ],
   'SRC-843': [
     [
@@ -1867,6 +1875,22 @@ export const sourcePages: Record<
     ],
   ],
   'SRC-858': [[undefined, 'https://certidao.aima.gov.pt/']],
+  'SRC-873': [
+    [
+      undefined,
+      'https://files.diariodarepublica.pt/1s/2025/02/04001/0000200002.pdf',
+    ],
+  ],
+  'SRC-878': [
+    [
+      /^Autorizações de Residência válidas\b/,
+      'https://aima.gov.pt/pt/documentos-e-vistos-validos-e-aceites-ate-30-de-junho-de-2025-valid-and-accepted-documents-and-visas-until-30-june-2025',
+    ],
+    [
+      /^Portal de Renovações\b/,
+      'https://aima.gov.pt/pt/noticias/portal-de-renovacoes-aima-disponibiliza-renovacao-de-ari',
+    ],
+  ],
   'SRC-862': [
     [
       /^52594\b/,

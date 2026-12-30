@@ -10,6 +10,7 @@ import {
   countryName,
   nationalityFromInput,
 } from '../../../../lib/country-names';
+import { principalSettledFirst } from '../../../../lib/questionnaire';
 import site from '../../../site.module.css';
 
 export function BasicStep({ form }: { form: FormKit }) {
@@ -17,6 +18,7 @@ export function BasicStep({ form }: { form: FormKit }) {
   const {
     t,
     locale,
+    draft,
     errors,
     compactRoutes,
     timeline,
@@ -25,6 +27,10 @@ export function BasicStep({ form }: { form: FormKit }) {
     fieldProps,
     dateField,
   } = form;
+  const takenAsSettled =
+    editingPrincipal && timeline.takenAsSettledOn
+      ? principalSettledFirst(draft, locale)
+      : undefined;
   return (
     <>
       {dateField('dob', t('basic.dob'), timeline.dateOfBirth, (dateOfBirth) =>
@@ -72,16 +78,10 @@ export function BasicStep({ form }: { form: FormKit }) {
           <Field
             id="principal-settled"
             label={t('principal.settled')}
-            hint={
-              timeline.takenAsSettledOn &&
-              t('principal.takenAsSettled').replace(
-                '{date}',
-                timeline.takenAsSettledOn,
-              )
-            }
+            hint={takenAsSettled}
           >
             <select
-              {...fieldProps('principal-settled', !!timeline.takenAsSettledOn)}
+              {...fieldProps('principal-settled', !!takenAsSettled)}
               value={timeline.settled ? 'yes' : 'no'}
               onChange={(event) =>
                 update({

@@ -487,7 +487,7 @@
 | SRC-852 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）公告《Discontinuation of Refunds for Rejected ESD Online Applications Effective 1 January 2027》 | https://esd.imi.gov.my/portal/latest-news/announcement/rejected-application-refund-2027/ | 2026-11-23 | 2026-12-22 | `policy-sources/2026-11-23-my-esd-rejected-application-refund.html`（sha256 `6ed1bc3c103b79a6a482d2e533e8b9e7e2c1cc01445b61a4a4e188907694e030`） | archived |
 | SRC-855 | GUIDANCE | 马来西亚 · 数字经济机构（MDEC）《Revised Expatriate Salary & Employment Pass Policy – Compiled Questions & Answers》第 1 版（17 页）；附 2026-05-20 公告 | https://www.mdec.my/api/media/file/FAQ%20Booklet%20-%20Version%201.0%202026.pdf ；https://www.mdec.my/expats-announcements/revised-expatriate-salary-and-employment-pass-policy-faq-and-briefing-deck | 2026-05-20 | 2026-12-24 | `policy-sources/2026-05-20-my-mdec-ep-policy-faq-v1.pdf`（sha256 `6edf757d2f01f765adc6c2582d9ebe7356dbd9e25be668c4b7a2be18c4f97f09`）；`policy-sources/2026-05-20-my-mdec-ep-policy-faq-notice.html`（sha256 `9736ed679a515b8be84eb753ce70a8dee6973e2d76666409c454ac38c0b83ddf`） | archived |
 | SRC-541 | GUIDANCE | 西班牙 · 移民国务秘书处 Instrucciones SEM 2/2026（乌克兰临时保护 Decisión de Ejecución (UE) 2022/382 持有人转入其他许可，9 页，2026-06-22 签署，文内无另行生效条款）：第六条第 2 款临时保护期间全额计入国内长期居留 5 年并与后续许可累计（p8）；第二条第 2 款计入 arraigo 的 2 年（p6）；第七条转换后须放弃临时保护（pp8–9）；未涉及入籍与欧盟长期居留 | https://inclusion.gob.es/documents/d/migraciones/instrucciones_transicion_desde_la_proteccion_temporal.pdf （索引页：https://inclusion.gob.es/web/migraciones/instrucciones ） | 2026-06-22 | 2026-11-29 | `policy-sources/2026-06-22-es-sem2-2026-proteccion-temporal.pdf`（sha256 `9d2755e5b788d45e63534169a90ceb4cea28c558cc461dc9e41711adc18e2e29`） | archived |
-| SRC-542 | LAW | 欧盟理事会 · 乌克兰临时保护的启动与各次延长：Decisión de Ejecución (UE) 2022/382（DO L 71 de 4.3.2022，6 页）art. 4 公布当日生效（p6）；Decisión 2023/2409（DO L 2023/2409 de 24.10.2023，2 页）art. 1 延长至 2025-03-04（p2）；Decisión 2024/1836（DO L 2024/1836 de 3.7.2024，2 页）art. 1 延长至 2026-03-04（p2）；Decisión 2025/1460（DO L 2025/1460 de 24.7.2025，3 页）art. 1 延长至 2027-03-04（p2）；Decisión 2026/1912（DO L 2026/1912 de 4.8.2026，5 页）art. 1 延长至 2028-03-04（p4），art. 3 自 2027-03-05 适用（p5），序言 (2)–(3) 列出初始一年至 2023-03-04、自动延长至 2024-03-04 及此前各次延长（p1）。引擎按各决定的公布日判断模拟日当时已知的期限 | https://www.boe.es/doue/2022/071/L00001-00006.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2022-80366 ）；https://www.boe.es/doue/2023/2409/L00001-00002.pdf ；https://www.boe.es/doue/2024/1836/L00001-00002.pdf ；https://www.boe.es/doue/2025/1460/L00001-00003.pdf ；https://www.boe.es/doue/2026/1912/L00001-00005.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2026-81261 ） | 2022-03-04；2023-10-24；2024-07-03；2025-07-24；2026-08-04 | 2026-11-29 | `policy-sources/2022-03-04-es-doue-decision-2022-382.pdf`（sha256 `6044d6bb561d49d5a3ca7ab8cd870029ad791d38072a37cb2ad53612c50d9726`）；`policy-sources/2023-10-24-es-doue-decision-2023-2409.pdf`（sha256 `091364bbd6558042750a123018c9ccc00460ab1f7cb0b934dd09a84ca28a4e61`）；`policy-sources/2024-07-03-es-doue-decision-2024-1836.pdf`（sha256 `e7a32d967f9be0fba806f594184281c8f34b9b19574280f13a6e4b362b881788`）；`policy-sources/2025-07-24-es-doue-decision-2025-1460.pdf`（sha256 `83724766a85134b22ddb69345638c45058c4813633254628a42c3f04f90ea79c`）；`policy-sources/2026-08-04-es-doue-decision-2026-1912.pdf`（sha256 `3e751915948acf2ba5e9e81c59f3ef3db130995cf9dae53bb9ad4d0a0a365c3a`） | archived |
+| SRC-542 | LAW | 欧盟理事会 · 乌克兰临时保护的启动与各次延长：Decisión de Ejecución (UE) 2022/382（DO L 71 de 4.3.2022，6 页）art. 4 公布当日生效（p6）；Decisión 2023/2409（DO L 2023/2409 de 24.10.2023，2 页）art. 1 延长至 2025-03-04（p2）；Decisión 2024/1836（DO L 2024/1836 de 3.7.2024，2 页）art. 1 延长至 2026-03-04（p2）；Decisión 2025/1460（DO L 2025/1460 de 24.7.2025，3 页）art. 1 延长至 2027-03-04（p2）；Decisión 2026/1912（DO L 2026/1912 de 4.8.2026，5 页）art. 1 延长至 2028-03-04（p4），art. 3 自 2027-03-05 适用（p5），序言 (2)–(3) 列出初始一年至 2023-03-04、自动延长至 2024-03-04 及此前各次延长（p1）。引擎按各决定的公布日判断模拟日当时已知的期限；葡萄牙的参数 `temporaryProtectionUntil`（2025/1460 art. 1，葡萄牙的配套决议见 SRC-874）与 `temporaryProtectionEuUntil`（2026/1912 arts. 1、3）也引这里（任务 293） | https://www.boe.es/doue/2022/071/L00001-00006.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2022-80366 ）；https://www.boe.es/doue/2023/2409/L00001-00002.pdf ；https://www.boe.es/doue/2024/1836/L00001-00002.pdf ；https://www.boe.es/doue/2025/1460/L00001-00003.pdf ；https://www.boe.es/doue/2026/1912/L00001-00005.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2026-81261 ） | 2022-03-04；2023-10-24；2024-07-03；2025-07-24；2026-08-04 | 2026-11-29 | `policy-sources/2022-03-04-es-doue-decision-2022-382.pdf`（sha256 `6044d6bb561d49d5a3ca7ab8cd870029ad791d38072a37cb2ad53612c50d9726`）；`policy-sources/2023-10-24-es-doue-decision-2023-2409.pdf`（sha256 `091364bbd6558042750a123018c9ccc00460ab1f7cb0b934dd09a84ca28a4e61`）；`policy-sources/2024-07-03-es-doue-decision-2024-1836.pdf`（sha256 `e7a32d967f9be0fba806f594184281c8f34b9b19574280f13a6e4b362b881788`）；`policy-sources/2025-07-24-es-doue-decision-2025-1460.pdf`（sha256 `83724766a85134b22ddb69345638c45058c4813633254628a42c3f04f90ea79c`）；`policy-sources/2026-08-04-es-doue-decision-2026-1912.pdf`（sha256 `3e751915948acf2ba5e9e81c59f3ef3db130995cf9dae53bb9ad4d0a0a365c3a`） | archived |
 | SRC-543 | LAW | 欧盟理事会 · Directiva 2001/55/CE（临时保护最低标准，DO L 212 de 7.8.2001，12 页）：art. 4.1 保护期一年，未终止则每 6 个月自动延长、最长一年（p3）；art. 4.2 理事会可再延长至多一年（p3） | https://www.boe.es/doue/2001/212/L00012-00023.pdf | 2001-08-07 | 2026-11-29 | `policy-sources/2001-08-07-es-doue-directiva-2001-55.pdf`（sha256 `2fea19187d56868cdccbda786c6571c70701f0f5a60037f501601320bc3de1d9`） | archived |
 | SRC-545 | LAW | 葡萄牙 · Lei 47/2026，无国籍身份认定程序（落实 Lei 41/2023；DR 1.ª série n.º 158/2026，7 页） | https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf | 2026-08-17 | 2026-11-29 | `policy-sources/2026-08-17-pt-lei-47-2026.pdf`（sha256 `ea0c123166cd6edd9843d0b0d8fe5df0ed09de19f6e517e7e9bcd970520e4e83`） | archived |
 | SRC-546 | LAW | 葡萄牙 · DL 85-B/2025，过期居留许可的效力延长与续期缴费凭证（DR 1.ª série n.º 123/2025 suplemento，2 页） | https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf | 2025-06-30 | 2026-11-29 | `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf`（sha256 `b1c07a8506ba2dff7430783bc27658f97b7865d04b8d994129548f4352ba18c6`） | archived |
@@ -501,6 +501,12 @@
 | SRC-858 | GUIDANCE | 葡萄牙 · AIMA 公告《AIMA disponibiliza novo serviço exclusivamente online para pedidos de certidão de contagem do tempo de residência》：居留年限证明只能在网上申请 | https://aima.gov.pt/pt/noticias/aima-disponibiliza-novo-servico-exclusivamente-online-para-pedidos-de-certidao-de-contagem-do-tempo-de-residencia （申请平台：https://certidao.aima.gov.pt/ ） | 2026-12-22 | 2026-12-26 | `policy-sources/2026-12-22-pt-aima-certidao-online.html`（sha256 `4dc50bc20c74b72e5ba52110220dfb31c5268262e5598a8907a49e00aa00d8c6`） | archived；dynamic（服务器不发送中间证书，脚本无法校验 TLS，需在浏览器中核对） |
 | SRC-859 | GUIDANCE | 葡萄牙 · 政府服务网站 gov.pt《Pedir a nacionalidade portuguesa》：按新国籍法（SRC-120）写的入籍条件、年限与申请方式 | https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa | 2026-10-19（页面更新日期） | 2026-12-26 | `policy-sources/2026-10-19-pt-gov-pedir-nacionalidade.html`（sha256 `9ed5e437f75429d7702e9d7713799e501ab245538cb350d6ee28fee04973a08e`） | archived；dynamic（正文在页面数据里，HTML 里看不到，需在浏览器中核对） |
 | SRC-860 | GUIDANCE | 葡萄牙 · 里斯本检察院（PGD Lisboa）编纂的《刑法典》（Código Penal，DL 48/95）合并文本，列至 Lei 53/2026（2026-08-19）：art. 19 刑事责任年龄 | https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=109A0019&nid=109&tabela=leis | 合并文本，见抓取日 | 2026-12-27 | `policy-sources/2026-12-27-pt-pgdlisboa-codigo-penal.html`（sha256 `99b3e78a9a44ebbb49d2793d8c4248c1b689855183301ed256a41df34857f27b`） | archived；dynamic（整部法典的合并文本，别的条文一改就会变；只看 art. 19，见「法规版本核对」） |
+| SRC-873 | LAW | 葡萄牙 · Lei 67/2003，临时保护法（转化 Directiva 2001/55/CE；DR I série-A n.º 194/2003，第 5459–5464 页，6 页）；Lei 20-A/2025 art. 2 改写 art. 7 n.º 2（DR 1.ª série n.º 40/2025 suplemento，1 页） | https://files.diariodarepublica.pt/1s/2003/08/194a00/54595464.pdf ；https://files.diariodarepublica.pt/1s/2025/02/04001/0000200002.pdf | 2003-08-23；2025-02-26 | 2026-12-30 | `policy-sources/2003-08-23-pt-lei-67-2003-dr194.pdf`（sha256 `2b6151a4eae18bfc89513a31d6439b79981bd4fea588c609a53b9e73ade5b931`）；`policy-sources/2025-02-26-pt-lei-20-a-2025-dr40.pdf`（sha256 `8573b7ff41d17dfabec862cdd2d67c0bb7c264a8080216cb4943a8a8a4479fb1`） | archived |
+| SRC-874 | LAW | 葡萄牙 · 部长会议决议 RCM 53-A/2026，乌克兰临时保护证件的效力延长到 2027-03-04（DR 1.ª série n.º 50/2026 suplemento，1 页） | https://files.diariodarepublica.pt/1s/2026/03/05002/0000200002.pdf | 2026-03-12 | 2026-12-30 | `policy-sources/2026-03-12-pt-rcm-53-a-2026-dr50.pdf`（sha256 `1b3b4301b5fc78fb406b0534bcd5f17dbd9e26f39ca573a5e395d97fd9793a21`） | archived |
+| SRC-875 | LAW | 葡萄牙 · Portaria 105-A/2022，临时保护证件采用居留证件的统一式样（DR 1.ª série n.º 42/2022 suplemento，2 页） | https://files.diariodarepublica.pt/1s/2022/03/04201/0000200003.pdf | 2022-03-01 | 2026-12-30 | `policy-sources/2022-03-01-pt-portaria-105-a-2022-dr42.pdf`（sha256 `9a4afcb93690ad05347242798e7886e9e3c0a4e3aa0a8643a321a7306beb5a82`） | archived |
+| SRC-876 | GUIDANCE | 葡萄牙 · AIMA 临时保护常见问题第 9 问：可以转为其他居留制度，但要放弃临时保护 | https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/protecao-temporaria/9-os-beneficiarios-de-protecao-temporaria-podem-transitar-para-outros-regimes-legais-nacionais | 网页见抓取日 | 2026-12-30 | `policy-sources/2026-12-30-pt-aima-faq-protecao-temporaria-9.html`（sha256 `e1a9d9836454276819a5cb8cdf217f0bb00826fc81c96ab1c7443d6a131f5eac`） | archived；dynamic（服务器不发送中间证书，脚本无法校验 TLS，需在浏览器中核对） |
+| SRC-877 | GUIDANCE | 葡萄牙 · gov.pt《Guias práticos Ucrânia: Informações e apoios disponíveis em Portugal》：临时保护的对象，以及随证件给予的居留证件 | https://www.gov.pt/guias/ucrania-informacoes-e-apoios-disponiveis-em-portugal | 2026-08-20（页面更新日期） | 2026-12-30 | `policy-sources/2026-12-30-pt-gov-guia-ucrania.html`（sha256 `b71a22dce27923eb5b8b90adc9589b6391ce720887af7e3237854b337e2e0e71`） | archived |
+| SRC-878 | GUIDANCE | 葡萄牙 · AIMA 过期居留许可的续期办理：DL 85-B/2025 施行后的说明（2025-07）、2020-02-22 至 2025-06-30 到期的卡怎样申请（2025-09-26）、黄金签证改在续期平台办理（2026-01-29） | https://aima.gov.pt/pt/noticias/dskhf ；https://aima.gov.pt/pt/documentos-e-vistos-validos-e-aceites-ate-30-de-junho-de-2025-valid-and-accepted-documents-and-visas-until-30-june-2025 ；https://aima.gov.pt/pt/noticias/portal-de-renovacoes-aima-disponibiliza-renovacao-de-ari | 2025-09-26；第二页没有日期；2026-01-29 | 2026-12-30 | `policy-sources/2026-12-30-pt-aima-renovacao-titulos-caducados.html`（sha256 `c904a17febe36e7929215662c2d4cac7296f57f6ff44af9e437a176fa614c01f`）；`policy-sources/2026-12-30-pt-aima-validade-documentos-2025.html`（sha256 `c13aae1da1171f273902e459e714c4eb90e26f6eaf4b14ad8966c5c7733de210`）；`policy-sources/2026-12-30-pt-aima-renovacao-ari-portal.html`（sha256 `200ee22442132b1279305e96a2dbd195b9b55f5888594b1d0ea3318aa8c0dce0`） | archived；dynamic（服务器不发送中间证书，脚本无法校验 TLS，需在浏览器中核对） |
 | SRC-550 | GUIDANCE | 希腊移民与庇护部第 1 号通函（2026 年，文号 72019/21.04.2026，ΑΔΑ ΨΣΙ746ΜΔΨΟ-ΔΧΜ），Β.5 投资者永久居留第 100 条的适用：说明 6 旧门槛投资首次申请（pp8–9），附件门槛与完成期限表（pp24–25） | https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C （通函目录：https://migration.gov.gr/egkyklioi-yma/ ） | 2026-04-21 | 2026-11-29 | `policy-sources/2026-04-21-gr-migration-circular1-2026-golden.pdf`（sha256 `5cde3b5b9321246b11c50d9d94531007907558c4a0e0b615fc33594d49ce1c70`） | archived |
 | SRC-665 | GUIDANCE | 希腊移民与庇护部部长文件 186958/1.4.2022（ΑΔΑ ΡΡ1Ι46ΜΔΨΟ-ΓΣΘ），俄罗斯联邦与白俄罗斯公民按 ν. 4251/2014 第 16、20Β 条的居留申请：解除续期暂停，维持新申请的递交与批准暂停（含家属与投资认证）及其例外 | https://diavgeia.gov.gr/doc/%CE%A1%CE%A11%CE%9946%CE%9C%CE%94%CE%A8%CE%9F-%CE%93%CE%A3%CE%98 （通函目录：https://migration.gov.gr/egkyklioi-yma/ ） | 2022-04-01 | 2026-11-29 | `policy-sources/2022-04-01-gr-migration-ru-by-suspension-186958.pdf`（sha256 `712103f90d0db49dc2cefb1964f50b1c71cf0f2c92dcb5436a3c73045bb6e147`） | archived |
 | SRC-666 | GUIDANCE | 希腊移民与庇护部文件 265272/25.10.2024，第 I 点（pp1–2）为投资者未成年子女入境与生物信息，第 II 点（p2）为律师出具登记、产权、负担与争议的证明 | https://migration.gov.gr/wp-content/uploads/2025/03/2024.10.25_%CE%91%CE%9B%CE%9B%CE%91%CE%93%CE%95%CE%A3-%CE%93%CE%93_%CE%95%CE%B9%CE%B4%CE%B9%CE%BA%CF%8C%CF%84%CE%B5%CF%81%CE%B1-%CE%98%CE%AD%CE%BC%CE%B1%CF%84%CE%B1-%CE%95%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%B9%CE%BA%CF%8E%CE%BD-%CE%91%CE%B4%CE%B5%CE%B9%CF%8E%CE%BD-%CE%94%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%AE%CF%82.pdf | 2024-10-25 | 2026-12-01 | `policy-sources/2024-10-25-gr-migration-investor-evidence-265272.pdf`（sha256 `e8b5639a8bb417543c505bcf60abf64286261def4a4c1342c8c6a6e76a01871d`） | archived |
@@ -740,6 +746,7 @@ BOE 的 XML，取后来修改、更正、延长或转化它的文件编号；`<p
 | SRC-123 Lei 23/2007（外国人法） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=920A0001&nid=920&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `Lei n.º 62/2026, de 10/09` | 登记到 Lei 62/2026，即最近一次修订 |
 | SRC-478 Lei 37/2006（欧盟公民自由流动） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=873A0001&nid=873&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `DL n.º 41/2023, de 02/06` | 登记 2006 年原文；DL 41/2023 只移转 AIMA 职权（SRC-485） |
 | SRC-545 Lei 47/2026（无国籍身份认定） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=4066A0001&nid=4066&tabela=leis> | `ainda não sofreu alterações` | `ainda não sofreu alterações` | 没有修订 |
+| SRC-873 Lei 67/2003（临时保护法） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=1585A0001&nid=1585&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `Lei n.º 20-A/2025, de 26/02` | 登记 2003 年原文和 Lei 20-A/2025；中间的 DL 41/2023 只改由谁决定、由谁办理（SRC-485 pp36–37） |
 | SRC-860 Código Penal art. 19（刑事责任年龄） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=109A0019&nid=109&tabela=leis> | `Os menores de \d+ anos são inimputáveis` | `Os menores de 16 anos são inimputáveis` | 只看这一条的原句；法典其他条文的修订不影响结论 |
 
 ### 德国
@@ -1778,6 +1785,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 - 任务 141：Lei 61/2025 art. 2 修订的 art. 101（PDF p5）：n.º 1 a)–b) 住房与不靠社会救助（sem recurso a apoios sociais）的生计；n.º 3 获准团聚后的家属须参加葡语与宪法原则价值培训、未成年人入读义务教育，具体由 decreto regulamentar 规定；n.º 4 除非原因不可归责于家属，家庭团聚许可续期须证明符合前几款的条件与措施（含不计社会救助）以及对葡语和宪法原则价值的认识；n.º 5 可经主管移民事务的政府成员以人道理由豁免融入措施。同法 art. 8（p9）：art. 2、3 适用于其施行后开始的行政程序；art. 9（p9）：公布次日（2025-10-23）施行。Lei 62/2026 未改 art. 101。
 - ARI 境外家属由担保人提出入境及居留申请，见 Lei 18/2022 附件 art. 103(1)、(3)（p81）。境内申请适用 Lei 61/2025 art. 2 修订的 art. 103(2)（p5），担保人的许可有效性及 ARI 等待期豁免见同法修订的 art. 98(1)、(3)(c)（p4）。
+- 任务 293：art. 201（p130）：在 art. 78 n.º 1 的期限以后提出的临时居留许可续期申请，是行政违规，处 75 至 300 欧元罚款；没有写不受理。已存档的后续修法（Lei 53/2023、56/2023、9/2025、61/2025、62/2026）没有改这一条（PD-149）。
 - 任务 273：art. 122 n.º 1 p)（p93）：完成高等教育或研究后，找工作或创业的期间最长一年（período máximo de um ano）；Lei 61/2025（p6–p7）与 Lei 62/2026（p10）未改这一项。续期条件见 SRC-471。
 - 任务 92：Lei 18/2022 附件 arts. 77–82（pp66–68）、90-A（p72）、121-I、125–131（pp100–104）分别用于授予、续期、永久居留、ARI、蓝卡与 ERLD。ERLD 因缺席丧失后的恢复条件与决定期限见 art. 131(4)–(5)（p103）。投资选五项与历史过渡查 Lei 56/2023 arts. 42–44、55，蓝卡与通用拒绝的中间修订查 SRC-491。ARI 家庭团聚的资格及等待期例外见 Lei 61/2025 art. 2 对 arts. 98(1)、98(3)(c)、99、103(2) 的修订（pp4–6）。Lei 62/2026 arts. 2、4 为后续修订。
 
@@ -3474,7 +3482,7 @@ Portaria 183/2020 art. 9 与 Portaria 184/2022：PLA 证书；Portaria 176/2014 
 
 ## SRC-481 葡萄牙 · AIMA ARI 常见问题
 
-FAQ 11–13、23–29：健康、生计、材料、续期和投资类永居。第 24 问按每两年一期核对最低停留。
+FAQ 11–13、23–29：健康、生计、材料、续期和投资类永居。第 24 问按每两年一期核对最低停留。第 21 问：2020-02-22 至 2026-12-31 到期的黄金签证，续期申请都在续期平台（Portal de Renovações）提出、缴费和交材料。这个止日不是平台受理的终点：AIMA 2026-01-29 的公告写明平台是唯一渠道，没有截止日（SRC-878），`PT-D07-WINDOW` 的说明按公告写（PD-149，任务 293）。
 
 - `policy-sources/2026-11-23-pt-aima-ari-faq.html` → <https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari>
 
@@ -3501,7 +3509,7 @@ FAQ 11–13、23–29：健康、生计、材料、续期和投资类永居。�
 
 ## SRC-485 葡萄牙 · DL 41/2023，AIMA 职权移转
 
-arts. 25–26：居留文件与国籍程序相关职权移转。
+arts. 25–26：居留文件与国籍程序相关职权移转。art. 23（pp36–37）改写临时保护法（SRC-873）里由谁决定：排除临时保护、家属团聚都由主管移民的政府成员决定，排除前由 AIMA 出具有理由的意见；证件式样由主管移民与主管行政现代化的政府成员共同核准；受益人的资料登记在 AIMA 的数据库。逐条见 SRC-873 的备注。
 
 - `policy-sources/2023-06-02-pt-dl-41-2023.pdf` → <https://files.diariodarepublica.pt/gratuitos/1s/2023/06/10700.pdf>
 
@@ -3659,6 +3667,62 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 - 合并文本由检察院编纂，不是公报文本；页面列出的最近一次修订是 Lei 53/2026（2026-08-19）。
 
 - `policy-sources/2026-12-27-pt-pgdlisboa-codigo-penal.html` → <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=109A0019&nid=109&tabela=leis>（114,103 字节）
+
+## SRC-873 葡萄牙 · 临时保护法（Lei 67/2003）
+
+- 页码是 PDF 物理页，p1–p6 对应公报第 5459–5464 页。p1 上半页是另一部法律的结尾，p6 下半页是附件和下一部法令。
+- art. 2 g)（p2）、art. 10（p3）：临时保护证件（título de protecção temporária），在有效期内准许受益人留在葡萄牙。
+- art. 7 n.º 1（p3）：保护期一年，可以自动延长，每次六个月，最多再延一年。n.º 2 由 Lei 20-A/2025 art. 2（该文件 p1）改写：超过这一上限的，以欧盟理事会决定认定理由仍然存在为依据，按决定写明的期间延长；原文只许再延一年。
+- art. 19、art. 21 n.º 1（p5）：保护期内可以申请庇护；获得难民身份以前，仍按本法是受保护的人。art. 22 n.º 1（p5）：保护结束后适用一般的外国人制度。
+- 全文没有写这段时间算不算居留年限（PD-755、756）。
+- 中间的一次修订是 DL 41/2023 art. 23（SRC-485 pp36–37），只改由谁决定、由谁办理，不影响上面引的内容：
+  - art. 6 n.º 6（p36）：是否排除临时保护，由主管移民的政府成员决定；AIMA 先出具有理由的意见，不作决定。
+  - art. 10 n.º 1（p36）：证件式样由主管移民、主管行政现代化的政府成员共同以部令核准。
+  - art. 12（p36）：受益人的个人资料登记在 AIMA 的数据库。
+  - art. 17 n.º 6（p36）：家属团聚由主管移民的政府成员决定，由 art. 5 所说的部际委员会提出建议。
+  - art. 27 n.º 1（p37）：国家联络点由主管移民的政府成员指定。
+
+- `policy-sources/2003-08-23-pt-lei-67-2003-dr194.pdf` → <https://files.diariodarepublica.pt/1s/2003/08/194a00/54595464.pdf>（170,902 字节）
+- `policy-sources/2025-02-26-pt-lei-20-a-2025-dr40.pdf` → <https://files.diariodarepublica.pt/1s/2025/02/04001/0000200002.pdf>（557,177 字节）
+
+## SRC-874 葡萄牙 · 临时保护证件延长到 2027-03-04（RCM 53-A/2026）
+
+- n.º 1（p1）：发给从乌克兰来的人的临时保护证件，效力延长到 2027-03-04；n.º 2 自 2026-03-05 起产生效力。依据是 Lei 67/2003 art. 7 n.º 2。参数 `temporaryProtectionUntil`。
+- 前言（p1）：欧盟理事会 2022-03-04 以 Decisão de Execução (UE) 2022/382 启动临时保护；上一次延长到 2026-03-04；这次对应欧盟决定 2025/1460（SRC-542）。
+- 欧盟决定 2026/1912 又延到 2028-03-04（SRC-542）；截至 2026-12-30 没有查到葡萄牙的配套决议。
+
+- `policy-sources/2026-03-12-pt-rcm-53-a-2026-dr50.pdf` → <https://files.diariodarepublica.pt/1s/2026/03/05002/0000200002.pdf>（64,543 字节）
+
+## SRC-875 葡萄牙 · 临时保护证件的式样（Portaria 105-A/2022）
+
+- 前言（p1）："a concessão de proteção temporária implica a atribuição de autorização de residência provisória em território nacional"，即给予临时保护就给予居留许可，用的词是 provisória。永久居留要的是 autorização de residência temporária（SRC-123 art. 80 n.º 1 a，p67）；gov.pt 写作 temporária（SRC-877），两处说法不同（PD-755）。
+- art. 2（p1）：把临时保护受益人加进 Portaria 1432/2008 n.º 2 的名单，证件用外国人居留证件的统一式样。
+
+- `policy-sources/2022-03-01-pt-portaria-105-a-2022-dr42.pdf` → <https://files.diariodarepublica.pt/1s/2022/03/04201/0000200003.pdf>（256,170 字节）
+
+## SRC-876 葡萄牙 · AIMA 临时保护常见问题
+
+- 第 9 问：可以转为其他国内居留制度；办理时要放弃临时保护，因为"não é possível acumular estatutos legais distintos"。引擎据此按"不能同时持有"处理（PD-755）。没有说以前的时间算不算。
+
+- `policy-sources/2026-12-30-pt-aima-faq-protecao-temporaria-9.html` → <https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/protecao-temporaria/9-os-beneficiarios-de-protecao-temporaria-podem-transitar-para-outros-regimes-legais-nacionais>（48,085 字节）
+
+## SRC-877 葡萄牙 · gov.pt 乌克兰专页
+
+- “Regime de proteção temporária”一节列出四组人：因战争回不了国的乌克兰人和他们的家属；乌克兰人的亲属、姻亲、配偶或事实伴侣，本人是其他国籍、同样回不了乌克兰的；在乌克兰享有国际保护的第三国国民或无国籍人，以及他们的家属；住在乌克兰、不能回原籍国的第三国国民或无国籍人（这一组没有写家属）。证件自动包含 "Um Título de Residência Temporária"。页首写这一制度"permite a atribuição automática de autorização de residência temporária"。
+- 页面里保护期"一年，可再延一年"是 2022 年的写法，现行期限以 SRC-874 为准。
+
+- `policy-sources/2026-12-30-pt-gov-guia-ucrania.html` → <https://www.gov.pt/guias/ucrania-informacoes-e-apoios-disponiveis-em-portugal>（66,245 字节）
+
+## SRC-878 葡萄牙 · AIMA 过期居留许可的续期办理
+
+- 《Autorizações de Residência válidas até 15 de outubro de 2025》：没有日期，按正文"entrou em vigor ontem"是 DL 85-B/2025 施行次日。2025-06-30（含）以前到期的，由 Estrutura de Missão 办理，按到期先后发电子邮件通知；2025-07-01 起到期的，由 AIMA 办理，直接在 Portal das Renovações 申请。
+- 《Autorização de Residência expirada entre 22 de fevereiro de 2020 e 30 de junho de 2025》（2025-09-26）：这一段到期、还没有收到通知的，在 services.aima.gov.pt/RAR/reqrenew 自己申请；2025-07-01 起到期的，在 portal-renovacoes.aima.gov.pt 申请。公告日期是参数 `endedPermitRenewalAnnounced`。CPLP 居留许可另有程序（services.aima.gov.pt/CPLP），黄金签证和欧盟公民及家属的卡不走前一个入口。
+- 《Portal de Renovações: AIMA disponibiliza renovação de ARI》（2026-01-29，2026-02-02 更新）：2026-02-16 起，黄金签证和随其团聚的家属的续期申请与缴费只在续期平台（portal-renovacoes.aima.gov.pt）办理（参数 `goldenVisaPortalFrom`），没有截止日；办事处只留作采集生物识别信息。
+- 三页都没有写会不会因为逾期不批（PD-149）。
+
+- `policy-sources/2026-12-30-pt-aima-renovacao-titulos-caducados.html` → <https://aima.gov.pt/pt/noticias/dskhf>（46,001 字节）
+- `policy-sources/2026-12-30-pt-aima-validade-documentos-2025.html` → <https://aima.gov.pt/pt/documentos-e-vistos-validos-e-aceites-ate-30-de-junho-de-2025-valid-and-accepted-documents-and-visas-until-30-june-2025>（39,248 字节）
+- `policy-sources/2026-12-30-pt-aima-renovacao-ari-portal.html` → <https://aima.gov.pt/pt/noticias/portal-de-renovacoes-aima-disponibiliza-renovacao-de-ari>（49,552 字节）
 
 ## SRC-853 葡萄牙 · 过期证件的延期（DL 10-A/2020 art. 16）
 
