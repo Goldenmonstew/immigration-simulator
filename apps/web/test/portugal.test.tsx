@@ -1457,6 +1457,13 @@ const branches: PtFullRequest[] = [
     renewal: { receiptIssuedOn: '2025-08-01', purpose: 'family-reunification' },
   },
   {
+    simulationDate: '2026-01-10',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2023-07-01', to: '2025-06-30' }],
+    trips: [],
+    renewal: { receiptIssuedOn: '2025-10-23', purpose: 'family-reunification' },
+  },
+  {
     simulationDate: '2026-11-23',
     route: 'other',
     permits: [{ kind: 'temporary', from: '2015-10-01', to: '2027-01-22' }],

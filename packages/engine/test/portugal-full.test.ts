@@ -3249,6 +3249,43 @@ describe('E · ordinary temporary renewal', () => {
     expect(condition(E, 'E06-FAMILY', request)?.status).toBe('UNKNOWN');
   });
 
+  test.each(['receiptIssuedOn', 'paymentProofIssuedOn'] as const)(
+    'ordinary family renewal uses a current card’s %s to choose the art. 101 version',
+    (proof) => {
+      // Lei 61/2025 arts. 8–9 (SRC-689 p9).
+      const before = '2025-10-22';
+      const from = '2025-10-23';
+      const card = {
+        kind: 'temporary' as const,
+        from: '2024-12-15',
+        to: '2025-12-15',
+      };
+      for (const simulationDate of ['2025-11-01', '2026-12-30']) {
+        const request = {
+          simulationDate,
+          permits: [card],
+          renewal: { ...renewal, purpose: 'family-reunification' as const },
+        };
+        for (const day of [before, from]) {
+          const filed = {
+            ...request,
+            renewal: { ...request.renewal, [proof]: day },
+          };
+          expect(condition(E, 'E01', filed).status).toBe('MET');
+          expect(condition(E, 'E06-FAMILY', filed)?.status).toBe(
+            day === before ? undefined : 'UNKNOWN',
+          );
+        }
+        const previous = {
+          ...request,
+          permits: [card, { ...card, from }],
+          renewal: { ...request.renewal, [proof]: before },
+        };
+        expect(condition(E, 'E06-FAMILY', previous)?.status).toBe('UNKNOWN');
+      }
+    },
+  );
+
   const resources = {
     ...residence,
     means: { officialAssessment: 'clear' as const },

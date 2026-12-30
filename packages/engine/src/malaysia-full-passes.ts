@@ -691,11 +691,16 @@ export function assessRpt(ctx: MyContext): MyPathway {
       L('就业准证剩余效期', 'Employment Pass validity left'),
       req.passes === undefined ? undefined : validLeft(date),
       src,
-      (replacement && !validLeft(date) && plan.earliest === null
-        ? L(
-            `按所填记录，你后来换成了${replacement[0]}，须重新取得就业准证才能申请。`,
-            `Your record shows that you switched to ${replacement[1]} and need a new Employment Pass before you can apply. `,
-          )
+      (lastPass && replacement && !validLeft(date) && plan.earliest === null
+        ? lastPass.from > date
+          ? L(
+              `你录入了自 ${lastPass.from} 起生效的${replacement[0]}，从那天起须重新取得就业准证才能申请。`,
+              `You entered ${replacement[1]} starting on ${lastPass.from}, after which you will need a new Employment Pass to apply. `,
+            )
+          : L(
+              `按所填记录，你后来换成了${replacement[0]}，须重新取得就业准证才能申请。`,
+              `Your record shows that you switched to ${replacement[1]} and need a new Employment Pass before you can apply. `,
+            )
         : '') +
         L(
           `递交时就业准证须还有超过 ${p.epValidityMonths} 个月效期。`,

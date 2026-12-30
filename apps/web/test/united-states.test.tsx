@@ -5264,7 +5264,7 @@ test('the I-751 posting question appears only once the joint period has passed (
 });
 
 test.each(['zh-CN', 'en'] as const)(
-  'both I-751 date hints ask for the last posting and evidence of earlier ones (%s)',
+  'both I-751 date hints ask for the last posting that started by the original deadline (%s)',
   (locale) => {
     const first = {
       overseasOrders: true,
@@ -5279,13 +5279,38 @@ test.each(['zh-CN', 'en'] as const)(
     };
     const html = renderStep(lateJointDraft(last), 5, locale);
     for (const text of locale === 'en'
-      ? ['dates of your last posting', 'keep the orders and travel records']
-      : ['请填写最后一段的起止日期', '请另行保留派驻命令和行程证明'])
+      ? [
+          'enter the dates of the last posting that began on or before the original filing deadline',
+          'Other postings may also suspend the Form I-751 filing period',
+          'keep the orders and travel records',
+          'If the result says you are late, check with USCIS',
+        ]
+      : [
+          '请填写在原递交期截止当天或以前开始的最后一段派驻的起止日期',
+          '其他派驻也可能使 I-751 的递交期暂停',
+          '请保留派驻命令和行程证明',
+          '如果结果显示逾期，请先向 USCIS 核实',
+        ])
       expect(html.split(text)).toHaveLength(3);
+
+    // One posting, then two that both began before the original deadline.
+    expect(
+      filingPeriod(lateJointDraft(first, '2026-06-20'), locale).status,
+    ).toBe('MET');
     expect(filingPeriod(lateJointDraft(first), locale).status).toBe('NOT_MET');
     expect(filingPeriod(lateJointDraft(last), locale).status).toBe('UNKNOWN');
     expect(
       filingPeriod(lateJointDraft(last, '2026-12-30'), locale).status,
+    ).toBe('NOT_MET');
+
+    // The first posting spans the deadline and the second begins after it.
+    const spanning = { ...first, overseasUntil: '2026-07-01' };
+    const after = { ...last, overseasFrom: '2026-07-02' };
+    expect(
+      filingPeriod(lateJointDraft(spanning, '2026-07-15'), locale).status,
+    ).toBe('MET');
+    expect(
+      filingPeriod(lateJointDraft(after, '2026-07-15'), locale).status,
     ).toBe('NOT_MET');
   },
 );

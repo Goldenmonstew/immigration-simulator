@@ -138,8 +138,56 @@ test('the optional sentence total is used only for a pending old-law application
   };
   expect(question(partner, 2, id)).toMatchObject({ value: 3.2 });
   expect(
-    question({ ...answered, targets: ['partner'] }, 2, id),
+    question(
+      { ...partner, partner: { pendingApplication: '2026-05-19' } },
+      2,
+      id,
+    ),
   ).toBeUndefined();
+});
+
+test('the partner path asks for the sentence total before the later filing date', () => {
+  const id = 'pt-nationality-crime-totalYears';
+  const filing = 'pt-partner-pendingApplication';
+  const draft = edit(
+    plain(['PT-PARTNER-NATIONALITY']),
+    set('pt-nationality-crime-record', 'conviction'),
+    set('pt-nationality-crime-years', 0.8),
+  );
+  expect(question(draft, 2, id)).toMatchObject({
+    type: 'number',
+    required: false,
+    state: 'unanswered',
+  });
+  const answered = edit(draft, set(id, 1.6));
+  expect(answered.nationality.crime?.totalYears).toBe(1.6);
+  expect(
+    activePortugalAnswers(answered).nationality.crime?.totalYears,
+  ).toBeUndefined();
+  const old = edit(answered, set(filing, '2026-05-18'));
+  expect(question(old, 2, id)).toMatchObject({ value: 1.6 });
+  expect(activePortugalAnswers(old).nationality.crime?.totalYears).toBe(1.6);
+  const current = edit(old, set(filing, '2026-05-19'));
+  expect(question(current, 2, id)).toBeUndefined();
+  expect(
+    activePortugalAnswers(current).nationality.crime?.totalYears,
+  ).toBeUndefined();
+});
+
+test('ordinary family renewal questions follow the proof date for the current card', () => {
+  const draft = plain(['PT-TEMPORARY-RENEWAL'], {
+    permits: [{ kind: 'temporary', from: '2024-12-15', to: '2025-12-15' }],
+    renewal: {
+      purpose: 'family-reunification',
+      receiptIssuedOn: '2025-10-22',
+    },
+  });
+  const measures = 'pt-renewal-familyMeasures';
+  expect(question(draft, 6, measures)).toBeUndefined();
+  const current = edit(draft, set('pt-renewal-receiptIssuedOn', '2025-10-23'));
+  expect(question(current, 6, measures)).toBeDefined();
+  const incomplete = edit(draft, set('pt-permits-0-to', '2025-12'));
+  expect(question(incomplete, 6, measures)).toBeDefined();
 });
 
 // The machine runs in the iOS app's JavaScriptCore: no React, what-if,

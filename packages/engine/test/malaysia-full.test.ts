@@ -2501,6 +2501,18 @@ describe('review113-4', () => {
       }),
     ).toEqual(['FUTURE', '2027-01-01', 1]);
     for (const locale of ['zh-CN', 'en'] as const) {
+      const future = cond('my.pass.rpt', 'my.pass.ep-validity', {
+        ...req,
+        locale,
+      });
+      expect(future.status).toBe('NOT_MET');
+      expect(
+        future.explanation.startsWith(
+          locale === 'en'
+            ? 'You entered a Student Pass starting on 2027-01-01, after which you will need a new Employment Pass to apply.'
+            : '你录入了自 2027-01-01 起生效的学生准证，从那天起须重新取得就业准证才能申请。',
+        ),
+      ).toBe(true);
       const validity = cond('my.pass.rpt', 'my.pass.ep-validity', {
         ...req,
         simulationDate: '2028-01-01',
