@@ -781,30 +781,130 @@ describe('the five years of a dependent partner', () => {
     );
   });
 
-  test('not as a child, and only if it may be as a partner', () => {
+  test('not as a child', () => {
     for (const now of ['GLOBAL_TALENT', 'SKILLED_WORKER'] as const)
       for (const route of ['GLOBAL_TALENT', 'SKILLED_WORKER'] as const)
         expect(
           assess(june, own(now, ep(route, ...before, childOf))).earliestDate,
         ).toBe('2032-01-03');
-    // Where it was left out, Global Talent assumes it, Skilled Worker asks.
-    const unsaid = { role: 'DEPENDANT' } as const;
-    expect(
-      assess(
-        june,
-        own('GLOBAL_TALENT', ep('SKILLED_WORKER', ...before, unsaid)),
-      ).earliestDate,
-    ).toBe('2028-07-04');
-    expect(
-      assess(
-        june,
-        own('SKILLED_WORKER', ep('GLOBAL_TALENT', ...before, unsaid)),
-      ).rule('CL-SW-PARTNER-5Y'),
-    ).toMatchObject({
+  });
+
+  const partnerRules = [
+    ['GLOBAL_TALENT', 'CL-GT-DEPENDANT', 'GT 30.1'],
+    ['SKILLED_WORKER', 'CL-SW-PARTNER-5Y', 'SW 42.1'],
+  ] as const;
+
+  test('not where it was left out whether it was as a partner', () => {
+    // The five years since the switch are enough by themselves: the rest can
+    // only bring the day forward.
+    for (const [now, id, paragraph] of partnerRules)
+      for (const earlier of [
+        ep('SCALE_UP', ...before, { role: 'DEPENDANT' }),
+        ep('FAMILY_PARTNER_OR_PARENT', ...before),
+      ]) {
+        const family = own(now, earlier);
+        family.principal!.episodes.unshift(ep('CORE_PROTECTION', ...before));
+        const { outcome, earliestDate, rule } = assess(june, family);
+        expect([outcome, earliestDate]).toEqual([
+          'LIKELY_NOT_ELIGIBLE',
+          '2032-01-03',
+        ]);
+        expect(rule(id)!.explanation).toContain(
+          '以前有一段许可没有写明是不是伴侣许可，没有计入；补填它的种类以后，日期可能更早。',
+        );
+        expectHolds(june, family);
+        // On the days on which it could be enough, that has to be confirmed.
+        expect(assess('2028-07-03', family).earliestDate).toBe('2032-01-03');
+        const open = assess('2028-07-04', family);
+        expect(open.outcome).toBe('INSUFFICIENT_INFORMATION');
+        expect(open.earliestDate).toBeUndefined();
+        expect(open.rule(id)).toMatchObject({
+          status: 'UNKNOWN',
+          explanation: `以前有一段许可没有写明是不是伴侣许可，须确认是不是作为同一主申请人的伴侣持有（${paragraph}）：是的话，现在就可能满足年限。只算写明的，最早是 2032-01-03。`,
+        });
+        expect(
+          assess('2028-07-04', { ...family, locale: 'en' }).rule(id)!
+            .explanation,
+        ).toBe(
+          `The answers do not say whether earlier permission was as a partner. Check whether it was as the same main applicant’s partner (${paragraph}): if so, the years may be complete already. Counting only what is known to be, the first day is 2032-01-03.`,
+        );
+      }
+  });
+
+  test('which can leave no date at all', () => {
+    // Both leave the route before the five years since the switch are over.
+    const [talent, study] = [
+      ['2027-01-31', '2030-06-30'],
+      ['2030-07-01', '2034-06-30'],
+    ] as const;
+    const family = {
+      timeline: person([
+        ep('SCALE_UP', ...before, { role: 'DEPENDANT' }),
+        ep('GLOBAL_TALENT', ...talent, partnerOf),
+        ep('STUDENT', ...study, partnerOf),
+      ]),
+      principal: person([
+        ep('SCALE_UP', ...before),
+        ep('GLOBAL_TALENT', ...talent, prize),
+        ep('STUDENT', ...study),
+      ]),
+    };
+    const { rule, summary } = assess(june, family);
+    expect(rule('CL-GT-DEPENDANT')).toMatchObject({
       status: 'UNKNOWN',
       explanation:
-        '较早的许可没有填是不是以伴侣身份持有，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
+        '按已申报的许可和行程，无法给出双方都满足条件的同一天申请日。以前有一段许可没有写明是不是伴侣许可，没有计入；补填它的种类以后，可能排得出日期。',
     });
+    expect(summary).toContain('按全球人才路线随主申请人定居，还排不出日期');
+  });
+
+  test('nor by the day a route recorded for later starts', () => {
+    // On 2031-01-01 the five years would be over with the time left out.
+    const stay = [
+      ['2026-01-01', '2027-12-31'],
+      ['2028-01-01', '2030-12-31'],
+      ['2031-01-01', '2035-12-31'],
+    ] as const;
+    const family = {
+      timeline: person([
+        ep('SKILLED_WORKER', ...stay[0], partnerOf),
+        ep('GLOBAL_TALENT', ...stay[1], { role: 'DEPENDANT' }),
+        ep('GLOBAL_TALENT', ...stay[2], partnerOf),
+      ]),
+      principal: person([
+        ep('SKILLED_WORKER', ...stay[0], engineer),
+        ep('GLOBAL_TALENT', ...stay[1], prize),
+        ep('GLOBAL_TALENT', ...stay[2], prize),
+      ]),
+    };
+    expect(assess(june, family).earliestDate).toBe('2035-12-04');
+  });
+
+  test('nor where the principal could settle today but has not', () => {
+    const family = (now: 'GLOBAL_TALENT' | 'SKILLED_WORKER', extra: object) => {
+      const { timeline, principal } = own(
+        now,
+        ep('SCALE_UP', ...before, { role: 'DEPENDANT', ...extra }),
+      );
+      return {
+        timeline,
+        // Long Residence: from 2026-08-04.
+        principal: person([
+          ep('STUDENT', '2016-09-01', '2023-07-31'),
+          ep('SCALE_UP', ...before),
+          ...principal!.episodes,
+        ]),
+      };
+    };
+    for (const [now, id] of partnerRules) {
+      const { outcome, rule } = assess('2028-08-01', family(now, {}));
+      expect(outcome).toBe('INSUFFICIENT_INFORMATION');
+      expect(rule(id)!.explanation).toContain('最早是 2032-01-03。');
+      expect(assess('2028-08-01', family(now, childOf))).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2032-01-03',
+      });
+    }
   });
 
   test('on Appendix FM as their spouse, if they could sponsor it then', () => {
@@ -871,15 +971,6 @@ describe('the five years of a dependent partner', () => {
         },
       }).earliestDate,
     ).toBe('2027-07-04');
-    // As for other permission: Global Talent assumes it, Skilled Worker asks.
-    expect(
-      assess(june, couple('GLOBAL_TALENT', refugee, spouse())).earliestDate,
-    ).toBe('2028-07-04');
-    expect(
-      assess(june, couple('SKILLED_WORKER', refugee, spouse())).rule(
-        'CL-SW-PARTNER-5Y',
-      )?.status,
-    ).toBe('UNKNOWN');
   });
 
   test('of the present route alone where a long trip runs across the switch', () => {

@@ -999,7 +999,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 
 ## 18. 任务 33b 的现行法条件
 
-- Skilled Worker 伴侣的合格期只计同一主申请人的 dependent partner 许可（SRC-004 SW 42.1、43.1）；主申请人当时在别的路线上的也计入，见 §23“伴侣的 5 年合并计算”。假设已填报的伴侣片段都属于同一人。明确的 child 许可中断伴侣合格期，历史身份未填且可能改变计期时返回 `UNKNOWN`。
+- Skilled Worker 伴侣的合格期只计同一主申请人的 dependent partner 许可（SRC-004 SW 42.1、43.1）；主申请人当时在别的路线上的也计入，见 §23“伴侣的 5 年合并计算”。假设已填报的伴侣片段都属于同一人。明确的 child 许可中断伴侣合格期，以前的许可没写明身份的见同一节。
 - 现行法缺席只计出境与返英之间的整天，重叠日期只计一次。Long Residence 按实际出境日区分 CR 3.3 过渡。SETF 伴侣若在行程后有已填报的 Appendix FM 伴侣或父母许可，按 CR 3.6 排除分界日前的缺席整天。现有许可类型无法确认旧 paragraph 276ADE / 276BE(2) 的获批依据。（SRC-008 CR 3.1、3.3、3.6）
 - SRC-014 EL 4.1 与 SRC-025 KoLL 2.2(a)(i)、4.8–4.10 的国籍分支使用 `nationality`，假设申请人能提交规则接受的国籍证明。英国海外领土公民使用护照国籍代码 `GBD`。Long Residence 单独按其适用等级和证据核对英语。
 - `PersonTimeline.englishFifteenYearException` 可记录为指定申请日核对过的在英居留、A2 资格和教师证据。EL 1.1(d)／KOL 1.1(d) 按合格在英许可期限，KoLL 3.2、4.14 另核对适用的许可类别与国籍。缺证据时保留 `UNKNOWN`。问卷沿用现有步骤，分享校验接受可选证据字段。
@@ -1167,7 +1167,12 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - **伴侣的 5 年合并计算**（SRC-004 SW 42.1、SRC-021 GT 30.1）：两条原文都只要求连续 5 年持有作为同一人的 dependent partner 的许可，没有限定路线；SRC-790 写明以前的许可可以在另一条路线上，SRC-057 的合格期表列出计入哪些。`CL-SW-PARTNER-5Y`、`CL-GT-DEPENDANT` 共用 `countsForPartner`。
   - 计入：主申请人在 `SKILLED_WORKER`、`GLOBAL_TALENT`、`INNOVATOR_FOUNDER`、`MINISTER_OF_RELIGION`、`INTERNATIONAL_SPORTSPERSON`、`SCALE_UP`、`TIER_1` 上时的 dependent partner 许可。表里没有的（学生、BN(O)、UK Ancestry、海外企业代表等）不计。
   - 也计入：以前作为他的配偶或伴侣持有的 Appendix FM 许可（SRC-790 "5-year permission requirement: partners"：Dependant partner can include time as a spouse on family routes），5 年、10 年路线都算，父母许可不算。要是同一个人：那段许可获批那天，主申请人的记录须显示他能担保，即已经定居，或以主申请人身份持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。他当时持工签、学生签等担保不了，记录里没有那段时间的也不算，不会是他的配偶许可。
-  - 随行许可假设都是同一主申请人，不拿他的记录核对。以子女身份持有的不计；身份没填的，Global Talent 当作伴侣并写进假设，Skilled Worker 会因此提早的为 `UNKNOWN`。
+  - 随行许可假设都是同一主申请人，不拿他的记录核对。以子女身份持有的不计。
+  - 以前的许可没写明是不是伴侣许可的（随行许可没填身份，Appendix FM 许可的种类没填或选"不知道"），两条路线都不计入（`partnerRoute`、`withOpenTime`）：写明的许可足以确定日期，没写明的只可能让它更早。
+    - 算上它会更早，但在评估日还不够的：日期照写明的给，说明加"以前有一段许可没有写明是不是伴侣许可，没有计入；补填它的种类以后，日期可能更早"。
+    - 算上它在评估日就够的：该条 `UNKNOWN`，结论 `INSUFFICIENT_INFORMATION`，说明写要确认什么、只算写明的最早是哪天。
+    - 只算写明的排不出日期的：该条 `UNKNOWN`，说明写"可能排得出日期"。
+    - 主申请人自己还有待确认的，先提示他的那一项。
   - 长时间离境跨过换路线那天的，只算现在这条路线可能更早满 5 年，取较早的（`soonerPeriod`，BN(O) 也用）。BN(O) 的伴侣按上一条，可定居路线的时间不论身份都计入。
   - 没有做：主申请人定居以后，伴侣从随行许可换成 Appendix FM 的，SRC-790 说不必换回来就可以按原路线定居，但问卷不问持 Appendix FM 许可的人的主申请人；伴侣、子女比主申请人晚换路线的，换以前按原来那条看，日期可能偏晚，而 SW 39.1(b)(i)、39.2(a) 与 GT 27.1(b)(i)、27.2(a) 只要求持有作为他的伴侣或子女的许可。
   - 例：夫妻 2023-08-01 起持 Skilled Worker 与伴侣许可，2027-01-31 一起换成 Global Talent（奖项）。主申请人 2027-01-31 就可以定居，伴侣 2028-07-04。反过来换的，两人都是 2028-07-04。

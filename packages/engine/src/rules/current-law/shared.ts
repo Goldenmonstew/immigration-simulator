@@ -10,7 +10,7 @@ import {
   timelineAtFiling,
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
-import { nameIn } from '../../rule';
+import { nameIn, textFor } from '../../rule';
 import type { Lang } from '../../rule';
 import type { Route, SourceRef } from '@uk-immigration/policy-data';
 import type {
@@ -69,20 +69,105 @@ const canSponsorPartner = (person: PersonTimeline, date: IsoDate) => {
 };
 
 /**
+ * Of a partner's earlier time: what is known to count, or also what was left
+ * out whether it was as a partner (`countsForPartner`).
+ */
+export type PartnerTime = 'KNOWN' | 'UNSAID';
+
+/**
  * Time towards the 5 years of a dependent partner of `principal`, whichever of
  * those routes they were on (SW 42.1, GT 30.1), or on Appendix FM as their
- * spouse (SRC-790), if their record shows that they could sponsor it. `unsaid`:
- * also where it was left out whether it was as a partner.
+ * spouse (SRC-790), if their record shows that they could sponsor it.
  */
 export const countsForPartner =
-  (principal: PersonTimeline, unsaid = false) =>
+  (principal: PersonTimeline, time: PartnerTime = 'KNOWN') =>
   (e: ImmigrationEpisode): boolean =>
     e.role === 'DEPENDANT'
       ? PARTNER_QUALIFYING_ROUTES.includes(e.route) &&
-        (e.dependantOf ? e.dependantOf === 'PARTNER' : unsaid)
+        (e.dependantOf ? e.dependantOf === 'PARTNER' : time !== 'KNOWN')
       : e.route === 'FAMILY_PARTNER_OR_PARENT' &&
-        (e.familyPermission ? e.familyPermission !== 'PARENT' : unsaid) &&
+        (e.familyPermission
+          ? e.familyPermission !== 'PARENT'
+          : time !== 'KNOWN') &&
         canSponsorPartner(principal, e.validFrom);
+
+/** A partner's route, and what other earlier time leaves open on it. */
+export interface PartnerRoute<T> {
+  route?: T;
+  /** Only by that time could it be complete today. */
+  toConfirm?: true;
+  /** Only by that time does it have a day. */
+  undated?: true;
+  note: string;
+}
+
+/** A dependent partner's route `by` the earlier time that counts. */
+export function partnerRoute<T extends { applicationDate?: IsoDate }>(
+  ctx: RuleContext,
+  paragraph: string,
+  by: (time: PartnerTime) => T | undefined,
+): PartnerRoute<T> {
+  const { timeline, simulationDate, projectedFrom, principal } = ctx;
+  const route = by('KNOWN');
+  if (!principal) return { route, note: '' };
+  const day = route?.applicationDate;
+  const L = textFor(ctx);
+  const sure = countsForPartner(principal.timeline);
+  const sooner = (time: PartnerTime) => {
+    const maybe = countsForPartner(principal.timeline, time);
+    const other = timeline.episodes.some((e) => maybe(e) && !sure(e))
+      ? by(time)
+      : undefined;
+    const first = other?.applicationDate;
+    return first && (!day || first < day) ? { route: other, first } : undefined;
+  };
+  const unsaid = sooner('UNSAID');
+  if (unsaid && unsaid.first <= (projectedFrom ?? simulationDate))
+    return {
+      route: unsaid.route,
+      toConfirm: true,
+      note:
+        L(
+          `以前有一段许可没有写明是不是伴侣许可，须确认是不是作为同一主申请人的伴侣持有（${paragraph}）：是的话，现在就可能满足年限。`,
+          `The answers do not say whether earlier permission was as a partner. Check whether it was as the same main applicant’s partner (${paragraph}): if so, the years may be complete already.`,
+        ) +
+        (day
+          ? L(
+              `只算写明的，最早是 ${day}。`,
+              ` Counting only what is known to be, the first day is ${day}.`,
+            )
+          : ''),
+    };
+  const change = day
+    ? L('日期可能更早', 'the date may be earlier')
+    : L('可能排得出日期', 'there may be a date');
+  if (unsaid)
+    return {
+      route,
+      ...(!day && { undated: true }),
+      note: L(
+        `以前有一段许可没有写明是不是伴侣许可，没有计入；补填它的种类以后，${change}。`,
+        ` Earlier permission is not counted, as the answers do not say whether it was as a partner; once its type is filled in, ${change}.`,
+      ),
+    };
+  return {
+    route,
+    note: '',
+  };
+}
+
+/** `result` by that route, with what is left open. */
+export const withOpenTime = (
+  result: Omit<RuleResult, 'sources'>,
+  { toConfirm, undated, note }: PartnerRoute<unknown>,
+): Omit<RuleResult, 'sources'> =>
+  toConfirm
+    ? { status: 'UNKNOWN', explanation: note, assumptions: result.assumptions }
+    : {
+        ...result,
+        ...(undated && { status: 'UNKNOWN' }),
+        explanation: result.explanation + note,
+      };
 
 /**
  * A long trip across a switch of routes restarts the period over both. The

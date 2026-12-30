@@ -24,8 +24,11 @@ import {
   onGlobalTalent,
   partnerPeriodAssumption,
   partnerPeriodSources,
+  partnerRoute,
   soonerPeriod,
+  withOpenTime,
 } from './shared';
+import type { PartnerTime } from './shared';
 import { principalSettlesBy } from './skilled-worker';
 import {
   DependantPathway,
@@ -215,6 +218,17 @@ const isDependant =
 /** GT 27.1, GT 29A.1, GT 30.1: a dependent partner or child. */
 export function globalTalentDependantPathway(
   ctx: RuleContext,
+): DependantPathway | undefined {
+  const partner = partnerRoute(ctx, 'GT 30.1', (time) =>
+    dependantPathway(ctx, time),
+  );
+  const { route } = partner;
+  return route && { ...route, result: withOpenTime(route.result, partner) };
+}
+
+function dependantPathway(
+  ctx: RuleContext,
+  time: PartnerTime,
   from = principalFrom(ctx),
 ): DependantPathway | undefined {
   const { timeline, simulationDate, principal } = ctx;
@@ -256,7 +270,7 @@ export function globalTalentDependantPathway(
         appliesOn: holds,
         notBefore,
       });
-    const counts = countsForPartner(principal.timeline, true);
+    const counts = countsForPartner(principal.timeline, time);
     return soonerPeriod(
       period(counts),
       period((e) => e.route === 'GLOBAL_TALENT' && counts(e)),
@@ -444,7 +458,7 @@ export function globalTalentDependantPathway(
   }
   // Or from the next day on which P can apply, if that is before.
   const next = principalNext(ctx, from, joint?.applicationDate);
-  const sooner = next ? globalTalentDependantPathway(ctx, next) : undefined;
+  const sooner = next ? dependantPathway(ctx, time, next) : undefined;
   if (sooner?.applicationDate) return sooner;
   if (!joint?.applicationDate || !period) {
     return {
