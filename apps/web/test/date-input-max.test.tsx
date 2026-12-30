@@ -33,6 +33,7 @@ import { LocaleContext } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import * as questionnaire from '../lib/questionnaire';
 import { MAX_DATE } from '../lib/questionnaire';
+import { mistypedYear, yearErrors } from '../lib/mistyped-years';
 import { t } from '../i18n';
 import { readPageResult } from '../lib/page-result';
 import { readStoredDraft } from '../lib/storage';
@@ -53,7 +54,6 @@ type Game = {
 type Shell = {
   props: {
     country: Module;
-    steps: (draft: CountryDraft) => { step: number }[];
     children: (props: {
       draft: CountryDraft;
       errors: Record<string, never>;
@@ -135,13 +135,15 @@ function questionnaireSteps(
   locale: 'en' | 'zh-CN' = 'en',
 ) {
   if (Page === UkSimulatePage) return ukSteps(draft, errors, locale);
-  const { steps, children } = (Page() as unknown as Shell).props;
-  return steps(draft).map(({ step }) =>
-    render(
-      children({ draft: { ...draft, step }, errors, update() {} }),
-      locale,
-    ),
-  );
+  const { country, children } = (Page() as unknown as Shell).props;
+  return country
+    .steps(draft)
+    .map(({ step }) =>
+      render(
+        children({ draft: { ...draft, step }, errors, update() {} }),
+        locale,
+      ),
+    );
 }
 
 function comparison(module: Module, draft: CountryDraft, knobs?: object) {
@@ -413,29 +415,211 @@ test.each(countries.map((entry) => [entry.module.id, entry] as const))(
   },
 );
 
-// Only going on from its page asks for it: the answers are read as before.
+// Saved before the year was checked, or changed in the link itself.
 test.each(countries.map((entry) => [entry.module.id, entry] as const))(
-  'saved %s answers with such a year still open as finished and give a result',
-  (_, { module, drafts }) => {
-    for (const draft of drafts()) {
-      const finished = { ...draft, completed: true };
-      const born = JSON.stringify(finished).replace(
-        /("(?:dateOfBirth|birthDate)":")\d{4}/g,
-        (_, field) => `${field}0019`,
-      );
-      const later = JSON.stringify({
-        ...finished,
-        simulationDate: '2205-01-05',
-      });
-      for (const saved of [born, later]) {
-        const read = readStoredDraft(module, JSON.parse(saved))!;
-        expect(read.completed).toBe(true);
-        for (const year of ['"0019-', '"2205-'])
-          expect(JSON.stringify(read).includes(year)).toBe(
-            saved.includes(year),
+  'finished %s answers with such a year give no result, and open at the step and the boxes that hold it',
+  (_, { Page, module, drafts }) => {
+    const tried = new Set<string>();
+    let named = 0;
+    for (const draft of drafts())
+      for (const { id, tag } of questionnaireSteps(Page, draft).flatMap(
+        dateInputs,
+      )) {
+        const value = /\bvalue="(\d{4}-[^"]*)"/.exec(tag)?.[1];
+        if (!value || tried.has(id!)) continue;
+        tried.add(id!);
+        for (const year of ['9999-12-31', '0001-01-01', '2101-01-01']) {
+          const typed = year.slice(0, value.length);
+          const saved = JSON.parse(
+            JSON.stringify({ ...draft, completed: true }).replaceAll(
+              `"${value}"`,
+              `"${typed}"`,
+            ),
+          ) as CountryDraft;
+          const about = `${id} ${typed}`;
+          // At odds with another answer, it could not have been finished; the
+          // country's own check reopens it.
+          if (
+            module
+              .steps(saved)
+              .some(
+                ({ step }) =>
+                  Object.keys(module.validateStep({ ...saved, step })).length,
+              )
+          ) {
+            expect(readPageResult(module, 'en', saved).result).toBeUndefined();
+            continue;
+          }
+          named++;
+          expect(readStoredDraft(module, saved), about).toBeDefined();
+          const { draft: read, ...page } = readPageResult(module, 'en', saved);
+          const wrong = mistypedYear(module, read!)!;
+          expect(page, about).toEqual({
+            shared: false,
+            mistyped: true,
+            correction: t('result.yearToCorrect', 'en')
+              .replace('{step}', t(wrong.title, 'en'))
+              .replace('{date}', typed),
+          });
+          // The first step whose boxes hold it, and those boxes.
+          const holding = questionnaireSteps(Page, wrong.draft).map((html) =>
+            dateInputs(html)
+              .filter(({ tag }) => tag.includes(`value="${typed}"`))
+              .map(({ id }) => id),
           );
-        expect(readPageResult(module, 'en', read).result).toBeDefined();
+          const first = holding.findIndex((ids) => ids.length);
+          expect(module.steps(wrong.draft)[first].step, about).toBe(
+            wrong.draft.step,
+          );
+          expect(Object.keys(wrong.errors).sort(), about).toEqual(
+            holding[first].sort(),
+          );
+          expect(wrong.draft.completed).toBe(false);
+          // Which cannot be left blank, so nothing is said of that.
+          for (const [box, message] of Object.entries(wrong.errors))
+            if (/simulationDate$/.test(box))
+              expect(message, about).toBe('error.year');
+        }
       }
-    }
+    expect(named).toBeGreaterThan(3);
   },
 );
+
+test.each(countries.map((entry) => [entry.module.id, entry] as const))(
+  'with such a year in every date of %s answers, each step tells its own boxes apart',
+  (_, { Page, module, drafts }) => {
+    let told = 0;
+    for (const draft of drafts()) {
+      const { simulationDate, ...answers } = draft;
+      const mistyped = {
+        ...(JSON.parse(
+          JSON.stringify(answers).replace(/"\d{4}(-\d\d-\d\d)"/g, '"2101$1"'),
+        ) as CountryDraft),
+        simulationDate,
+      };
+      const shown = questionnaireSteps(Page, mistyped);
+      const steps =
+        module === (ukModule as unknown)
+          ? questionnaire.stepSequence(mistyped as questionnaire.Draft)
+          : module.steps(mistyped).map(({ step }) => step);
+      for (const [i, step] of steps.entries()) {
+        const boxes = dateInputs(shown[i])
+          .filter(({ tag }) => tag.includes('value="2101-'))
+          .map(({ id }) => id);
+        const errors = yearErrors(module, { ...mistyped, step });
+        expect(Object.keys(errors).sort(), `step ${step}`).toEqual(
+          boxes.sort(),
+        );
+        told += boxes.length;
+      }
+    }
+    expect(told).toBeGreaterThan(3);
+  },
+);
+
+test('a box that can be left blank says so of 9999, which can stand for no end', () => {
+  const messages = (id: string, draft: object) =>
+    ['9999-12-31', '2101-01-01', '0001-01-01'].map(
+      (typed) =>
+        mistypedYear(
+          country(id).module,
+          JSON.parse(
+            JSON.stringify({ ...draft, completed: true }).replace(
+              'TYPED',
+              typed,
+            ),
+          ) as CountryDraft,
+        )?.errors,
+    );
+  const permits = [{ kind: 'temporary', from: '2024-01-01', to: 'TYPED' }];
+  expect(
+    messages('pt', {
+      ...country('pt').module.createDraft(),
+      targets: ['permanent'],
+      permits,
+    }),
+  ).toEqual([
+    { 'pt-permits-0-to': 'error.yearNoEnd' },
+    { 'pt-permits-0-to': 'error.year' },
+    { 'pt-permits-0-to': 'error.year' },
+  ]);
+  // The end of a UK visa has to be filled in.
+  const blank = questionnaire.createDraft();
+  const visa = {
+    route: 'SKILLED_WORKER',
+    role: 'MAIN',
+    validFrom: '2024-01-01',
+    validTo: 'TYPED',
+  };
+  const adult = {
+    ...blank.timeline,
+    dateOfBirth: '1990-01-01',
+    nationality: 'IND',
+  };
+  const answered = { criminality: 'no', breach: 'no', debt: 'no' };
+  const worker = {
+    ...blank,
+    screening: answered,
+    timeline: { ...adult, episodes: [visa] },
+  };
+  expect(messages('uk', worker)).toEqual(
+    Array(3).fill({ 'episode-0-to': 'error.year' }),
+  );
+  // Nor is what comes after an answer that ends the questionnaire looked at.
+  expect(
+    messages('uk', {
+      ...worker,
+      screening: { ...answered, criminality: 'yes' },
+    }),
+  ).toEqual([undefined, undefined, undefined]);
+  // A principal's opens within their own steps.
+  const partner = { ...visa, role: 'DEPENDANT', dependantOf: 'PARTNER' };
+  const dependant = {
+    ...worker,
+    timeline: {
+      ...adult,
+      episodes: [{ ...partner, validTo: '2030-01-01' }],
+    },
+    principal: { ...adult, episodes: [visa] },
+    principalScreening: answered,
+    principalCompleted: true,
+    completed: true,
+  };
+  expect(
+    mistypedYear(
+      country('uk').module,
+      JSON.parse(
+        JSON.stringify(dependant).replace('TYPED', '9999-12-31'),
+      ) as CountryDraft,
+    ),
+  ).toMatchObject({
+    draft: { step: 9, principalStep: 2, completed: false },
+    errors: { 'episode-0-to': 'error.year' },
+    date: '9999-12-31',
+    title: 'step.principal',
+  });
+});
+
+test('dates typed through such years break no step (task 296)', () => {
+  // Dates each country works with while its steps are drawn.
+  const conditional = {
+    ...country('us').module.createDraft(),
+    pathway: 'US-CONDITIONS',
+    conditional: 'marriage',
+    permanentResident: '2025-01-05',
+  };
+  for (const year of ['9999-12-31', '9999-06-30', '0001-01-01', '2101-01-01'])
+    for (const [id, draft] of [
+      ['us', { ...conditional, permanentResident: year }],
+      ['us', { ...conditional, simulationDate: year }],
+      ...['jp', 'uk'].flatMap((id) =>
+        country(id)
+          .drafts()
+          .map((draft) => [id, { ...draft, simulationDate: year }] as const),
+      ),
+    ] as [string, CountryDraft][])
+      expect(
+        questionnaireSteps(country(id).Page, draft).length,
+        `${id} ${year}`,
+      ).toBeGreaterThan(1);
+});

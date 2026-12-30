@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {
   AUSTRALIA_DRAFT_VERSION,
+  australiaSteps,
   comparisonAustraliaAnswers,
   decodeAustraliaDraft,
   sharedAustraliaAnswers,
@@ -26,6 +27,7 @@ export const australiaModule: CountryModule<AustraliaDraft, AustraliaWhatIf> = {
   createDraft: () => australiaMachine.createDraft({ today: today() }),
   activeAnswers: comparisonAustraliaAnswers,
   shareAnswers: sharedAustraliaAnswers,
+  steps: australiaSteps,
   validateStep: validateAustraliaStep,
   decodeDraft: decodeAustraliaDraft,
   incompleteResultMessage(_draft, locale) {

@@ -5,7 +5,7 @@ import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { today } from '../../../lib/dates';
-import { irelandSteps, type IrelandDraft } from '../../../lib/ireland-draft';
+import type { IrelandDraft } from '../../../lib/ireland-draft';
 import {
   irelandMachine,
   irelandSectionFieldIds,
@@ -76,7 +76,7 @@ function IrelandStep({ draft, errors, update }: StepProps) {
 
 export default function IrelandSimulatePage() {
   return (
-    <QuestionnaireShell country={irelandModule} steps={irelandSteps}>
+    <QuestionnaireShell country={irelandModule}>
       {(props) => <IrelandStep {...props} />}
     </QuestionnaireShell>
   );

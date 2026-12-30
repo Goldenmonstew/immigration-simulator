@@ -541,6 +541,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'result.loading': 'Reading the scenario on this device…',
   'result.empty':
     'There is no simulation result yet. Please complete the questionnaire.',
+  'result.yearToCorrect':
+    'A date in the step “{step}” reads {date}. Its year looks wrong: it should be between 1900 and 2100. Correct it, then view the results.',
   'result.returnToStep':
     'The questionnaire is not finished, or an answer needs correcting. Continue from the step “{step}”, then view your result.',
   'result.draftUnreadable':
@@ -743,6 +745,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'form.yearDigits': 'The year can only have four digits.',
   'error.year':
     'This year looks wrong. Please check it: it should be between 1900 and 2100.',
+  'error.yearNoEnd':
+    'This year looks wrong. Please check it: it should be between 1900 and 2100. If there is no end date, leave this blank.',
   'form.continue': 'Continue',
   'form.back': 'Back',
   'form.results': 'View results',

@@ -4185,7 +4185,13 @@ describe('a clearly mistyped year on the comparison page', () => {
       expect(page.compares()).toBe(true);
       expect(page.dates().map(({ id }) => id)).toEqual(ids);
       for (const { id, value } of page.dates()) {
-        for (const typed of ['0019-05-05', '1899-12-31', '2101-01-01']) {
+        for (const typed of [
+          '0019-05-05',
+          '1899-12-31',
+          '0001-01-01',
+          '2101-01-01',
+          '9999-12-31',
+        ]) {
           page.answer(id, typed);
           expect(page.dates().find((box) => box.id === id)!.wrong).toBe(wrong);
           expect(page.compares()).toBe(false);
@@ -4215,19 +4221,22 @@ describe('a clearly mistyped year on the comparison page', () => {
     expect(page.compares()).toBe(true);
   });
 
-  test('is left as it is where the questionnaire already holds it', () => {
+  test('with one among the answers there is nothing to compare: it leads back to the step to correct', () => {
     const held = {
       ...portugal,
-      simulationDate: '2205-05-05',
-      permits: [{ kind: 'temporary' as const, from, to: '2210-05-05' }],
+      permits: [{ kind: 'temporary' as const, from, to: '9999-12-31' }],
     };
-    const page = open(pt, held);
-    expect(page.dates()[0]).toMatchObject({ value: '2205-05-05' });
-    expect(page.compares()).toBe(true);
-    page.move('2206-05-05');
-    expect(page.dates()[0].wrong).toBe(wrong);
-    expect(page.compares()).toBe(false);
-    page.move('2205-05-05');
-    expect(page.compares()).toBe(true);
+    const html = (hash?: string) =>
+      renderToStaticMarkup(
+        <WhatIfView country={pt} draft={held} resultHash={hash} />,
+      );
+    for (const hash of [undefined, '#s=link']) {
+      expect(html(hash)).toContain(
+        t('result.yearToCorrect')
+          .replace('{step}', t('pt.form.step1'))
+          .replace('{date}', '9999-12-31'),
+      );
+      expect(html(hash)).toContain(`href="/portugal/simulate${hash ?? ''}"`);
+    }
   });
 });

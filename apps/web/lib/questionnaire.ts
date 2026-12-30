@@ -38,7 +38,7 @@ import type {
 import { t, type TranslationKey } from '../i18n';
 import { displayedRuleSets, policyAsOf } from './uk-policy';
 import { countries } from './country-names';
-import { MAX_DATE, today, validDate } from './dates';
+import { enteredDate, MAX_DATE, today, validDate, wrongYear } from './dates';
 
 // Existing UK pages and tests import these from the questionnaire.
 export { MAX_DATE, today, validDate };
@@ -468,19 +468,22 @@ export function neededAssumptions(draft: Draft): Draft {
   };
 }
 
+// Whether that date and those of the permissions are all entered, with no trip
+// of thousands of years to count the days of.
+const datesEntered = (date: string, { episodes, absences }: PersonTimeline) =>
+  [
+    date,
+    ...episodes.flatMap(({ validFrom, validTo }) => [validFrom, validTo]),
+  ].every(enteredDate) &&
+  !absences.some(({ from, to }) => wrongYear(from) || wrongYear(to));
+
 /**
  * How many tax years are asked about: seven or, for someone working on
  * Protection Work and Study, every complete one since that permission began,
  * which is all its rule can count (ES-PROTECTION-CONTRIBUTION).
  */
 function incomeYearCount({ timeline, simulationDate }: Draft): number {
-  if (
-    !validDate(simulationDate) ||
-    timeline.episodes.some(
-      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
-    )
-  )
-    return 7;
+  if (!datesEntered(simulationDate, timeline)) return 7;
   const { episodes } = continuousRun(
     timeline,
     simulationDate,
@@ -767,13 +770,7 @@ export function skilledWorkerSettlementQuestions(
   date: string,
   screening?: Screening,
 ) {
-  if (
-    screeningRisk(screening) ||
-    !validDate(date) ||
-    timeline.episodes.some(
-      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
-    )
-  )
+  if (screeningRisk(screening) || !datesEntered(date, timeline))
     return undefined;
   return skilledWorkerSettlementFields(timeline, date);
 }
@@ -784,13 +781,7 @@ export function skilledWorkerFiveYearQuestions(
   date: string,
   screening?: Screening,
 ) {
-  if (
-    screeningRisk(screening) ||
-    !validDate(date) ||
-    timeline.episodes.some(
-      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
-    )
-  )
+  if (screeningRisk(screening) || !datesEntered(date, timeline))
     return undefined;
   return skilledWorkerFiveYearFields(timeline, date);
 }
@@ -1018,11 +1009,6 @@ export function keepFourDigitYears(
   setErrors((errors) => ({ ...errors, [input.id]: 'form.yearDigits' }));
 }
 
-// Nobody living was born before 1900, no question is about anyone further
-// back, and no permission or plan reaches past 2100.
-export const wrongYear = (date?: string) =>
-  !!date && /^\d{4}-/.test(date) && (date < '1900' || date >= '2101');
-
 /**
  * Once the errors of a step are shown: opens the collapsed sections with one
  * in them, also those closed by hand since it was first shown, and moves to
@@ -1040,8 +1026,7 @@ export function goToErrors(ids: string[]) {
 // Each questionnaire form checks the years of its date inputs before the step
 // itself is: a clearly mistyped one keeps the page there, its field says why
 // and takes the focus. Only here, and not while it is typed: 2029 is first
-// reported as 0002, 0020 and 0202, and answers saved before with such a year
-// are still read and assessed.
+// reported as 0002, 0020 and 0202. `messages` can say more of a field.
 export function stopAtWrongYears(
   event: {
     currentTarget: HTMLFormElement;
@@ -1049,6 +1034,7 @@ export function stopAtWrongYears(
     stopPropagation(): void;
   },
   setErrors: (errors: Errors) => void,
+  messages: () => Errors,
 ) {
   const ids = Array.from(event.currentTarget.querySelectorAll('input'))
     .filter(
@@ -1059,7 +1045,10 @@ export function stopAtWrongYears(
   if (!ids.length) return;
   event.preventDefault();
   event.stopPropagation();
-  setErrors(Object.fromEntries(ids.map((id) => [id, 'error.year'])));
+  const said = messages();
+  setErrors(
+    Object.fromEntries(ids.map((id) => [id, said[id] ?? 'error.year'])),
+  );
   goToErrors(ids);
 }
 

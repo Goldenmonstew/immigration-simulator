@@ -10,9 +10,9 @@ import {
 } from '@uk-immigration/engine';
 import type { ImmigrationBreach, PersonTimeline } from '@uk-immigration/engine';
 import type { TranslationKey } from '../../../i18n';
+import { mistypedYear } from '../../../lib/mistyped-years';
 import { countryPath } from '../../../lib/site-countries';
 import {
-  activePersonDraft,
   assessedPrincipal,
   assessesSettledWorkerDependant,
   currentEpisode,
@@ -106,11 +106,14 @@ export function useFormKit() {
         const resumed = ukModule.decodeDraft(readResultEdit(hash));
         const shared =
           ukModule.decodeDraft(takeResultEdit(hash)) ?? linked.draft;
-        const next = resumed ?? {
-          ...(shared ?? ukModule.createDraft()),
-          step: 0,
-          completed: false,
-        };
+        const mistyped =
+          (!resumed && shared && mistypedYear(ukModule, shared)) || undefined;
+        const next = resumed ??
+          mistyped?.draft ?? {
+            ...(shared ?? ukModule.createDraft()),
+            step: 0,
+            completed: false,
+          };
         storeResultEdit(ukModule, hash, next);
         const stored = draftStorage(ukModule);
         // Answers this tab kept from an earlier visit do not make the link
@@ -118,13 +121,17 @@ export function useFormKit() {
         setNotice(shared ? undefined : 'share.unreadableForm');
         setDraftRejected(!!stored.rejected);
         dispatch({ type: 'restore', draft: next });
+        if (mistyped) setErrors(mistyped.errors);
         setStorageAvailable(stored.available);
       } else {
         const stored = draftStorage(ukModule);
         const next = stored.draft ?? ukModule.createDraft();
-        const restored = draftReducer(next, { type: 'restore', draft: next });
+        const mistyped = mistypedYear(ukModule, next);
+        const restored =
+          mistyped?.draft ??
+          draftReducer(next, { type: 'restore', draft: next });
         if (next.completed && !restored.completed)
-          setErrors(ukModule.validateStep(activePersonDraft(restored)));
+          setErrors(mistyped?.errors ?? ukModule.validateStep(restored));
         keepRejected.current = !!stored.rejected;
         setNotice(undefined);
         setDraftRejected(!!stored.rejected);
@@ -150,8 +157,12 @@ export function useFormKit() {
     }
   }, [draft, editHash, ready]);
 
+  // A step reached or opened with something to correct starts there.
   useEffect(() => {
-    if (ready) heading.current?.focus();
+    if (!ready) return;
+    const marked = Object.keys(errors);
+    if (marked.length) goToErrors(marked);
+    else heading.current?.focus();
   }, [draft.step, draft.principalStep, ready]);
   useEffect(() => {
     if (ready) setErrors(withoutYearErrors);
@@ -163,6 +174,13 @@ export function useFormKit() {
   };
   const finish = (value: Draft) => {
     const completed = { ...value, completed: true };
+    const mistyped = mistypedYear(ukModule, completed);
+    if (mistyped) {
+      dispatch({ type: 'restore', draft: mistyped.draft });
+      setErrors(mistyped.errors);
+      goToErrors(Object.keys(mistyped.errors));
+      return;
+    }
     const result = ukModule.run(completed, locale);
     const stored =
       editHash === undefined

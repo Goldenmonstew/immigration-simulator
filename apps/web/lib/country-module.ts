@@ -43,6 +43,13 @@ export interface CountryModule<D extends CountryDraft, K> {
   comparisonAnswers?(draft: D): D;
   // Return a new draft when a local correction needs to be persisted.
   restoreStoredDraft?(draft: D, forResult?: boolean): D;
+  // The steps whose answers count, in order; the UK's go on with those of the
+  // principal, each at its own step within theirs.
+  steps(draft: D): {
+    step: number;
+    principalStep?: number;
+    title: TranslationKey;
+  }[];
   validateStep(draft: D): Record<string, TranslationKey>;
   // Checks external input (share links, and local drafts and saved scenarios
   // unless decodeStoredDraft is given) before anything assesses it.

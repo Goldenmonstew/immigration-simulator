@@ -12,6 +12,7 @@ import {
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
+import { mistypedYear, yearErrors } from '../lib/mistyped-years';
 import {
   goToErrors,
   keepFourDigitYears,
@@ -39,11 +40,9 @@ type Errors = Record<string, TranslationKey>;
 
 export function QuestionnaireShell<D extends CountryDraft, K>({
   country,
-  steps,
   children,
 }: {
   country: CountryModule<D, K>;
-  steps: (draft: D) => { step: number; title: TranslationKey }[];
   children: (props: {
     draft: D;
     update: (patch: Partial<D>) => void;
@@ -87,9 +86,12 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
           ? stored.draft
           : country.decodeDraft(stored.draft);
       let next = restored ?? country.createDraft();
+      // Finished with a clearly mistyped year: at the step that asks for it.
+      const mistyped = mistypedYear(country, next);
       // Reopening a result starts at the first step for editing.
-      const visible = steps(next);
-      if (
+      const visible = country.steps(next);
+      if (mistyped) next = mistyped.draft;
+      else if (
         !resumed &&
         (next.completed || !visible.some(({ step }) => step === next.step))
       )
@@ -105,11 +107,11 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       setDraft(next);
       setAvailable(stored.available);
       setScenariosRejected(false);
-      setErrors({});
+      setErrors(mistyped?.errors ?? {});
     };
     open(window.location.hash);
     if (country.scenarioLinks) return watchScenarioHash(open);
-  }, [country, steps]);
+  }, [country]);
 
   useEffect(() => {
     if (!draft) return;
@@ -124,8 +126,11 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       setDraftRejected(false);
     }
   }, [country, draft, editHash]);
+  // A step reached or opened with something to correct starts there.
   useEffect(() => {
-    heading.current?.focus();
+    const marked = Object.keys(errors);
+    if (marked.length) goToErrors(marked);
+    else heading.current?.focus();
   }, [draft?.step]);
   useEffect(() => setErrors(withoutYearErrors), [draft]);
 
@@ -136,7 +141,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       </main>
     );
 
-  const sequence = steps(draft);
+  const sequence = country.steps(draft);
   const position = sequence.findIndex(({ step }) => step === draft.step);
   const last = position === sequence.length - 1;
   const goTo = (step: number) => {
@@ -162,6 +167,13 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       return;
     }
     const completed = { ...draft, completed: true };
+    const mistyped = mistypedYear(country, completed);
+    if (mistyped) {
+      setErrors(mistyped.errors);
+      setDraft(mistyped.draft);
+      goToErrors(Object.keys(mistyped.errors));
+      return;
+    }
     const stored =
       editHash === undefined
         ? draftStorage(country, completed)
@@ -237,7 +249,9 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         </p>
         <form
           onSubmit={submit}
-          onSubmitCapture={(event) => stopAtWrongYears(event, setErrors)}
+          onSubmitCapture={(event) =>
+            stopAtWrongYears(event, setErrors, () => yearErrors(country, draft))
+          }
           onChangeCapture={(event) => keepFourDigitYears(event, setErrors)}
           noValidate
           autoComplete="off"

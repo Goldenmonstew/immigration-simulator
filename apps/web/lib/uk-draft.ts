@@ -11,12 +11,13 @@ import type { DraftReadMode } from './country-module';
 import { nationalityFromInput } from './country-names';
 import {
   activePersonDraft,
+  activePrincipal,
   activeUkAnswers,
   type Draft,
   familyMaintenanceInputErrors,
   needsPrincipal,
   screeningKeys,
-  shortCircuitKeys,
+  screeningRisk,
   simulationScreening,
   steps,
   stepSequence,
@@ -25,14 +26,11 @@ import {
   validDate,
 } from './questionnaire';
 
-const stoppedEarly = (screening: Draft['screening']) =>
-  shortCircuitKeys.some((key) => screening[key] === 'yes');
-
 // The questionnaire finishes at a "yes" to a short-circuit question;
 // otherwise every screening question was answered. A blank is not a "no".
 function screeningAnswered(screening: Draft['screening']) {
   return (
-    stoppedEarly(screening) ||
+    screeningRisk(screening) ||
     screeningKeys.every((key) => screening[key] !== '')
   );
 }
@@ -45,7 +43,7 @@ function screeningAnswered(screening: Draft['screening']) {
 function unansweredStep(draft: Draft) {
   if (!screeningAnswered(draft.screening)) return 1;
   if (
-    stoppedEarly(draft.screening) ||
+    screeningRisk(draft.screening) ||
     !needsPrincipal(draft) ||
     !draft.principal
   )
@@ -54,30 +52,46 @@ function unansweredStep(draft: Draft) {
   if (
     !screening ||
     !screeningAnswered(screening) ||
-    (draft.principalCompleted !== true && !stoppedEarly(screening))
+    (draft.principalCompleted !== true && !screeningRisk(screening))
   )
     return 9;
 }
 
 /**
- * Where to correct a finished draft with an amount or date it cannot be
- * assessed on: the first step whose own check finds something, the
- * applicant's before the principal's (within step 9).
+ * The steps whose answers are assessed: the applicant's, then those of a
+ * principal who counts (within step 9). Neither past an answer that ends the
+ * questionnaire.
  */
-function faultyStep(
+export function assessedSteps(
   draft: Draft,
-): Pick<Draft, 'step' | 'principalStep'> | undefined {
+): Pick<Draft, 'step' | 'principalStep'>[] {
+  if (screeningRisk(draft.screening)) return [{ step: 0 }, { step: 1 }];
+  const own = stepSequence({ ...draft, principalStep: undefined });
+  const principal = !activePrincipal(draft)
+    ? []
+    : screeningRisk(draft.principalScreening)
+      ? [0, 1]
+      : stepSequence({ ...draft, principalStep: 0 });
+  return [
+    ...own.map((step) => ({ step })),
+    ...principal.map((principalStep) => ({ step: 9, principalStep })),
+  ];
+}
+
+/**
+ * Where to correct a finished draft with an amount or date it cannot be
+ * assessed on: the first step whose own check finds something.
+ */
+function faultyStep(draft: Draft) {
   if (!validDate(draft.simulationDate)) return { step: 8 };
-  const faulty = (person: Draft) =>
-    Object.keys(validateStep(person)).length > 0;
-  const own = { ...draft, principalStep: undefined };
-  const step = stepSequence(own).find((step) => faulty({ ...own, step }));
-  if (step !== undefined) return { step };
-  if (!draft.principal) return undefined;
-  const principalStep = stepSequence({ ...draft, principalStep: 0 }).find(
-    (principalStep) => faulty(activePersonDraft({ ...draft, principalStep })),
+  return assessedSteps(draft).find(
+    (at) =>
+      Object.keys(
+        validateStep(
+          activePersonDraft({ ...draft, principalStep: undefined, ...at }),
+        ),
+      ).length,
   );
-  return principalStep === undefined ? undefined : { step: 9, principalStep };
 }
 
 // Until task 240 Safari did not match a typed name such as 中国 and stored

@@ -4,6 +4,7 @@ import { today } from './dates';
 import {
   decodeJapanDraft,
   decodeStoredJapanDraft,
+  japanSteps,
   restoreStoredJapanDraft,
   shareJapanAnswers,
   validateJapanStep,
@@ -30,6 +31,7 @@ export const japanModule: CountryModule<JapanDraft, JapanWhatIf> = {
   activeAnswers: shareJapanAnswers,
   restoreStoredDraft: (draft, forResult = false) =>
     restoreStoredJapanDraft(draft, forResult, false, today()),
+  steps: japanSteps,
   validateStep: (draft) => validateJapanStep(draft, today()),
   decodeDraft: (value, mode = false) => decodeJapanDraft(value, mode, today()),
   decodeStoredDraft: (value, mode = false) =>

@@ -15,6 +15,7 @@ import {
 } from 'vitest';
 import type { CountryResult } from '@uk-immigration/engine';
 import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
+import Link from 'next/link';
 import AustraliaSimulatePage from '../app/australia/simulate/page';
 import CanadaSimulatePage from '../app/canada/simulate/page';
 import GermanySimulatePage from '../app/germany/simulate/page';
@@ -47,12 +48,12 @@ import type { EditAction } from '../lib/machine';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
 import type { JapanWhatIf } from '../lib/japan-whatif';
-import { nzSteps, type NzDraft } from '../lib/new-zealand-draft';
+import type { NzDraft } from '../lib/new-zealand-draft';
 import { newZealandModule as nz } from '../lib/new-zealand-module';
 import type { NzWhatIf } from '../lib/new-zealand-whatif';
 import { readPageResult } from '../lib/page-result';
 import { portugalModule as pt } from '../lib/portugal-module';
-import { portugalStepList, type PortugalDraft } from '../lib/portugal-draft';
+import type { PortugalDraft } from '../lib/portugal-draft';
 import type { PortugalWhatIf } from '../lib/portugal-whatif';
 import {
   activeUkAnswers,
@@ -68,8 +69,6 @@ import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { spainModule as es } from '../lib/spain-module';
 import { germanyModule as de } from '../lib/germany-module';
 import { canadaModule as ca } from '../lib/canada-module';
-import { germanySteps } from '../lib/germany-draft';
-import { canadaQuestionnaireSteps } from '../lib/canada-draft';
 import {
   deleteScenario,
   draftStorage,
@@ -1907,7 +1906,6 @@ test.each(
     const editor = mount(() =>
       QuestionnaireShell({
         country: pt,
-        steps: portugalStepList,
         children: render,
       }),
     );
@@ -2139,7 +2137,7 @@ test('task 170 reopens the local NZ questionnaire and restores both tax answers 
   >(() => null);
   const open = () => {
     const page = mount(() =>
-      QuestionnaireShell({ country: nz, steps: nzSteps, children: render }),
+      QuestionnaireShell({ country: nz, children: render }),
     );
     page.settle();
     return page;
@@ -2255,7 +2253,6 @@ test.each(['none', 'popstate', 'hashchange', 'remount'])(
       const page = mount(() =>
         QuestionnaireShell({
           country: jp,
-          steps: japanSteps,
           children: render,
         }),
       );
@@ -2482,14 +2479,13 @@ const finishedUs = (): UsDraft => ({
 // A mounted questionnaire, its draft, and an edit of its simulation date.
 function shellQuestionnaire<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
-  steps: (draft: D) => { step: number; title: never }[],
 ) {
   return () => {
     const fields = vi.fn<
       (props: { draft: D; update: (patch: Partial<D>) => void }) => null
     >(() => null);
     const page = mount(() =>
-      QuestionnaireShell({ country, steps, children: fields as never }),
+      QuestionnaireShell({ country, children: fields as never }),
     );
     return Object.assign(page, {
       draft: () => fields.mock.lastCall![0].draft as CountryDraft,
@@ -2525,12 +2521,12 @@ const noticeCountries = [
   {
     country: jp as unknown as AnyCountry,
     finished: finishedJapan as () => CountryDraft,
-    questionnaire: shellQuestionnaire(jp, japanSteps as never),
+    questionnaire: shellQuestionnaire(jp),
   },
   {
     country: us as unknown as AnyCountry,
     finished: finishedUs as () => CountryDraft,
-    questionnaire: shellQuestionnaire(us, unitedStatesSteps as never),
+    questionnaire: shellQuestionnaire(us),
   },
 ];
 // Malformed, from another version, and refused by the country's checks.
@@ -3384,13 +3380,8 @@ const shellPages = [
   SpainSimulatePage,
   UnitedStatesSimulatePage,
 ].map((Page) => {
-  const { country, steps } = (
-    Page() as ReactElement<{
-      country: AnyCountry;
-      steps: (draft: CountryDraft) => { step: number; title: never }[];
-    }>
-  ).props;
-  return [country.id, country, shellQuestionnaire(country, steps)] as const;
+  const { country } = (Page() as ReactElement<{ country: AnyCountry }>).props;
+  return [country.id, country, shellQuestionnaire(country)] as const;
 });
 const writeCountries = [
   ['uk', uk as unknown as AnyCountry, ukQuestionnaire] as const,
@@ -3539,6 +3530,210 @@ function watchFields() {
   return done;
 }
 
+test('a link with a clearly mistyped year keeps the evidence for other dates on the way to the field (task 296)', () => {
+  // The housing counts only on a day before the permanent permit.
+  const draft: PortugalDraft = {
+    ...pt.createDraft(),
+    completed: true,
+    simulationDate: '2026-11-23',
+    route: 'other',
+    targets: ['permanent'],
+    permits: [{ kind: 'permanent', from: '2026-11-01' }],
+    trips: [],
+    birthDate: '0001-01-01',
+    residence: { accommodation: 'documented' },
+  };
+  location.pathname = countryPath('pt', 'result');
+  location.hash = `#s=${encodeDraft({ ...pt, activeAnswers: undefined }, draft)}`;
+  const page = mount(() => ResultPage({ country: pt }));
+  page.settle();
+  const [edit] = page.find(({ type }) => type === Link);
+  expect(
+    linkedResultDraft(
+      pt,
+      new URL(edit.props.href as string, location).hash,
+      'comparison',
+    )?.draft?.residence.accommodation,
+  ).toBe('documented');
+  page.unmount();
+});
+
+test.each<
+  [
+    string,
+    AnyCountry,
+    () => ReturnType<typeof ukQuestionnaire>,
+    CountryDraft,
+    string,
+  ]
+>([
+  [
+    'Portugal, the end of a permit',
+    pt as unknown as AnyCountry,
+    shellQuestionnaire(pt),
+    {
+      ...pt.createDraft(),
+      step: 1,
+      targets: ['permanent'],
+      permits: [{ kind: 'temporary', from: '2024-01-01', to: '9999-12-31' }],
+    } as PortugalDraft,
+    'pt-permits-0-to',
+  ],
+  [
+    'the UK, the day of a Student application',
+    uk as unknown as AnyCountry,
+    ukQuestionnaire,
+    {
+      ...createDraft(),
+      step: 2,
+      timeline: {
+        ...createDraft().timeline,
+        episodes: [
+          {
+            route: 'STUDENT',
+            role: 'MAIN',
+            validFrom: '2025-09-01',
+            validTo: '2028-08-31',
+            studentFunds: { appliedOn: '9999-12-31' },
+          },
+        ],
+      },
+    } as Draft,
+    'episode-0-student-appliedOn',
+  ],
+])(
+  'going on with 9999 in a box that can be left blank says that it can (%s, task 296)',
+  (_, country, questionnaire, draft, id) => {
+    location.pathname = countryPath(country.id, 'simulate');
+    location.hash = '';
+    draftStorage(country, draft);
+    watchFields();
+    const page = questionnaire();
+    page.settle();
+    const [form] = page.find((element) => element.type === 'form');
+    (form.props.onSubmitCapture as (event: object) => void)({
+      currentTarget: {
+        querySelectorAll: () => [{ id, type: 'date', value: '9999-12-31' }],
+      },
+      preventDefault: () => {},
+      stopPropagation: () => {},
+    });
+    page.settle();
+    expect(page.errors()).toEqual({ [id]: 'error.yearNoEnd' });
+    page.unmount();
+  },
+);
+
+// Task 296: finished before the year was checked. All three ask for the date
+// on their first step.
+test.each(
+  noticeCountries.flatMap((entry) =>
+    (['zh-CN', 'en'] as const).map(
+      (locale) => [entry.country.id, locale, entry] as const,
+    ),
+  ),
+)(
+  'finished %s answers with a clearly mistyped year say so wherever they are opened, and lead to the field (%s)',
+  (id, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const [year, field] =
+      id === 'uk'
+        ? ['0001-01-01', 'dob']
+        : ['9999-12-31', `${id}-simulationDate`];
+    const answers = finished();
+    const mistyped = (
+      id === 'uk'
+        ? {
+            ...answers,
+            timeline: { ...(answers as Draft).timeline, dateOfBirth: year },
+          }
+        : { ...answers, simulationDate: year }
+    ) as CountryDraft;
+    const [{ title }] = country.steps(answers);
+    const correction = t('result.yearToCorrect', locale)
+      .replace('{step}', t(title, locale))
+      .replace('{date}', year);
+    const said = (page: ReturnType<typeof mount>) =>
+      page.find(({ type }) => type === 'p').map(({ props }) => props.children);
+    const links = (page: ReturnType<typeof mount>) =>
+      page.find(({ type }) => type === Link).map(({ props }) => props.href);
+    const simulate = countryPath(country.id, 'simulate');
+    const focus = watchFields();
+    const key = draftKeyOf(country);
+    const link = `#s=${encodeDraft(country, mistyped)}`;
+    for (const hash of ['', link]) {
+      storage.clear();
+      if (!hash) storage.set(key, JSON.stringify(mistyped));
+      location.hash = hash;
+      location.pathname = countryPath(country.id, 'result');
+      const result = mount(() => ResultPage({ country }));
+      result.settle();
+      expect(said(result)).toContain(correction);
+      expect(statuses(result)).toEqual([]);
+      expect(result.find(({ type }) => type === ResultView)).toEqual([]);
+      const [edit] = links(result) as string[];
+      expect(edit.startsWith(simulate)).toBe(true);
+      result.unmount();
+      location.pathname = countryPath(country.id, 'whatif');
+      const comparison = openComparisonView(country);
+      expect(said(comparison)).toEqual([correction]);
+      expect(links(comparison)).toEqual([simulate + hash]);
+      comparison.unmount();
+      // From the link of the result page, or the one shared.
+      for (const from of new Set([edit.slice(simulate.length), hash])) {
+        location.pathname = simulate;
+        location.hash = from;
+        focus.mockClear();
+        const page = questionnaire();
+        page.settle();
+        expect(page.draft().completed).toBe(false);
+        expect(page.draft().step).toBe(0);
+        expect(page.errors()).toEqual({ [field]: 'error.year' });
+        expect(focus.mock.lastCall).toEqual([field]);
+        page.unmount();
+      }
+    }
+    // Among the saved scenarios it is one to correct.
+    storage.clear();
+    location.hash = '';
+    saveScenario(country, 'mistyped', mistyped);
+    const list = SavedScenarios({ country, draft: undefined }) as ReactElement<{
+      country: AnyCountry;
+    }>;
+    const cards = mount(() =>
+      (list.type as (props: object) => ReactNode)(list.props),
+    );
+    cards.settle();
+    expect(said(cards)).toContain(t('scenarios.needsCorrection', locale));
+    cards.unmount();
+    // Going on to the results from the last step, it leads back as well.
+    const steps = country.steps(answers);
+    storage.set(
+      key,
+      JSON.stringify({
+        ...mistyped,
+        completed: false,
+        step: steps.at(-1)!.step,
+      }),
+    );
+    location.pathname = simulate;
+    push.mockClear();
+    const page = questionnaire();
+    page.settle();
+    expect(page.draft().step).toBe(steps.at(-1)!.step);
+    expect(page.errors()).toEqual({});
+    const [form] = page.find((element) => element.type === 'form');
+    (form.props.onSubmit as (event: object) => void)({
+      preventDefault: () => {},
+    });
+    page.settle();
+    expect(push).not.toHaveBeenCalled();
+    expect(page.draft().step).toBe(0);
+    expect(page.errors()).toEqual({ [field]: 'error.year' });
+    page.unmount();
+  },
+);
+
 test.each(writeCountries)(
   'going on from a %s step with errors opens every section with one in it and moves to the first, each time (task 296)',
   (_, country, questionnaire) => {
@@ -3662,7 +3857,7 @@ test.each(writeCountries)(
 
 test('free text shaped like a long year is not checked, so a German job id 12345-01 is saved (review201-2)', () => {
   location.pathname = countryPath('de', 'simulate');
-  const page = shellQuestionnaire(de as never, germanySteps as never)();
+  const page = shellQuestionnaire(de as never)();
   page.settle();
   const id = 'de-route-R03-blueCard-employment-0-jobId';
   expect(change(page, { type: 'text', value: '12345-01', id })).toBe(false);
@@ -3691,7 +3886,7 @@ test('a Canadian trip can be removed while a later saved trip still has a five-d
   };
   storage.set(key, JSON.stringify(draft));
   expect(draftStorage(ca).rejected).toBeUndefined();
-  const page = shellQuestionnaire(ca, canadaQuestionnaireSteps as never)();
+  const page = shellQuestionnaire(ca)();
   page.settle();
   page.edit({ answers: { trips: [legacy] } });
   expect(page.draft()).toMatchObject({ answers: { trips: [legacy] } });
@@ -3734,7 +3929,7 @@ test.each(countryLocales)(
 // question as a text box, but the page still gave it type month.
 test('a month box a browser shows as text is still checked by the type the page gave it (review201-3)', () => {
   location.pathname = countryPath('us', 'simulate');
-  const page = shellQuestionnaire(us, unitedStatesSteps as never)();
+  const page = shellQuestionnaire(us)();
   page.settle();
   const id = 'us-admission-visaAtFilingByMonth-0-month';
   const shownAs = (given: string) => ({
@@ -3799,7 +3994,7 @@ test('removing an earlier US trip whose date was stopped clears the message inst
       trips: [{ departed: '2024-01-01', returned: '2024-01-10' }, later],
     }),
   );
-  const page = shellQuestionnaire(us, unitedStatesSteps as never)();
+  const page = shellQuestionnaire(us)();
   page.settle();
   datesShown();
   // The first trip's departure keeps its date; the message is beside it.
@@ -4049,7 +4244,6 @@ test.each(['en', 'zh-CN'] as const)(
     const page = mount(() =>
       QuestionnaireShell({
         country: us,
-        steps: unitedStatesSteps,
         children: ({ draft, errors, update }) => {
           latest = { draft, errors };
           const day = '2026-11-21';

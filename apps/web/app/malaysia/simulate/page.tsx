@@ -6,7 +6,6 @@ import { useTranslation } from '../../../i18n/locale';
 import {
   clearHiddenMalaysiaAnswers,
   familyNote,
-  malaysiaStepList,
   readPath,
   sectionPrefix,
   visibleSections,
@@ -144,7 +143,7 @@ function MalaysiaStep(props: StepProps) {
 
 export default function MalaysiaSimulatePage() {
   return (
-    <QuestionnaireShell country={malaysiaModule} steps={malaysiaStepList}>
+    <QuestionnaireShell country={malaysiaModule}>
       {(props) => <MalaysiaStep {...props} />}
     </QuestionnaireShell>
   );

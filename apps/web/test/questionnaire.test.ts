@@ -555,8 +555,11 @@ test('working on Protection Work and Study, every tax year its rule counts is as
   expect(asked(person(on(), on({ validFrom: '', validTo: '' })))).toEqual(
     recent,
   );
-  // A mistyped start does not go back to before birth.
-  expect(asked(person(on({ validFrom: '1019-01-10' }))).at(-1)).toBe('1988-89');
+  // A mistyped start does not go back to before birth, and one that is clearly
+  // wrong is not filled in yet either, nor is such an end.
+  expect(asked(person(on({ validFrom: '1919-01-10' }))).at(-1)).toBe('1988-89');
+  expect(asked(person(on({ validFrom: '1019-01-10' })))).toEqual(recent);
+  expect(asked(person(on({ validTo: '9999-12-31' })))).toEqual(recent);
 });
 
 test('a gap before a visa is found where it may have been spent waiting for the decision', () => {

@@ -3,6 +3,7 @@ import type { CountryModule } from './country-module';
 import {
   activeGermanyAnswers,
   decodeGermanyDraft,
+  germanySteps,
   readGermanyAnswers,
   restoreStoredGermanyDraft,
   storeGermanyAnswers,
@@ -29,6 +30,7 @@ export const germanyModule: CountryModule<GermanyDraft, GermanyWhatIf> = {
   // A saved draft that a share link would reject starts over.
   restoreStoredDraft: (draft, forResult) =>
     restoreStoredGermanyDraft(draft, forResult) ?? createDraft(),
+  steps: germanySteps,
   validateStep: validateGermanyStep,
   decodeDraft: decodeGermanyDraft,
   incompleteResultMessage(_draft, locale) {

@@ -3,6 +3,7 @@ import { today } from './dates';
 import {
   activeUnitedStatesAnswers,
   decodeUnitedStatesDraft,
+  unitedStatesSteps,
   validateUnitedStatesStep,
   type UsDraft,
 } from './united-states-draft';
@@ -44,6 +45,7 @@ export const unitedStatesModule: CountryModule<UsDraft, UnitedStatesWhatIf> = {
   },
   createDraft: () => unitedStatesMachine.createDraft({ today: today() }),
   activeAnswers: activeUnitedStatesAnswers,
+  steps: unitedStatesSteps,
   validateStep: validateUnitedStatesStep,
   decodeDraft: decodeUnitedStatesDraft,
   stepTitle: (step) => `us.step.${usStepDefinitions[step].title}`,

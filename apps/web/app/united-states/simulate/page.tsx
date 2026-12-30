@@ -5,10 +5,7 @@ import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { today } from '../../../lib/dates';
 import type { EditAction } from '../../../lib/machine';
-import {
-  unitedStatesSteps,
-  type UsDraft,
-} from '../../../lib/united-states-draft';
+import type { UsDraft } from '../../../lib/united-states-draft';
 import { unitedStatesMachine } from '../../../lib/united-states-machine';
 import { unitedStatesModule } from '../../../lib/united-states-module';
 import form from '../../simulate/form.module.css';
@@ -61,7 +58,7 @@ function UnitedStatesStep({
 
 export default function UnitedStatesSimulatePage() {
   return (
-    <QuestionnaireShell country={unitedStatesModule} steps={unitedStatesSteps}>
+    <QuestionnaireShell country={unitedStatesModule}>
       {(props) => <UnitedStatesStep {...props} />}
     </QuestionnaireShell>
   );

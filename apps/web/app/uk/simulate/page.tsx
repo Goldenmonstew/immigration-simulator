@@ -1,6 +1,7 @@
 'use client';
 
 import { countryPath } from '../../../lib/site-countries';
+import { yearErrors } from '../../../lib/mistyped-years';
 import {
   keepFourDigitYears,
   steps,
@@ -20,6 +21,7 @@ import { EnglishStep } from './steps/english';
 import { DateStep } from './steps/date';
 import { PrincipalStep } from './steps/principal';
 import { asset } from '../../../lib/asset';
+import { ukModule } from '../../../lib/uk-module';
 
 export default function SimulatePage() {
   const form = useFormKit();
@@ -126,7 +128,11 @@ export default function SimulatePage() {
             </p>
             <form
               onSubmit={submit}
-              onSubmitCapture={(event) => stopAtWrongYears(event, setErrors)}
+              onSubmitCapture={(event) =>
+                stopAtWrongYears(event, setErrors, () =>
+                  yearErrors(ukModule, draft),
+                )
+              }
               onChangeCapture={(event) => keepFourDigitYears(event, setErrors)}
               noValidate
               autoComplete="off"

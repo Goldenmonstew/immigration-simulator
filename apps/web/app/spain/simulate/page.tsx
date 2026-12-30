@@ -7,7 +7,6 @@ import { useTranslation } from '../../../i18n/locale';
 import {
   spainHistoryFieldsFor,
   spainResidenceSectionsFor,
-  spainSteps,
   type SpainDraft,
 } from '../../../lib/spain-draft';
 import {
@@ -198,7 +197,7 @@ function SpainStep({ draft, errors, update }: StepProps) {
 
 export default function SpainSimulatePage() {
   return (
-    <QuestionnaireShell country={spainModule} steps={spainSteps}>
+    <QuestionnaireShell country={spainModule}>
       {(props) => <SpainStep {...props} />}
     </QuestionnaireShell>
   );

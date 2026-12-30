@@ -1,5 +1,6 @@
 import type { CountryResult, Locale } from '@uk-immigration/engine';
 import type { CountryDraft, CountryModule } from './country-module';
+import { mistypedYear } from './mistyped-years';
 import { decodeDraft } from './share';
 import {
   draftStorage,
@@ -16,6 +17,9 @@ export interface ResultPageState<D> {
   draft?: D;
   result?: CountryResult;
   correction?: string;
+  // The correction is a clearly mistyped year in a finished questionnaire,
+  // which the questionnaire opens at, also from a link.
+  mistyped?: true;
   shared?: boolean;
   // The local draft the link replaced was kept as a saved scenario.
   backedUp?: true;
@@ -58,6 +62,19 @@ export function readPageResult<D extends CountryDraft, K>(
       )
         return {};
     }
+    // Nothing is worked out from such a year. A comparison's own dates can lie
+    // past it, and those typed there are checked there.
+    const mistyped =
+      mode === 'preview' ? undefined : mistypedYear(country, draft);
+    if (mistyped)
+      return {
+        draft,
+        shared,
+        mistyped: true,
+        correction: t('result.yearToCorrect', locale)
+          .replace('{step}', t(mistyped.title, locale))
+          .replace('{date}', mistyped.date),
+      };
     const deviceDay = resultDeviceDay(country);
     const cached =
       !shared && getRememberedResult(country, draft, locale, deviceDay);

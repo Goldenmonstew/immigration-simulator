@@ -78,7 +78,9 @@ export function ResultPage<D extends CountryDraft, K>({
       );
       // The imported draft also carries date-sensitive evidence for editing.
       const comparison =
-        typeof source === 'string' && next.result && country.comparisonAnswers
+        typeof source === 'string' &&
+        (next.result || next.mistyped) &&
+        country.comparisonAnswers
           ? next.draft
           : undefined;
       const sharedCompareHash = comparison

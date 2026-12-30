@@ -519,6 +519,8 @@ export const zhCN = {
   'result.swHc791Notice': `Statement of Changes HC 791 规定，${hc791From} 起递交的 Skilled Worker 定居申请适用其新条件（SRC-814 Implementation，p6）。`,
   'result.loading': '正在读取本机情景…',
   'result.empty': '还没有可显示的模拟结果。请先填写问卷。',
+  'result.yearToCorrect':
+    '“{step}”这一步有个日期填的是 {date}，年份看起来不对（应在 1900 至 2100 年之间）。请改好，再查看结果。',
   'result.returnToStep':
     '问卷还没有填完，或有答案要更正。请从“{step}”这一步继续，再查看结果。',
   'result.draftUnreadable': '本机保存的草稿无法读取，重新填写问卷会覆盖它。',
@@ -668,6 +670,8 @@ export const zhCN = {
   'form.draftUnreadable': '本机保存的草稿无法读取，继续填写会覆盖它。',
   'form.yearDigits': '年份只能是四位数。',
   'error.year': '年份看起来不对，请核对（应在 1900 至 2100 年之间）。',
+  'error.yearNoEnd':
+    '年份看起来不对，请核对（应在 1900 至 2100 年之间）。如果是长期有效、没有到期日，可以留空。',
   'form.continue': '继续',
   'form.back': '返回',
   'form.results': '查看结果',

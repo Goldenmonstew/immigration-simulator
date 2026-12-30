@@ -12,6 +12,7 @@ import {
   decodeSpainDraft,
   restoreStoredSpainDraft,
   spainEngineInput,
+  spainSteps,
   validateSpainStep,
   type SpainDraft,
 } from './spain-draft';
@@ -114,6 +115,7 @@ export const spainModule: CountryModule<SpainDraft, SpainWhatIf> = {
   createDraft: createSpainDraft,
   activeAnswers: activeSpainAnswers,
   restoreStoredDraft: restoreStoredSpainDraft,
+  steps: spainSteps,
   validateStep: validateSpainStep,
   decodeDraft: decodeSpainDraft,
   incompleteResultMessage(_draft, locale) {

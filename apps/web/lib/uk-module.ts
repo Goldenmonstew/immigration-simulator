@@ -18,6 +18,7 @@ import type { TranslationKey } from '../i18n';
 import type { CountryModule } from './country-module';
 import { ruleSetTitle } from './policy';
 import {
+  activePersonDraft,
   activeUkAnswers,
   createDraft,
   currentEpisode,
@@ -28,7 +29,7 @@ import {
   type Draft,
 } from './questionnaire';
 import { ukSourceUrls } from './sources';
-import { decodeUkDraft } from './uk-draft';
+import { assessedSteps, decodeUkDraft } from './uk-draft';
 import { allRuleSets, displayedRuleSets } from './uk-policy';
 import type { WhatIf } from './uk-whatif';
 
@@ -103,7 +104,12 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
   scenarioLinks: true,
   createDraft: () => createDraft(),
   activeAnswers: activeUkAnswers,
-  validateStep,
+  steps: (draft) =>
+    assessedSteps(draft).map((at) => ({
+      ...at,
+      title: `step.${steps[at.step]}`,
+    })),
+  validateStep: (draft) => validateStep(activePersonDraft(draft)),
   decodeDraft: decodeUkDraft,
   stepTitle: (step) => `step.${steps[step]}`,
   // Hidden answers are not assessed.

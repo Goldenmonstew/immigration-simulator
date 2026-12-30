@@ -6,7 +6,7 @@ import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { today } from '../../../lib/dates';
 import type { EditAction } from '../../../lib/machine';
-import { nzSteps, type NzDraft } from '../../../lib/new-zealand-draft';
+import type { NzDraft } from '../../../lib/new-zealand-draft';
 import { newZealandMachine } from '../../../lib/new-zealand-machine';
 import { newZealandModule } from '../../../lib/new-zealand-module';
 import form from '../../simulate/form.module.css';
@@ -63,7 +63,7 @@ function NzStep({
 
 export default function NewZealandSimulatePage() {
   return (
-    <QuestionnaireShell country={newZealandModule} steps={nzSteps}>
+    <QuestionnaireShell country={newZealandModule}>
       {(props) => <NzStep {...props} />}
     </QuestionnaireShell>
   );

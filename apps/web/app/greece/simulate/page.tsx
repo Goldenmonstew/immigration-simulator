@@ -8,7 +8,6 @@ import {
   familyRoute,
   GR_PATHWAYS,
   goldenVisaDraftSections,
-  greeceSteps,
   has,
   settlementRoute,
   type GreeceDraft,
@@ -252,7 +251,7 @@ function GreeceStep({ draft, errors, update }: StepProps) {
 
 export default function GreeceSimulatePage() {
   return (
-    <QuestionnaireShell country={greeceModule} steps={greeceSteps}>
+    <QuestionnaireShell country={greeceModule}>
       {(props) => <GreeceStep {...props} />}
     </QuestionnaireShell>
   );
