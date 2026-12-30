@@ -21,6 +21,7 @@ import {
   lastPermissionBefore,
   minorOn,
   onHongKongBno,
+  soonerPeriod,
   spaced,
 } from './shared';
 import { exemptAgeFrom, settlementEnglish, settlementKol } from './english';
@@ -195,14 +196,10 @@ export function hongKongBnoResidence(
         notBefore,
       },
     );
-  const whole = period(countsForHongKongBno);
-  // A long trip across the switch to BN(O) restarts the whole period. The
-  // BN(O) permission alone, with fewer days abroad, can be complete sooner.
-  const bno = period((e) => e.route === 'HONG_KONG_BNO');
-  return bno?.applicationDate &&
-    (!whole?.applicationDate || bno.applicationDate < whole.applicationDate)
-    ? bno
-    : whole;
+  return soonerPeriod(
+    period(countsForHongKongBno),
+    period((e) => e.route === 'HONG_KONG_BNO'),
+  );
 }
 
 /** HK 57.1, 62.1(b), 63.1: from adulthood the child can qualify independently. */
