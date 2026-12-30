@@ -231,6 +231,79 @@ describe('earnings of the years before the day of the application', () => {
     );
   });
 
+  test('a short first year below the minimum is not taken for later ones', () => {
+    const newcomer = (
+      before: number | undefined,
+      last: Partial<IncomeYear>,
+      from = '2026-01-15',
+      locale?: 'en',
+    ) =>
+      reform(december, {
+        timeline: person([worker(from)], {
+          ...b2,
+          incomeYears: [
+            ...income(...Array(7).fill(before)).slice(0, 6),
+            { taxYear: '2025-26', ...last },
+          ],
+        }),
+        locale,
+      });
+    // As if it had been left blank: a date, with the earnings to confirm.
+    const blank = newcomer(undefined, { earnings: 8000 });
+    expect(blank.earliestDate).toBe('2029-01-15');
+    expect(blank.rule('ES-EARNINGS-3Y').status).toBe('UNKNOWN');
+    expect(blank.assumptions).toContain(
+      '登记的第一段许可从 2026-01-15 开始，2025-26 税年不满十二个月，那一年的收入（本人 £8,000）又低于最低收入要求，所以不拿它推算以后各税年，收入要另外确认；可以按全年的收入另算一次。',
+    );
+    // The years before, with nothing, rule out only the shorter pathways.
+    const none = newcomer(0, { earnings: 8000 });
+    expect(none).toMatchObject({
+      earliestDate: '2036-01-15',
+      pathwayYears: 10,
+    });
+    expect(none.rule('ES-EARNINGS-3Y').status).toBe('FAIL');
+    expect(none.rule('ES-EARNINGS-10Y').status).toBe('UNKNOWN');
+    expect(
+      newcomer(0, { earnings: 8000 }, '2026-01-15', 'en').assumptions,
+    ).toContain(
+      'The first permission recorded starts on 2026-01-15, so 2025-26 was not a full year. Its earnings (£8,000) are below the minimum and are not taken for later tax years, which are left to be confirmed; try it again with the earnings of a full year.',
+    );
+    // Enough on its own, or with the partner's (p17): taken as usual.
+    expect(
+      newcomer(0, { earnings: 20000 }).rule('ES-EARNINGS-10Y').status,
+    ).toBe('PASS');
+    expect(
+      newcomer(0, { earnings: 8000, partnerEarnings: 30000 }).assumptions,
+    ).toContain(
+      '以后各税年的收入按 2025-26 税年推算：本人 £8,000，伴侣 £30,000。收入变了，日期也会变。',
+    );
+    // Here for the whole of that tax year: no date, as for anyone else.
+    for (const from of ['2025-04-06', '2024-01-15'])
+      expect(
+        newcomer(0, { earnings: 8000 }, from).earliestDate,
+      ).toBeUndefined();
+    // The comparison page fills the later years in; they read the same.
+    const compared = reform('2036-01-15', {
+      timeline: person(
+        [
+          ep('SKILLED_WORKER', '2026-01-15', '2056-01-15', {
+            ...engineer,
+            recordedTo: until,
+          }),
+        ],
+        {
+          ...b2,
+          incomeYears: Array.from({ length: 7 }, (_, i) => ({
+            taxYear: `${2028 + i}-${29 + i}`,
+            assumed: { taxYear: '2025-26', earnings: 8000 },
+          })),
+        },
+      ),
+    });
+    expect(compared.outcome).toBe('INSUFFICIENT_INFORMATION');
+    expect(compared.rule('ES-EARNINGS-10Y').status).toBe('UNKNOWN');
+  });
+
   test('a last tax year left blank is not filled in', () => {
     const { earliestDate, pathwayYears, rule, assumptions } = reform(
       december,

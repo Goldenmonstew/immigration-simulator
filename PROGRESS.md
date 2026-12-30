@@ -3697,6 +3697,7 @@
 | 4644 | 英国现行法律栏推算日期时，以后登记的许可有空档或换了路线的，长居、难民保护、满 15 年的英语例外照登记的算，与那天再评估一致：长居的"当前路线满 12 个月"看递交日持有的路线；难民保护空档以后重新起算，转到别的路线的没有日期；说明里写出原因。原来日期偏早 | `packages/engine/src/{aggregate,residence}.ts`、`packages/engine/src/rules/current-law.ts`、`packages/engine/src/rules/current-law/{long-residence,protection,english}.ts`、`packages/engine/test/uk-293.test.ts`、`docs/contracts.md` |
 | 4645 | `types.ts`、`country-result.ts` 里 `takenAsSettledOn`、`principalSettles` 的注释改成现在的范围（Skilled Worker、Global Talent 的伴侣与子女，10 年家庭路线的子女；主申请人按任一路线先定居）。现在仍持 Tier 1 或海外企业代表的，说明改写成"本工具还没有收录这条路线自己的定居条件"；中文句子里 Tier 1 前补空格 | `packages/engine/src/{types,country-result}.ts`、`packages/engine/src/rules/current-law/{scope,shared,long-residence,hong-kong-bno}.ts`、`packages/engine/test/uk-293.test.ts`、`docs/contracts.md` |
 | 4646 | 英国改革栏推算日期：每条路径按自己满期的那天核对收入（申请前那几个税年，以后的按最近一个已结束税年沿用）、年龄豁免（65 岁、成年）和那天的工作与许可；满期时还差收入或年龄的，取以后第一次够的那天；以后登记的空档照登记的算。原来用评估日往前看的几年，来英不久的人几乎都没有日期，收入降了的日期又偏早。沿用的假设、收入降了的原因都写出来。今天的结论不变 | `packages/engine/src/{aggregate,income,dates}.ts`、`packages/engine/src/rules/{es-contribution,es-dependant,es-residence}.ts`、`packages/engine/test/es-projection.test.ts`、`packages/policy-data/fixtures/es-p40-individual-b-core-protection-to-work.ts`、`docs/contracts.md` |
+| 4647 | 改革栏沿用收入的例外：最近一个税年是来英国的那一年、不满十二个月，收入又低于最低收入要求的，不拿它推算以后各年，当作没有填，日期照旧给，收入写待确认并说明原因。原来只领了两三个月工资的新来者会没有日期 | `packages/engine/src/aggregate.ts`、`packages/engine/src/rules/{es-contribution,es-protection}.ts`、`packages/engine/test/es-projection.test.ts`、`docs/contracts.md` |
 
 ## 2026-12-30 任务 294（线上小修复，英国说明文字）
 

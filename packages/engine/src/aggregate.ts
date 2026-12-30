@@ -5,8 +5,8 @@ import {
   routeNames,
 } from '@uk-immigration/policy-data';
 import type { CefrLevel, Route, RouteGroup } from '@uk-immigration/policy-data';
-import { TAX_YEAR_START, addYears, taxYearOf } from './dates';
-import { withIncomeCarried } from './income';
+import { TAX_YEAR_START, addYears, taxYearOf, taxYearsBefore } from './dates';
+import { incomeOf, withIncomeCarried } from './income';
 import {
   continuousRun,
   episodeOn,
@@ -83,7 +83,10 @@ import {
   takenAsSettledNote,
 } from './rules/current-law/skilled-worker';
 import { currentLawApplicationPresence } from './rules/current-law/scope';
-import { publicFundsClearDate } from './rules/es-contribution';
+import {
+  isShortFirstYear,
+  publicFundsClearDate,
+} from './rules/es-contribution';
 import { esDependantSettlement } from './rules/es-dependant';
 import {
   illegalEntryExtraYears,
@@ -441,6 +444,9 @@ const ES_EARNINGS_RULES = [
   'ES-PROTECTION-CONTRIBUTION',
 ];
 
+/** Those that ask for the minimum, not for more. */
+const ES_MINIMUM_RULES = ['ES-EARNINGS-10Y', 'ES-PROTECTION-CONTRIBUTION'];
+
 /**
  * What names a pathway: the earnings, or the job or permission held in the
  * years before the application.
@@ -499,6 +505,8 @@ function earnedPaths(
         };
   const completeFrom = (candidate: Candidate, day: IsoDate) =>
     firstDue(timeline, day, (then) => dueOn(on(then), candidate)?.due);
+  const last = incomeOf(timeline, taxYearsBefore(simulationDate, 1)[0]);
+  const arriving = !!last && isShortFirstYear(timeline, last);
   // A child can be an adult by then, with other requirements (p29).
   const adultBy = (day: IsoDate) =>
     isAdultOn(timeline, day) && !isAdultOn(timeline, simulationDate);
@@ -514,10 +522,12 @@ function earnedPaths(
         on(day),
       );
       // Earnings too low so far are not taken to rise because the years to
-      // come are blank: the last tax year was not filled in.
+      // come are blank: the last tax year was not filled in. The minimum can
+      // still be met where that one was only part of the first year here.
       return rule.status === 'FAIL' &&
         then.status === 'UNKNOWN' &&
-        !then.pendingDetails
+        !then.pendingDetails &&
+        !(arriving && ES_MINIMUM_RULES.includes(rule.id))
         ? rule
         : then;
     });
@@ -527,7 +537,7 @@ function earnedPaths(
     const completion = completeFrom(candidate, simulationDate);
     return completion ? [{ candidate, completion }] : [];
   });
-  const last = complete
+  const latest = complete
     .map(({ completion }) => completion)
     .sort()
     .at(-1);
@@ -536,7 +546,7 @@ function earnedPaths(
     // A gap recorded for after that can start the years again.
     const later = isOpen(atCompletion)
       ? completion
-      : laterDays(ctx, completion, last)
+      : laterDays(ctx, completion, latest)
           .map((day) => completeFrom(candidate, day))
           .filter((day) => day !== undefined)
           .sort()
