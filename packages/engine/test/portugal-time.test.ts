@@ -3342,15 +3342,46 @@ describe('the conditions on a later day', () => {
     const work = card('temporary', '2027-09-01');
     expect(category('2027-08-31', [study, work], 'study')).toBe('NOT_MET');
     expect(category('2032-09-02', [study, work], 'study')).toBe('UNKNOWN');
-    // One begun by the assessment is the one the answer is on, and a visa or a
-    // permit of the wait for protection is no title to apply with.
-    expect(category('2032-09-02', [study], 'study')).toBe('NOT_MET');
-    expect(
-      category('2032-09-02', [card('temporary', '2026-12-26')], 'seasonal'),
-    ).toBe('NOT_MET');
+    // A renewal is of the same kind, as is a permit begun by the assessment.
+    const title = card('temporary-protection', '2022-03-10');
+    const kinds = [study, title, card('temporary', '2026-12-26')];
+    for (const [held, answer] of [
+      [kinds[0], 'study'],
+      [kinds[1], 'temporary-protection'],
+      [kinds[2], 'seasonal'],
+    ] as const) {
+      const renewal = card(held.kind, '2027-09-01');
+      for (const permits of [[held], [held, renewal]])
+        expect(category('2027-09-01', permits, answer), held.kind).toBe(
+          'NOT_MET',
+        );
+    }
+    // Changed for another that bars it, whatever was answered.
+    const later = card('study', '2027-09-01');
+    for (const held of [title, card('temporary', '2024-09-01', '2027-08-31')])
+      for (const answer of [
+        'qualifying',
+        'temporary-protection',
+        'seasonal',
+        undefined,
+      ] as const)
+        expect(category('2027-09-01', [held, later], answer)).toBe('NOT_MET');
+    // Temporary protection leaves none to apply with once it ends either.
+    const begun = [study, card('temporary-protection', '2027-01-10')];
+    expect(category('2027-06-01', begun, 'qualifying')).toBe('NOT_MET');
+    // And back to one held before the assessment.
+    const changed = [card('study', '2020-09-01', '2024-08-31'), kinds[2]];
+    expect(category('2023-01-01', changed, 'qualifying')).toBe('NOT_MET');
+    // A visa is no title to apply with. Begun on the same day as the title for
+    // temporary protection, another permit is the one held.
     expect(
       category('2032-09-02', [study, card('visa', '2027-09-01')], 'study'),
     ).toBe('NOT_MET');
+    const both = [work, card('temporary-protection', '2027-09-01')];
+    for (const permits of [both, [...both].reverse()])
+      expect(category('2032-09-02', [study, ...permits], 'study')).toBe(
+        'UNKNOWN',
+      );
     // On the day of the assessment it stays the answer.
     expect(
       check(C, 'PT-C01-CATEGORY', {

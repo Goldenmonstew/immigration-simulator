@@ -5,6 +5,7 @@ import { renewedCards } from './pilot';
 import {
   evaluatePortugal,
   ptGoldenVisaToRenew,
+  ptIsTemporaryProtection,
   ptIsTitle,
   ptWithRenewal,
 } from './portugal';
@@ -320,25 +321,46 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
   };
 }
 
+/** The kind of the permit held on `day`, by the record: the latest begun. */
+const kindOn = (permits: PtPermit[], day: IsoDate) =>
+  permits
+    .filter(
+      (permit) =>
+        (ptIsTitle(permit) || ptIsTemporaryProtection(permit)) &&
+        permit.from <= day,
+    )
+    .sort((a, b) =>
+      a.from === b.from
+        ? Number(ptIsTitle(a)) - Number(ptIsTitle(b))
+        : a.from < b.from
+          ? -1
+          : 1,
+    )
+    .at(-1)?.kind;
+
 /**
- * The category answered for the application, on a later `date`. One that bars it
- * tells of the permit held at the assessment, and nothing of one begun since.
+ * The residence category as answered for the simulation date, on another
+ * `date`. It is that of the permit held, so it stays while that is of the same
+ * kind. By another, the record tells of study and temporary protection, which
+ * bar the application (art. 125 n.º 2 a–b), and an answer that barred it ends.
  */
-export const ptCategoryOn = (
+export function ptCategoryOn(
   {
     permits,
     simulationDate,
     longTerm,
   }: Pick<PtFullRequest, 'permits' | 'simulationDate' | 'longTerm'>,
   date: IsoDate,
-) =>
-  longTerm?.currentCategory !== 'qualifying' &&
-  permits.some(
-    (permit) =>
-      ptIsTitle(permit) && permit.from > simulationDate && permit.from <= date,
-  )
-    ? undefined
-    : longTerm?.currentCategory;
+) {
+  const answer = longTerm?.currentCategory;
+  const kind = kindOn(permits, date);
+  if (kind === kindOn(permits, simulationDate)) return answer;
+  return kind === 'study' || kind === 'temporary-protection'
+    ? kind
+    : answer === 'qualifying'
+      ? answer
+      : undefined;
+}
 
 /**
  * The conditions of a pathway other than time as they stand on `date`, to see
