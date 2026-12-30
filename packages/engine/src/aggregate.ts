@@ -1874,7 +1874,7 @@ function recordedRoutes(
       continue;
     const on = contextOn(ctx, ruleList, from);
     const then = assessCurrentLaw(on, ruleList);
-    for (const candidate of then.candidates.filter(isOpen)) {
+    for (const candidate of then.candidates) {
       // Open then only at best, or by the shortest period: no day to give.
       const undecided =
         !!candidate.principalAsks ||
@@ -1889,7 +1889,7 @@ function recordedRoutes(
       if (
         day
           ? known.some((c) => dueOf(c) && dueOf(c)! <= day)
-          : !undecided || known.length
+          : !undecided || !isOpen(candidate) || known.length
       )
         continue;
       found.push({
@@ -2618,7 +2618,9 @@ function assessCurrentLaw(
     // latest route that does not fall short, which can be after a long trip,
     // or than that day, or than ten years after a principal who waits.
     const until = [
-      ...candidates.map((c) => (!short.includes(c) && dueOf(c)) || ''),
+      ...candidates.map(
+        (c) => (isOpen(c) && !short.includes(c) && dueOf(c)) || '',
+      ),
       together,
       principalWaits
         ? addYears(theirWait, cl.values.longResidenceQualifyingYears.value)
@@ -2898,13 +2900,15 @@ function assessCurrentLaw(
       (rule) => lrLanguage.find((r) => r.id === rule.id) ?? rule,
     );
   }
+  // Shown as today's location, not as what it found.
+  const awayToday = ({ id }: RuleOutcome) =>
+    !!location &&
+    id !== 'CL-LR-RESIDENCE-10Y' &&
+    (candidates.some((c) => c.residence === id) ||
+      DEPENDANT_RULES.includes(id));
   const displayed = location
     ? selectedRules.map((rule) => {
-        const affected =
-          rule.id !== 'CL-LR-RESIDENCE-10Y' &&
-          (candidates.some((c) => c.residence === rule.id) ||
-            DEPENDANT_RULES.includes(rule.id));
-        if (!affected) return rule;
+        if (!awayToday(rule)) return rule;
         return {
           ...rule,
           ...location,
@@ -2916,44 +2920,6 @@ function assessCurrentLaw(
   const route = projected && filingRoute(projected);
   const otherRoutes = routes(filingCandidates.filter((c) => c !== projected));
   const notYet = decision.outcome === 'LIKELY_NOT_ELIGIBLE';
-  const recordedName = ({ recorded }: Candidate) =>
-    nameIn(L, routeNames[recorded!.route]);
-  // The checks of a route recorded for later, which is not held yet: of the one
-  // the date rests on, and of any that no date can be worked out for.
-  const recordedChecks = [
-    projected,
-    ...candidates.filter((c) => notYet && undecidedDay(c)),
-  ].flatMap((c) =>
-    (c?.recorded?.rules ?? []).map((rule) => {
-      const then = c!.rules.find((r) => r.id === rule.id) ?? rule;
-      const onPeriod = [c!.residence, ...PERIOD_RULES, ...DEPENDANT_RULES];
-      if (!onPeriod.includes(rule.id)) return assessedThen(then);
-      const { from } = c!.recorded!;
-      const name = recordedName(c!);
-      const today = displayed.find((r) => r.id === rule.id);
-      return {
-        ...then,
-        status: then.status === 'UNKNOWN' ? then.status : ('FAIL' as const),
-        explanation:
-          L(
-            `你登记的${spaced(name)}许可 ${from} 才开始，按那时判断：${then.explanation}`,
-            `The ${name} permission you recorded starts on ${from}. Assessed as of that day: ${then.explanation}`,
-          ) +
-          (today
-            ? L(
-                `按现在的许可判断：${today.explanation}`,
-                ` On your present permission: ${today.explanation}`,
-              )
-            : ''),
-      };
-    }),
-  );
-  const checks = recordedChecks.length
-    ? ruleList.flatMap(
-        ({ meta }) =>
-          [...recordedChecks, ...displayed].find((r) => r.id === meta.id) ?? [],
-      )
-    : displayed;
   // What the principal still needs, where a dependant's date rests on them.
   const theirs =
     projected && !projected.waits
@@ -3024,6 +2990,110 @@ function assessCurrentLaw(
       ? [{ route: L(bno ? ` ${name} ` : name, name), check, candidate: c }]
       : [];
   });
+  // The first route that would have come before the date, or before one open but
+  // for the English, if something known not to be met or the permissions and
+  // trips recorded did not rule it out, with the checks that say why. Not where
+  // that is the principal's English.
+  const first = date ?? otherRoutes.map(({ day }) => day).sort()[0];
+  const [lost] =
+    !notYet || onPrincipal
+      ? []
+      : candidates.flatMap((candidate) => {
+          const { residence, start, years } = candidate;
+          const due = dueOf(candidate);
+          const complete = due ?? (start && addYears(start, years));
+          if (
+            (due ? isOpen(candidate) : projected?.recorded) ||
+            (first && complete && complete >= first) ||
+            residence === 'CL-LR-RESIDENCE-10Y' ||
+            undecidedDay(candidate)
+          )
+            return [];
+          const failed = candidate.rules.filter(
+            (r) => !isLanguage(r) && r.status === 'FAIL',
+          );
+          // Without a day for the Skilled Worker residence itself, the checks on
+          // the day only repeat that.
+          const worked =
+            residence === 'CL-SW-RESIDENCE-10Y' ? swTenFiling : swFiling;
+          const why =
+            failed.length && (due || !worked)
+              ? failed
+              : rules.filter((r) => r.id === residence);
+          return why.some(awayToday) ? [] : [{ candidate, why }];
+        });
+  const recordedName = ({ recorded }: Candidate) =>
+    nameIn(L, routeNames[recorded!.route]);
+  // The checks of a route recorded for later, which is not held yet: of the one
+  // the date rests on, of any that no date can be worked out for, and why
+  // another is not open.
+  const recordedChecks = [
+    projected,
+    ...undated.map(({ candidate }) => candidate),
+    lost?.candidate,
+  ].flatMap((c) =>
+    (c?.recorded?.rules ?? [])
+      .filter(
+        ({ id }) =>
+          c !== lost?.candidate || lost!.why.some((rule) => rule.id === id),
+      )
+      .map((rule) => {
+        const then = c!.rules.find((r) => r.id === rule.id) ?? rule;
+        if (
+          c === projected &&
+          ![c!.residence, ...DEPENDANT_RULES].includes(rule.id)
+        )
+          return assessedThen(then);
+        const { from } = c!.recorded!;
+        const name = recordedName(c!);
+        const today = displayed.find((r) => r.id === rule.id);
+        return {
+          ...then,
+          status: then.status === 'UNKNOWN' ? then.status : ('FAIL' as const),
+          explanation:
+            L(
+              `你登记的${spaced(name)}许可 ${from} 才开始，按那时判断：${then.explanation}`,
+              `The ${name} permission you recorded starts on ${from}. Assessed as of that day: ${then.explanation}`,
+            ) +
+            (today
+              ? L(
+                  `按现在的许可判断：${today.explanation}`,
+                  ` On your present permission: ${today.explanation}`,
+                )
+              : ''),
+        };
+      }),
+  );
+  const checks = recordedChecks.length
+    ? ruleList.flatMap(
+        ({ meta }) =>
+          [...recordedChecks, ...displayed].find((r) => r.id === meta.id) ?? [],
+      )
+    : displayed;
+  // How a sentence on one of these starts. Of permissions that can be on the
+  // same route, it says which.
+  const settling = (c: Candidate, about: RuleOutcome[]) => {
+    const { name, bno } = nameOf(c);
+    const joint = about.some(({ id }) => DEPENDANT_RULES.includes(id));
+    const [zh, en] = c.recorded
+      ? [
+          `你登记的 ${c.recorded.from} 起的${spaced(recordedName(c))}许可`,
+          `on the ${recordedName(c)} permission you recorded from ${c.recorded.from}`,
+        ]
+      : [projected, ...undated.map((u) => u.candidate)].some((o) => o?.recorded)
+        ? [
+            `现在的${bno ? ' BN(O) ' : name}许可`,
+            `on your present ${name} permission`,
+          ]
+        : [
+            `${bno ? ' BN(O) ' : name}${name.endsWith('）') ? '' : '路线'}`,
+            `under ${name}`,
+          ];
+    return L(
+      `按${zh}${joint ? '随主申请人' : ''}定居`,
+      `settling ${joint ? 'with the principal applicant ' : ''}${en}`,
+    );
+  };
   const theirUndated =
     notYet &&
     date &&
@@ -3065,22 +3135,17 @@ function assessCurrentLaw(
         `主申请人等到 ${theirWait} 再递交的话，已满 ${cl.values.settlementExemptionAge.value} 岁，免英语和 Life in the UK。`,
         `If the principal applicant waits until ${theirWait} to apply, they will be ${cl.values.settlementExemptionAge.value} or over and exempt from English and Life in the UK.`,
       ),
-    ...undated.map(({ route, check, candidate }) => {
-      const joint = DEPENDANT_RULES.includes(check.id);
-      // Of two permissions that can be on the same route, say which.
-      const permission =
-        (candidate.recorded ?? projected?.recorded) &&
-        (candidate.recorded
-          ? L(
-              `你登记的 ${candidate.recorded.from} 起的${spaced(recordedName(candidate))}许可`,
-              `the ${recordedName(candidate)} permission you recorded from ${candidate.recorded.from}`,
-            )
-          : L(`现在的${route}许可`, `your present ${route} permission`));
-      return L(
-        `按${permission ?? `${route}路线`}${joint ? '随主申请人' : ''}定居，还排不出日期，原因见「${check.title}」一项。`,
-        `No date can be worked out yet for settling ${joint ? 'with the principal applicant ' : ''}${permission ? `on ${permission}` : `under ${route}`}; see “${check.title}” for why.`,
-      );
-    }),
+    ...undated.map(({ check, candidate }) =>
+      L(
+        `${settling(candidate, [check])}，还排不出日期，原因见「${check.title}」一项。`,
+        `No date can be worked out yet for ${settling(candidate, [check])}; see “${check.title}” for why.`,
+      ),
+    ),
+    lost &&
+      L(
+        `${settling(lost.candidate, lost.why)}，条件不满足，原因见${titlesOf(lost.why, L)}${lost.why.length > 1 ? '两项' : '一项'}。`,
+        `The requirements for ${settling(lost.candidate, lost.why)} are not met; see ${titlesOf(lost.why, L)} for why.`,
+      ),
     theirUndated &&
       L(
         `主申请人按${theirUndated}路线定居，还排不出日期；补齐主申请人的信息以后，你随主申请人定居的日期可能更早。`,

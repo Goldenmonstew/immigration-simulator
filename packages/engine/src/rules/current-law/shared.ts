@@ -2,7 +2,7 @@ import {
   currentLaw2026_11 as cl,
   routeNames,
 } from '@uk-immigration/policy-data';
-import { addDays, fullYears } from '../../dates';
+import { addDays, addYears, fullYears } from '../../dates';
 import {
   applicationLocationIssue,
   episodeOn,
@@ -556,5 +556,26 @@ export function residencePending(
   return L(
     `预计 ${residence.completion} 满 ${years} 年，按 CR 1.1 最早于 ${residence.applicationDate} 满足申请的居留年限条件`,
     `expected to complete ${years} years on ${residence.completion}; the earliest projected application date for the residence requirement is ${residence.applicationDate} under CR 1.1`,
+  );
+}
+
+/**
+ * When `years` from `start` are complete, on a route with its own provision for
+ * them, or what the permissions recorded for later leave of that day: `counted`
+ * is the start of the years that do get complete, if any do.
+ */
+export function completesFrom(
+  start: IsoDate,
+  years: number,
+  counted: IsoDate | undefined,
+  L: Lang,
+): string {
+  const due = addYears(start, years);
+  if (counted === start)
+    return L(`${due} 满 ${years} 年`, `${years} years are completed on ${due}`);
+  const again = counted && addYears(counted, years);
+  return L(
+    `登记的许可在 ${due} 满 ${years} 年以前有空档或转到别的路线，${again ? `从 ${counted} 重新起算，${again} 满 ${years} 年` : '连续期间会中断'}`,
+    `the recorded permissions have a gap or change to another route before ${years} years are completed on ${due}, ${again ? `so the period starts again on ${counted} and is completed on ${again}` : 'which breaks the continuous period'}`,
   );
 }

@@ -877,7 +877,8 @@ describe('a route without a day does not hide the date of another', () => {
     // With English that falls short, the same day (§23, rule 4).
     expect(assess(day, worker(30000, a2))).toMatchObject({
       earliestDate: '2033-09-10',
-      summary: '达到 B2 的话，长居 2033-09-10 就可以递交。',
+      summary:
+        '达到 B2 的话，长居 2033-09-10 就可以递交。按技术工作者（5 年）定居，条件不满足，原因见「Skilled Worker 5 年定居的依据与薪资（HC 791）」一项。',
     });
   });
 

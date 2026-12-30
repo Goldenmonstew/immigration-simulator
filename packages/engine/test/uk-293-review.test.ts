@@ -127,7 +127,7 @@ describe('another route recorded for later that is open first', () => {
     });
     expect(result.earliestDate).toBe('2033-07-04');
     expect(result.summary).toBe(
-      '按你登记的 2027-01-31 起的全球人才许可定居，还排不出日期，原因见「Global Talent 连续 3 年或 5 年」一项。',
+      '按你登记的 2027-01-31 起的全球人才许可定居，还排不出日期，原因见「Global Talent 连续 3 年或 5 年」一项。按现在的技术工作者（5 年）许可定居，条件不满足，原因见「Skilled Worker 定居的 5 年连续合格居留」一项。',
     );
     expect(result.rule('CL-GT-RESIDENCE')).toMatchObject({
       status: 'UNKNOWN',
@@ -353,7 +353,7 @@ describe('another route recorded for later that is open first', () => {
           { ...switching[1], globalTalentEndorsement: undefined },
         ]),
       }).summary,
-    ).toBeUndefined();
+    ).not.toContain('排不出日期');
   });
 
   test('the years of a grant are not carried to a later one that needs more', () => {
@@ -683,5 +683,272 @@ describe('the reform column names what the principal still has to confirm', () =
     });
     expect(child.earliestDate).toBe('2029-08-13');
     expect(child.pathway.explanation).not.toContain('前提是');
+  });
+});
+
+describe('the summary names a route that lost out, and the check that says why', () => {
+  const worker = (from: string, to: string, salary = 30000) =>
+    ep('SKILLED_WORKER', from, to, { socCode: '2134', salary });
+  const basis = 'Skilled Worker 5 年定居的依据与薪资（HC 791）';
+  const oneOff = 'Skilled Worker 5 年定居的一次性申请机会（HC 791）';
+
+  test('five years as a Skilled Worker, on too low a salary (SW 23A.3)', () => {
+    const family = (salary?: number) => ({
+      timeline: person([worker('2022-06-15', '2027-12-31', salary)]),
+    });
+    const low = assess(june, family());
+    expect(low).toMatchObject({
+      earliestDate: '2032-05-18',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+      summary: `按技术工作者（5 年）定居，条件不满足，原因见「${basis}」一项。`,
+    });
+    expect(low.rule('CL-SW-FIVE-YEAR')).toMatchObject({
+      title: basis,
+      status: 'FAIL',
+    });
+    expect(assess(june, { ...family(), locale: 'en' }).summary).toBe(
+      'The requirements for settling under Skilled Worker (5 years) are not met; see “Basis and salary for Skilled Worker settlement after 5 years (HC 791)” for why.',
+    );
+    // After what English takes, where that is short.
+    expect(
+      assess(june, {
+        timeline: person([worker('2022-06-15', '2027-12-31')], a2),
+      }).summary,
+    ).toBe(
+      `达到 B2 的话，长居 2032-05-18 就可以递交。按技术工作者（5 年）定居，条件不满足，原因见「${basis}」一项。`,
+    );
+    expect(assess(june, family(60000)).summary).toBeUndefined();
+  });
+
+  test('the check on what rules it out: a missed deadline, two of them, the permissions recorded', () => {
+    // The five years were complete on 2027-05-20 (SW 19.2(e)(ii)(1)).
+    const missed = (salary: number) =>
+      assess('2027-12-01', {
+        timeline: person([
+          worker('2022-05-20', '2027-05-31', salary),
+          worker('2027-06-01', '2031-05-31', salary),
+        ]),
+      }).summary;
+    expect(missed(60000)).toBe(
+      `按技术工作者（5 年）定居，条件不满足，原因见「${oneOff}」一项。`,
+    );
+    expect(missed(30000)).toBe(
+      `按技术工作者（5 年）定居，条件不满足，原因见「${basis}」「${oneOff}」两项。`,
+    );
+    const leaving = assess(december, {
+      timeline: person([
+        worker('2023-08-01', '2027-01-30', 60000),
+        ep('STUDENT', '2027-01-31', '2030-01-30'),
+      ]),
+    });
+    expect(leaving.earliestDate).toBe('2033-07-04');
+    expect(leaving.summary).toBe(
+      '按技术工作者（5 年）定居，条件不满足，原因见「Skilled Worker 定居的 5 年连续合格居留」一项。',
+    );
+    expect(leaving.rule('CL-SW-RESIDENCE-5Y')?.explanation).toContain(
+      '无法给出满足居留要求的申请日',
+    );
+    // The residence has a day, 2027-04-20, that is past the deadline.
+    expect(
+      assess(december, {
+        timeline: person([worker('2022-03-15', '2027-01-20', 60000)], {
+          absences: [{ from: '2027-02-10', to: '2027-04-20' }],
+        }),
+      }).summary,
+    ).toBe(`按技术工作者（5 年）定居，条件不满足，原因见「${oneOff}」一项。`);
+    // Care work, where the period is that in the job (SW 21.2(b)(i)).
+    const care = (from: string, to: string) =>
+      ep('SKILLED_WORKER', from, to, { socCode: '6135', salary: 55000 });
+    expect(
+      assess('2028-05-11', {
+        timeline: person([
+          care('2022-03-15', '2027-03-14'),
+          care('2027-03-15', '2031-05-20'),
+        ]),
+      }).summary,
+    ).toBe(`按技术工作者（5 年）定居，条件不满足，原因见「${oneOff}」一项。`);
+    // Also under the rules since the reform, which have checks of their own.
+    expect(
+      assess(june, {
+        timeline: person([
+          worker('2023-08-01', '2028-01-30', 60000),
+          ep('STUDENT', '2028-01-31', '2031-01-30'),
+        ]),
+      }).summary,
+    ).toBe(leaving.summary);
+  });
+
+  test('only one that would have come before', () => {
+    // The ten years fail for the salary too, on the day of Long Residence.
+    const law = assess(june, {
+      timeline: person([worker('2024-06-15', '2029-12-31')]),
+    });
+    expect(law.earliestDate).toBe('2034-05-18');
+    expect(law.summary).not.toContain('10 年');
+    // Nor Long Residence, which is no route of its own: here with no
+    // permission today, on the last one for protection (STP 1.3).
+    const expired = assess(december, {
+      timeline: person([ep('CORE_PROTECTION', '2022-07-07', '2026-12-20')]),
+    });
+    expect(expired.earliestDate).toBe('2027-07-07');
+    expect(expired.summary).toBeUndefined();
+    // Nothing on a later one where today it only takes English.
+    const today = assess('2028-07-31', {
+      timeline: person(
+        [
+          worker('2021-03-22', '2029-07-12', 72000),
+          ep('SCALE_UP', '2029-07-13', '2031-01-03'),
+        ],
+        b1,
+      ),
+    });
+    expect(today.earliestDate).toBeUndefined();
+    expect(today.summary).toContain('技术工作者（5 年）现在就可以递交');
+    expect(today.summary).not.toContain('条件不满足');
+  });
+
+  test('also one recorded for later, with the check on it', () => {
+    // The endorsement was left out, and time on Global Talent counts towards
+    // the five years on the Skilled Worker permission to come (SW 21.2).
+    const later = {
+      timeline: person([
+        ep('GLOBAL_TALENT', '2024-09-01', '2027-06-30'),
+        worker('2027-07-01', '2032-06-30'),
+      ]),
+    };
+    const law = assess(december, later);
+    expect(law.earliestDate).toBe('2034-08-04');
+    expect(law.summary).toBe(
+      `按全球人才路线定居，还排不出日期，原因见「Global Talent 连续 3 年或 5 年」一项。按你登记的 2027-07-01 起的技术工作者许可定居，条件不满足，原因见「${basis}」一项。`,
+    );
+    expect(law.rule('CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringMatching(
+        /^你登记的技术工作者许可 2027-07-01 才开始，按那时判断：.*低于/,
+      ),
+    });
+    // Only that one of its checks.
+    expect(law.rule('CL-SW-ONE-OFF')).toBeUndefined();
+    expect(assess(december, { ...later, locale: 'en' }).summary).toContain(
+      'The requirements for settling on the Skilled Worker permission you recorded from 2027-07-01 are not met',
+    );
+    // It does not put off how far ahead the exemption at 65 is looked for: on
+    // 2040-01-01, more than ten years away.
+    expect(
+      assess('2028-07-31', {
+        timeline: person(
+          [
+            ep('GLOBAL_TALENT', '2023-04-24', '2030-08-24', prize),
+            ep('YOUTH_MOBILITY', '2030-08-25', '2034-07-19'),
+            worker('2034-07-20', '2037-12-24'),
+          ],
+          { ...a2, dateOfBirth: '1975-01-01' },
+        ),
+      }).earliestDate,
+    ).toBeUndefined();
+  });
+
+  test('a partner on the 5-year route: the finances, or a later gap or route', () => {
+    const partner = (episodes: ImmigrationEpisode[], cashSavings: number) =>
+      person(episodes, {
+        cashSavings,
+        incomeYears: [
+          { taxYear: '2025-26', earnings: 12000, partnerEarnings: 0 },
+        ],
+        relationships: [
+          { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+        ],
+      });
+    const five = (from: string, to: string) =>
+      ep('FAMILY_PARTNER_OR_PARENT', from, to, {
+        familyPermission: 'PARTNER_FIVE_YEAR',
+      });
+    expect(
+      assess(december, {
+        timeline: partner([five('2023-02-01', '2028-01-31')], 0),
+      }),
+    ).toMatchObject({
+      earliestDate: '2033-01-04',
+      summary:
+        '按家庭伴侣或父母路线定居，条件不满足，原因见「5 年伴侣路线的财务要求」一项。',
+    });
+    const explains = (...episodes: ImmigrationEpisode[]) => {
+      const law = assess(december, { timeline: partner(episodes, 90000) });
+      return [
+        law.earliestDate,
+        law.summary,
+        law.rule('CL-FAMILY-RESIDENCE')?.explanation.split('；')[1],
+      ];
+    };
+    expect(explains(five('2025-02-01', '2030-01-31'))).toEqual([
+      '2030-02-01',
+      undefined,
+      '2030-02-01 满 5 年（E-ILRP.1.3）。',
+    ]);
+    expect(
+      explains(
+        five('2025-02-01', '2027-06-30'),
+        ep('STUDENT', '2027-07-01', '2032-01-01'),
+      ),
+    ).toEqual([
+      '2035-01-04',
+      '按家庭伴侣或父母路线定居，条件不满足，原因见「家庭伴侣路线的连续居留」一项。',
+      '登记的许可在 2030-02-01 满 5 年以前有空档或转到别的路线，连续期间会中断（E-ILRP.1.3）。',
+    ]);
+    expect(
+      explains(
+        five('2025-02-01', '2027-06-30'),
+        five('2027-08-01', '2032-01-01'),
+      ),
+    ).toEqual([
+      '2032-08-01',
+      undefined,
+      '登记的许可在 2030-02-01 满 5 年以前有空档或转到别的路线，从 2027-08-01 重新起算，2032-08-01 满 5 年（E-ILRP.1.3）。',
+    ]);
+  });
+
+  test('a dependant: the principal cannot settle, unless it is their English', () => {
+    const relative = {
+      timeline: person([
+        ep('HONG_KONG_BNO', '2024-07-01', '2029-12-31', {
+          role: 'DEPENDANT',
+          dependantOf: 'RELATIVE',
+        }),
+      ]),
+    };
+    // Off the route before their five years are complete.
+    const leaving = [
+      ep('HONG_KONG_BNO', '2024-07-01', '2027-12-31'),
+      ep('STUDENT', '2028-01-01', '2031-12-31'),
+    ];
+    const law = assess(december, { ...relative, principal: person(leaving) });
+    expect(law.earliestDate).toBe('2034-06-03');
+    expect(law.summary).toBe(
+      '按 BN(O) 路线随主申请人定居，条件不满足，原因见「Hong Kong BN(O) 子女或 adult dependant relative 随主申请人定居」一项。',
+    );
+    // On their English it is said what it takes.
+    const short = assess(december, {
+      timeline: person(
+        [ep('HONG_KONG_BNO', '2021-07-01', '2029-12-31', childOf)],
+        { dateOfBirth: '2016-01-01' },
+      ),
+      principal: person([ep('HONG_KONG_BNO', '2021-07-01', '2029-12-31')], a2),
+    });
+    expect(short.rule('CL-HKBNO-DEPENDANT')?.status).toBe('FAIL');
+    expect(short.summary).toBe('主申请人达到 B1 的话，你现在就可以递交。');
+  });
+
+  test('not a check that only shows where they are today', () => {
+    const away = { absences: [{ from: '2026-12-20', to: '2027-01-05' }] };
+    const talents = [
+      ep('GLOBAL_TALENT', '2024-09-01', '2027-06-30', promise),
+      ep('STUDENT', '2027-07-01', '2031-01-01'),
+    ];
+    expect(assess(december, { timeline: person(talents) }).summary).toContain(
+      '条件不满足',
+    );
+    const law = assess(december, { timeline: person(talents, away) });
+    expect(law.rule('CL-GT-RESIDENCE')?.explanation).toContain('境外');
+    expect(law.summary).toBeUndefined();
   });
 });

@@ -587,7 +587,7 @@ describe('current law', () => {
     expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2027-05-13' });
     expect(a.decidedBy).toContain('CL-HKBNO-RESIDENCE-5Y');
     // On the pathway they are on now, not only on that permission.
-    expect(a.summary).toBeUndefined();
+    expect(a.summary).not.toContain('你登记的');
   });
 
   test('review33a-5 a trip across 6 April does not drop the five-year partner date for an unasked tax year', () => {
