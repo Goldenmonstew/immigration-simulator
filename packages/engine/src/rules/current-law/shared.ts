@@ -52,6 +52,58 @@ const SW_QUALIFYING_ROUTES: Route[] = [
 export const countsForSkilledWorker = (e: ImmigrationEpisode) =>
   e.role === 'MAIN' && SW_QUALIFYING_ROUTES.includes(e.route);
 
+// "Qualifying period" in SRC-057: as the partner of a person on any of these.
+const PARTNER_QUALIFYING_ROUTES: Route[] = SW_QUALIFYING_ROUTES.filter(
+  (route) => route !== 'OVERSEAS_BUSINESS_REPRESENTATIVE',
+);
+
+/**
+ * Time towards the 5 years of a dependent partner, whichever of those routes
+ * the main applicant was on (SW 42.1, GT 30.1): also where it was left out
+ * whether it was as a partner.
+ */
+export const mayCountForPartner = (e: ImmigrationEpisode) =>
+  e.role === 'DEPENDANT' &&
+  (e.dependantOf ?? 'PARTNER') === 'PARTNER' &&
+  PARTNER_QUALIFYING_ROUTES.includes(e.route);
+
+export const countsForPartner = (e: ImmigrationEpisode) =>
+  e.dependantOf === 'PARTNER' && mayCountForPartner(e);
+
+/**
+ * A long trip across a switch of routes restarts the period over both. The
+ * present route alone, with fewer days abroad, can be complete sooner.
+ */
+export const soonerPeriod = (
+  whole: CurrentResidence | undefined,
+  alone: CurrentResidence | undefined,
+) =>
+  alone?.applicationDate &&
+  (!whole?.applicationDate || alone.applicationDate < whole.applicationDate)
+    ? alone
+    : whole;
+
+export const partnerPeriodSources = [
+  {
+    srcId: 'SRC-057',
+    locator: 'Qualifying period, Dependent Partners',
+  },
+  { srcId: 'SRC-790', locator: '5-year permission requirement: partners' },
+];
+
+/** What a dependent partner's 5 years are taken to be. */
+export const partnerPeriodAssumption = (
+  L: Lang,
+  period: string,
+  relationship: string,
+) => {
+  const names = PARTNER_QUALIFYING_ROUTES.map((r) => nameIn(L, routeNames[r]));
+  return L(
+    `只计连续的 dependent partner 许可：主申请人在${names.join('、')}路线上时的都合并计入（${period}，SRC-057），假设都是作为同一主申请人的伴侣。以前作为其配偶持有的家庭路线许可也可以计入（SRC-790），这里没有计。Appendix Relationship with Partner（${relationship}）未核对。`,
+    `Only continuous dependent partner permission is counted, with the main applicant on any of these routes: ${names.join(', ')} (${period}, SRC-057). All of it is assumed to be as the same main applicant’s partner. Earlier family route permission as their spouse can count too (SRC-790) but is not counted here. Appendix Relationship with Partner (${relationship}) is not checked.`,
+  );
+};
+
 /**
  * For an adjoining permission entered as "Other" and so left out of a period
  * that is not complete: two routes that count had no option of their own before.
@@ -282,8 +334,6 @@ export const withShortestPeriods = (
 export const spaced = (name: string) =>
   /^[A-Za-z]/.test(name) ? ` ${name}` : name;
 
-// A Skilled Worker's dependant: the run of such permissions counts towards
-// settlement as a dependent partner (SW 42.1).
 export const isSkilledWorkerDependant = (e: ImmigrationEpisode) =>
   e.route === 'SKILLED_WORKER' && e.role === 'DEPENDANT';
 

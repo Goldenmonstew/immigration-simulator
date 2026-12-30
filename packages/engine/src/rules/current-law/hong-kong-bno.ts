@@ -21,6 +21,7 @@ import {
   lastPermissionBefore,
   minorOn,
   onHongKongBno,
+  soonerPeriod,
   spaced,
 } from './shared';
 import { exemptAgeFrom, settlementEnglish, settlementKol } from './english';
@@ -48,7 +49,7 @@ import {
  * (SRC-861 p54–p55). UNSURE time is not counted, but the result says that it
  * might be (PD-069).
  */
-const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
+export const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   HONG_KONG_BNO: 'YES',
   // Listed on p54.
   SKILLED_WORKER: 'YES',
@@ -103,7 +104,7 @@ const temporary = [{ srcId: 'SRC-001', locator: 'p24' }];
 const protection = [{ srcId: 'SRC-023', locator: 'STP 1.3, 3.1' }];
 
 /** Where CAN_SETTLE comes from for the routes the guidance does not name. */
-const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
+export const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
   SCALE_UP: [
     { srcId: 'SRC-007', locator: 'p31, APP SCU1' },
     { srcId: 'SRC-004', locator: 'SW 21.2(h)' },
@@ -195,14 +196,10 @@ export function hongKongBnoResidence(
         notBefore,
       },
     );
-  const whole = period(countsForHongKongBno);
-  // A long trip across the switch to BN(O) restarts the whole period. The
-  // BN(O) permission alone, with fewer days abroad, can be complete sooner.
-  const bno = period((e) => e.route === 'HONG_KONG_BNO');
-  return bno?.applicationDate &&
-    (!whole?.applicationDate || bno.applicationDate < whole.applicationDate)
-    ? bno
-    : whole;
+  return soonerPeriod(
+    period(countsForHongKongBno),
+    period((e) => e.route === 'HONG_KONG_BNO'),
+  );
 }
 
 /** HK 57.1, 62.1(b), 63.1: from adulthood the child can qualify independently. */

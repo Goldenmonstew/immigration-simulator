@@ -973,9 +973,11 @@ describe('renewedCards', () => {
             '2028-08-30 那天没有有效的许可，之前的最后一段到 2028-07-31 到期',
           ),
         });
-        expect(scope('2023-07-01')?.explanation).toContain(
-          '2023-07-01 那天没有有效的许可。',
-        );
+        // Before the first one, the permission to come is what is assessed.
+        expect(scope('2023-07-01')).toMatchObject({
+          status: 'PASS',
+          explanation: '2023-07-01 还没有取得许可，按你登记的以后的许可推算。',
+        });
       });
     });
   });

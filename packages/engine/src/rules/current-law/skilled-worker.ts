@@ -75,11 +75,16 @@ import {
   section3CAssumptions,
   RULE_SET,
   absenceAssumption,
+  countsForPartner,
   countsForSkilledWorker,
   isSkilledWorker,
   isSkilledWorkerDependant,
   isSkilledWorkerPartner,
+  mayCountForPartner,
   olderRouteHint,
+  partnerPeriodAssumption,
+  partnerPeriodSources,
+  soonerPeriod,
   onSkilledWorker,
   onSkilledWorkerChild,
   onSkilledWorkerPartner,
@@ -3326,7 +3331,7 @@ function withoutPrincipalPathway(
  */
 export function skilledWorkerPartnerResidence(
   ctx: RuleContext,
-  counts = isSkilledWorkerPartner,
+  counts = countsForPartner,
 ): (CurrentResidence & DependantFiling) | undefined {
   const { timeline, simulationDate } = ctx;
   if (!ctx.principal || !onSkilledWorkerPartner(timeline, simulationDate)) {
@@ -3334,21 +3339,26 @@ export function skilledWorkerPartnerResidence(
   }
   const settled = settledPrincipal(ctx);
   if (settled && !settled.met) return undefined;
-  const ownFrom = (notBefore?: IsoDate) =>
-    currentResidence(
-      timeline,
-      simulationDate,
-      counts,
-      cl.values.skilledWorkerQualifyingYears.value,
-      { notBefore, appliesOn: isSkilledWorkerPartner },
-    );
+  const onRoute = (e: ImmigrationEpisode) =>
+    isSkilledWorkerDependant(e) && counts(e);
+  const ownFrom = (notBefore?: IsoDate) => {
+    const period = (which: typeof counts) =>
+      currentResidence(
+        timeline,
+        simulationDate,
+        which,
+        cl.values.skilledWorkerQualifyingYears.value,
+        { notBefore, appliesOn: isSkilledWorkerPartner },
+      );
+    return soonerPeriod(period(counts), period(onRoute));
+  };
   if (settled) {
     const own = ownFrom();
     return own && settled.open
       ? { ...own, takenAsSettledOn: settled.date }
       : own;
   }
-  return withPrincipal(ctx, ownFrom, counts);
+  return withPrincipal(ctx, ownFrom, onRoute);
 }
 
 /**
@@ -3535,6 +3545,7 @@ export const clSwPartner5Y = defineRule(
       { srcId: 'SRC-004', locator: 'SW 38.1–38.2' },
       { srcId: 'SRC-004', locator: 'SW 42.1' },
       { srcId: 'SRC-004', locator: 'SW 43.1' },
+      ...partnerPeriodSources,
       ...crResidenceSources,
     ],
     pendingDetails: ['PD-662'],
@@ -3564,10 +3575,7 @@ export const clSwPartner5Y = defineRule(
     const settled = settledPrincipal(ctx);
     const residence = skilledWorkerPartnerResidence(ctx);
     const assumptions = [
-      L(
-        `只计连续的 Skilled Worker dependent partner 许可，假设填报的伴侣许可都属于同一主申请人；Appendix Relationship with Partner（SW 39.3）未核对。`,
-        'Only continuous Skilled Worker dependent partner permission is counted, assuming the declared partner permissions were with the same principal applicant; Appendix Relationship with Partner (SW 39.3) is not checked.',
-      ),
+      partnerPeriodAssumption(L, 'SW 42.1', 'SW 39.3'),
       ...(settled || residence?.settlesOn
         ? []
         : [settledPrincipalAssumption(L)]),
@@ -3575,12 +3583,7 @@ export const clSwPartner5Y = defineRule(
     ];
     const applicationDate = residence?.applicationDate;
     if (!applicationDate || applicationDate > simulationDate) {
-      const possible = skilledWorkerPartnerResidence(
-        ctx,
-        (e) =>
-          isSkilledWorkerDependant(e) &&
-          (e.dependantOf === undefined || e.dependantOf === 'PARTNER'),
-      );
+      const possible = skilledWorkerPartnerResidence(ctx, mayCountForPartner);
       if (
         possible?.applicationDate &&
         (!applicationDate || possible.applicationDate < applicationDate) &&
@@ -3589,8 +3592,8 @@ export const clSwPartner5Y = defineRule(
         return {
           status: 'UNKNOWN',
           explanation: L(
-            '较早的 Skilled Worker dependant 许可未注明家属身份，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
-            'Earlier Skilled Worker dependant permissions do not specify the relationship. Check whether they were as the same principal applicant’s partner (SW 42.1).',
+            '较早的 dependant 许可未注明家属身份，须确认是否为同一主申请人的伴侣许可（SW 42.1）。',
+            'Earlier dependant permissions do not specify the relationship. Check whether they were as the same principal applicant’s partner (SW 42.1).',
           ),
           assumptions,
         };

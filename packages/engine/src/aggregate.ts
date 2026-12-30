@@ -5,7 +5,13 @@ import {
   routeNames,
 } from '@uk-immigration/policy-data';
 import type { CefrLevel, Route, RouteGroup } from '@uk-immigration/policy-data';
-import { TAX_YEAR_START, addYears, taxYearOf, taxYearsBefore } from './dates';
+import {
+  TAX_YEAR_START,
+  addDays,
+  addYears,
+  taxYearOf,
+  taxYearsBefore,
+} from './dates';
 import { incomeOf, withIncomeCarried } from './income';
 import {
   continuousRun,
@@ -89,7 +95,10 @@ import {
   underEarnedSettlementRules,
   takenAsSettledNote,
 } from './rules/current-law/skilled-worker';
-import { currentLawApplicationPresence } from './rules/current-law/scope';
+import {
+  currentLawApplicationPresence,
+  scopeOfLater,
+} from './rules/current-law/scope';
 import {
   isShortFirstYear,
   publicFundsClearDate,
@@ -1869,10 +1878,14 @@ function recordedRoutes(
       from <= simulationDate ||
       (best && from >= best) ||
       !next ||
-      sameBasis(next, held)
+      // Only renewed since today, not taken up again.
+      (sameBasis(next, held) &&
+        sameBasis(next, episodeOn(timeline, addDays(from, -1))))
     )
       continue;
     const on = contextOn(ctx, ruleList, from);
+    // Nor what is not covered then either.
+    if (runRule(ruleList[0], on).status !== 'PASS') continue;
     const then = assessCurrentLaw(on, ruleList);
     for (const candidate of then.candidates) {
       // Open then only at best, or by the shortest period: no day to give.
@@ -1917,27 +1930,50 @@ function assessCurrentLaw(
 ): CurrentLaw {
   const L = textFor(ctx);
   const [scopeRule, ...others] = ruleList;
-  const scope = runRule(scopeRule, ctx);
+  const found = runRule(scopeRule, ctx);
   // Looking ahead, Long Residence can still be open while on a route that is
   // not modelled (contracts §23).
-  if (scope.status !== 'PASS' && !ctx.projectedFrom) {
+  const outside = found.status !== 'PASS' && !ctx.projectedFrom;
+  // Today's permission cannot be assessed; one recorded for later still can.
+  const [later] = outside
+    ? recordedRoutes(ctx, ruleList, [])
+        .filter((c) => dueOf(c) && isOpen(c))
+        .sort((a, b) => dueOf(a)!.localeCompare(dueOf(b)!))
+    : [];
+  const nothingToday = later && scopeOfLater(ctx);
+  if (outside && !nothingToday) {
+    const route = later && nameIn(L, routeNames[later.recorded!.route]);
+    const rules = [
+      {
+        ...found,
+        explanation:
+          found.explanation +
+          (route
+            ? L(
+                `按你登记的 ${later.recorded!.from} 起的${spaced(route)}许可推算，最早是 ${dueOf(later)}，那时还要满足那条路线的其他条件。`,
+                ` Projected on the ${route} permission you recorded from ${later.recorded!.from}, the earliest day is ${dueOf(later)}, when the other requirements of that route must be met too.`,
+              )
+            : ''),
+      },
+    ];
     return {
       assessment: toAssessment(
         {
           outcome:
-            scope.status === 'FAIL'
+            found.status === 'FAIL'
               ? 'LIKELY_NOT_ELIGIBLE'
               : 'INSUFFICIENT_INFORMATION',
         },
-        [scope],
+        rules,
         [clBaseAssumption(L)],
         L,
       ),
       routes: () => [],
       candidates: [],
-      rules: [scope],
+      rules,
     };
   }
+  const scope = { ...found, ...nothingToday };
   const location = currentLawApplicationPresence(ctx);
   // A child abroad today, with a parent settled by the day of the return: they
   // need no residence of their own, so that day decides.
@@ -3249,6 +3285,35 @@ function assessCurrentLaw(
   };
 }
 
+/**
+ * Where the reform gives no date, that a route recorded for later is outside its
+ * framework (SRC-001 p25–p26, ES-ROUTE-GROUP): from then on this column is not
+ * the one to look at (contracts §23).
+ */
+function outsideFrameworkLater(
+  ctx: RuleContext,
+  { earliestDate, pathwayCompletionDate }: SettlementAssessment,
+): string | undefined {
+  const { timeline, simulationDate } = ctx;
+  const next = permissionChanges(timeline).find((day) => {
+    const route = day > simulationDate && esRouteOn(timeline, day);
+    return route && groupsOf(route).includes('OUTSIDE_FRAMEWORK');
+  });
+  if (!next || earliestDate || pathwayCompletionDate) return undefined;
+  const L = textFor(ctx);
+  const route = esRouteOn(timeline, next)!;
+  const name = nameIn(L, routeNames[route]);
+  return (
+    L(
+      `你登记的 ${next} 起的${spaced(name)}许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求。`,
+      `The ${name} permission you recorded from ${next} is outside the reform: once you hold it, you settle under the existing arrangements for that route, and the periods and income requirements in this column do not apply.`,
+    ) +
+    (route === 'HONG_KONG_BNO'
+      ? L('日期见现行法律一栏。', ' See the current law column for the date.')
+      : '')
+  );
+}
+
 /** The day current law gives for settlement as Hong Kong BN(O) (contracts §23). */
 export const bnoFilingDate = (rules: Rule[], ctx: RuleContext) =>
   assessCurrentLaw(ctx, rules).bnoDate;
@@ -3263,7 +3328,8 @@ export function assess(
   ctx: RuleContext,
   filingDate?: IsoDate,
 ): Pick<CurrentLaw, 'assessment' | 'principalSettles' | 'forDependants'> {
-  return kind === 'ANNOUNCED'
-    ? { assessment: assessEarnedSettlement(ctx, rules, filingDate) }
-    : assessCurrentLaw(ctx, rules);
+  if (kind !== 'ANNOUNCED') return assessCurrentLaw(ctx, rules);
+  const assessment = assessEarnedSettlement(ctx, rules, filingDate);
+  const summary = outsideFrameworkLater(ctx, assessment);
+  return { assessment: { ...assessment, ...(summary && { summary }) } };
 }
