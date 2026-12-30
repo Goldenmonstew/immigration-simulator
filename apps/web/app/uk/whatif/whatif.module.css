@@ -24,7 +24,9 @@
   min-height: 44px;
   padding: 8px;
   border: 2px solid #0b0c0c;
+  border-radius: 0;
   background: #fff;
+  color: #0b0c0c;
 }
 .field input[type='range'] {
   padding: 0;

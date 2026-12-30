@@ -162,8 +162,12 @@ test.each(['zh-CN', 'en'] as const)(
     );
     for (const c of core.characters)
       expect(select.html).toContain(portraitPath(c.id));
+    const scrollTo = vi.fn();
+    vi.stubGlobal('window', { scrollTo });
     select.click(t('game.continue', locale));
     expect(onChange).toHaveBeenCalledWith(state.characterId, 'continue');
+    // Opened from further down the list, the town shows its status bar.
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
     if (locale === 'en')
       for (const v of [hud, morning, select]) expect(v.html).not.toMatch(cjk);
   },

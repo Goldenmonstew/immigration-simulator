@@ -11,6 +11,18 @@
 .body * {
   box-sizing: border-box;
 }
+/* On an iPhone or iPad the native date box runs past its column, shrinks while
+   it is empty and centres the date, unlike the other boxes. */
+@supports (-webkit-touch-callout: none) {
+  .body input:is([type='date'], [type='month'], [type='datetime-local']) {
+    appearance: none;
+    min-width: 0;
+  }
+  .body input::-webkit-date-and-time-value {
+    min-height: 1.65em;
+    text-align: left;
+  }
+}
 .body a {
   color: #1d70b8;
   text-underline-offset: 0.18em;
