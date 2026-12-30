@@ -401,9 +401,19 @@ function WhatIfLab<D extends CountryDraft, K>({
   const [first, typed] = [start, knobs].map((values) =>
     String(values[dateKnob]),
   );
-  // Nothing is worked out for a day in a clearly mistyped year.
+  // A clearly mistyped year is said beside its box, and nothing is worked out
+  // from any until it is put right: some would never come to an end.
   const date = wrongYear(typed) ? first : typed;
   const chosen = date === typed ? knobs : { ...knobs, [dateKnob]: date };
+  const mistyped = Object.fromEntries(
+    [
+      ['date', typed] as const,
+      ...(controls.dates?.(knobs, controls.apply(draft, chosen)) ?? []),
+    ]
+      .filter(([, value]) => wrongYear(value))
+      .map(([key]) => [key, 'error.year' as const]),
+  );
+  const usable = !Object.keys(mistyped).length;
   // The cards whose date has passed on a later date, of those the result page
   // would take as renewed on time with the other changes made: without its
   // trips, a golden visa can be renewed again. Past `until` it is not either.
@@ -414,7 +424,8 @@ function WhatIfLab<D extends CountryDraft, K>({
     const unmoved = controls.apply(draft, others);
     const result =
       // With the date alone moved, that is the result already shown.
-      (JSON.stringify(others) !== JSON.stringify(start) &&
+      (usable &&
+        JSON.stringify(others) !== JSON.stringify(start) &&
         !Object.keys(controls.validate(unmoved, others)).length &&
         readPageResult(country, locale, unmoved, 'preview').result) ||
       before;
@@ -435,7 +446,7 @@ function WhatIfLab<D extends CountryDraft, K>({
         'preview',
       ).result?.columns[0],
     );
-  const settling = settles && assessed(settles);
+  const settling = usable && settles && assessed(settles);
   const ruledOut = !!settling && settling === assessed();
   const applied = controls.apply(
     draft,
@@ -447,13 +458,6 @@ function WhatIfLab<D extends CountryDraft, K>({
   const answered = (of: D) =>
     dated ? withDatedAnswers(dated.machine, of, answers, date) : of;
   const afterDraft = answered(applied);
-  // A clearly mistyped year is said beside its box, and nothing is compared
-  // until it is put right.
-  const mistyped = Object.fromEntries(
-    [['date', typed] as const, ...(controls.dates?.(knobs, afterDraft) ?? [])]
-      .filter(([, value]) => wrongYear(value))
-      .map(([key]) => [key, 'error.year' as const]),
-  );
   const errors = { ...controls.validate(afterDraft, knobs), ...mistyped };
   let asked: Question[] = [];
   if (dated && date !== first && validDate(date)) {

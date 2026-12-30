@@ -59,6 +59,7 @@ import { ukModule as uk } from '../lib/uk-module';
 import type { UsDraft } from '../lib/united-states-draft';
 import { unitedStatesModule as us } from '../lib/united-states-module';
 import type { WhatIfTarget } from '../lib/whatif';
+import { within10s } from './within';
 
 vi.mock('react', { spy: true });
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {} }) }));
@@ -2708,6 +2709,24 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(law(page.compared()).summary).toBeUndefined();
     });
 
+    test(
+      'is still offered while a trip has a clearly mistyped year, from which nothing is worked out',
+      within10s(() => {
+        const page = open(uk, valid);
+        page.move(date);
+        page.check(t('whatif.trip', 'zh-CN'));
+        page.answer('whatif-trip-from', '2028-03-01');
+        for (const typed of ['0002-03-20', '9999-12-31']) {
+          page.answer('whatif-trip-to', typed);
+          expect(page.first()?.checked).toBe(true);
+          expect(page.compares()).toBe(false);
+        }
+        page.answer('whatif-trip-to', '2028-03-20');
+        expect(page.first()?.checked).toBe(true);
+        expect(page.compares()).toBe(true);
+      }),
+    );
+
     test('is a choice apart from the renewal', () => {
       const page = open(uk, valid);
       page.move('2028-07-03');
@@ -4080,7 +4099,10 @@ describe('a clearly mistyped year on the comparison page', () => {
     permanentResident: '2024-09-01',
     trips: [{ departed: '2026-10-01', returned: '2027-02-01' }],
   };
-  type Page = Pick<ReturnType<typeof open>, 'dates' | 'answer' | 'compares'>;
+  type Page = Pick<
+    ReturnType<typeof open>,
+    'dates' | 'answer' | 'compares' | 'move'
+  >;
   test.each<[string, () => Page, string[]]>([
     [
       'the UK',
@@ -4180,27 +4202,38 @@ describe('a clearly mistyped year on the comparison page', () => {
     ],
   ])(
     '%s: is said beside any date box, and the comparison waits until it is right',
-    (_, opened, ids) => {
+    within10s((_, opened, ids) => {
       const page = opened();
-      expect(page.compares()).toBe(true);
-      expect(page.dates().map(({ id }) => id)).toEqual(ids);
-      for (const { id, value } of page.dates()) {
-        for (const typed of [
-          '0019-05-05',
-          '1899-12-31',
-          '0001-01-01',
-          '2101-01-01',
-          '9999-12-31',
-        ]) {
-          page.answer(id, typed);
-          expect(page.dates().find((box) => box.id === id)!.wrong).toBe(wrong);
-          expect(page.compares()).toBe(false);
-        }
-        page.answer(id, value);
-        expect(page.dates().every((box) => box.wrong !== wrong)).toBe(true);
+      const tryIn = (boxes: string[]) => {
         expect(page.compares()).toBe(true);
-      }
-    },
+        for (const { id, value } of page.dates()) {
+          if (!boxes.includes(id)) continue;
+          for (const typed of [
+            '0019-05-05',
+            '1899-12-31',
+            '0001-01-01',
+            '2101-01-01',
+            '9999-12-31',
+          ]) {
+            page.answer(id, typed);
+            expect(page.dates().find((box) => box.id === id)!.wrong).toBe(
+              wrong,
+            );
+            expect(page.compares()).toBe(false);
+          }
+          page.answer(id, value);
+          expect(page.dates().every((box) => box.wrong !== wrong)).toBe(true);
+          expect(page.compares()).toBe(true);
+        }
+      };
+      expect(page.dates().map(({ id }) => id)).toEqual(ids);
+      tryIn(ids);
+      // On a later date, what the page first works out without it has to wait
+      // for the other boxes as well.
+      const [, ...others] = ids;
+      page.move('2027-12-24');
+      tryIn(others);
+    }),
   );
 
   test('is said beside a question asked again for the date', () => {

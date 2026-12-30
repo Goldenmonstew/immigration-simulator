@@ -38,6 +38,7 @@ import { t } from '../i18n';
 import { readPageResult } from '../lib/page-result';
 import { readStoredDraft } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
+import { within10s } from './within';
 
 vi.mock('react', { spy: true });
 vi.mock('next/navigation', () => ({
@@ -418,7 +419,7 @@ test.each(countries.map((entry) => [entry.module.id, entry] as const))(
 // Saved before the year was checked, or changed in the link itself.
 test.each(countries.map((entry) => [entry.module.id, entry] as const))(
   'finished %s answers with such a year give no result, and open at the step and the boxes that hold it',
-  (_, { Page, module, drafts }) => {
+  within10s((_, { Page, module, drafts }) => {
     const tried = new Set<string>();
     let named = 0;
     for (const draft of drafts())
@@ -482,12 +483,12 @@ test.each(countries.map((entry) => [entry.module.id, entry] as const))(
         }
       }
     expect(named).toBeGreaterThan(3);
-  },
+  }),
 );
 
 test.each(countries.map((entry) => [entry.module.id, entry] as const))(
   'with such a year in every date of %s answers, each step tells its own boxes apart',
-  (_, { Page, module, drafts }) => {
+  within10s((_, { Page, module, drafts }) => {
     let told = 0;
     for (const draft of drafts()) {
       const { simulationDate, ...answers } = draft;
@@ -514,7 +515,7 @@ test.each(countries.map((entry) => [entry.module.id, entry] as const))(
       }
     }
     expect(told).toBeGreaterThan(3);
-  },
+  }),
 );
 
 test('a box that can be left blank says so of 9999, which can stand for no end', () => {
@@ -600,26 +601,49 @@ test('a box that can be left blank says so of 9999, which can stand for no end',
   });
 });
 
-test('dates typed through such years break no step (task 296)', () => {
-  // Dates each country works with while its steps are drawn.
-  const conditional = {
-    ...country('us').module.createDraft(),
-    pathway: 'US-CONDITIONS',
-    conditional: 'marriage',
-    permanentResident: '2025-01-05',
-  };
-  for (const year of ['9999-12-31', '9999-06-30', '0001-01-01', '2101-01-01'])
-    for (const [id, draft] of [
-      ['us', { ...conditional, permanentResident: year }],
-      ['us', { ...conditional, simulationDate: year }],
-      ...['jp', 'uk'].flatMap((id) =>
-        country(id)
-          .drafts()
-          .map((draft) => [id, { ...draft, simulationDate: year }] as const),
-      ),
-    ] as [string, CountryDraft][])
-      expect(
-        questionnaireSteps(country(id).Page, draft).length,
-        `${id} ${year}`,
-      ).toBeGreaterThan(1);
-});
+test(
+  'dates typed through such years break no step, however far apart (task 296)',
+  within10s(() => {
+    // Dates each country works with while its steps are drawn.
+    const conditional = {
+      ...country('us').module.createDraft(),
+      pathway: 'US-CONDITIONS',
+      conditional: 'marriage',
+      permanentResident: '2025-01-05',
+    };
+    // Whose filing is looked for from day to day through a trip.
+    const blank = questionnaire.createDraft();
+    const abroadUntil = (to: string): questionnaire.Draft => ({
+      ...blank,
+      screening: { criminality: 'no', breach: 'no', debt: 'no' },
+      timeline: {
+        ...blank.timeline,
+        dateOfBirth: '1990-01-01',
+        absences: [{ from: '2027-03-01', to }],
+        episodes: [
+          {
+            route: 'SKILLED_WORKER',
+            role: 'MAIN',
+            validFrom: '2023-06-01',
+            validTo: '2030-05-31',
+          },
+        ],
+      },
+    });
+    for (const year of ['9999-12-31', '9999-06-30', '0001-01-01', '2101-01-01'])
+      for (const [id, draft] of [
+        ['us', { ...conditional, permanentResident: year }],
+        ['us', { ...conditional, simulationDate: year }],
+        ['uk', abroadUntil(year)],
+        ...['jp', 'uk'].flatMap((id) =>
+          country(id)
+            .drafts()
+            .map((draft) => [id, { ...draft, simulationDate: year }] as const),
+        ),
+      ] as [string, CountryDraft][])
+        expect(
+          questionnaireSteps(country(id).Page, draft).length,
+          `${id} ${year}`,
+        ).toBeGreaterThan(1);
+  }),
+);
