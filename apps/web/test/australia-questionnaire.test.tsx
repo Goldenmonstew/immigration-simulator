@@ -435,7 +435,7 @@ test('an unfinished draft with a temporary date reversal, cleared subclass or pa
     firstArrival: '2020-01-01',
     visas: [{ from: '2025-01-01', to: '2024-01-01' } as never],
     trips: [{ departed: '2025-03-01', returned: '2025-02-01' }],
-    regional: { assessmentYears: [2, null] as never },
+    regional: { assessmentYears: [2, null, 2024.5] as never },
     employer: {
       nominations: {
         'AU-186-DE': { lodged: '2026-07-10', approved: '2026-07-01' },
@@ -453,6 +453,7 @@ test('an unfinished draft with a temporary date reversal, cleared subclass or pa
   expect(au.validateStep({ ...unfinished, step: 4 })).toEqual({
     'au-regional-assessmentYears-0': 'au.form.yearError',
     'au-regional-assessmentYears-1': 'au.form.yearError',
+    'au-regional-assessmentYears-2': 'au.form.yearError',
   });
   // A completed result still has to pass every visible step.
   expect(au.decodeDraft({ ...unfinished, completed: true })).toBeUndefined();

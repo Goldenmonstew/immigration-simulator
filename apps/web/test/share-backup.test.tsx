@@ -17,6 +17,7 @@ import UkSimulatePage from '../app/uk/simulate/page';
 import { UnitedStatesQuestions } from '../app/united-states/simulate/fields';
 import { Field } from '../app/simulate/field';
 import type { FormKit } from '../app/uk/simulate/form-kit';
+import { IncomeStep } from '../app/uk/simulate/steps/income';
 import { ResultPage } from '../components/result-page';
 import { ResultView } from '../components/result-view';
 import { QuestionnaireShell } from '../components/questionnaire-shell';
@@ -38,8 +39,10 @@ import { portugalModule as pt } from '../lib/portugal-module';
 import { portugalStepList, type PortugalDraft } from '../lib/portugal-draft';
 import type { PortugalWhatIf } from '../lib/portugal-whatif';
 import {
+  activePersonDraft,
   createDraft,
   draftReducer,
+  taxYearsBefore,
   visibleIncomeYears,
   withoutYearErrors,
   type Draft,
@@ -2637,11 +2640,12 @@ test.each(['zh-CN', 'en'] as const)(
         const page = mount(() => ResultPage({ country }));
         page.settle();
         expect(statuses(page)).toEqual([notice]);
+        // The notice says it all: there may well be a questionnaire saved.
         expect(
           page.find(
             (element) => element.props.children === t('result.empty', locale),
           ),
-        ).toHaveLength(1);
+        ).toHaveLength(0);
         page.unmount();
       }
       location.hash = '#s=' + encodeDraft(country, finished());
@@ -2673,7 +2677,7 @@ test.each(['zh-CN', 'en'] as const)(
             view.find(
               (element) => element.props.children === t('whatif.empty', locale),
             ),
-          ).toHaveLength(1);
+          ).toHaveLength(0);
           view.unmount();
         }
         location.hash = prefix + encodeDraft(country, finished());
@@ -2684,6 +2688,148 @@ test.each(['zh-CN', 'en'] as const)(
         expect(statuses(view)).not.toContain(notice);
         view.unmount();
       }
+    }
+  },
+);
+
+test.each([
+  ['zh-CN', false],
+  ['zh-CN', true],
+  ['en', false],
+  ['en', true],
+] as const)(
+  'the earlier tax years of the refugee work route are asked about as optional, and can be cleared and entered again (%s, principal: %s)',
+  (locale, principal) => {
+    language.locale = locale;
+    const blank = createDraft();
+    // Only the last seven tax years are stored: no date has been changed yet.
+    const refugee: Draft['timeline'] = {
+      ...blank.timeline,
+      dateOfBirth: '1988-04-02',
+      episodes: [
+        {
+          route: 'PROTECTION_WORK_AND_STUDY',
+          role: 'MAIN',
+          validFrom: '2019-01-10',
+          validTo: '2030-01-09',
+          sustainedActivity: 'WORK',
+        },
+      ],
+      incomeYears: taxYearsBefore('2029-01-10').map((taxYear) => ({
+        taxYear,
+      })),
+    };
+    const draft: Draft = {
+      ...blank,
+      step: 4,
+      simulationDate: '2029-01-10',
+      timeline: refugee,
+      ...(principal && {
+        step: 9,
+        timeline: blank.timeline,
+        principal: refugee,
+        principalScreening: blank.screening,
+        principalStep: 4,
+      }),
+    };
+    draftStorage(uk, draft);
+    location.pathname = countryPath('uk', 'simulate');
+    location.hash = '';
+    const page = ukQuestionnaire();
+    page.settle();
+    const step = () => {
+      const shown = mount(() =>
+        IncomeStep({
+          form: page.find((element) => element.props.form !== undefined)[0]
+            .props.form as FormKit,
+        }),
+      );
+      shown.settle();
+      return shown;
+    };
+    const found = (match: Parameters<ReturnType<typeof step>['find']>[0]) =>
+      step().find(match);
+    const box = (whose = 'earnings') =>
+      found(
+        ({ type, props }) =>
+          type === 'input' && props.id === `2019-20-${whose}`,
+      )[0].props;
+    const type = (value: string, whose?: string) => {
+      (box(whose).onChange as (event: object) => void)({ target: { value } });
+      page.settle();
+      return box(whose).value;
+    };
+    expect(box().value).toBe('');
+    expect(type('5000', 'partner')).toBe(5000);
+    for (const [typed, value] of [
+      ['30000', 30000],
+      ['', ''],
+      ['26000', 26000],
+    ] as const)
+      expect(type(typed)).toBe(value);
+    const { timeline } = activePersonDraft(page.draft() as Draft);
+    expect(timeline.incomeYears).toEqual([
+      ...refugee.incomeYears,
+      { taxYear: '2019-20', earnings: 26000, partnerEarnings: 5000 },
+    ]);
+    // The same as the year above, still blank.
+    const copy = found(({ type }) => type === 'button').at(-1)!;
+    (copy.props.onClick as () => void)();
+    page.settle();
+    expect(box().value).toBe('');
+    // Said once, between the seven years and the two before them.
+    const parts = found(({ type }) => type === 'legend' || type === 'h2').map(
+      ({ props }) => props.children,
+    );
+    expect(parts).toEqual([
+      ...taxYearsBefore('2029-01-10'),
+      t('income.earlier', locale),
+      '2020-21',
+      '2019-20',
+    ]);
+    const hint = found(({ type }) => type === 'p')
+      .map(({ props }) => String(props.children))
+      .filter((text) => text.includes('Protection Work and Study'));
+    expect(hint).toHaveLength(1);
+    expect(hint[0]).toContain(
+      locale === 'en'
+        ? 'personal earnings must reach £12,571 in 3 tax years'
+        : '需要 3 个 tax year 的个人年收入达到 £12,571',
+    );
+    // Seven tax years need no such words.
+    page.edit({ simulationDate: '2026-12-30' });
+    expect(found(({ type }) => type === 'h2')).toEqual([]);
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'a #s link to an unfinished questionnaire is said not to be loaded, with nothing to go back to, and the saved one stays (UK, Japan, US, %s)',
+  (locale) => {
+    language.locale = locale;
+    for (const { country, finished } of noticeCountries) {
+      draftStorage(country, finished());
+      const saved = new Map(storage);
+      const link =
+        '#s=' + encodeDraft(country, { ...finished(), completed: false });
+      for (const [page, open] of [
+        ['result', () => mount(() => ResultPage({ country }))],
+        ['whatif', () => openComparisonView(country)],
+      ] as const) {
+        location.pathname = countryPath(country.id, page);
+        location.hash = link;
+        const view = open();
+        view.settle();
+        expect(statuses(view)).toEqual([t('share.unreadable', locale)]);
+        // One paragraph, the notice, then the way into the questionnaire.
+        expect(view.find((element) => element.type === 'p')).toHaveLength(1);
+        expect(
+          view.find(
+            (element) => element.props.children === t('home.start', locale),
+          ),
+        ).toHaveLength(1);
+        view.unmount();
+      }
+      expect(storage).toEqual(saved);
     }
   },
 );

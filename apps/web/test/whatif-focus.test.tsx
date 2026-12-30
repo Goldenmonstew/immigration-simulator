@@ -173,21 +173,26 @@ test('family general threshold comes from policy-data', () => {
   ).toBe(cl.values.familyPartnerMinimumIncome.value);
 });
 
-test('date focus uses the selected assessment; other controls only focus and reset restores the draft', () => {
+test('date focus uses the selected assessment, for a date to come; other controls only focus and reset restores the draft', () => {
   const draft = baseline();
-  const assessment = {
-    outcome: 'LIKELY_NOT_ELIGIBLE' as const,
-    earliestDate: '2028-03-01',
-    pathwayYears: 5,
-    rules: [],
-    assumptions: [],
-  };
-  expect(
-    initialWhatIf(draft, { focus: 'date', assessment }).simulationDate,
-  ).toBe(assessment.earliestDate);
-  expect(initialWhatIf(draft, { focus: 'date' }).simulationDate).toBe(
-    draft.simulationDate,
-  );
+  const compared = (target: Parameters<typeof WhatIfView>[0]['target']) =>
+    renderToStaticMarkup(<WhatIfView draft={draft} target={target} />).match(
+      /id="whatif-date"[^>]* value="(.*?)"/,
+    )![1];
+  for (const [assessment, date] of [
+    [{ earliestDate: '2028-03-01' }, '2028-03-01'],
+    [{ timeEarliestDate: '2029-03-01' }, '2029-03-01'],
+    [
+      { earliestDate: '2028-03-01', timeEarliestDate: '2028-02-01' },
+      '2028-03-01',
+    ],
+    // Time that is up already leaves the date of the questionnaire.
+    [{ timeEarliestDate: '2020-03-01' }, draft.simulationDate],
+    [{}, draft.simulationDate],
+  ] as const) {
+    expect(compared({ focus: 'date', assessment })).toBe(date);
+    expect(compared({ focus: 'life', assessment })).toBe(draft.simulationDate);
+  }
   for (const focus of ['life', 'publicFunds'] as const)
     expect(initialWhatIf(draft, { focus })).toEqual(initialWhatIf(draft));
   expect(applyWhatIf(draft, initialWhatIf(draft))).toEqual(draft);

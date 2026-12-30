@@ -32,7 +32,7 @@ export { listenForComparisonRenewals } from './comparison-storage';
 export interface WhatIfTarget {
   focus: string;
   ruleId?: string;
-  assessment?: Pick<CountryPathway, 'earliestDate'>;
+  assessment?: Pick<CountryPathway, 'earliestDate' | 'timeEarliestDate'>;
 }
 
 export interface WhatIfControlsProps<D, K> {
@@ -48,7 +48,8 @@ export interface CountryWhatIf<D, K> {
   focusControls: Record<string, string>;
   focusForRule: (id: string, pathwayId: string) => string | undefined;
   initial: (draft: D, target?: WhatIfTarget) => K;
-  // The control that sets the date compared, where it is not simulationDate.
+  // The control that sets the date compared, where it is not simulationDate. A
+  // link to it from the result page fills in the date given there.
   dateKnob?: keyof K;
   // `renewed`: cards whose date has passed on the compared date, to answer as
   // the questionnaire would once they were renewed on time.

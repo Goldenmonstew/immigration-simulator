@@ -70,6 +70,7 @@
 |---|---|---|---|---|---|
 | PD-022 | Leave Outside the Rules（LOTR）群体 | LOTR 被列入"不计入定居"的路线，但注 12 承认部分 LOTR 是否本意通向定居并不清楚，政府将进一步考虑并适时公布做法。 | p24 注 12 | 任何 LOTR 时间：计入与否输出 `UNKNOWN`，不按"不计入"直接给结论。 | "in due course"，日期原文未提及 |
 | PD-023 | 两张路线清单之外的路线 | 原文给出"计入"与"不计入"两张清单，并在注 9、10 中定义 core / high talent permission；未声明清单是否穷尽现行 Immigration Rules 的全部路线。 | p23 注 9、10；p24 | 路线分类表只收录两张清单与注脚中点名的路线；其余路线（例如 Domestic Worker in a Private Household、Adult Dependent Relative 等原文未点名的路线）一律输出 `UNKNOWN`。 | 原文未提及 |
+| PD-747 | 以前的 Tier 1 与 Representative of an Overseas Business 时间 | 计入（p23）与不计入（p24）两份清单，以及注 9、10 的 core / high talent 定义，都没有列这两类许可。p27 只写 Tier 1 (Investor) 这条路线本身不受 Earned Settlement 改革影响；Tier 1 (Entrepreneur)、(General) 与 Representative of an Overseas Business 全文没有提到。 | p23 注 9、10；p24；p27 | 紧接在工作或家庭许可之前的这段时间：`ES-RESIDENCE` 输出 `UNKNOWN`，日期按不计入推算（做法同 PD-022）。评估日仍持这两类许可：`ES-ROUTE-GROUP`、`ES-RESIDENCE` 输出 `UNKNOWN`。现行法律栏不受影响，照条文计入。 | 原文未提及 |
 | PD-024 | Long Residence 关闭的时点与在途者 | Long Residence 路线将关闭，临时路线时间不再因累计满 10 年而计入；未给关闭日期，也没有为已在累计 Long Residence 的人设专门过渡。 40262 答复另强调定居合格期不等于同长度的合法停留许可；不能把拟议合格期当作已获续签。 | p23；p41；SRC-038，40262 Answer ¶2 | 关闭日期 = `UNKNOWN`（同 PD-003）；在途者按 p41 一般原则（按决定日规则）处理，并在结果页提示"原文无针对性过渡安排"。 | 原文未提及 |
 | PD-025 | 路线组划分（切换即重新起算） | 保护类或人权类路线（例如难民、Article 8）的时间不能与工作或家庭路线合并，换组时新路径重新起算；未列出各路线分属哪一组。 | p25 | Family and Private Life 内部（Appendix FM 伴侣 vs Article 8 private life）之间切换是否重置，输出 `UNKNOWN`；工作 ↔ 保护的切换按重置建模。 | 原文未提及 |
 
@@ -180,7 +181,7 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 
 - **后续已支持的 dependant**：HK BN(O) 伴侣／成年子女按 `CL-HKBNO-RESIDENCE-5Y`；未成年子女与 adult dependant relative 按 `CL-HKBNO-DEPENDANT`。Global Talent 的伴侣／子女按 `CL-GT-DEPENDANT`；家庭路线子女按 `CL-FAMILY-CHILD`，其中 10 年路线走 Appendix Settlement Family Life，5 年伴侣路线的子女走 Part 8 para 298（PD-074 已关闭）。依赖主申请人的分支须提供其时间线；各规则仍保留关系、年龄、照护与许可连续性等假设，不能概括成所有家属情形均已覆盖。
 - Global Talent 的 GT 10.1（背书未被撤回）与 GT 10.2（上一段许可期间在背书或奖项领域有收入）：按满足处理，写进 `CL-GT-RESIDENCE` 的假设。
-- GT 11.3(f)(h) 的 Tier 1 与 Representative of an Overseas Business：`Route` 中没有，不计入，写进假设。
+- SW 21.2(f)(g)、GT 11.3(f)(h) 的 Representative of an Overseas Business 与 Tier 1：任务 293 起有单独的 `Route` 值，以主申请人身份持有的计入；这两条路线自己的定居条件未建模。
 - 家庭伴侣 10 年路线的 SETF 3.1(e)（基于 Article 8 的 Leave Outside the Rules）：无法与其他 Leave Outside the Rules 区分，不计入；SETF 7.2–7.3（关系真实持续、以当前关系持许可满 1 年）按满足处理。
 - 家庭伴侣 5 年路线的财务要求按申请日前最近一个完整纳税年度的本人加伴侣收入判断；收入不足时可用储蓄补足（E-LTRP.3.1(b) / 3.7(b)，任务 6.4 起建模，见 `docs/contracts.md` §17），伴侣领取 E-LTRP.3.3(a) 所列福利时见 PD-075；Appendix FM-SE 证据规则、E-LTRP.3.2 的来源种类与住宿要求（E-LTRP.3.4）未建模；过渡门槛以最早一段已申报的五年伴侣许可生效日近似首次成功申请的递交日（SRC-024 E-LTRP.3.5–3.6）；同一伴侣（E-ILRP.1.4、E-LTRP.3.6）与关系真实持续（E-LTRP.1.7–1.10）按满足处理。
 - HC 1691 不覆盖 Appendix Hong Kong BN(O)：已由 SRC-007 EM 5.60 确认（列出升 B2 的 Appendix 中没有它），HK 60.1 一律 B1，不是待定事项。

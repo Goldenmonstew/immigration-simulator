@@ -391,7 +391,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'principal.settledRoute':
     'Immigration route held when settlement was granted',
   'principal.settledRouteHint':
-    'For an older visa, choose Skilled Worker for Tier 2 (General), Global Talent for Tier 1 (Exceptional Talent), Innovator Founder for Innovator, and Other for Tier 1 (Entrepreneur, Investor or General) and Representative of an Overseas Business.',
+    'For an older visa, choose Skilled Worker for Tier 2 (General), Global Talent for Tier 1 (Exceptional Talent), and Innovator Founder for Innovator. Tier 1 (Entrepreneur, Investor or General) and Representative of an Overseas Business have options of their own.',
   'episodes.immigrationSalaryList':
     'Was the job on the Immigration Salary List for this grant?',
   'episodes.immigrationSalaryListHint': `The Immigration Salary List is a government list of occupations; jobs on it can use a lower salary threshold. Check your SOC code against the version in force when this CoS was issued, including any regional or job conditions in the entry; for a CoS issued before ${pre2024Rules}, that is the Appendix Shortage Occupation List then in force. Leave it blank if unsure: the simulator infers what it can from the SOC code and the list entry and marks the rest as to be confirmed. HC 791 deletes the list from ${islDeletedFrom}; for a settlement application made on or after that date, a "yes" or "no" is still checked under each reading of the rules and marked as to be confirmed where they may give different results.`,
@@ -533,6 +533,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'result.loading': 'Reading the scenario on this device…',
   'result.empty':
     'There is no simulation result yet. Please complete the questionnaire.',
+  'result.returnToStep':
+    'The questionnaire is not finished, or an answer needs correcting. Continue from the step “{step}”, then view your result.',
   'result.draftUnreadable':
     'The draft saved on this device could not be read. Filling in the questionnaire again will overwrite it.',
   'result.edit': 'Edit inputs',
@@ -587,9 +589,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'share.viewing':
     'Viewing a shared scenario. Your draft on this device is unchanged.',
   'share.unreadable':
-    'This share link could not be read. It may have been changed, or it may come from an incompatible version.',
+    'This share link could not be read, so its answers were not loaded. It may have been changed, or it may come from an incompatible version. Any questionnaire you saved before is unchanged.',
   'share.unreadableForm':
-    'This share link could not be read, so a blank questionnaire is shown instead. It may have been changed, or it may come from an incompatible version.',
+    'This share link could not be read, so a blank questionnaire is shown instead. It may have been changed, or it may come from an incompatible version. Any questionnaire you saved before is unchanged.',
   'share.backedUp':
     'Your previous draft was saved as “Draft before opening a link”; you can load it from Saved scenarios on this device.',
   'whatif.title': 'Scenario lab · What-if',
@@ -678,6 +680,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'error.dob':
     'Date of birth cannot be later than today or the simulation date.',
   'error.number': 'Enter a valid amount of 0 or more.',
+  'error.positive':
+    'Enter a number greater than 0, or leave blank if not known.',
   'error.savings':
     'Enter a whole savings amount of 0 or more, or leave blank if not provided.',
   'outcome.LIKELY_ELIGIBLE': 'Likely eligible',
@@ -830,6 +834,11 @@ export const en: Record<keyof typeof zhCN, string> = {
     'My protection status has been revoked or I have renounced it (STP 4.1)',
   'benefits.asylumSupportRepayment':
     'Do you need to repay asylum support costs?',
+  'result.olderVisaNotice':
+    'Permission {periods} is entered in the questionnaire as “Other”, so it is not counted towards the qualifying period for settlement. If it was Tier 1 (Entrepreneur, Investor or General) or Representative of an Overseas Business, go back and choose that option: the date will be earlier.',
+  'result.period': 'from {from} to {to}',
+  'result.principalPeriod':
+    'held by the principal applicant from {from} to {to}',
   'result.protectionNotice':
     'Protection route conclusions reflect only the published policy framework. Article 31 safeguards, whether time before the routes launch will count, and repayment and public funds details have not yet been published. Read these conclusions alongside the pending details.',
   'result.swHc791Notice': `Under Statement of Changes HC 791, Skilled Worker settlement applications made on or after ${hc791From} are subject to its new requirements (SRC-814 Implementation, p6).`,
@@ -912,8 +921,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Tier 1 (Exceptional Talent): choose Global Talent.',
   'episodes.olderVisas.innovatorFounder':
     'Innovator: choose Innovator Founder.',
-  'episodes.olderVisas.other':
-    'Tier 1 (Entrepreneur, Investor or General) and Representative of an Overseas Business: choose Other. The simulator does not yet count this time towards the qualifying period on routes such as Skilled Worker, Global Talent and Hong Kong BN(O), so the actual date may be earlier. It does count it towards Long Residence.',
+  'episodes.olderVisas.tier1':
+    'Tier 1 (Entrepreneur, Investor or General): it has an option of its own. For Tier 1 (Graduate Entrepreneur), choose Other.',
+  'episodes.olderVisas.representative':
+    'Representative of an Overseas Business: it has an option of its own.',
   'episodes.olderVisas.visit':
     'Short-term Student (English language) and its predecessors: choose Visit. That time does not count towards Long Residence (LR 11.1(a)), and Student or Other would make the Long Residence date too early. For a short course on an ordinary Student visa, still choose Student.',
   'episodes.from': 'Valid from',
@@ -947,6 +958,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'income.assumedYear':
     'The comparison takes this as the same as {year} (£{amount}). You did not enter it.',
   'income.copyAbove': 'Same as {year}',
+  'income.earlier': 'Earlier tax years (optional)',
+  'income.earlierHint':
+    'Sustained contribution on Protection Work and Study is assessed over the whole qualifying period: personal earnings must reach £{amount} in {years} tax years. Years before the 7 above are therefore listed too. You can leave these blank. Where a blank year could change the outcome, this requirement shows as to be confirmed.',
   'income.earnings': 'Personal annual earnings',
   'income.partner': 'Partner annual earnings (optional)',
   'income.partnerHint':

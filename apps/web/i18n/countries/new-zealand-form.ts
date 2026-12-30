@@ -89,6 +89,7 @@ export const nzFormZh = {
   'nz.error.beforeBirth': '首次入境日不能早于出生日期。',
   'nz.error.prvOrder': '永久居民签证获批日不能早于居民签证获批日。',
   'nz.error.afterSimulation': '这个日期不能晚于模拟日期。',
+  'nz.error.tooLong': '这个数字太大，请检查后重填。',
   'nz.warning.inNzDuringTrip':
     '你回答模拟日人在新西兰，但这天落在一段离境行程内。',
   'nz.warning.abroadOnReturn': '你回答模拟日人在境外，但行程把这天记为返境日。',
@@ -852,6 +853,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.error.prvOrder':
     'The permanent resident visa cannot be granted before the resident visa.',
   'nz.error.afterSimulation': 'This date cannot be after the simulation date.',
+  'nz.error.tooLong': 'This number is too large. Check it and enter it again.',
   'nz.warning.inNzDuringTrip':
     'You answered that you are in New Zealand on the simulation date, but a trip lists you as away then.',
   'nz.warning.abroadOnReturn':

@@ -216,6 +216,26 @@ test('task 191 shares row E confirmations with their original dates across the c
   ).toBeUndefined();
 });
 
+test('hours, and a fraction of full time, of 0 are refused in words that say so', () => {
+  const draft = { ...worker('2314'), step: 2, completed: false };
+  const data = draft.timeline.episodes[0].skilledWorkerRowE!;
+  data.nationalPayRateId = 'teacher-qualified-7';
+  for (const field of ['weeklyHours', 'nationalFte'] as const)
+    for (const [value, errors] of [
+      [0, { [`episode-0-row-e-${field}`]: 'error.positive' }],
+      [-1, { [`episode-0-row-e-${field}`]: 'error.positive' }],
+      [0.5, {}],
+      [undefined, {}],
+    ] as const) {
+      const before = data[field];
+      data[field] = value;
+      expect(validateStep(draft), `${field} ${value}`).toEqual(errors);
+      data[field] = before;
+    }
+  expect(t('error.positive', 'zh-CN')).toContain('大于 0');
+  expect(t('error.positive', 'en')).toContain('greater than 0');
+});
+
 test('task 191 filters national pay inputs by the active pay table and honours explicit no', () => {
   const draft = worker('2314');
   const data = draft.timeline.episodes[0].skilledWorkerRowE!;
@@ -698,7 +718,7 @@ test.each([
     expect(changeField(fields(), `${prefix}-eligiblePay`, '54000')).toBe(true);
     expect(changeField(fields(), `${prefix}-weeklyHours`, '0')).toBe(true);
     for (const errors of validate())
-      expect(errors[`${prefix}-weeklyHours`]).toBe('error.number');
+      expect(errors[`${prefix}-weeklyHours`]).toBe('error.positive');
     expect(changeField(fields(), `${prefix}-weeklyHours`, '50')).toBe(true);
     expect(changeField(fields(), `${prefix}-cappedPay`, '51840')).toBe(true);
     expect(changeField(fields(), `${prefix}-periods`, 'yes')).toBe(true);
@@ -1544,7 +1564,7 @@ test.each(['en', 'zh-CN'] as const)(
           expect(changeField(fields(), `${prefix}-${field}`, value)).toBe(true);
           if (value === '0')
             expect(validateStep(draft)[`${prefix}-weeklyHours`]).toBe(
-              'error.number',
+              'error.positive',
             );
         }
         const person = kind === 'principal' ? draft.principal! : draft.timeline;

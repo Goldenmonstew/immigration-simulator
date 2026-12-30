@@ -276,6 +276,37 @@ test('steps follow the chosen pathways and validate required answers', () => {
   });
 });
 
+test('more months of work than can be counted on to a date are corrected at their question', () => {
+  const worked = (monthsInWindow: number): NzDraft => ({
+    ...residentDraft(),
+    goals: ['sector'],
+    answers: {
+      dateOfBirth: '1990-01-01',
+      skilled: {
+        feeBand: 'C',
+        sector: {
+          category: 'care',
+          distinctMonthsAndEarningsVerified: true,
+          periods: [
+            { kind: 'care', monthsInWindow, accrualStarted: '2024-11-23' },
+          ],
+        },
+      },
+    },
+  });
+  const most = worked(1800);
+  expect(nz.decodeDraft(most)).toMatchObject(most);
+  expect(nz.run(most, 'en').columns).not.toHaveLength(0);
+  // A link with more is not loaded. A saved draft keeps its answers.
+  const over = worked(1801);
+  expect(nz.decodeDraft(over)).toBeUndefined();
+  const reopened = nz.decodeStoredDraft!(over, 'show-correction')!;
+  expect(reopened).toMatchObject({ answers: over.answers, completed: false });
+  expect(nz.validateStep(reopened)).toEqual({
+    'nz-skilled-sector-periods-0-monthsInWindow': 'nz.error.tooLong',
+  });
+});
+
 test('answers for pathways that were not chosen are neither assessed nor shared', () => {
   const draft = {
     ...citizenshipDraft(),

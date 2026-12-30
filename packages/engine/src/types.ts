@@ -59,10 +59,11 @@ export interface PersonTimeline {
    */
   settled?: { date: IsoDate; route: Route };
   /**
-   * Principal timelines only: a comparison takes the principal as settled as
-   * a Skilled Worker on this day, as the partner's projected date does
-   * (`principalSettles`, contracts §24). Never asked for; read under current
-   * law only.
+   * Principal timelines only: a comparison takes the principal as settled on
+   * this day, by any route, as the dependant's projected date does
+   * (`principalSettles`, contracts §24). Read for the partners and children of
+   * a Skilled Worker or Global Talent principal and the children of a partner
+   * on the 10-year family route, under current law only. Never asked for.
    */
   takenAsSettledOn?: IsoDate;
   /** Explicit application as the child of an already settled Skilled Worker. */
@@ -596,8 +597,9 @@ export interface SimulationResult {
    */
   renewedCards?: RenewedCard[];
   /**
-   * UK partners: the first day the principal can settle before them, where
-   * the current-law date rests on that (SW 39.1(b)).
+   * UK partners and children: the first day the principal can settle before
+   * them, by any route, where the current-law date rests on that (SW 39.1(b),
+   * GT 27.1(b), SETF 12.1(b); contracts §24).
    */
   principalSettles?: IsoDate;
   shortCircuit?: {

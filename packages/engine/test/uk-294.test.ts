@@ -59,16 +59,20 @@ describe('what a day in the summary leaves to confirm is said with it', () => {
   });
 
   test('for a later day, and not again for waiting on the same route', () => {
-    const worker = person(
-      [ep('SKILLED_WORKER', '2023-07-01', '2030-12-31', engineer)],
-      nearly65,
+    const worker = (extra: object) =>
+      assess(june, {
+        timeline: person(
+          [ep('SKILLED_WORKER', '2023-07-01', '2030-12-31', engineer)],
+          extra,
+        ),
+      }).summary;
+    expect(worker(a2)).toBe(
+      `达到 B2 的话，技术工作者（5 年）2028-06-03 就可以递交；还要确认：${oneOff}。`,
     );
-    const { earliestDate, summary } = assess(june, { timeline: worker });
-    expect(earliestDate).toBe('2029-09-01');
-    expect(summary).toContain(
-      `技术工作者（5 年）2028-06-03 就可以递交；还要确认：${oneOff}。2029-09-01 时`,
+    // What the date itself leaves open is said with the checks.
+    expect(worker(nearly65)).toBe(
+      '按技术工作者（5 年），英语不够（要 B2）。等到 2029-09-01 再递交的话，你已满 65 岁，免英语和 Life in the UK。',
     );
-    expect(summary!.match(/还要确认/g)).toHaveLength(1);
     const family = person(
       [
         ep('FAMILY_PARTNER_OR_PARENT', '2023-07-01', '2030-12-31', {
@@ -76,7 +80,7 @@ describe('what a day in the summary leaves to confirm is said with it', () => {
         }),
       ],
       {
-        ...nearly65,
+        ...a2,
         relationships: [
           { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
         ],
@@ -143,11 +147,12 @@ describe('the day an assumption about English is for is given', () => {
   });
 
   test('a previous UK Ancestry permission, on the day to apply', () => {
-    // Abroad until 2027-05-10: that day decides, and needs B2.
+    // Abroad until 2027-05-10: that day decides, and needs B2. The route they
+    // are on needs no English, so the date is on that one.
     const timeline = person(
       [
         ep('UK_ANCESTRY', '2018-01-01', '2023-12-31'),
-        ep('STUDENT', '2024-01-01', '2028-12-31'),
+        ep('INNOVATOR_FOUNDER', '2024-06-01', '2028-12-31'),
       ],
       {
         english: { cefrLevel: 'B1' },

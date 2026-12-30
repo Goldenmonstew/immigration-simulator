@@ -20,6 +20,7 @@ import {
   lastPermissionBefore,
   minorOn,
   onHongKongBno,
+  spaced,
 } from './shared';
 import { exemptAgeFrom, settlementEnglish, settlementKol } from './english';
 import {
@@ -54,6 +55,8 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   INNOVATOR_FOUNDER: 'YES',
   MINISTER_OF_RELIGION: 'YES',
   INTERNATIONAL_SPORTSPERSON: 'YES',
+  OVERSEAS_BUSINESS_REPRESENTATIVE: 'YES',
+  TIER_1: 'YES',
   UK_ANCESTRY: 'YES',
   FAMILY_PARTNER_OR_PARENT: 'YES',
   FAMILY_AND_PRIVATE_LIFE: 'YES',
@@ -81,8 +84,6 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   SEASONAL_WORKER: 'NO',
   UKRAINE_SCHEME: 'NO',
 
-  // Representative of an Overseas Business and Tier 1 are listed on p54 but
-  // have no entry of their own.
   OTHER: 'UNSURE',
   // HM Armed Forces leads to settlement, International Armed Forces does not.
   ARMED_FORCES: 'UNSURE',
@@ -140,8 +141,8 @@ const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
 /** What an UNSURE route can include that does lead to settlement. */
 const SETTLING_EXAMPLES: Partial<Record<Route, [string, string]>> = {
   OTHER: [
-    'Representative of an Overseas Business 或 Tier 1，SRC-861 p54',
-    'Representative of an Overseas Business or Tier 1, SRC-861 p54',
+    'Representative of an Overseas Business 或 Tier 1，SRC-861 p54；这两类有单独的选项，请改选',
+    'Representative of an Overseas Business or Tier 1, SRC-861 p54; both have an option of their own, so choose that instead',
   ],
   TEMPORARY_WORKER: [
     'International Agreement Worker，SRC-057',
@@ -310,7 +311,7 @@ export const clHkbnoResidence5Y = defineRule(
     ];
     const held = others.length
       ? L(
-          `自 ${start} 起连续持可以定居的路线的许可（Hong Kong BN(O)，并计入${names}）`,
+          `自 ${start} 起连续持可以定居的路线的许可（Hong Kong BN(O)，并计入${spaced(names)}）`,
           `Continuous permission since ${start} on routes that lead to settlement (Hong Kong BN(O), with ${names} counted as well)`,
         )
       : L(
@@ -353,11 +354,11 @@ function principalDate(ctx: RuleContext): IsoDate | undefined {
   const language = [settlementEnglish, settlementKol].map(
     (requirement) => requirement(own, date).status,
   );
-  if (language.includes('FAIL')) {
-    const from = exemptAgeFrom(own);
-    return from && hongKongBnoResidence(own, from)?.applicationDate;
-  }
-  // As in P's own result, a missing answer matters once the day has come.
+  // As in P's own result: the exemption at 65 comes first, and what is missing
+  // or falls short leaves a day to come open.
+  const from = language.includes('FAIL') ? exemptAgeFrom(own) : undefined;
+  const exempt = from && hongKongBnoResidence(own, from)?.applicationDate;
+  if (exempt) return exempt;
   return date > askedOn(ctx) || language.every((status) => status === 'PASS')
     ? date
     : undefined;

@@ -1170,6 +1170,70 @@ const spouseAdjustment = (admission: UsDraft['admission'] = {}): UsDraft => ({
   },
 });
 
+test.each(['zh-CN', 'en'] as const)(
+  'a pending EB-5 petition without its receipt date is told, by name, what to fill in (%s)',
+  (locale) => {
+    const investment = (admission: UsDraft['admission']) =>
+      us
+        .run(
+          {
+            ...us.createDraft(),
+            completed: true,
+            simulationDate: '2026-12-30',
+            pathway: 'US-EMPLOYMENT',
+            admission: { process: 'consular', ...admission },
+            employment: {
+              category: 'eb5',
+              investment: {
+                project: 'tea',
+                regionalCenter: true,
+                capitalUsd: 900000,
+              },
+            },
+          },
+          locale,
+        )
+        .columns[0].pathways[0].checks.find(({ id }) =>
+          id.endsWith('C31-INVESTMENT-AMOUNT'),
+        )!;
+    const asked = `“${t('us.field.petitionFiledOn', locale)}”`;
+    const open = investment({ petitionStatus: 'pending' });
+    expect(open.status).toBe('UNKNOWN');
+    // The gap list shows the first sentence alone.
+    expect(firstSentence(open.explanation, locale)).toContain(asked);
+    for (const [admission, status] of [
+      [{ petitionStatus: 'pending', petitionFiledOn: '2026-10-01' }, 'MET'],
+      [{ petitionStatus: 'approved' }, 'MET'],
+      // Still to be filed: it goes by the simulation date.
+      [{}, 'MET'],
+    ] as const) {
+      const known = investment(admission);
+      expect(known.status).toBe(status);
+      expect(known.explanation).not.toContain(asked);
+    }
+  },
+);
+
+test('an age no one reaches is corrected in the questionnaire, not counted back to a date of birth', () => {
+  const base = spouseAdjustment();
+  const aged = (petitionerAge: number, sponsorAge: number): UsDraft => ({
+    ...base,
+    family: { ...base.family, petitionerAge },
+    support: { ...base.support, sponsorAge },
+  });
+  const oldest = aged(150, 150);
+  expect(us.decodeDraft(oldest)).toEqual(oldest);
+  expect(us.run(oldest, 'en').columns).not.toHaveLength(0);
+  for (const [draft, step, id] of [
+    [aged(151, 40), 7, 'us-family-petitionerAge'],
+    [aged(40, 1_000_000), 11, 'us-support-sponsorAge'],
+  ] as const) {
+    const reopened = us.decodeDraft(draft)!;
+    expect(reopened).toEqual({ ...draft, completed: false, step });
+    expect(us.validateStep(reopened)).toEqual({ [id]: 'us.error.age' });
+  }
+});
+
 test('an untouched availability control keeps the answer for the month the decision falls in (review96-2 #1)', () => {
   const compare = (draft: UsDraft, change: Partial<UnitedStatesWhatIf>) => {
     const knobs = { ...us.whatif.initial(draft), ...change };

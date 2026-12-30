@@ -76,7 +76,8 @@ export function storedReadbackCases<D extends CountryDraft, K>(
       'en',
       envelope(module, { ...draft, completed: false }),
     );
-    expect(page.result).toBeUndefined();
+    // Nor does it ask to go back to a questionnaire that is not loaded.
+    expect(page).toEqual({});
     expect(run).not.toHaveBeenCalled();
     expect(storage.has(draftKey)).toBe(false);
     run.mockRestore();
@@ -114,9 +115,9 @@ export function storedReadbackCases<D extends CountryDraft, K>(
       expect(storage.get(draftKey)).toBe(json);
       expect(JSON.parse(storage.get(scenariosKey)!)).toEqual(saved);
 
-      expect(
-        readPageResult(country, 'en', envelope(module, draft)).result,
-      ).toBeUndefined();
+      expect(readPageResult(country, 'en', envelope(module, draft))).toEqual(
+        {},
+      );
       expect(run).not.toHaveBeenCalled();
       run.mockRestore();
     },

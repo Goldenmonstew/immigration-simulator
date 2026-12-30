@@ -343,25 +343,46 @@ function WhatIfLab<D extends CountryDraft, K>({
   const { t, locale } = useTranslation();
   const p = punct(locale);
   const controls = country.whatif;
+  const dateKnob = controls.dateKnob ?? ('simulationDate' as keyof K);
   const [knobs, setKnobs] = useState<K>(() => {
-    if (!target || target.assessment) return controls.initial(draft, target);
-    // A direct focus link has no clicked row. Start with the first matching gap.
-    for (const column of before.columns) {
-      for (const assessment of column.pathways) {
-        const check = assessment.checks.find(
-          (rule) =>
-            rule.status !== 'MET' &&
-            controls.focusForRule(rule.id, assessment.id) === target.focus,
-        );
-        if (check)
-          return controls.initial(draft, {
-            ...target,
-            assessment,
-            ruleId: target.ruleId ?? check.id,
-          });
-      }
-    }
-    return controls.initial(draft, target);
+    if (!target) return controls.initial(draft);
+    const first = String(controls.initial(draft)[dateKnob]);
+    const dateToCome = ({
+      earliestDate,
+      timeEarliestDate,
+    }: NonNullable<WhatIfTarget['assessment']>) => {
+      const date = earliestDate ?? timeEarliestDate;
+      return date && date > first ? date : undefined;
+    };
+    // A direct focus link has no clicked row. Start with the first matching
+    // gap, for the date with one that has a date to go to.
+    const gapIn = (assessment: CountryPathway) =>
+      assessment.checks.find(
+        (rule) =>
+          rule.status !== 'MET' &&
+          controls.focusForRule(rule.id, assessment.id) === target.focus,
+      );
+    const pathways = before.columns.flatMap((column) => column.pathways);
+    const onDate = target.focus === 'date';
+    const found = target.assessment
+      ? undefined
+      : (onDate &&
+          pathways.find(
+            (pathway) =>
+              dateToCome(pathway) &&
+              (pathway.status === 'FUTURE' || gapIn(pathway)),
+          )) ||
+        pathways.find(gapIn);
+    const clicked = found
+      ? {
+          ...target,
+          assessment: found,
+          ruleId: target.ruleId ?? gapIn(found)?.id,
+        }
+      : target;
+    const initial = controls.initial(draft, clicked);
+    const date = onDate && clicked.assessment && dateToCome(clicked.assessment);
+    return date ? { ...initial, [dateKnob]: date } : initial;
   });
   useEffect(() => {
     if (!target) return;
@@ -375,7 +396,6 @@ function WhatIfLab<D extends CountryDraft, K>({
   const [settledFirst, setSettledFirst] = useState(true);
   const [answers, setAnswers] = useState<DatedAnswer[]>([]);
   const renewedNote = controls.renewedNote?.(draft);
-  const dateKnob = controls.dateKnob ?? ('simulationDate' as keyof K);
   const start = controls.initial(draft);
   const [first, date] = [start, knobs].map((values) =>
     String(values[dateKnob]),
@@ -654,16 +674,19 @@ export function WhatIfView<D extends CountryDraft, K>({
   const page = draft && readPageResult(country, locale, draft);
   const before = page?.result;
   const backHref = countryPath(country.id, 'result') + resultHash;
-  if (!page?.draft || !before)
+  if (!page?.draft || !before) {
+    // The answers in a share link are not loaded: none can be gone back to.
+    const correction = resultHash ? undefined : page?.correction;
+    const unreadable = notice === 'share.unreadable' && !correction;
     return (
       <div className={site.narrow}>
         <h1>{t('whatif.title')}</h1>
-        {notice && !page?.correction && (
+        {notice && !correction && (
           <p className={site.notice} role="status">
             {t(notice)}
           </p>
         )}
-        <p>{page?.correction ?? t('whatif.empty')}</p>
+        {!unreadable && <p>{correction ?? t('whatif.empty')}</p>}
         <Link
           className={site.button}
           href={countryPath(country.id, 'simulate')}
@@ -672,6 +695,7 @@ export function WhatIfView<D extends CountryDraft, K>({
         </Link>
       </div>
     );
+  }
   return (
     <>
       <PolicyStatus

@@ -25,6 +25,7 @@ import {
   onSkilledWorkerPartner,
   onUkAncestry,
   selectsSkilledWorkerSettledChild,
+  spaced,
 } from './shared';
 import { ukAncestryResidence } from './ancestry';
 import { longResidenceMet } from './long-residence';
@@ -341,6 +342,18 @@ export const clScope = defineRule(
         explanation: L(
           `${simulationDate} 那天没有有效的许可${ended ? `，之前的最后一段到 ${ended} 到期` : ''}。现行规则要看申请那天持有哪条路线的许可，所以无法判断。`,
           `No permission is held on ${simulationDate}${ended ? `: the last one before it expired on ${ended}` : ''}. The current rules depend on the route of the permission held on the application date, so this cannot be assessed.`,
+        ),
+      };
+    }
+    if (
+      current.route === 'TIER_1' ||
+      current.route === 'OVERSEAS_BUSINESS_REPRESENTATIVE'
+    ) {
+      return {
+        status: 'UNKNOWN',
+        explanation: L(
+          `当前持${spaced(rn(current.route))}许可。现行法律栏只把这类许可算作以前的时间，计入 Skilled Worker、Global Talent、Hong Kong BN(O) 与 Long Residence 的年限；本工具还没有收录这条路线自己的定居条件，连续居留也不满 Long Residence 的 10 年，所以无法判断。`,
+          `Currently holds ${rn(current.route)} permission. The current law column counts such permission only as earlier time, towards Skilled Worker, Global Talent, Hong Kong BN(O) and Long Residence; this tool does not yet cover the settlement requirements of this route itself, and the 10 years for Long Residence are not met, so this cannot be assessed.`,
         ),
       };
     }

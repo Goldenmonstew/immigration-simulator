@@ -15,7 +15,7 @@ import {
   type NzTrip,
 } from '@uk-immigration/engine/new-zealand';
 import type { TranslationKey } from '../i18n';
-import type { CountryDraft } from './country-module';
+import type { CountryDraft, DraftReadMode } from './country-module';
 import { today, validDate } from './dates';
 import type { Restored } from './machine';
 import {
@@ -614,10 +614,12 @@ function checkFields(
       typeof text !== 'string'
         ? invalid()
         : validate && !validDate(text) && invalid('nz.error.date');
-    const amount = (number: unknown) =>
-      !isNumber(number)
-        ? invalid('nz.form.numberError')
-        : validate && number < 0 && invalid('nz.form.numberError');
+    const amount = (number: unknown) => {
+      if (!isNumber(number) || (validate && number < 0))
+        invalid('nz.form.numberError');
+      else if (validate && field.max && number > field.max)
+        invalid('nz.error.tooLong');
+    };
     switch (field.type) {
       case 'group':
         if (!isRecord(value)) invalid();
@@ -991,6 +993,7 @@ export function withNzSimulationDate(draft: NzDraft, simulationDate: string) {
 function decodeNzDraftValue(
   value: unknown,
   keepHidden: boolean,
+  mode: DraftReadMode = false,
 ): NzDraft | undefined {
   if (
     !isRecord(value) ||
@@ -1024,7 +1027,12 @@ function decodeNzDraftValue(
     keepHidden ? undefined : draft.simulationDate,
     keepHidden ? true : nzSharedDependantTripConfirmation(draft.goals),
   ) as NzAnswers;
-  if (draft.completed && failsStep(draft)) return undefined;
+  const step = draft.completed ? failingStep(draft) : undefined;
+  if (step !== undefined) {
+    if (mode !== 'show-correction') return undefined;
+    draft.completed = false;
+    draft.step = step;
+  }
   return restoreStoredNzDraft(draft);
 }
 
@@ -1032,19 +1040,20 @@ function decodeNzDraftValue(
 // and links can contain mixed return records or an arrival visa granted after
 // the simulation date: they stay readable so the engine can explain the
 // conflict or leave the date out.
-const failsStep = (draft: NzDraft) =>
-  nzSteps(draft).some(({ step }) =>
+const failingStep = (draft: NzDraft) =>
+  nzSteps(draft).find(({ step }) =>
     Object.values(checkStep(draft, step, true)).some(
       (issue) =>
         issue !== 'nz.error.mixedTripReturn' &&
         issue !== 'nz.error.afterSimulation',
     ),
-  );
+  )?.step;
 
 export const decodeNzDraft = (value: unknown) =>
   decodeNzDraftValue(value, false);
-export const decodeStoredNzDraft = (value: unknown) =>
-  decodeNzDraftValue(value, true);
+// A saved draft can reopen at the step to correct; a link is not loaded.
+export const decodeStoredNzDraft = (value: unknown, mode?: DraftReadMode) =>
+  decodeNzDraftValue(value, true, mode);
 
 // The lenient read keeps what the strict read would, dropping each answer it
 // would reject instead of the whole draft. Answers use the strict structure
@@ -1160,7 +1169,8 @@ export function restoreNzDraft(
       ),
     answers: prune(tree, answers, true) as NzAnswers,
   });
-  if (draft.completed && failsStep(draft)) draft.completed = false;
+  if (draft.completed && failingStep(draft) !== undefined)
+    draft.completed = false;
   return {
     status: 'partial',
     draft: restoreStoredNzDraft(draft),

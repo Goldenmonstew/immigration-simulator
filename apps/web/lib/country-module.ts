@@ -17,7 +17,7 @@ export interface CountryDraft {
   simulationDate: string;
 }
 
-// Result pages can explain an invalid share without importing it.
+// A saved draft can be reopened at the step with an answer to correct.
 export type DraftReadMode = boolean | 'show-correction';
 
 // One label for every pathway, or labels by pathway id.
@@ -49,6 +49,9 @@ export interface CountryModule<D extends CountryDraft, K> {
   decodeDraft(value: unknown, mode?: DraftReadMode): D | undefined;
   decodeStoredDraft?(value: unknown, mode?: DraftReadMode): D | undefined;
   incompleteResultMessage?(draft: D, locale: Locale): string;
+  // Without a message of its own, the result page names the step at which a
+  // saved draft was left, or reopened for an answer to correct.
+  stepTitle?(step: number): TranslationKey;
   run(draft: D, locale: Locale): CountryResult;
   whatif: CountryWhatIf<D, K>;
   policy: CountryPolicy;
@@ -59,6 +62,8 @@ export interface CountryModule<D extends CountryDraft, K> {
   ): {
     notices: TranslationKey[];
     dependant?: boolean;
+    /** The permissions a notice is about: its {periods}. */
+    periods?: { principal: boolean; from: string; to: string }[];
   };
   // Label for a pathway's earliestDate where it is not an application date.
   earliestLabel?: EarliestLabel;

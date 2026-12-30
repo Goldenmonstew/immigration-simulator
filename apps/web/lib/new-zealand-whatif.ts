@@ -107,6 +107,7 @@ function initial(draft: NzDraft): NzWhatIf {
 export const nzWhatIf: CountryWhatIf<NzDraft, NzWhatIf> = {
   focusControls: nzFocusControls,
   focusForRule: (id) => focusByCondition[id],
+  dateKnob: 'date',
   initial,
   apply(draft, knobs) {
     const answers = structuredClone(

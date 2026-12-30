@@ -38,6 +38,8 @@ import { japanMachine } from '../lib/japan-machine';
 import { japanModule as jp } from '../lib/japan-module';
 import type { MalaysiaDraft } from '../lib/malaysia-draft';
 import { malaysiaModule as my } from '../lib/malaysia-module';
+import type { NzDraft } from '../lib/new-zealand-draft';
+import { newZealandModule as nz } from '../lib/new-zealand-module';
 import { readPageResult } from '../lib/page-result';
 import type { PortugalDraft } from '../lib/portugal-draft';
 import { portugalMachine } from '../lib/portugal-machine';
@@ -54,6 +56,9 @@ import { decodeDraft, encodeDraft } from '../lib/share';
 import type { SpainDraft } from '../lib/spain-draft';
 import { spainModule as es } from '../lib/spain-module';
 import { ukModule as uk } from '../lib/uk-module';
+import type { UsDraft } from '../lib/united-states-draft';
+import { unitedStatesModule as us } from '../lib/united-states-module';
+import type { WhatIfTarget } from '../lib/whatif';
 
 vi.mock('react', { spy: true });
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {} }) }));
@@ -519,6 +524,147 @@ function open<D extends CountryDraft, K>(
     compared: () => country.run(linked(), 'en'),
   };
 }
+
+// Task 293: a link to the date control of the comparison takes the date the
+// result page gives there along, in every country.
+describe('the date a result page gives is filled in from its link', () => {
+  const newZealand: NzDraft = {
+    ...nz.createDraft(),
+    ...done,
+    goals: ['citizenship'],
+    answers: {
+      dateOfBirth: '1990-01-01',
+      firstArrival: '2019-01-01',
+      residentVisa: { granted: '2020-01-01', category: 'general' },
+      permanentResidentVisa: '2022-02-01',
+      trips: [{ departed: '2026-05-01', returned: '2026-10-15' }],
+      resident: {
+        travel: { currentlyInNz: true },
+        citizenship: {
+          fullCapacity: true,
+          character: 'clear',
+          foreignPoliceEvidence: 'not-requested',
+          understandsResponsibilities: true,
+          english: 'evidenced',
+          residenceIntent: 'nz-or-realm',
+          identityDocumentsAndWitness: true,
+          oath: 'willing',
+          presenceException: 'none',
+          feeCategory: 'standard',
+        },
+      },
+      common: { requiredFeePaid: true },
+    },
+  };
+  const unitedStates: UsDraft = {
+    ...us.createDraft(),
+    ...done,
+    pathway: 'US-SPOUSE',
+    scope: ['US-SPOUSE'],
+    dateOfBirth: '1990-05-01',
+    permanentResident: '2024-09-01',
+    marriage: { married: '2023-06-01', spouseCitizenSince: '2015-01-01' },
+    stateResidenceFrom: '2024-10-01',
+    trips: [],
+  };
+  const canada: CanadaDraft = {
+    ...ca.createDraft(),
+    ...done,
+    goals: ['CA-CITIZENSHIP'],
+    answers: {
+      dateOfBirth: '1990-01-01',
+      permanentResident: '2024-06-01',
+      trips: [],
+      temporaryPeriods: [],
+      residence: {
+        prStatus: 'valid',
+        citizenshipDays: { credits: [], exclusions: [] },
+      },
+    },
+  };
+  const naturalising: GermanyDraft = {
+    ...de.createDraft(),
+    ...done,
+    routes: ['R07'],
+    firstEntry: '2023-01-02',
+    permits: [{ kind: 'skilled', from: '2023-01-02' }],
+    trips: [],
+  };
+  const family: IrelandDraft = {
+    ...ireland,
+    pathways: ['IE-STAMP4-INDEPENDENT-FAMILY', 'IE-STAMP5'],
+  };
+  const unionCitizen: SpainDraft = {
+    ...es.createDraft(),
+    ...done,
+    targets: ['U'],
+    timeRecordsComplete: true,
+    trips: [],
+    freeMovement: {
+      person: 'eu-eea-swiss',
+      residenceFrom: '2023-01-01',
+      history: [{ from: '2023-01-01', basis: 'employment', documented: true }],
+      trips: [],
+      noExecutedExpulsion: true,
+      noOfficialRestriction: true,
+    },
+  };
+  function filled<D extends CountryDraft, K>(
+    country: CountryModule<D, K>,
+    draft: D,
+  ) {
+    const pathways = country
+      .run(draft, 'en')
+      .columns.flatMap((column) => column.pathways);
+    const assessment = pathways.find(
+      ({ id, status, checks, earliestDate, timeEarliestDate }) =>
+        (earliestDate ?? timeEarliestDate ?? '') > simulationDate &&
+        (status === 'FUTURE' ||
+          checks.some(
+            (check) =>
+              check.status !== 'MET' &&
+              country.whatif.focusForRule(check.id, id) === 'date',
+          )),
+    )!;
+    const control = (target?: WhatIfTarget) =>
+      renderToStaticMarkup(
+        <WhatIfView country={country} draft={draft} target={target} />,
+      ).match(
+        new RegExp(
+          `id="${country.whatif.focusControls.date}"[^>]* value="(.*?)"`,
+        ),
+      )?.[1];
+    return [
+      assessment.earliestDate ?? assessment.timeEarliestDate,
+      control({ focus: 'date', assessment }),
+      // Opened in a new tab, it does not know what was clicked.
+      control({ focus: 'date' }),
+      control({ focus: 'trips', assessment }),
+      control(),
+    ];
+  }
+  test.each<[string, () => (string | undefined)[], string]>([
+    ['Australia', () => filled(au, australia), '2027-06-01'],
+    ['Canada', () => filled(ca, canada), '2027-06-01'],
+    ['Germany', () => filled(de, naturalising), '2028-01-02'],
+    ['Greece', () => filled(gr, greece), '2029-03-01'],
+    ['Ireland', () => filled(ie, ireland), '2029-03-02'],
+    // The first pathway, with a gap on the date too, gives none to go to.
+    [
+      'Ireland, after a family with no date of its own',
+      () => filled(ie, family),
+      '2032-03-01',
+    ],
+    ['Japan', () => filled(jp, japan), '2029-03-01'],
+    ['Malaysia', () => filled(my, malaysia), '2029-03-01'],
+    ['New Zealand', () => filled(nz, newZealand), '2027-06-12'],
+    ['Portugal', () => filled(pt, portugal), '2029-03-02'],
+    ['Spain', () => filled(es, unionCitizen), '2028-01-01'],
+    ['the United States', () => filled(us, unitedStates), '2027-06-03'],
+  ])('%s', (_, dates, date) => {
+    expect(dates()).toEqual([date, date, date, simulationDate, simulationDate]);
+  });
+});
 
 test('the checkbox shows after the date on the card, ticked, and a reset brings that back', () => {
   const page = open(pt, portugal);
@@ -2957,6 +3103,9 @@ describe('United Kingdom: a result date after the last permission', () => {
         });
         const linked = throughLink(page.draft());
         expect(uk.run(linked, 'en')).toEqual(page.compared());
+        // A refusal as a Skilled Worker has no bearing on that route.
+        expect(page.refusal()).toBeUndefined();
+        expect(linked.principal!.skilledWorkerFiveYear).toBeUndefined();
         // Neither the route nor what it takes is a Skilled Worker's.
         expect(note(linked)).toBe(
           `这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 ${first} 按“Long Residence 连续合法居留 10 年”先定居${unmet}。修改主申请人的时间线，会取消这个假设。`,
@@ -3000,6 +3149,22 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(
         linkedNote(later(person([worker('2021-08-01')], couple))),
       ).toContain(`已在 ${simulationDate} ${five}${unmet}。修改`);
+    });
+
+    test('a refusal is asked about wherever it could still tell', () => {
+      const asked = (draft: Draft, date: string) => {
+        const page = open(uk, draft);
+        page.move(date);
+        expect(page.first()?.checked).toBe(true);
+        return page.refusal()?.[1];
+      };
+      const [, child, date] = underLongResidence[1];
+      expect(asked(child, date)).toBeUndefined();
+      // Settling after five years as a Skilled Worker, or under Long Residence
+      // with something left to confirm.
+      expect(asked(later(person([worker()], couple)), '2030-01-04')).toBe('no');
+      const unknown = { ...child.principal!, english: undefined };
+      expect(asked({ ...child, principal: unknown }, date)).toBe('no');
     });
 
     test('of two that are complete, the route is the one their result rests on', () => {

@@ -1302,10 +1302,11 @@ test('review33c-2 a return on the B2 date names the UK Ancestry English requirem
     'CL-ANCESTRY-RESIDENCE-5Y',
   );
   const late = current(facts('2027-03-26'), '2027-03-22');
-  expect(late.decidedBy ?? []).not.toContain('CL-ANCESTRY-RESIDENCE-5Y');
+  expect(late.earliestDate).toBe('2027-03-26');
+  expect(late.decidedBy).toContain('CL-ANCESTRY-RESIDENCE-5Y');
   expect(late.assumptions).toContainEqual(
     expect.stringMatching(
-      /按此前的 UK Ancestry 许可定居时，以 2027-03-26 为准：.*B2/,
+      /预计申请日 2027-03-26 仍待满足或确认：英语 B1，低于定居要求的 B2.*UKA 15\.1/,
     ),
   );
 });

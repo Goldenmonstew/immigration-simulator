@@ -141,6 +141,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 - 第 0 步的第一个分段 `id: 'scenario'` 没有标题，放评估日期 `ca-simulationDate` 和（未锁定范围时）选目标的 `ca-goals`。
 - `collapsible`：网页在第 0 步以外、分段多于一个时把分段折起，有错误时展开。App 可以不理会。
 - 新西兰：第 0 步的 `hint` 是问卷说明，第一个分段 `scenario` 放 `nz-simulationDate` 和（未锁定范围时）`nz-goals`。分段都没有标题、不折叠，ID 为 `<步骤键>-<序号>`（如 `prv-1`）；整组可留空的分段（英语）有 `hint`。`QuestionSection` 可带 `notice`：所答的所在地与出入境记录对不上时，"居民签证与出入境"步骤放在 `resident.travel` 分段末尾，"递交"步骤放在 `common.residenceFiling` 分段末尾（网页为 `role="status"`）。
+- 新西兰绿名单和行业清单每段工作的月数（`…-periods-<n>-monthsInWindow`）带 `max: 1800`（150 年），超过的那一步报 `nz.error.tooLong`；引擎从起算日往后加这个月数，数字极大时会算出无效日期（任务 293）。
 
 ### 标准字段类型
 
@@ -352,6 +353,7 @@ interface SourceView {
 
 - 哪些题要重新回答，可以比较三份草稿的 `getQuestions`：原草稿、只改日期的草稿、再写进这一天的答案的草稿。只改日期以后是 `unanswered`、原来有答案或没有显示过的，就是要问的题；写进答案以后才出现的题也是。原来显示了、用户留空的不问（日本的 `status.valid` 除外）。
 - 网页"假如"（`apps/web/lib/dated-questions.ts`）就是这样取题，放在日期下面，默认没有回答；答案用 `applyEdit` 写进比较用的草稿，跟着日期走：换一个日期重新问，换回来还在，"重置"清掉，分享链接带着。马来西亚的护照到期日、爱尔兰以后各年居住证明的勾选框不经 `applyEdit`，也按日期分别记，第一次换到的日期同样是没有回答。日本高度人材某一天的积分证据有三十来题，不在这里问，仍请用户到问卷填。
+- 从结果页的日期（或按日期判断的条件）点进网页"假如"，日期控件直接填好那条路径给的日期：有 `earliestDate` 的用它，没有的用 `timeEarliestDate`；不晚于原评估日的不填。链接在新标签页里单独打开、不知道点了哪一条的，取第一条有日期可去的路径。各国一样（任务 293）。
 - 护照、雇主信这类材料，用户填的日期到新日期还有效的，照用，不问。
 - 不能靠回答解决的：政府还没有公布新日期那一年数额的（例如希腊最低工资、西班牙 IPREM），仍是待确认。
 
@@ -569,7 +571,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 | 可确认为空的记录（186 提名清单） | `type: 'group'`，新增 `canConfirmNone: true`；`state` 为 `none`（已确认没有提名）、`answered`（有任一类提名记录）或 `unanswered` | `confirmNone` `true` 写入空清单，`false` 清空；清单里已有记录时不接受 |
 | 带字面答案的组（英语学历、考试、邀请、新打分表的伴侣情况、入籍考试、最近刑期等） | `type: 'group'`，`options` 是字面答案加 `details`（默认"填写具体情况"，伴侣一题另有文字），选 `details` 时才有 `children` | `switchGroup` 选项值；再次选 `details` 保留已填详情；`null` 清空 |
 | 成绩四元组 | `type: 'set'`，4 个 `number` 子题 | 对子题 `set`；四项都清空即未答 |
-| 财年列表 | `type: 'list'`，行是 `number`（`integer`，`min` 1900，`max` 2100），空行值为空 | `addRow` 加空行，对行 `set`，`removeRow`；`confirmNone` |
+| 财年列表 | `type: 'list'`，行是 `number`（`integer`，`min` 1900，`max` 2100），空行值为空 | `addRow` 加空行，对行 `set`，`removeRow`；`confirmNone`。没填完的草稿里带小数的年份照样读回，由那一步报错（任务 293） |
 | 评估范围 `au-pathway` | `type: 'choice'`，第一个选项值为空串，名称是"同时评估全部 11 条路径" | 选空串即清空（评估全部） |
 | 对比页假设 `au-noTrips` | `type: 'multiChoice'`，只有一个选项 `yes` | `set` `['yes']` 或 `[]`；`null` 撤回假设 |
 
@@ -911,6 +913,7 @@ App 三个模板建议的范围：
 - 分段不折叠；`id` 用分段标题键（如 `greenCard`、`trips`、`spouse`），没有标题的用步骤名加路径（如 `character-naturalization`），第 0 步第一个分段是 `scenario`。
 - `choice`、`boolean` 都带 `blankLabel`（必填"请选择"，选填"不清楚／待确认"）。"已确认符合／已确认不符合／证据已提交，待审核"一类结论题也是 `choice`。
 - 共享类型的两处扩展：`Option` 可带 `description`（选路径时每条的说明，网页把这样的 `choice` 画成单选列表）；可为负的金额（雇主净收入、净流动资产）的 `number` 没有 `min`。App 的两个范围用不到这两处。
+- 年龄类的 `number`（担保人、受益人、关系成立时、CSPA、定罪和退党时的年龄）带 `max: 150`；超过的那一步报 `us.error.age`，否则引擎倒推出生日期会算出无效日期（任务 293）。
 - 评估日期清空时草稿存空字符串，算未答；其他答案清空即去掉。带替代值的日期、数字也一样：网页选了“填写日期”还没填的状态由页面自己记着，不写进草稿。
 - 入籍的品格一步（第 4 步）按答案展开追问：退党日期与年龄、党籍例外与职务、CIMT 刑期、合并刑期、大麻克数、酒驾推定、未登记是否有意、誓词获批，只在引擎会读到它时才问；入籍不读的几项（如 `cimtAgeAtOffense`、`rulingParty`、党籍豁免）不问，旧草稿里的留作隐藏答案。旧草稿里次数没填、追问已有答案的，引擎仍会用，所以照样显示；填了次数就按次数判断，清空这个答案就收起。结论与全部问出时相同。
 - 刑事记录组 `us-naturalization-statutoryPeriodCrime` 带 `canConfirmNone: true`（第 9.3 节）。`state` 为 `unanswered` 时 `confirmNone: true` 写入一份全部为"没有"的记录，组里只剩隐藏的旧答案时也照写并覆盖。草稿里正好是这份记录时 `state` 为 `none`、`children` 为空，`confirmNone: false` 清空整组。组里有显示着的答案时 `state` 为 `answered`，两种都不接受。
