@@ -208,6 +208,8 @@ export interface DocumentTrip {
    * trip (PD-757), or is a settlement permit after a Blue Card (PD-758).
    */
   open?: 'PD-757' | 'PD-758';
+  /** The last day it is open; after it the document is gone either way. */
+  openUntil?: IsoDate;
 }
 
 export interface DocumentReviews {
@@ -1443,11 +1445,14 @@ function individualTitle(
 /** With the loss left open where the law is not clear. */
 export function tripRetained(
   t: TitleReview,
-  { trip, open }: DocumentTrip,
+  { trip, open, openUntil }: DocumentTrip,
   sim: IsoDate,
 ): Answer {
   const retained = titleTripRetained(t, trip, sim);
-  return retained === false && open ? undefined : retained;
+  const until = trip.returned && trip.returned < sim ? trip.returned : sim;
+  return retained === false && open && !(openUntil && until > openUntil)
+    ? undefined
+    : retained;
 }
 
 /**
@@ -1515,7 +1520,7 @@ export function tripReason(
   if (open === 'PD-758')
     return guidanceReason(
       trip.departed,
-      trip.returned && trip.returned < sim ? trip.returned : sim,
+      trip.returned && trip.returned < sim ? trip.returned : undefined,
     );
   if (open)
     return [

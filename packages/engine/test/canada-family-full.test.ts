@@ -801,53 +801,78 @@ test('Québec income uses the filing year alone once decided or examined that ye
     'not published yet',
   );
 });
-// The 2025 tables are not recorded. SRC-856 p.2: the 2026 amounts are those of
-// 2025 raised by 2.05%, so reaching a later year's reaches them too; falling
-// short of a later year's says nothing about them.
+// SRC-856 (2025 edition) p.3: 29,047 for one person, 28,546 for an adult and a
+// child, 57,593 in all.
 test.each([
+  ['2025-12-31', '2025-12-31', 57593, 'MET'],
+  ['2025-12-31', '2025-12-31', 57592, 'NOT_MET'],
   ['2025-12-31', '2026-01-01', 58773, 'MET'],
-  ['2025-01-01', '2026-12-31', 58773, 'MET'],
-  ['2025-06-30', '2026-06-30', 58772, 'UNKNOWN'],
-  ['2025-06-30', '2026-06-30', 100, 'UNKNOWN'],
+  ['2025-01-01', '2026-12-31', 58772, 'UNKNOWN'],
+  ['2025-01-01', '2026-12-31', 57593, 'UNKNOWN'],
+  ['2025-01-01', '2026-12-31', 57592, 'NOT_MET'],
   ['2025-06-30', '2027-06-30', 60625, 'MET'],
   ['2025-06-30', '2027-06-30', 60624, 'UNKNOWN'],
-  // Nothing recorded links 2024 to later years, and 2028 is not published.
-  ['2024-12-31', '2026-06-30', 200000, 'UNKNOWN'],
   ['2025-06-30', '2028-01-01', 200000, 'UNKNOWN'],
+  ['2025-06-30', '2028-01-01', 57592, 'NOT_MET'],
+  // The amounts of 2024 are not recorded.
+  ['2024-12-31', '2026-06-30', 200000, 'UNKNOWN'],
+  ['2024-12-31', '2026-06-30', 100, 'UNKNOWN'],
 ] as const)(
   'a Québec undertaking filed on %s and undecided on %s, on CAD %i a year → %s',
   (submissionDate, simulationDate, eligibleCanadianIncome, status) => {
-    const income = (
-      changes?: FamilyAnswers['province'],
-      locale?: 'zh-CN' | 'en',
-    ) =>
-      undecided(
-        submissionDate,
-        simulationDate,
-        { eligibleCanadianIncome, eligibleCanadianAssets: 0, ...changes },
-        locale,
-      );
-    const met = status === 'MET';
-    const english = income();
-    expect(english.status).toBe(status);
-    expect(english.pendingDetails ?? []).toEqual(
-      met ? [] : expect.arrayContaining(['PD-682']),
+    const income = (changes?: FamilyAnswers['province']) =>
+      undecided(submissionDate, simulationDate, {
+        eligibleCanadianIncome,
+        eligibleCanadianAssets: 0,
+        ...changes,
+      });
+    const { status: result, explanation, pendingDetails } = income();
+    expect(result).toBe(status);
+    const recorded = submissionDate.startsWith('2025');
+    expect(
+      explanation.includes('2025 amounts A: CAD 29047; A+B: CAD 57593.'),
+    ).toBe(recorded);
+    expect(pendingDetails?.includes('PD-682') ?? false).toBe(
+      status === 'UNKNOWN',
     );
-    expect(english.explanation.includes('2026 rose by 2.05%')).toBe(met);
-    expect(income({}, 'zh-CN').explanation.includes('2026 年上调 2.05%')).toBe(
-      met,
-    );
-    expect(english.sources.some(({ srcId }) => srcId === 'SRC-856')).toBe(
-      submissionDate.startsWith('2025'),
-    );
-    // Means that cannot last fail the requirement only once the amounts are
-    // settled, and a decided undertaking does not look at the later year.
+    // Means that cannot last fail any recorded amounts, and a decided
+    // undertaking looks at the year it was filed alone.
     expect(income({ resourcesSustainable: false }).status).toBe(
-      met ? 'NOT_MET' : 'UNKNOWN',
+      recorded ? 'NOT_MET' : 'UNKNOWN',
     );
-    expect(income({ mifiDecision: 'approved' }).status).toBe('UNKNOWN');
+    expect(income({ mifiDecision: 'approved' }).status).toBe(
+      !recorded
+        ? 'UNKNOWN'
+        : eligibleCanadianIncome >= 57593
+          ? 'MET'
+          : 'NOT_MET',
+    );
   },
 );
+// Every amount of the 2025 edition's Annexe D, by adults and children.
+test('the 2025 amounts for people sponsored follow the published grid', () => {
+  const rows = [
+    [10055, 15935, 21248, 26561, 31874, 37187, 42500, 47813, 53126],
+    [21246, 28546, 32234, 35918, 39602, 43286, 46970, 50654, 54338, 58022],
+    [31157, 34902, 37678, 40444, 43210, 45976, 48742, 51508, 54274, 57040],
+    [41061, 44806, 47582, 50348, 53114, 55880, 58646, 61412, 64178, 66944],
+    [100485, 104230, 107006, 109772, 112538, 115304, 118070, 120836, 123602],
+  ];
+  const adults = [0, 1, 2, 3, 9];
+  const total = (sponsoredGroups: { adults: number; children: number }[]) =>
+    undecided('2025-06-30', '2025-06-30', {
+      eligibleCanadianIncome: 1,
+      eligibleCanadianAssets: 0,
+      ownHouseholdSize: 18,
+      sponsoredGroups,
+    }).explanation;
+  for (const [i, row] of rows.entries())
+    for (const [n, amount] of row.entries())
+      expect(
+        total([{ adults: adults[i], children: i ? n : n + 1 }]),
+        `${adults[i]} adults, column ${n}`,
+      ).toContain(`A: CAD 143724; A+B: CAD ${143724 + amount}.`);
+});
 test('Québec intake separates schedule, actual capacity, exemptions and fees', () => {
   const phase = (p: FamilyAnswers['province']) => ({
     quebec: true,

@@ -366,24 +366,18 @@ export function familyChecks({ req, L, check }: Context): Item[] {
   };
   const filed = incomeFor(provDate);
   const examined = examinedLater ? incomeFor(req.simulationDate) : filed;
-  // The year before the first recorded tables, which rose above its amounts:
-  // means that reach a later year's amounts reach that year's too.
-  const rise = v.familyQuebecIncomeRise;
-  const filedBeforeRise = filed.year === String(rise.value.year - 1);
   // The amounts only go up, so means short of the filing year's are short of
   // both.
   const enough =
     filed.enough === false || filed.enough === examined.enough
       ? filed.enough
-      : filedBeforeRise && examined.enough
-        ? true
-        : undefined;
+      : undefined;
   const years = examinedLater ? [filed, examined] : [filed];
   const open = enough === undefined ? years : [];
   const unpublished = open.find(({ published }) => !published)?.year;
   const termDecides = open.some((year) => year.termDecides);
   const qcIncome =
-    (enough || quebecYear(incomeTables, provDate)) && income !== undefined
+    quebecYear(incomeTables, provDate) && income !== undefined
       ? all(enough, q?.resourcesSustainable)
       : undefined;
   const incomeYears = () => {
@@ -391,18 +385,6 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       '审查看的是审查前 12 个月的收入，到时也要达到。',
       ' The examination looks at income in the 12 months before it, which must reach them too.',
     );
-    if (filedBeforeRise && examined.enough)
-      return (
-        L(
-          `按你填的收入和资产，够 ${examined.year} 年的数额。本站没有录入 ${filed.year} 年的收入表，但 ${rise.value.year} 年起的数额都比它高（${rise.value.year} 年上调 ${rise.value.percent}%），所以也够 ${filed.year} 年的。`,
-          ` The income and assets you entered reach the ${examined.year} amounts. This site has not recorded the ${filed.year} tables, but the amounts from ${rise.value.year} on are higher (${rise.value.year} rose by ${rise.value.percent}%), so you reach the ${filed.year} amounts too.`,
-        ) + later
-      );
-    if (filedBeforeRise && examined.enough === false)
-      return L(
-        `按你填的收入和资产，不够 ${examined.year} 年的数额；本站没有录入 ${filed.year} 年的收入表，够不够那一年的还不能判断。须向 MII 确认按哪一年（PD-682）。`,
-        ` The income and assets you entered do not reach the ${examined.year} amounts. This site has not recorded the ${filed.year} tables, so it cannot tell whether you reach that year’s. Confirm with the MII which year applies (PD-682).`,
-      );
     if (enough)
       return (
         L(
@@ -811,7 +793,6 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       [
         ref('SRC-261', 'IRPR ss.133(1)(j)(ii), 137'),
         ...v.familyQuebecIncome.sources,
-        ...(examinedLater && filedBeforeRise ? rise.sources : []),
         ref('SRC-834', 'GPI 3.1 §6.3.4: Engagements antérieurs (p.29)'),
         ref(
           'SRC-834',
