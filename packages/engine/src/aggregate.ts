@@ -97,7 +97,10 @@ import {
   isTemporary,
   scopeOfLater,
 } from './rules/current-law/scope';
-import { longResidenceCloses } from './rules/current-law/long-residence';
+import {
+  heldOnEarlierGrant,
+  longResidenceCloses,
+} from './rules/current-law/long-residence';
 import {
   isShortFirstYear,
   publicFundsClearDate,
@@ -3305,8 +3308,16 @@ function assessCurrentLaw(
       ),
     byLongResidence &&
       L(
-        `${projected.recorded ? '' : '这个日期'}按长居推算：到 ${date} 要一直有合法许可、中间不断开，递交那天在当时的签证上满 ${cl.values.longResidenceCurrentRouteMonths.value} 个月。政府已宣布改革后取消长居路线，还没有公布从哪天起。`,
-        `${projected.recorded ? 'It' : 'This date'} is projected under Long Residence: you need lawful permission throughout until ${date}, without a break, and ${cl.values.longResidenceCurrentRouteMonths.value} months on the visa held on the day you apply. The government has announced that the reform will close that route and has not said from when.`,
+        `${projected.recorded ? '' : '这个日期'}按长居推算：到 ${date} 要一直有合法许可、中间不断开${
+          heldOnEarlierGrant(ctx.timeline, date!)
+            ? `。那天的签证是 ${cl.values.longResidenceCurrentRouteGrantedFrom.value} 以前获批的，不用在上面满 ${cl.values.longResidenceCurrentRouteMonths.value} 个月（LR 11.4）`
+            : `，递交那天在当时的签证上满 ${cl.values.longResidenceCurrentRouteMonths.value} 个月`
+        }。政府已宣布改革后取消长居路线，还没有公布从哪天起。`,
+        `${projected.recorded ? 'It' : 'This date'} is projected under Long Residence: you need lawful permission throughout until ${date}, without a break${
+          heldOnEarlierGrant(ctx.timeline, date!)
+            ? `. The visa held that day was granted before ${cl.values.longResidenceCurrentRouteGrantedFrom.value}, so ${cl.values.longResidenceCurrentRouteMonths.value} months on it are not needed (LR 11.4)`
+            : `, and ${cl.values.longResidenceCurrentRouteMonths.value} months on the visa held on the day you apply`
+        }. The government has announced that the reform will close that route and has not said from when.`,
       ),
     // Next to the level it is about, not after an exemption from it.
     ...(other?.then

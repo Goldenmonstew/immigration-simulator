@@ -7,13 +7,19 @@ import {
   continuousRun,
   currentResidence,
   episodeOn,
+  recordedEnd,
   timelineAtFiling,
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
 import { defineRule, nameIn, textFor } from '../../rule';
 import type { Lang } from '../../rule';
 import type { Route, SourceRef } from '@uk-immigration/policy-data';
-import type { ImmigrationEpisode, IsoDate, RuleContext } from '../../types';
+import type {
+  ImmigrationEpisode,
+  IsoDate,
+  PersonTimeline,
+  RuleContext,
+} from '../../types';
 import {
   applicationPresence,
   crResidenceSources,
@@ -50,31 +56,35 @@ export const longResidenceCloses = (
   ),
 });
 
-/**
- * LR 11.3–11.4: from 12 months on the current route, unless the current
- * permission was granted (approximated by its start) before 2024-04-11.
- */
+// As granted, whichever route a dependant settles on (onPrincipalsRoute).
+const grantOf = (e: ImmigrationEpisode) =>
+  e.heldAs ?? { route: e.route, from: e.validFrom };
+
+/** LR 11.4: granted (approximated by its start) before 2024-04-11. */
+const isEarlierGrant = (e: ImmigrationEpisode) =>
+  grantOf(e).from < cl.values.longResidenceCurrentRouteGrantedFrom.value;
+
+/** Whether LR 11.4 applies on `date`, and not a renewal taken for granted. */
+export const heldOnEarlierGrant = (timeline: PersonTimeline, date: IsoDate) => {
+  const held = episodeOn(timeline, date);
+  return !!held && isEarlierGrant(held) && recordedEnd(held) >= date;
+};
+
+/** LR 11.3–11.4: from 12 months on the current route, but for earlier grants. */
 export function currentRouteFrom({
   timeline,
   simulationDate,
 }: RuleContext): { route: Route; since: IsoDate; from: IsoDate } | undefined {
-  // As granted, whichever route a dependant settles on (onPrincipalsRoute).
-  const grantOf = (e: ImmigrationEpisode) =>
-    e.heldAs ?? { route: e.route, from: e.validFrom };
-  const held = episodeOn(timeline, simulationDate);
-  const current = held && grantOf(held);
-  if (
-    !current ||
-    current.from < cl.values.longResidenceCurrentRouteGrantedFrom.value
-  )
-    return undefined;
+  const current = episodeOn(timeline, simulationDate);
+  if (!current || isEarlierGrant(current)) return undefined;
+  const { route } = grantOf(current);
   const since = continuousRun(
     timeline,
     simulationDate,
-    (e) => grantOf(e).route === current.route,
+    (e) => grantOf(e).route === route,
   ).episodes[0].validFrom;
   return {
-    route: current.route,
+    route,
     since,
     from: addMonths(since, cl.values.longResidenceCurrentRouteMonths.value),
   };

@@ -3746,3 +3746,4 @@
 | 4736 | 两条网页测试随英国现行栏的新结论更新：持访问签证的现在是"不符合"，原来是"信息不足"；主日期靠长居时，长居那条会多写这条路线要取消，所以不再拿它比较家庭财务的答案有没有影响别的检查项 | `apps/web/test/{questionnaire,share}.test.ts` |
 | 4737 | 契约补两条已知限制：换走又换回来、中途满 65 岁的，日期偏晚；长途离境期间换了许可又到期的长居，日期可能偏早 | `docs/contracts.md` |
 | 4818 | 英国现行栏：主申请人已按 5 年伴侣路线定居的，已满 18 岁、又没有 Appendix FM 子女许可的子女不能随他定居（第 298 段 (ii)(b)），改回长居的日期；4762 只在主申请人还没有定居时查了年龄。说明同时写明 18 岁前后的不同要求 | `packages/engine/src/rules/current-law/{family,shared}.ts`、`packages/engine/test/uk-296.test.ts`、`docs/contracts.md` |
+| 4819 | 英国现行栏：主日期靠长居的，那天持有的许可如果是 2024-04-11 以前获批的，写明不用满 12 个月（LR 11.4），原来一律写要满 12 个月。日期不变 | `packages/engine/src/aggregate.ts`、`packages/engine/src/rules/current-law/long-residence.ts`、`packages/engine/test/uk-296.test.ts`、`docs/contracts.md` |

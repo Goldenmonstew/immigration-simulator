@@ -1052,6 +1052,42 @@ describe('on a route whose own settlement requirements are not covered here', ()
     `这个日期按长居推算：到 ${date} 要一直有合法许可、中间不断开，递交那天在当时的签证上满 12 个月。政府已宣布改革后取消长居路线，还没有公布从哪天起。`;
   const LR = 'CL-LR-RESIDENCE-10Y';
 
+  test('no twelve months on a visa granted before 2024-04-11 (LR 11.4)', () => {
+    const graduate = on([
+      ep('STUDENT', '2014-09-01', '2024-03-31'),
+      ep('GRADUATE', '2024-04-01', '2026-03-31'),
+    ]);
+    const summaryOf = (day: string, people: Family) => {
+      const { earliestDate, summary } = assess(day, people);
+      return [earliestDate, summary];
+    };
+    expect(summaryOf('2024-06-01', graduate)).toEqual([
+      '2024-08-04',
+      '这个日期按长居推算：到 2024-08-04 要一直有合法许可、中间不断开。那天的签证是 2024-04-11 以前获批的，不用在上面满 12 个月（LR 11.4）。政府已宣布改革后取消长居路线，还没有公布从哪天起。',
+    ]);
+    expect(assess('2024-06-01', { ...graduate, locale: 'en' }).summary).toBe(
+      'This date is projected under Long Residence: you need lawful permission throughout until 2024-08-04, without a break. The visa held that day was granted before 2024-04-11, so 12 months on it are not needed (LR 11.4). The government has announced that the reform will close that route and has not said from when.',
+    );
+    // By the one held on that day: granted since, or renewed since.
+    const students = (from: string, until: string, recordedTo?: string) =>
+      on([
+        ep('STUDENT', '2018-09-01', addDays(from, -1)),
+        ep('STUDENT', from, until, recordedTo ? { recordedTo } : {}),
+      ]);
+    for (const people of [
+      students('2024-04-11', '2029-08-31'),
+      students('2024-04-10', '2027-08-31'),
+      students('2024-04-10', '2047-08-31', '2027-08-31'),
+    ])
+      expect(summaryOf(december, people)).toEqual([
+        '2028-08-04',
+        premise('2028-08-04'),
+      ]);
+    expect(
+      summaryOf(december, students('2024-04-10', '2029-08-31'))[1],
+    ).toContain('LR 11.4');
+  });
+
   test('a student has the day under Long Residence', () => {
     for (const episodes of [
       [held('STUDENT', '2019-09-01')],
