@@ -2377,6 +2377,38 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     expect(on('R06', [claim, permit('other', '2024-08-01')]).date).toBe(broken);
   });
 
+  test('the states can differ in how much of the procedure they count (PD-761)', () => {
+    const rows = (from: string, to: string) => [
+      permit('asylum', from, to),
+      permit('subsidiary', '2024-08-01'),
+    ];
+    const note =
+      '庇护程序的时间按 § 26 Abs. 4 Satz 3 全部计入。各州做法可能不同，柏林一般最多计 2 年（PD-761）。';
+    for (const [simulationDate, status] of [
+      ['2026-01-01', 'NOT_MET'],
+      ['2027-06-01', 'MET'],
+    ]) {
+      const long = on('R09', rows('2022-06-10', '2024-06-10'), {
+        simulationDate,
+      });
+      expect(long.explanation.endsWith(note)).toBe(true);
+      expect(JSON.stringify(long.sources)).toContain('SRC-416');
+      if (status === 'NOT_MET') expect(long.status).toBe(status);
+    }
+    expect(
+      on('R09', rows('2022-06-10', '2024-06-10'), { locale: 'en' }).explanation,
+    ).toMatch(/Berlin usually counts at most 2 years of it \(PD-761\)\.$/);
+    // Two years or less make no difference; nor does a confirmed start.
+    expect(
+      on('R09', rows('2022-06-11', '2024-06-10')).explanation,
+    ).not.toContain('柏林');
+    expect(
+      on('R09', rows('2022-06-10', '2024-06-10'), {
+        settlement: { humanitarianCreditedSince: '2022-06-10' },
+      }).explanation,
+    ).not.toContain('柏林');
+  });
+
   describe('trips while waiting, by the general rules', () => {
     const away = (departed: string, returned: string, found?: boolean) => ({
       departed,

@@ -2950,7 +2950,7 @@ BMG §§ 17、19、27 涵盖通常登记期限、住房提供者的证明及例�
 
 ### SRC-416 柏林 LEA：辅助保护者定居
 
-使用 Voraussetzungen，区分辅助保护的裁量定居与 § 26 Abs. 3 请求权。
+使用 Voraussetzungen，区分辅助保护的裁量定居与 § 26 Abs. 3 请求权。其中写明庇护程序的时间一般最多计 2 年（PD-761）。
 
 - `policy-sources/2026-12-13-de-berlin-subsidiaer.html` → <https://service.berlin.de/dienstleistung/352770/>，2026-12-13 刷新（59,675 字节）：ePayment 故障公告及 Aktuelle Hinweise 标题整块撤下，定居条件未变。此前版本：`2026-11-23-de-berlin-subsidiaer.html`。
 
@@ -2968,7 +2968,7 @@ BMG §§ 17、19、27 涵盖通常登记期限、住房提供者的证明及例�
 
 ### SRC-419 柏林 LEA：一般定居
 
-使用 Voraussetzungen 交叉核对 § 9 的语言、知识、住房、养老与许可。
+使用 Voraussetzungen 交叉核对 § 9 的语言、知识、住房、养老与许可。其中写明人道许可持有人的庇护程序时间一般最多计 2 年（PD-761）。
 
 - `policy-sources/2026-12-13-de-berlin-allgemein.html` → <https://service.berlin.de/dienstleistung/121864/>，2026-12-13 刷新（71,008 字节）：ePayment 故障公告滚动。
 

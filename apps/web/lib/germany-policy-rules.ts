@@ -372,8 +372,9 @@ export const germanyRules: RuleMeta[] = [
       aufenthG('§§ 26 Abs. 4 Sätze 1, 3, 9 Abs. 2 Satz 1 Nr. 1'),
       ...time.priorSettlementCreditYears.sources,
       ref('SRC-108', 'Nr. 26.4.8 (p151)'),
+      ...full.berlinAsylumCreditYears.sources,
     ],
-    ['PD-126', 'PD-760'],
+    ['PD-126', 'PD-760', 'PD-761'],
   ),
   rule(
     'DE-C32-discretion',

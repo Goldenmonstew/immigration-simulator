@@ -420,14 +420,25 @@ function humanitarianSince(req: DeFullRequest) {
     // the permit does not.
     if (p.kind === 'asylum') {
       const next = permits[i - 1];
-      const waiting = waitingTrips(p, next, trips);
-      return { permits, trips, since: p.from, gap: grantGap(p, next), waiting };
+      const gap = grantGap(p, next);
+      return {
+        permits,
+        trips,
+        since: p.from,
+        gap,
+        waiting: waitingTrips(p, next, trips),
+        // Berlin usually counts no more than that of the procedure.
+        overBerlin:
+          !!next &&
+          addDays(next.from, -gap) >
+            afterYears(p.from, v.berlinAsylumCreditYears.value),
+      };
     }
     if (p.to && !p.renewing && addDays(p.to, 1) < since) break;
     if (!humanitarianKinds.includes(p.kind)) break;
     since = p.from;
   }
-  return { permits, trips, since, gap: 0, waiting: [] };
+  return { permits, trips, since, gap: 0, waiting: [], overBerlin: false };
 }
 
 function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
@@ -980,10 +991,17 @@ export function settlementChecks(
             { permits: held.permits, trips: [], locale: req.locale },
             humanitarianKinds,
           )?.text(held.since);
+        const berlin = v.berlinAsylumCreditYears;
+        const over = held?.overBerlin && time.status !== 'UNKNOWN';
+        if (over) time.sources.push(...berlin.sources);
         time.explanation = [
           why,
           time.explanation,
           short?.length && waitingText(short, req.locale),
+          over &&
+            (req.locale === 'en'
+              ? `The time of the asylum procedure is counted in full (§ 26 Abs. 4 Satz 3). Practice can differ between the states: Berlin usually counts at most ${berlin.value} years of it (PD-761).`
+              : `庇护程序的时间按 § 26 Abs. 4 Satz 3 全部计入。各州做法可能不同，柏林一般最多计 ${berlin.value} 年（PD-761）。`),
         ]
           .filter(Boolean)
           .join(req.locale === 'en' ? ' ' : '');

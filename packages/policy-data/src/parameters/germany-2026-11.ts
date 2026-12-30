@@ -750,6 +750,15 @@ export const germanyFull2026_11 = {
         },
       ],
     },
+    // § 26 Abs. 4 Satz 3 counts the asylum procedure without a limit; Berlin
+    // usually counts up to this many years of it (PD-761).
+    berlinAsylumCreditYears: {
+      value: 2,
+      sources: [
+        { srcId: 'SRC-416', locator: 'Voraussetzungen' },
+        { srcId: 'SRC-419', locator: 'Voraussetzungen' },
+      ],
+    },
     refugeeBerlinBenefitShare: {
       value: { ordinary: 0.5, accelerated: 0.25 },
       sources: [
