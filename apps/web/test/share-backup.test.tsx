@@ -2756,8 +2756,8 @@ test.each([
       [],
       [
         locale === 'en'
-          ? 'Permission period 2 ended on 2025-05-31, leaving a gap of 61 days before this one starts. The years may have to be counted again from here. If an application to extend or switch was made in the UK before it expired, that permission stayed valid until the decision (Immigration Act 1971 s 3C): change “Valid to” in permission period 2 to 2025-07-31, the day before this one starts. If the application was made after it expired, or was for a visa from outside the UK after leaving, keep the dates on the documents.'
-          : '签证片段 2 到 2025-05-31 为止，与这一段之间空了 61 天，年限可能要从这一段重新算。如果在它到期以前、人在英国境内时递交了续签或换签申请，等决定期间原来的许可照样有效（Immigration Act 1971 s 3C），请把签证片段 2 的“有效期结束”改成 2025-07-31，也就是这一段开始的前一天。到期以后才递交的，或者离开英国、在境外申请入境签证的，照证件上的日期填。',
+          ? 'Permission period 2 ended on 2025-05-31, leaving a gap of 61 days before this one starts. The years may have to be counted again from here. If the application for this one was made in the UK before the earlier one expired, was not withdrawn, and the applicant stayed in the UK until it was granted, the earlier one stayed valid throughout (Immigration Act 1971 s 3C): change “Valid to” in permission period 2 to 2025-07-31, the day before this one starts. Otherwise keep the dates on the documents.'
+          : '签证片段 2 到 2025-05-31 为止，与这一段之间空了 61 天，年限可能要从这一段重新算。如果这一段的申请是在原来的许可到期前、在英国境内递交的，直到批准都没有撤回，人也没有离开英国，原来的许可就一直有效（Immigration Act 1971 s 3C），请把签证片段 2 的“有效期结束”改成 2025-07-31，也就是这一段开始的前一天。其他情况照证件上的日期填。',
       ],
     ]);
     expect(page.draft()).toEqual(before);

@@ -930,7 +930,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'episodes.from': 'Valid from',
   'episodes.to': 'Valid to',
   'episodes.gap':
-    'Permission period {previous} ended on {end}, leaving a gap of {days} day{days:s} before this one starts. The years may have to be counted again from here. If an application to extend or switch was made in the UK before it expired, that permission stayed valid until the decision (Immigration Act 1971 s 3C): change “Valid to” in permission period {previous} to {until}, the day before this one starts. If the application was made after it expired, or was for a visa from outside the UK after leaving, keep the dates on the documents.',
+    'Permission period {previous} ended on {end}, leaving a gap of {days} day{days:s} before this one starts. The years may have to be counted again from here. If the application for this one was made in the UK before the earlier one expired, was not withdrawn, and the applicant stayed in the UK until it was granted, the earlier one stayed valid throughout (Immigration Act 1971 s 3C): change “Valid to” in permission period {previous} to {until}, the day before this one starts. Otherwise keep the dates on the documents.',
   'episodes.takenAsRenewed':
     'You did not enter this date. These answers come from a comparison in the Scenario lab (What-if), which takes this permission as renewed on time and gives it a later date. The date you entered was {date}. Setting the simulation date back to {date} or earlier, or adding a later permission after this one, restores it.',
   'episodes.roleHint':
