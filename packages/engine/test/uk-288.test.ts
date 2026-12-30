@@ -245,8 +245,8 @@ describe('a principal who settles before their dependants (§24)', () => {
         '按主申请人已于 2027-08-04 先定居计算',
       );
       const en = assess(december, { ...family, locale: 'en' });
-      expect(en.rule(id)?.explanation).toContain(
-        'The principal applicant can apply for settlement under Long Residence from 2027-08-04.',
+      expect(en.rule(id)?.explanation).toMatch(
+        /the principal applicant can apply for settlement under Long Residence from 2027-08-04; settling on that route is not being granted settlement /i,
       );
     },
   );
@@ -948,7 +948,7 @@ describe('the salary on the projected day (SW 24.3)', () => {
       assess('2026-12-29', { timeline, locale: 'en' }).rule('CL-SW-SALARY')!
         .explanation,
     ).toMatch(
-      /^Assessed for the projected application on 2027-01-04\. The salary of £55,000 meets /,
+      /^Assessed for the projected application on 2027-01-04: The salary of £55,000 meets /,
     );
     // Of what the date rests on, only the residence is still to come.
     expect(law.decidedBy!.filter((id) => shown(id).status === 'FAIL')).toEqual([
@@ -1028,7 +1028,7 @@ describe('the salary on the projected day (SW 24.3)', () => {
         assess(asked, { timeline, locale: 'en' }).rule('CL-SW-GOING-RATE')!
           .explanation,
       ).toBe(
-        'Assessed for 2035-08-04, the first day to apply as a Skilled Worker (10 years). The going rate for SOC 2136 (row A, Table 1: £41,200; row B, Table 1: £41,200); the salary of £36,000 is below it.',
+        'Assessed for 2035-08-04, the first day to apply as a Skilled Worker (10 years): The going rate for SOC 2136 (row A, Table 1: £41,200; row B, Table 1: £41,200); the salary of £36,000 is below it.',
       );
     });
 

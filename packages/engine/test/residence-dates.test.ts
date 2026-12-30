@@ -855,14 +855,22 @@ test('review33a-3 #2 BN(O) departure-day uncertainty preserves a later joint ret
   expect(filed.decidedBy).toContain('CL-HKBNO-DEPENDANT');
   // Nothing to go by for that day: their own Long Residence is left (task 293).
   const noReturn = { ...principal, absences: [{ from: '2026-11-01', to: '' }] };
-  for (const unsure of [noReturn, { ...principal, english: undefined }])
-    expect(current(facts, '2026-11-01', unsure)).toMatchObject({
-      earliestDate: '2031-11-04',
-      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
-      summary: expect.stringContaining(
-        '按 BN(O) 路线随主申请人定居，还排不出日期，原因见「Hong Kong BN(O) 子女或 adult dependant relative 随主申请人定居」一项。',
-      ),
-    });
+  expect(current(facts, '2026-11-01', noReturn)).toMatchObject({
+    earliestDate: '2031-11-04',
+    decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+    summary: expect.stringContaining(
+      '按 BN(O) 路线随主申请人定居，还排不出日期，原因见「Hong Kong BN(O) 子女或 adult dependant relative 随主申请人定居」一项。',
+    ),
+  });
+  // Only their English to fill in: that same day, as if they had left before.
+  const unsure = current(facts, '2026-11-01', {
+    ...principal,
+    english: undefined,
+  });
+  expect(unsure.earliestDate).toBe('2026-11-15');
+  expect(
+    unsure.rules.find((r) => r.id === 'CL-HKBNO-DEPENDANT')?.principalNeeds,
+  ).toMatchObject([{ id: 'CL-ENGLISH' }]);
 });
 
 test.each(['RELATIVE', 'PARENT'] as const)(

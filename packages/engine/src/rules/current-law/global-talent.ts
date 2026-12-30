@@ -330,7 +330,7 @@ function dependantPathway(
             ...restsOn(taken.open),
             explanation: L(
               `${takenAsSettledText(L, taken.day, shared)}；伴侣本人须连续满 ${partnerYears} 年（GT 30.1），${own.applicationDate} 起可申请${ifPrincipalMeets(L, taken.open)}。`,
-              `${takenAsSettledText(L, taken.day, shared)}. The dependant partner needs ${partnerYears} continuous years of their own (GT 30.1), so they can apply from ${own.applicationDate}${ifPrincipalMeets(L, taken.open)}.`,
+              `${takenAsSettledText(L, taken.day, shared)}; the dependant partner needs ${partnerYears} continuous years of their own (GT 30.1), so they can apply from ${own.applicationDate}${ifPrincipalMeets(L, taken.open)}.`,
             ),
             assumptions,
           },

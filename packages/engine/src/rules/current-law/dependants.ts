@@ -2,6 +2,7 @@ import { textFor } from '../../rule';
 import {
   episodeOn,
   nextPermissionFiling,
+  permissionChanges,
   timelineAtFiling,
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
@@ -19,7 +20,6 @@ import type {
 } from '../../types';
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import type { Route } from '@uk-immigration/policy-data';
-import { longResidence } from './long-residence';
 import { RULE_SET } from './shared';
 
 // Dependants of Hong Kong BN(O), Global Talent and Appendix FM partners
@@ -68,37 +68,40 @@ const holdsOn = (timeline: PersonTimeline, date: IsoDate, holds: Holds) => {
 };
 
 /**
- * The first day from `date` on which P can make `application`. Under Long
- * Residence that takes 12 months on the route held by then (LR 11.3), so a
- * change of route puts it off.
+ * The days after `date` on which P's permission changes, or a trip starts or
+ * ends. The last permission recorded is taken as renewed.
  */
-const openFrom = (
-  { residence }: PrincipalApplication,
-  timeline: PersonTimeline,
-  date: IsoDate,
-) =>
-  residence === 'CL-LR-RESIDENCE-10Y'
-    ? longResidence({ timeline, simulationDate: date })?.applicationDate
-    : date;
+const changesAfter = (timeline: PersonTimeline, date: IsoDate) =>
+  [
+    ...permissionChanges(timeline).slice(0, -1),
+    ...timeline.absences.flatMap(({ from, to }) => [from, to]),
+  ].filter((day) => day > date);
 
-/** P's applications, with those that a later change of route puts off. */
-const theirApplications = ({ principal }: RuleContext) =>
-  (principal?.applications ?? []).flatMap((application) => [
+/**
+ * `application` as P can make it from `date` on, if still at all: another
+ * route, a gap or a long trip since the day it is for can put it off or end it.
+ */
+const asFrom = (
+  { principal }: RuleContext,
+  application: PrincipalApplication,
+  date: IsoDate,
+): PrincipalApplication | undefined =>
+  changesAfter(principal!.timeline, application.day).some((day) => day <= date)
+    ? principal!
+        .applicationsFrom?.(date)
+        .find(({ residence }) => residence === application.residence)
+    : { ...application, day: date };
+
+/** P's applications, with those that a later change puts off. */
+const theirApplications = (ctx: RuleContext) =>
+  (ctx.principal?.applications ?? []).flatMap((application) => [
     application,
-    ...principal!.timeline.episodes.flatMap(({ validFrom }) => {
-      const day =
-        validFrom > application.day &&
-        openFrom(application, principal!.timeline, validFrom);
-      return day && day > validFrom
-        ? [
-            {
-              ...application,
-              ...principal!.openOn?.(application.residence!, day),
-              day,
-            },
-          ]
-        : [];
-    }),
+    ...changesAfter(ctx.principal!.timeline, application.day).flatMap(
+      (change) => {
+        const then = asFrom(ctx, application, change);
+        return then && then.day > change ? [then] : [];
+      },
+    ),
   ]);
 
 /** The first day after `from`, and before `due` if any, of one of those. */
@@ -134,6 +137,22 @@ export const principalApplications = (
         a.years - b.years,
     );
 
+/**
+ * P's first application from `from` on, on whichever route, on a day on which
+ * the dependant holds permission as that.
+ */
+export const firstWhileHeld = (
+  { timeline, principal }: RuleContext,
+  from: IsoDate,
+  holds: Holds,
+): PrincipalApplication | undefined =>
+  principal!
+    .applicationsFrom?.(from)
+    .filter(({ day }) => holdsOn(timelineAtFiling(timeline, day), day, holds))
+    .sort(
+      (a, b) => a.day.localeCompare(b.day) || a.open.length - b.open.length,
+    )[0];
+
 /** What P still needs, to have settled when a dependant applies on `by`. */
 export const principalOpen = (ctx: RuleContext, by: IsoDate): RuleOutcome[] =>
   principalApplications(ctx, by)[0]?.open ?? [];
@@ -155,7 +174,7 @@ export function bothHold(
   const principal = timelineAtFiling(ctx.principal!.timeline, by);
   const settlesOn = [application.day, ...own.episodes.map((e) => e.validFrom)]
     .filter((day) => application.day <= day)
-    .flatMap((day) => openFrom(application, principal, day) ?? [])
+    .flatMap((day) => asFrom(ctx, application, day)?.day ?? [])
     .filter((day) => day <= by && day <= last)
     .sort()
     .find(
@@ -337,20 +356,21 @@ export function afterPrincipal(
     application.residence === residence
       ? L(
           `在本人可以递交的那天，主申请人不能同日按 ${zh}路线申请（${together}）`,
-          `They cannot apply on the ${name} route on the day this person can (${together})`,
+          `they cannot apply on the ${name} route on the day this person can (${together})`,
         )
       : L(
           `按这条路线定居，不算与本人同时按 ${zh}路线获批（${together}）`,
-          `Settling on that route is not being granted settlement on the ${name} route at the same time as this person (${together})`,
+          `settling on that route is not being granted settlement on the ${name} route at the same time as this person (${together})`,
         );
+  const start = age ? `${age}; the` : 'The';
   const text = now
     ? L(
         `主申请人${how}现在就可以申请定居；${apart}。主申请人定居时仍持有 ${zh}许可的，本人可以在其获批以后申请（${after}）`,
-        `The principal applicant can apply for settlement${how} now. ${apart}. Once they are settled, having held ${name} permission at that time, this person can apply (${after})`,
+        `${start} principal applicant can apply for settlement${how} now; ${apart}. Once they are settled, having held ${name} permission at that time, this person can apply (${after})`,
       )
     : L(
         `主申请人${how}最早可于 ${settles} 申请定居；${apart}。主申请人先定居、定居时仍持有 ${zh}许可，本人当时持其 ${permission} 许可的，可在主申请人获批以后申请，最早 ${date}（${after}）`,
-        `The principal applicant can apply for settlement${how} from ${settles}. ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
+        `${start} principal applicant can apply for settlement${how} from ${settles}; ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
       );
   return {
     ...restsOn(open),
@@ -358,7 +378,7 @@ export function afterPrincipal(
     ...(now && { status: 'UNKNOWN' }),
     explanation: L(
       `${age ? `${age}；` : ''}${text}${ifPrincipalMeets(L, open)}；${own}。`,
-      `${age ? `${age}. ` : ''}${text}${ifPrincipalMeets(L, open)}. ${own}.`,
+      `${text}${ifPrincipalMeets(L, open)}. ${own}.`,
     ),
     assumptions: [
       ...assumptions.filter((a) => a !== notYetSettledAssumption(L)),

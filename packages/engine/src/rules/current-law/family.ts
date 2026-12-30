@@ -40,6 +40,7 @@ import {
   RULE_SET,
   absenceAssumption,
   completesFrom,
+  heldOtherwise,
   isFiveYearPartnerGrant,
   minorOn,
   onFamilyChild,
@@ -54,6 +55,7 @@ import {
   DependantPathway,
   afterPrincipal,
   childFiling,
+  firstWhileHeld,
   ifPrincipalMeets,
   jointApplication,
   noJointApplication,
@@ -63,7 +65,6 @@ import {
   principalLacks,
   principalLaw,
   principalNotReady,
-  principalApplications,
   principalOpen,
   principalOpenOn,
   principalToConfirm,
@@ -783,6 +784,21 @@ function fiveYearChildPathway(
     settled ? lastFamilyPermissionAssumption(L) : notYetSettledAssumption(L),
   ];
   const years = cl.values.familyPartnerQualifyingYearsFive.value;
+  const from = principalFrom(ctx);
+  const application = from && firstWhileHeld(ctx, from, isChild);
+  // From 18 on only by Appendix FM permission of their own (298(ii)(b)).
+  const applies = settled || !application ? simulationDate : application.day;
+  if (heldOtherwise(timeline, simulationDate) && !minorOn(timeline, applies))
+    return {
+      years,
+      result: {
+        status: 'FAIL',
+        explanation: L(
+          `随主申请人定居时已满 ${adultAge} 岁的，要持有 Appendix FM 的子女许可（298(ii)(b)、298(vii)），登记的不是。`,
+          `Aged ${adultAge} or over when settling with the principal applicant takes Appendix FM permission as a child (para 298(ii)(b), 298(vii)), which the permission recorded is not.`,
+        ),
+      },
+    };
   if (settled) {
     return {
       years,
@@ -798,25 +814,24 @@ function fiveYearChildPathway(
     };
   }
   const p = principalLaw(ctx);
-  const from = principalFrom(ctx);
-  if (from && p?.pathwayYears) {
-    const [application] = principalApplications(ctx, from, true);
-    const open = application?.open ?? [];
+  if (application) {
+    const { day, open, years } = application;
     return {
-      years: p.pathwayYears,
-      start: addYears(from, -p.pathwayYears),
-      applicationDate: from,
+      years,
+      start: addYears(day, -years),
+      applicationDate: day,
       application,
       result: {
         ...restsOn(open),
         explanation: L(
-          `${age}；随主申请人定居：主申请人 ${from} 可获批定居，届时同时申请（298(i)(d)）${ifPrincipalMeets(L, open)}；子女本人没有合格期。`,
-          `${age}; settling with the principal applicant, who can be granted settlement on ${from}, when they apply together (para 298(i)(d))${ifPrincipalMeets(L, open)}; the child has no qualifying period of their own.`,
+          `${age}；随主申请人定居：主申请人 ${day} 可获批定居，届时同时申请（298(i)(d)）${ifPrincipalMeets(L, open)}；子女本人没有合格期。`,
+          `${age}; settling with the principal applicant, who can be granted settlement on ${day}, when they apply together (para 298(i)(d))${ifPrincipalMeets(L, open)}; the child has no qualifying period of their own.`,
         ),
         assumptions,
       },
     };
   }
+  if (from) return { years, result: noJointApplication(L, assumptions) };
   return {
     years,
     result:
@@ -960,7 +975,7 @@ export function familyChildPathway(
         ...restsOn(taken.open),
         explanation: L(
           `${age}；${takenAsSettledText(L, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；${none}。`,
-          `${age}. ${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${none}.`,
+          `${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${age}. ${none}.`,
         ),
         assumptions,
       },

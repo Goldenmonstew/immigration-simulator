@@ -319,8 +319,8 @@ test('Visit retains the engine route failure without inventing an OUTSIDE_FRAMEW
   const result = runSimulation(draft);
   expect(result.shortCircuit).toBeUndefined();
   expect(result.byRuleSet['current-law-2026-11']).toMatchObject({
-    outcome: 'INSUFFICIENT_INFORMATION',
-    rules: [expect.objectContaining({ id: 'CL-SCOPE' })],
+    outcome: 'LIKELY_NOT_ELIGIBLE',
+    rules: [expect.objectContaining({ id: 'CL-SCOPE', status: 'FAIL' })],
   });
   const earned = result.byRuleSet['earned-settlement-2026-11'];
   expect(earned?.outcome).toBe('LIKELY_NOT_ELIGIBLE');

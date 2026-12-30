@@ -7,12 +7,19 @@ import {
   continuousRun,
   currentResidence,
   episodeOn,
+  recordedEnd,
   timelineAtFiling,
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
 import { defineRule, nameIn, textFor } from '../../rule';
-import type { Route } from '@uk-immigration/policy-data';
-import type { IsoDate, RuleContext } from '../../types';
+import type { Lang } from '../../rule';
+import type { Route, SourceRef } from '@uk-immigration/policy-data';
+import type {
+  ImmigrationEpisode,
+  IsoDate,
+  PersonTimeline,
+  RuleContext,
+} from '../../types';
 import {
   applicationPresence,
   crResidenceSources,
@@ -32,26 +39,52 @@ export const LR_EXCLUDED: Route[] = [
 ];
 
 /**
- * LR 11.3–11.4: from 12 months on the current route, unless the current
- * permission was granted (approximated by its start) before 2024-04-11.
+ * That the route is to close, for a date that rests on it. No day has been
+ * given, and no transition for those part of the way (PD-003, PD-024).
  */
+export const longResidenceCloses = (
+  L: Lang,
+): { sources: SourceRef[]; assumption: string } => ({
+  sources: [
+    { srcId: 'SRC-001', locator: 'p23' },
+    { srcId: 'SRC-001', locator: 'p41–p44' },
+    { srcId: 'SRC-003', locator: 'cols 1423–1424' },
+  ],
+  assumption: L(
+    `政府已宣布改革后取消长居路线：在学生、毕业生等临时路线上的时间，不会再因为合法居留满 ${cl.values.longResidenceQualifyingYears.value} 年就能定居（SRC-001 p23）。从哪天起还没有公布：规则分几批改，第一批 2027 年 1 月生效，2027、2028 年还会继续改（SRC-003 cols 1423–1424，PD-003）。已经公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44，PD-024）；没有另定过渡规则的，申请通常按作出决定那天有效的规则处理（SRC-001 p41）。`,
+    `The government has announced that the reform will close the Long Residence route: time on temporary routes such as Student and Graduate will no longer lead to settlement because ${cl.values.longResidenceQualifyingYears.value} years of lawful residence are reached (SRC-001 p23). It has not said from when: the rules change in stages, the first from January 2027 and more in 2027 and 2028 (SRC-003 cols 1423–1424, PD-003). The transitional arrangements announced are only for care workers, some health and education workers and Skilled Workers from before April 2024, and do not mention people part of the way through those years (SRC-001 p42–p44, PD-024); where there is no transitional provision, applications are ordinarily considered under the rules in force on the day of the decision (SRC-001 p41).`,
+  ),
+});
+
+// As granted, whichever route a dependant settles on (onPrincipalsRoute).
+const grantOf = (e: ImmigrationEpisode) =>
+  e.heldAs ?? { route: e.route, from: e.validFrom };
+
+/** LR 11.4: granted (approximated by its start) before 2024-04-11. */
+const isEarlierGrant = (e: ImmigrationEpisode) =>
+  grantOf(e).from < cl.values.longResidenceCurrentRouteGrantedFrom.value;
+
+/** Whether LR 11.4 applies on `date`, and not a renewal taken for granted. */
+export const heldOnEarlierGrant = (timeline: PersonTimeline, date: IsoDate) => {
+  const held = episodeOn(timeline, date);
+  return !!held && isEarlierGrant(held) && recordedEnd(held) >= date;
+};
+
+/** LR 11.3–11.4: from 12 months on the current route, but for earlier grants. */
 export function currentRouteFrom({
   timeline,
   simulationDate,
 }: RuleContext): { route: Route; since: IsoDate; from: IsoDate } | undefined {
   const current = episodeOn(timeline, simulationDate);
-  if (
-    !current ||
-    current.validFrom < cl.values.longResidenceCurrentRouteGrantedFrom.value
-  )
-    return undefined;
+  if (!current || isEarlierGrant(current)) return undefined;
+  const { route } = grantOf(current);
   const since = continuousRun(
     timeline,
     simulationDate,
-    (e) => e.route === current.route,
+    (e) => grantOf(e).route === route,
   ).episodes[0].validFrom;
   return {
-    route: current.route,
+    route,
     since,
     from: addMonths(since, cl.values.longResidenceCurrentRouteMonths.value),
   };

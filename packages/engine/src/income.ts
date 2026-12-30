@@ -20,6 +20,23 @@ export function incomeOf(
 }
 
 /**
+ * The income of the last tax year over on `date`. Where that was carried, it
+ * stays that of the year it was filled in for.
+ */
+export function lastIncome(
+  person: PersonTimeline,
+  date: IsoDate,
+): IncomeYear | undefined {
+  const [year] = taxYearsBefore(date, 1);
+  const row = person.incomeYears.find(({ taxYear }) => taxYear === year);
+  return row?.assumed &&
+    row.earnings === undefined &&
+    row.partnerEarnings === undefined
+    ? row.assumed
+    : incomeOf(person, year);
+}
+
+/**
  * `person` as a filing on a later `date` reads their income: the tax years not
  * over on `from`, left blank, are taken as the last one that was, where that
  * one is filled in (contracts §24).
@@ -29,7 +46,7 @@ export function withIncomeCarried(
   from: IsoDate,
   date: IsoDate,
 ): PersonTimeline {
-  const assumed = incomeOf(person, taxYearsBefore(from, 1)[0]);
+  const assumed = lastIncome(person, from);
   const [first, last] = [from, date].map((day) =>
     Number(taxYearOf(day).slice(0, 4)),
   );
