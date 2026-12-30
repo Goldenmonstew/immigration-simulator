@@ -82,6 +82,33 @@ export function currentTemporaryCard({
   return latest && ptIsRenewed(latest) ? latest : undefined;
 }
 
+/** The ordinary card for the renewal and any filing date that belongs to it. */
+export function ordinaryRenewalCard({
+  simulationDate: at,
+  permits = [],
+  renewal,
+}: ResidenceOperationInput & Pick<PtFullRequest, 'renewal'>) {
+  const heldOn = (day: IsoDate) =>
+    permits
+      .filter(
+        (card) =>
+          (card.kind === 'temporary' || card.kind === 'study') &&
+          card.from <= day,
+      )
+      .sort((a, b) => b.from.localeCompare(a.from))[0];
+  const current = heldOn(at);
+  const entered = renewal?.filedOn;
+  // Art. 78(1) sets the deadline for the card being renewed (SRC-123, p66).
+  const previousFiling =
+    entered && current && entered < current.from ? entered : undefined;
+  const filedCard = entered && !previousFiling ? heldOn(entered) : undefined;
+  return {
+    card: filedCard ?? current,
+    filedOn: filedCard ? entered : undefined,
+    previousFiling,
+  };
+}
+
 /**
  * That card, when it had ended by a simulation date on or after AIMA's notice:
  * it stays valid in Portugal if its renewal is still being processed (SRC-845).
@@ -188,7 +215,10 @@ export function ptFamilyRenewalEvidenceUse(
   const from = p.familyRenewalIntegrationFrom.value;
   const ari = procedure === 'investment';
   const evidence = ari ? investment : renewal;
-  const date = ari ? at : (renewal?.filedOn ?? at);
+  const date =
+    ari || !renewal?.filedOn || ordinaryRenewalCard(req).previousFiling
+      ? at
+      : renewal.filedOn;
   const usesFilingVersion =
     ari &&
     at >= from &&

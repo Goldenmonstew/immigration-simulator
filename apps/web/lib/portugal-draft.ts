@@ -136,9 +136,15 @@ function sectionFields(
   draft: PtSectionDraft,
   editing: boolean,
 ) {
-  const asked = fields.filter(
-    (field) => !field.show || field.show(draft, editing),
-  );
+  const shown = (field: PortugalField) =>
+    !field.show || field.show(draft, editing);
+  const asked = fields
+    .filter(shown)
+    .map((field) =>
+      field.type === 'group'
+        ? { ...field, fields: field.fields.filter(shown) }
+        : field,
+    );
   const implied = draft.investment.operation ? undefined : ariProcedure(draft);
   if (!implied || path[0] !== 'investment') return asked;
   return asked.flatMap((field) =>
