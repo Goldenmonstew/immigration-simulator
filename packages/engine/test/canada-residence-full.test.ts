@@ -433,6 +433,15 @@ describe('Canadian citizenship grants', () => {
       ],
     });
     expect(none).toContain('Evidence supports 1826 to 1826 days.');
+    // A14: a sentence served before the five years changes nothing.
+    expect(
+      presence({
+        credits: [],
+        exclusions: [
+          { from: '2019-01-01', to: '2019-12-31', evidence: 'accepted' },
+        ],
+      }),
+    ).toContain('Evidence supports 1826 to 1826 days.');
     expect(sentenced).toContain('Evidence supports 1811 to 1811 days.');
     const exceptions = /conditional discharge and youth sentences/;
     expect(sentenced).toMatch(exceptions);

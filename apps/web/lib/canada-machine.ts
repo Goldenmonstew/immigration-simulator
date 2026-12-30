@@ -832,7 +832,10 @@ function sectionView(
     id: section.id,
     title: say(`ca.section.${section.id}`, locale),
     ...(hint && {
-      hint: say(hint, locale).replace('{percent}', String(equitySharePercent)),
+      hint: fieldText(say(hint, locale)).replace(
+        '{percent}',
+        String(equitySharePercent),
+      ),
     }),
     collapsible,
   };
