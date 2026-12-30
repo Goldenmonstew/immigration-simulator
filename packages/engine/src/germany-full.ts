@@ -680,12 +680,13 @@ function reviewTrips(
       resident: known && residenceContinues(known, back),
       again: retained(last, back) ? last.permit.from : undefined,
     };
-    // Each day away is judged by the title held on it.
+    // Each day away is judged by the title held on it. A permit that starts on
+    // a later trip shares a loss, but decides nothing.
     for (const [i, t] of title.entries()) {
       const from = i ? t.permit.from : departed;
       const next = title[i + 1]?.permit.from;
       const to = next ? addDays(next, -1) : back;
-      if (to < from || retained(t, to) === true) continue;
+      if (from > back || retained(t, to) === true) continue;
       const doubt = firstDay(from, to, (day) => retained(t, day) !== true);
       const lost =
         retained(t, to) === false
@@ -708,7 +709,7 @@ function reviewTrips(
       decided.doubt &&
       !last.entry.open &&
       !['study', 'research', 'eu-long-term'].includes(kind)
-        ? addDays(usual(kind), 1)
+        ? decided.doubt
         : undefined);
     for (const { permit, other, document, entry } of title) {
       if (ended && !other) gone.set(permit, ended);

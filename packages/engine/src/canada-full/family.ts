@@ -327,18 +327,37 @@ export function familyChecks({ req, L, check }: Context): Item[] {
   );
   const income = q?.eligibleCanadianIncome;
   const assets = q?.eligibleCanadianAssets;
+  const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0);
+  const examinedTable =
+    examinedLater && quebecYear(incomeTables, req.simulationDate);
   // The amounts of the year `on` falls in, and whether the means reach them.
   const incomeFor = (on: IsoDate) => {
     const table = quebecYear(incomeTables, on);
     const own = table && scale(q?.ownHouseholdSize, table.own, table.ownExtra);
-    const groups =
-      table &&
-      q?.sponsoredGroups?.reduce(
-        (sum, group) => sum + quebecGroupIncome(group, table),
-        0,
-      );
+    const groups = q?.sponsoredGroups;
+    // Earlier undertakings take the amounts in force at the examination,
+    // whatever the year of the rest (GPI 3.1 §6.3.4, p.29). The rows do not say
+    // which these are, only the applications how many are new, so the total is
+    // the lowest there can be.
+    const rises =
+      table && examinedTable && groups
+        ? groups
+            .map(
+              (group) =>
+                quebecGroupIncome(group, examinedTable) -
+                quebecGroupIncome(group, table),
+            )
+            .sort((a, b) => b - a)
+        : [];
+    const before = Math.max(
+      0,
+      rises.length - (q?.applications ?? rises.length),
+    );
+    const earlier = sum(rises.slice(rises.length - before));
     const total =
-      own !== undefined && groups !== undefined ? own + groups : undefined;
+      table && own !== undefined && groups
+        ? own + sum(groups.map((g) => quebecGroupIncome(g, table))) + earlier
+        : undefined;
     const withAssets = (years: number) =>
       matches(
         income === undefined || assets === undefined
@@ -354,6 +373,10 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       published: on <= incomeTables.at(-1)!.to,
       own,
       total,
+      // It has earlier undertakings at the later amounts, and would be higher
+      // if they were other rows.
+      mixed: earlier > 0,
+      lowest: earlier < sum(rises.slice(0, before)),
       termDecides,
       enough: all(
         matches(income, own),
@@ -380,6 +403,12 @@ export function familyChecks({ req, L, check }: Context): Item[] {
     quebecYear(incomeTables, provDate) && income !== undefined
       ? all(enough, q?.resourcesSustainable)
       : undefined;
+  const earlierAt = filed.mixed
+    ? L(
+        `（以前的承诺按 ${examined.year} 年的）`,
+        ` (with earlier undertakings at those of ${examined.year})`,
+      )
+    : '';
   const incomeYears = () => {
     const later = L(
       '审查看的是审查前 12 个月的收入，到时也要达到。',
@@ -399,13 +428,13 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       );
     if (enough === false)
       return L(
-        `按你填的收入和资产，连 ${filed.year} 年的数额都不够，而数额逐年上调。`,
-        ` The income and assets you entered fall short even of the ${filed.year} amounts, and the amounts go up every year.`,
+        `按你填的收入和资产，连 ${filed.year} 年的数额${earlierAt}都不够，而数额逐年上调。`,
+        ` The income and assets you entered fall short even of the ${filed.year} amounts${earlierAt}, and the amounts go up every year.`,
       );
     if (filed.enough && examined.enough === false)
       return L(
-        `按你填的收入和资产，够 ${filed.year} 年的数额，不够 ${examined.year} 年的：须向 MII 确认按哪一年（PD-682）。`,
-        ` The income and assets you entered reach the ${filed.year} amounts but not those of ${examined.year}: confirm with the MII which year applies (PD-682).`,
+        `按你填的收入和资产，够 ${filed.year} 年的数额${earlierAt}，不够 ${examined.year} 年的：须向 MII 确认按哪一年（PD-682）。`,
+        ` The income and assets you entered reach the ${filed.year} amounts${earlierAt} but not those of ${examined.year}: confirm with the MII which year applies (PD-682).`,
       );
     return L(
       '须向 MII 确认按哪一年（PD-682）。',
@@ -783,10 +812,10 @@ export function familyChecks({ req, L, check }: Context): Item[] {
                 )) +
             years
               .filter(({ total }) => total !== undefined)
-              .map(({ year, own, total }) =>
+              .map(({ year, own, total, mixed, lowest }) =>
                 L(
-                  ` ${year} 年的数额 A: CAD ${own}; A+B: CAD ${total}.`,
-                  ` ${year} amounts A: CAD ${own}; A+B: CAD ${total}.`,
+                  ` ${year} 年的数额${mixed ? earlierAt : ''} A: CAD ${own}; A+B: CAD ${total}${lowest ? '（没有标明哪一组是以前的承诺，按总额最低的算）' : ''}.`,
+                  ` ${year} amounts${mixed ? earlierAt : ''} A: CAD ${own}; A+B: CAD ${total}${lowest ? ' (the lowest it can be, as the groups do not say which undertakings are the earlier ones)' : ''}.`,
                 ),
               )
               .join(''),
