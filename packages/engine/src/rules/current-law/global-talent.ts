@@ -19,13 +19,16 @@ import {
   absenceAssumption,
   countsForSkilledWorker,
   globalTalentDependant,
-  mayCountForPartner,
+  countsForPartner,
   olderRouteHint,
   onGlobalTalent,
   partnerPeriodAssumption,
   partnerPeriodSources,
+  partnerRoute,
   soonerPeriod,
+  withOpenTime,
 } from './shared';
+import type { PartnerTime } from './shared';
 import { principalSettlesBy } from './skilled-worker';
 import {
   DependantPathway,
@@ -37,6 +40,7 @@ import {
   needsPrincipal,
   notYetSettledAssumption,
   principalFrom,
+  principalNext,
   principalNotReady,
   principalOpen,
   principalOpenOn,
@@ -215,6 +219,18 @@ const isDependant =
 export function globalTalentDependantPathway(
   ctx: RuleContext,
 ): DependantPathway | undefined {
+  const partner = partnerRoute(ctx, 'GT 30.1', (time) =>
+    dependantPathway(ctx, time),
+  );
+  const { route } = partner;
+  return route && { ...route, result: withOpenTime(route.result, partner) };
+}
+
+function dependantPathway(
+  ctx: RuleContext,
+  time: PartnerTime,
+  from = principalFrom(ctx),
+): DependantPathway | undefined {
   const { timeline, simulationDate, principal } = ctx;
   const kind = globalTalentDependant(timeline, simulationDate);
   if (!kind) return undefined;
@@ -254,9 +270,10 @@ export function globalTalentDependantPathway(
         appliesOn: holds,
         notBefore,
       });
+    const counts = countsForPartner(principal.timeline, time);
     return soonerPeriod(
-      period(mayCountForPartner),
-      period((e) => e.route === 'GLOBAL_TALENT' && mayCountForPartner(e)),
+      period(counts),
+      period((e) => e.route === 'GLOBAL_TALENT' && counts(e)),
     );
   };
   const ownFrom = (notBefore: IsoDate) =>
@@ -359,7 +376,6 @@ export function globalTalentDependantPathway(
       },
     };
   }
-  const from = principalFrom(ctx);
   const onRoute = principalSettlesBy(ctx, 'CL-GT-RESIDENCE');
   // Where P settles on this route, as on that day: a grant recorded for later
   // can need other years than the present one.
@@ -440,6 +456,10 @@ export function globalTalentDependantPathway(
       }),
     };
   }
+  // Or from the next day on which P can apply, if that is before.
+  const next = principalNext(ctx, from, joint?.applicationDate);
+  const sooner = next ? dependantPathway(ctx, time, next) : undefined;
+  if (sooner?.applicationDate) return sooner;
   if (!joint?.applicationDate || !period) {
     return {
       years:

@@ -1,16 +1,18 @@
 import {
   currentLaw2026_11 as cl,
+  ROUTE_GROUPS,
   routeNames,
 } from '@uk-immigration/policy-data';
 import { addDays, addYears, fullYears } from '../../dates';
 import {
   applicationLocationIssue,
   episodeOn,
+  replaceSuperseded,
   settledBy,
   timelineAtFiling,
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
-import { nameIn } from '../../rule';
+import { nameIn, textFor } from '../../rule';
 import type { Lang } from '../../rule';
 import type { Route, SourceRef } from '@uk-immigration/policy-data';
 import type {
@@ -57,18 +59,135 @@ const PARTNER_QUALIFYING_ROUTES: Route[] = SW_QUALIFYING_ROUTES.filter(
   (route) => route !== 'OVERSEAS_BUSINESS_REPRESENTATIVE',
 );
 
-/**
- * Time towards the 5 years of a dependent partner, whichever of those routes
- * the main applicant was on (SW 42.1, GT 30.1): also where it was left out
- * whether it was as a partner.
- */
-export const mayCountForPartner = (e: ImmigrationEpisode) =>
-  e.role === 'DEPENDANT' &&
-  (e.dependantOf ?? 'PARTNER') === 'PARTNER' &&
-  PARTNER_QUALIFYING_ROUTES.includes(e.route);
+/** They could sponsor a partner under Appendix FM on `date` (E-LTRP.1.2). */
+const canSponsorPartner = (person: PersonTimeline, date: IsoDate) => {
+  const held = episodeOn(person, date);
+  return (
+    !!settledBy(person, date) ||
+    (!!held &&
+      (isProtection(held) ||
+        (held.role === 'MAIN' && held.route === 'STATELESS')))
+  );
+};
 
-export const countsForPartner = (e: ImmigrationEpisode) =>
-  e.dependantOf === 'PARTNER' && mayCountForPartner(e);
+/**
+ * Of a partner's earlier time: what is known to count, also what was left out
+ * whether it was as a partner, or all that may count (`countsForPartner`).
+ */
+export type PartnerTime = 'KNOWN' | 'UNSAID' | 'POSSIBLE';
+
+/**
+ * Time towards the 5 years of a dependent partner of `principal`, whichever of
+ * those routes they were on (SW 42.1, GT 30.1), or on Appendix FM as their
+ * spouse (SRC-790), if their record shows that they could sponsor it. On
+ * “Other” permission they may have, as with leave under Appendix EU.
+ */
+export const countsForPartner =
+  (principal: PersonTimeline, time: PartnerTime = 'KNOWN') =>
+  (e: ImmigrationEpisode): boolean =>
+    e.role === 'DEPENDANT'
+      ? PARTNER_QUALIFYING_ROUTES.includes(e.route) &&
+        (e.dependantOf ? e.dependantOf === 'PARTNER' : time !== 'KNOWN')
+      : e.route === 'FAMILY_PARTNER_OR_PARENT' &&
+        (e.familyPermission
+          ? e.familyPermission !== 'PARENT'
+          : time !== 'KNOWN') &&
+        (canSponsorPartner(principal, e.validFrom) ||
+          (time === 'POSSIBLE' &&
+            episodeOn(principal, e.validFrom)?.route === 'OTHER'));
+
+/** A partner's route, and what other earlier time leaves open on it. */
+export interface PartnerRoute<T> {
+  route?: T;
+  /** Only by that time could it be complete today. */
+  toConfirm?: true;
+  /** Only by that time does it have a day. */
+  undated?: true;
+  note: string;
+}
+
+/** A dependent partner's route `by` the earlier time that counts. */
+export function partnerRoute<T extends { applicationDate?: IsoDate }>(
+  ctx: RuleContext,
+  paragraph: string,
+  by: (time: PartnerTime) => T | undefined,
+): PartnerRoute<T> {
+  const { timeline, simulationDate, projectedFrom, principal } = ctx;
+  const route = by('KNOWN');
+  if (!principal) return { route, note: '' };
+  const day = route?.applicationDate;
+  const L = textFor(ctx);
+  const sure = countsForPartner(principal.timeline);
+  const sooner = (time: PartnerTime) => {
+    const maybe = countsForPartner(principal.timeline, time);
+    const other = timeline.episodes.some((e) => maybe(e) && !sure(e))
+      ? by(time)
+      : undefined;
+    const first = other?.applicationDate;
+    return first && (!day || first < day) ? { route: other, first } : undefined;
+  };
+  const unsaid = sooner('UNSAID');
+  if (unsaid && unsaid.first <= (projectedFrom ?? simulationDate))
+    return {
+      route: unsaid.route,
+      toConfirm: true,
+      note:
+        L(
+          `以前有一段许可没有写明是不是伴侣许可，须确认是不是作为同一主申请人的伴侣持有（${paragraph}）：是的话，现在就可能满足年限。`,
+          `The answers do not say whether earlier permission was as a partner. Check whether it was as the same main applicant’s partner (${paragraph}): if so, the years may be complete already.`,
+        ) +
+        (day
+          ? L(
+              `只算写明的，最早是 ${day}。`,
+              ` Counting only what is known to be, the first day is ${day}.`,
+            )
+          : ''),
+    };
+  const change = day
+    ? L('日期可能更早', 'the date may be earlier')
+    : L('可能排得出日期', 'there may be a date');
+  if (unsaid)
+    return {
+      route,
+      ...(!day && { undated: true }),
+      note: L(
+        `以前有一段许可没有写明是不是伴侣许可，没有计入；补填它的种类以后，${change}。`,
+        ` Earlier permission is not counted, as the answers do not say whether it was as a partner; once its type is filled in, ${change}.`,
+      ),
+    };
+  // Also where the kind of that permission was left out.
+  const possible = countsForPartner(principal.timeline, 'POSSIBLE');
+  const kind = timeline.episodes.some(
+    (e) => e.role === 'MAIN' && !e.familyPermission && possible(e),
+  )
+    ? L(
+        '以前那段 Appendix FM 许可的种类也没有写明，还要确认是作为同一主申请人的伴侣持有的（SRC-790）。',
+        ' The type of the earlier Appendix FM permission was left out too: check that it was as the same main applicant’s partner (SRC-790).',
+      )
+    : '';
+  return {
+    route,
+    note: sooner('POSSIBLE')
+      ? L(
+          `以前的 Appendix FM 许可没有计入：主申请人那时的许可选的是"其他"，看不出能不能担保。那段许可属于 E-LTRP.1.2(d)–(e)、GEN.1.3(d)–(e)（SRC-024）所列、可以担保的种类的，${change}。${kind}`,
+          ` Earlier Appendix FM permission is not counted: the main applicant’s permission then was entered as “Other”, which does not show whether they could sponsor it. If it was of a kind listed in E-LTRP.1.2(d)–(e) and GEN.1.3(d)–(e) (SRC-024), which can sponsor a partner, ${change}.${kind}`,
+        )
+      : '',
+  };
+}
+
+/** `result` by that route, with what is left open. */
+export const withOpenTime = (
+  result: Omit<RuleResult, 'sources'>,
+  { toConfirm, undated, note }: PartnerRoute<unknown>,
+): Omit<RuleResult, 'sources'> =>
+  toConfirm
+    ? { status: 'UNKNOWN', explanation: note, assumptions: result.assumptions }
+    : {
+        ...result,
+        ...(undated && { status: 'UNKNOWN' }),
+        explanation: result.explanation + note,
+      };
 
 /**
  * A long trip across a switch of routes restarts the period over both. The
@@ -89,6 +208,7 @@ export const partnerPeriodSources = [
     locator: 'Qualifying period, Dependent Partners',
   },
   { srcId: 'SRC-790', locator: '5-year permission requirement: partners' },
+  { srcId: 'SRC-024', locator: 'E-LTRP.1.2' },
 ];
 
 /** What a dependent partner's 5 years are taken to be. */
@@ -99,8 +219,8 @@ export const partnerPeriodAssumption = (
 ) => {
   const names = PARTNER_QUALIFYING_ROUTES.map((r) => nameIn(L, routeNames[r]));
   return L(
-    `只计连续的 dependent partner 许可：主申请人在${names.join('、')}路线上时的都合并计入（${period}，SRC-057），假设都是作为同一主申请人的伴侣。以前作为其配偶持有的家庭路线许可也可以计入（SRC-790），这里没有计。Appendix Relationship with Partner（${relationship}）未核对。`,
-    `Only continuous dependent partner permission is counted, with the main applicant on any of these routes: ${names.join(', ')} (${period}, SRC-057). All of it is assumed to be as the same main applicant’s partner. Earlier family route permission as their spouse can count too (SRC-790) but is not counted here. Appendix Relationship with Partner (${relationship}) is not checked.`,
+    `只计连续的 dependent partner 许可：主申请人在${names.join('、')}路线上时的都合并计入（${period}，SRC-057），假设都是作为同一主申请人的伴侣。以前持有的 Appendix FM 配偶或伴侣许可也计入（SRC-790），假设就是由这位主申请人担保的，由前任担保的不能算；他的记录还要显示当时可以担保：已经定居，或持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。Appendix Relationship with Partner（${relationship}）未核对。`,
+    `Only continuous dependent partner permission is counted, with the main applicant on any of these routes: ${names.join(', ')} (${period}, SRC-057). All of it is assumed to be as the same main applicant’s partner. Earlier Appendix FM permission as a spouse or partner counts too (SRC-790), assuming that this main applicant sponsored it: permission sponsored by a former partner does not count. Their record also has to show that they could sponsor it then: settled, or with protection status or permission as a stateless person (SRC-024 E-LTRP.1.2). Appendix Relationship with Partner (${relationship}) is not checked.`,
   );
 };
 
@@ -384,6 +504,37 @@ export function selectsSkilledWorkerSettledChild(
     timeline.skilledWorkerSettledChild === true &&
     !onSkilledWorkerChild(timeline, date)
   );
+}
+
+/** A dependant on `date`, or a child settling as one from other permission. */
+export const settlesWithPrincipal = (timeline: PersonTimeline, date: IsoDate) =>
+  episodeOn(timeline, date)?.role === 'DEPENDANT' ||
+  selectsSkilledWorkerSettledChild(timeline, date);
+
+/**
+ * The permission on which someone would settle with a main applicant, whose
+ * details are then asked for (contracts §23): today's, if held as a dependant,
+ * or the first recorded for later on which either column reads them.
+ */
+export function permissionWithPrincipal(
+  person: PersonTimeline,
+  date: IsoDate,
+): ImmigrationEpisode | undefined {
+  const timeline = replaceSuperseded(person);
+  const current = episodeOn(timeline, date);
+  if (current?.role === 'DEPENDANT') return current;
+  return timeline.episodes
+    .filter(
+      ({ role, route, validFrom }) =>
+        role === 'DEPENDANT' &&
+        validFrom > date &&
+        (route === 'HONG_KONG_BNO'
+          ? hongKongBnoDependant(timeline, validFrom) !== 'OWN'
+          : ROUTE_GROUPS[route].some((group) =>
+              ['CORE_PERMISSION', 'FAMILY_AND_PRIVATE_LIFE'].includes(group),
+            )),
+    )
+    .sort((a, b) => a.validFrom.localeCompare(b.validFrom))[0];
 }
 
 /** SW 39.1(b)(ii) is an alternative to the permission held at P's settlement. */

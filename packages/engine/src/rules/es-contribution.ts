@@ -33,6 +33,7 @@ import {
   esRouteOn,
   groupsOf,
 } from './es-residence';
+import { settlesWithPrincipal } from './current-law/shared';
 
 // Contribution: earnings, British connection, public funds and public service
 // (SRC-001 Chapter 2, p14–p19; Table 1 p46).
@@ -696,9 +697,12 @@ export const esPublicFunds = defineRule(
         assumptions,
       };
     }
-    const principalUsed = principal?.timeline.benefits.some(
-      (b) => overlapsWindow(b) && isPublicFund(b.benefitType),
-    );
+    // Not that of someone they would only later be a dependant of.
+    const principalUsed =
+      settlesWithPrincipal(timeline, simulationDate) &&
+      principal?.timeline.benefits.some(
+        (b) => overlapsWindow(b) && isPublicFund(b.benefitType),
+      );
     if (principalUsed) {
       return {
         status: 'UNKNOWN',

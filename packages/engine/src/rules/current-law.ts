@@ -27,7 +27,7 @@ export {
   clSwResidence10Y,
   clSwSalary,
   clSwGoingRate,
-  skilledWorkerPartnerResidence,
+  skilledWorkerPartnerRoute,
   clSwPartner5Y,
   skilledWorkerChildFiling,
   clSwChild,
