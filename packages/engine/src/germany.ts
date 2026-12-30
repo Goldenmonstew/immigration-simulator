@@ -185,6 +185,8 @@ export interface DeResult extends PilotResult<DePathwayId> {
   priorSettlement?: {
     departed: IsoDate;
     days: number;
+    /** The trips taken off. */
+    trips: DeTrip[];
     /** It was EU long-term residence: whether that counts is open (PD-760). */
     open: boolean;
     /** The trip did end it; otherwise it may have. */
@@ -438,6 +440,21 @@ export function grantGap(claim: DePermit, next: DePermit | undefined) {
     ? Math.max(0, daysBetween(addDays(claim.to, 1), next.from))
     : 0;
 }
+
+/** The time abroad taken off what a settlement permit leaves. */
+export const takenOff = (trips: DeTrip[]) => {
+  const list = (to: string, sep: string) =>
+    [...trips]
+      .sort((a, b) => (a.departed < b.departed ? -1 : 1))
+      .map((t) => t.departed + to + t.returned)
+      .join(sep);
+  return trips.length > 1
+    ? [
+        `使定居许可失效的 ${trips.length} 次离境（${list(' 至 ', '、')}）`,
+        `the ${trips.length} trips that ended a settlement permit (${list(' to ', ', ')})`,
+      ]
+    : ['那次离境', 'that trip'];
+};
 
 /** Trips with a day abroad while waiting for the permit. */
 export const waitingTrips = (
@@ -1624,28 +1641,36 @@ export function evaluateGermanyTimeline(
         : weightOf(settlementRule({ ...req, settlementRoute: 'general' }));
     // Whether EU long-term residence that lapsed counts the same is `open`
     // (§ 9a Abs. 1 Satz 3, PD-760).
-    const creditsOf = (every: Count, lapsed: boolean) => {
-      let abroad = 0;
-      return permanentLost
+    const creditsOf = (every: Count, lapsed: boolean) =>
+      permanentLost
         .filter((e) => lapsed || e.lapses)
-        .map((e) => {
-          const { departed, returned } = e.trip;
-          abroad += 2 * (daysBetween(departed, returned) - 1);
+        .map((e, i, ended) => {
+          const { departed } = e.trip;
+          const open = e.kind !== 'settlement';
+          // The trips up to this one that ended a settlement permit, or for an
+          // open credit either title.
+          const trips = ended
+            .slice(0, i + 1)
+            .flatMap((x) => (open || x.kind === 'settlement' ? [x.trip] : []));
+          const abroad = trips.reduce(
+            (sum, t) => sum + daysBetween(t.departed, t.returned) - 1,
+            0,
+          );
           return {
             departed,
-            open: e.kind !== 'settlement',
+            trips,
+            open,
             certain: e.lapses,
             back: runsAgain(every, e),
             credit: Math.max(
               0,
               Math.min(
                 2 * v.priorSettlementCreditYears.value * v.daysPerYear.value,
-                every.sums[days.index(departed) + 1] - abroad,
+                every.sums[days.index(departed) + 1] - 2 * abroad,
               ),
             ),
           };
         });
-    };
     const anyPermit =
       route === 'general' ? c : count(anyWeight, settleAbroad, true);
     const prior = creditsOf(anyPermit, true)
@@ -1656,6 +1681,7 @@ export function evaluateGermanyTimeline(
         ? {
             departed: prior.departed,
             days: Math.floor(prior.credit / 2),
+            trips: prior.trips,
             open: prior.open,
             certain: prior.certain,
           }
@@ -2990,6 +3016,9 @@ export function evaluateGermanyTimeline(
         .at(-1);
       const credit = v.priorSettlementCreditYears;
       const euCredit = v.euPriorResidenceCreditYears;
+      const [offZh, offEn] = takenOff(
+        lapsed.flatMap((e) => (e.kind === 'settlement' ? [e.trip] : [])),
+      );
       const euRemains = L(
         `再申请欧盟长期居留时，此前在德国持许可居住的时间最多可计 ${euCredit.value} 年，条件是许可只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效（§ 9b Abs. 1 Satz 1 Nr. 2）。`,
         ` For EU long-term residence, up to ${euCredit.value} years of your earlier residence in Germany on permits count if the title lapsed only because you were outside the EU or became a long-term resident of another EU country (§ 9b Abs. 1 Satz 1 Nr. 2).`,
@@ -2998,8 +3027,8 @@ export function evaluateGermanyTimeline(
         last?.kind === 'settlement'
           ? [
               L(
-                `回德须重新取得许可。${last.trip.departed} 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除这次离境后，最多可计 ${credit.value} 年（§ 9 Abs. 4 Nr. 1）。`,
-                `you need a new title to come back. You held a settlement permit when you left on ${last.trip.departed}: for another one that asks for years holding a permit, the time you held permits before, less that trip, counts for up to ${credit.value} years (§ 9 Abs. 4 Nr. 1).`,
+                `回德须重新取得许可。${last.trip.departed} 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除${offZh}后，最多可计 ${credit.value} 年（§ 9 Abs. 4 Nr. 1）。`,
+                `you need a new title to come back. You held a settlement permit when you left on ${last.trip.departed}: for another one that asks for years holding a permit, the time you held permits before, less ${offEn}, counts for up to ${credit.value} years (§ 9 Abs. 4 Nr. 1).`,
               ) + euRemains,
               [...credit.sources, ...euCredit.sources],
             ]

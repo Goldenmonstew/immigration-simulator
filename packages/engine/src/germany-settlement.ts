@@ -10,6 +10,7 @@ import {
   equalTitles,
   grantGap,
   interrupts,
+  takenOff,
   waitingText,
   waitingTrips,
   type DePermitKind,
@@ -691,10 +692,11 @@ export function settlementChecks(
       return;
     }
     time.sources.push(...old.priorSettlementCreditYears.sources);
+    const [offZh, offEn] = takenOff(prior.trips);
     time.explanation =
       (req.locale === 'en'
-        ? `${prior.certain ? 'Your earlier settlement permit lapsed abroad:' : 'If your earlier settlement permit lapsed abroad,'} the time you held permits before, less that trip, counts for ${prior.days} days (§ 9 Abs. 4 Nr. 1). `
-        : `以前的定居许可${prior.certain ? '' : '如果已'}因离境失效，此前持许可的时间扣除那次离境后计入 ${prior.days} 天（§ 9 Abs. 4 Nr. 1）。`) +
+        ? `${prior.certain ? 'Your earlier settlement permit lapsed abroad:' : 'If your earlier settlement permit lapsed abroad,'} the time you held permits before, less ${offEn}, counts for ${prior.days} days (§ 9 Abs. 4 Nr. 1). `
+        : `以前的定居许可${prior.certain ? '' : '如果已'}因离境失效，此前持许可的时间扣除${offZh}后计入 ${prior.days} 天（§ 9 Abs. 4 Nr. 1）。`) +
       time.explanation;
   };
   switch (route) {

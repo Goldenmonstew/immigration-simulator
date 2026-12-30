@@ -1493,7 +1493,7 @@ describe('what a lapsed permanent title leaves of the time before', () => {
     });
     const { explanation, sources } = settled.travel;
     expect(explanation).toContain(
-      '2024-01-01 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除这次离境后，最多可计 4 年（§ 9 Abs. 4 Nr. 1）。再申请欧盟长期居留时，此前在德国持许可居住的时间最多可计 4 年，条件是许可只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效（§ 9b Abs. 1 Satz 1 Nr. 2）。',
+      '2024-01-01 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除那次离境后，最多可计 4 年（§ 9 Abs. 4 Nr. 1）。再申请欧盟长期居留时，此前在德国持许可居住的时间最多可计 4 年，条件是许可只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效（§ 9b Abs. 1 Satz 1 Nr. 2）。',
     );
     expect(explanation).not.toContain(all);
     expect(sources).toContainEqual({
@@ -1701,6 +1701,58 @@ describe('what a lapsed permanent title leaves of the time before', () => {
           date: '2024-05-05',
         });
         expect(on('R04', 'skilled', '2024-05-05', more).status).toBe('MET');
+        // Both are named.
+        const said = (locale: DeFullRequest['locale']) => {
+          const [travel, spouse] = evaluateGermanyFull({
+            ...more,
+            simulationDate: '2024-01-01',
+            settlement: { qualifyingSpousePermitSince: '2023-08-04' },
+            mobility: {},
+            routes: ['R00', 'R12'],
+            locale,
+          }).columns[0].pathways;
+          return [
+            travel.checks[0].explanation,
+            spouse.checks.find(({ id }) => id === 'DE-C38-time')!.explanation,
+          ];
+        };
+        const [travel, spouse] = said('zh-CN');
+        const off =
+          '此前持许可的时间扣除使定居许可失效的 2 次离境（2020-01-01 至 2021-02-01、2023-01-01 至 2023-08-04）后';
+        expect(travel).toContain(`${off}，最多可计 4 年（§ 9 Abs. 4 Nr. 1）。`);
+        expect(spouse).toContain(`${off}计入 821 天（§ 9 Abs. 4 Nr. 1）。`);
+        for (const text of said('en'))
+          expect(text).toContain(
+            'less the 2 trips that ended a settlement permit (2020-01-01 to 2021-02-01, 2023-01-01 to 2023-08-04), counts for',
+          );
+      });
+
+      test('only those, not one that ended EU long-term residence', () => {
+        // The seven years on which EU long-term residence lapsed counted for
+        // nothing in the first place: 731 + 701 days less 214 make 1,218.
+        const rows = [
+          permit('eu-long-term', '2018-01-01'),
+          permit('skilled', '2027-02-01', '2027-12-31'),
+          permit('settlement', '2028-01-01'),
+          permit('german-family', '2029-08-04'),
+        ];
+        const trips = [
+          { departed: '2020-01-01', returned: '2027-02-01' },
+          { departed: '2029-01-01', returned: '2029-08-04' },
+        ];
+        const [travel, spouse] = evaluateGermanyFull({
+          ...facts(rows, trips),
+          simulationDate: '2030-01-01',
+          settlement: { qualifyingSpousePermitSince: '2029-08-04' },
+          mobility: {},
+          routes: ['R00', 'R12'],
+        }).columns[0].pathways;
+        expect(travel.checks[0].explanation).toContain(
+          '扣除那次离境后，最多可计 4 年',
+        );
+        expect(
+          spouse.checks.find(({ id }) => id === 'DE-C38-time')!.explanation,
+        ).toContain('扣除那次离境后计入 1218 天');
       });
     });
 
