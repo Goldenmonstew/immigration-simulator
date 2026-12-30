@@ -822,7 +822,7 @@ export const zhCN = {
     'Tier 1 (Exceptional Talent)：选“全球人才”。',
   'episodes.olderVisas.innovatorFounder': 'Innovator：选“创新创始人”。',
   'episodes.olderVisas.other':
-    'Tier 1 (Entrepreneur、Investor、General) 和 Representative of an Overseas Business：选“其他”。这段时间模拟器先不计入定居所需的合格年限，实际日期可能更早。',
+    'Tier 1 (Entrepreneur、Investor、General) 和 Representative of an Overseas Business：选“其他”。模拟器先不把这段时间计入技术工作者、全球人才、BN(O) 等路线的合格年限，实际日期可能更早；长居照样计入。',
   'episodes.olderVisas.visit':
     '短期学英语的 Short-term Student (English language) 及其前身：选“访问”。长居不计这段时间（LR 11.1(a)），选成“学生”或“其他”，长居的日期会偏早。普通 Student 签证的短期课程仍选“学生”。',
   'episodes.from': '有效期开始',
