@@ -386,7 +386,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The principal applicant’s screening requires regulated review. Current Skilled Worker partner settlement is assessed on the partner’s own circumstances (SW 38.1 and 39.1(b)).',
   'principal.settled': 'Has the principal applicant already settled?',
   'principal.takenAsSettled':
-    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled as a Skilled Worker on {date}, provided that application met the requirements and none had been refused before. Any questions about that application are in the last step. Changing any other answer about the principal applicant cancels this.',
+    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled first, on {date}{by}, provided that application met the requirements. Changing the principal applicant’s timeline cancels this.',
+  'principal.takenAsSettledUnrefused':
+    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled first, on {date}{by}, provided that application met the requirements and none had been refused before. Any questions about that application are in the last step. Changing any other answer about the principal applicant cancels this.',
+  'principal.takenAsSettledBy': ', under “{title}”',
   'principal.settledDate': 'Date settlement was granted',
   'principal.settledRoute':
     'Immigration route held when settlement was granted',
@@ -636,7 +639,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.renewedPrincipal':
     'This covers both your permission and the principal applicant’s: whichever has expired is taken as renewed on time.',
   'whatif.principalFirst':
-    'The date the result page gives a partner depends on the principal applicant settling first. In your answers they have not settled yet.',
+    'The date the result page gives a dependant depends on the principal applicant settling first. In your answers they have not settled yet.',
   'whatif.principalSettled': 'Treat the principal applicant as settled first',
   'whatif.principalSettledTicked':
     'Ticked: the “Current law” column takes the principal applicant as having settled first, on {date}, as the result page assumes when it works out dates. Any of their requirements still to be met or confirmed are listed, not taken as met.',

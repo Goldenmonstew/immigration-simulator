@@ -19,6 +19,7 @@ import {
   usesSkilledWorkerChildBirth,
 } from '@uk-immigration/engine';
 import {
+  currentLaw2026_11,
   incomeSupportPremiums,
   ROUTE_GROUPS,
   ukStudentFunds,
@@ -817,6 +818,53 @@ export function runPrincipalSimulation(
     },
     locale,
   );
+}
+
+/**
+ * What to say where a comparison takes the principal as settled first
+ * (`takenAsSettledOn`, contracts §24): by which residence rule, where their own
+ * result on that day tells, and what it rests on. A refusal before it only bars
+ * a 5-year Skilled Worker application, which has questions of its own.
+ */
+export function principalSettledFirst(draft: Draft, locale: Locale): string {
+  const active = activeUkAnswers(draft);
+  const principal = active.principal!;
+  const date = principal.takenAsSettledOn!;
+  const law = runPrincipalSimulation(
+    { ...active, simulationDate: date },
+    locale,
+  )?.byRuleSet[currentLaw2026_11.ruleSetId];
+  const complete =
+    law?.rules.filter(
+      ({ id, status }) => /^CL-.*-RESIDENCE/.test(id) && status === 'PASS',
+    ) ?? [];
+  const by =
+    complete.length > 1
+      ? complete.find(
+          ({ id }) =>
+            law!.outcome === 'LIKELY_ELIGIBLE' && law!.decidedBy?.includes(id),
+        )
+      : complete[0];
+  const refusable =
+    by?.id === 'CL-SW-RESIDENCE-5Y' &&
+    skilledWorkerFiveYearQuestions(
+      principal,
+      active.simulationDate,
+      active.principalScreening,
+    )?.refused;
+  return t(
+    refusable
+      ? 'principal.takenAsSettledUnrefused'
+      : 'principal.takenAsSettled',
+    locale,
+  )
+    .replace('{date}', date)
+    .replace(
+      '{by}',
+      by
+        ? t('principal.takenAsSettledBy', locale).replace('{title}', by.title)
+        : '',
+    );
 }
 
 export type Errors = Record<string, TranslationKey>;
