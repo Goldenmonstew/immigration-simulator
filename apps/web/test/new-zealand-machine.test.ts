@@ -521,6 +521,26 @@ test('questions use the standard types with their labels, values and states', ()
     label: t('nz.o.regPoints.3', 'en'),
   });
 
+  // Months that are counted on to a date have a limit.
+  const working: NzDraft = {
+    ...draft,
+    goals: ['sector'],
+    answers: {
+      skilled: {
+        sector: {
+          category: 'care',
+          periods: [{ kind: 'care', monthsInWindow: 24 }],
+        },
+      },
+    },
+  };
+  expect(
+    find(
+      questions(working, 'sector'),
+      'nz-skilled-sector-periods-0-monthsInWindow',
+    ),
+  ).toMatchObject({ type: 'number', min: 0, max: 1800, value: 24 });
+
   const parent = questions(draft, 'parent');
   // Yearly values cannot be confirmed empty.
   expect(

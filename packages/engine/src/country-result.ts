@@ -59,8 +59,9 @@ export interface CountryResult {
    */
   renewedCards?: RenewedCard[];
   /**
-   * UK partners: the first day the principal can settle before them, where
-   * the current-law date rests on that (SW 39.1(b)).
+   * UK partners and children: the first day the principal can settle before
+   * them, by any route, where the current-law date rests on that (SW 39.1(b),
+   * GT 27.1(b), SETF 12.1(b); contracts §24).
    */
   principalSettles?: IsoDate;
 }

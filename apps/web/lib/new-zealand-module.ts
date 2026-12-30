@@ -1,9 +1,11 @@
+import type { TranslationKey } from '../i18n';
 import type { CountryModule } from './country-module';
 import { today } from './dates';
 import {
   activeNzAnswers,
   decodeNzDraft,
   decodeStoredNzDraft,
+  nzStepDefinitions,
   restoreStoredNzDraft,
   validateNzStep,
   type NzDraft,
@@ -32,6 +34,8 @@ export const newZealandModule: CountryModule<NzDraft, NzWhatIf> = {
   decodeDraft: decodeNzDraft,
   decodeStoredDraft: decodeStoredNzDraft,
   restoreStoredDraft: restoreStoredNzDraft,
+  stepTitle: (step) =>
+    `nz.step.${nzStepDefinitions[step].key}` as TranslationKey,
   run: newZealandResult,
   earliestLabel: newZealandEarliestLabel,
   whatif: nzWhatIf,

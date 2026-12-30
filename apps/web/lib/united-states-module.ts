@@ -6,6 +6,7 @@ import {
   validateUnitedStatesStep,
   type UsDraft,
 } from './united-states-draft';
+import { usStepDefinitions } from './united-states-fields';
 import {
   unitedStatesMachine,
   unitedStatesResult,
@@ -45,6 +46,7 @@ export const unitedStatesModule: CountryModule<UsDraft, UnitedStatesWhatIf> = {
   activeAnswers: activeUnitedStatesAnswers,
   validateStep: validateUnitedStatesStep,
   decodeDraft: decodeUnitedStatesDraft,
+  stepTitle: (step) => `us.step.${usStepDefinitions[step].title}`,
   run: unitedStatesResult,
   whatif: unitedStatesWhatIf,
   policy: unitedStatesPolicy,

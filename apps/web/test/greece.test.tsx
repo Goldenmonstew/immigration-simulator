@@ -1083,6 +1083,35 @@ test('assuming no time outside Greece clears each whole absence summary (review9
   }
 });
 
+test.each([
+  ['familyTcn', 'sponsorLawfulYears', () => sponsorDraft, 150],
+  ['familyTcn', 'familyResidenceYears', () => autonomousDraft, 150],
+  ['familyTcn', 'yearsSinceFirstFamilyPermit', () => autonomousDraft, 150],
+  ['euFamily', 'maxOrdinaryAnnualAbsenceMonths', () => euFamilyDraft, 1800],
+] as const)(
+  '%s.%s has a limit, so that it can be counted back to a date',
+  (group, name, base, most) => {
+    const given = (value: number): GreeceDraft => ({
+      ...base(),
+      [group]: { ...base()[group], [name]: value },
+    });
+    const draft = given(most);
+    expect(gr.decodeDraft(draft)).toEqual(draft);
+    const later = gr.whatif.apply(draft, {
+      ...gr.whatif.initial(draft),
+      simulationDate: '2029-01-01',
+    });
+    for (const answers of [draft, later])
+      expect(gr.run(answers, 'en').columns).not.toHaveLength(0);
+    // A saved draft reopens at the question.
+    const reopened = gr.restoreStoredDraft!(given(most + 1));
+    expect(reopened.completed).toBe(false);
+    expect(gr.validateStep(reopened)).toEqual({
+      [`gr-${group}-${name}`]: 'gr.error.tooLong',
+    });
+  },
+);
+
 test('moving the date counts year answers from the start date they imply (review98-1 item 3)', () => {
   const later = (draft: GreeceDraft, simulationDate: string) =>
     gr.whatif.apply(draft, { ...gr.whatif.initial(draft), simulationDate });

@@ -3211,9 +3211,12 @@ describe('task 216: investment and business commitments after RV2.5 effective 30
   test('an old draft without the resident visa grant date is not assessed, and the engine leaves it UNKNOWN', () => {
     const draft = draftFor(invest, '2027-05-29', '2020-01-01');
     const old = withAnswers(draft, { residentVisa: { category: 'general' } });
-    expect(
-      readStoredDraft(nz, JSON.parse(JSON.stringify(old))),
-    ).toBeUndefined();
+    // A saved one reopens where the date is missing; a link is not loaded.
+    const reopened = readStoredDraft(nz, JSON.parse(JSON.stringify(old)))!;
+    expect(reopened.completed).toBe(false);
+    expect(nz.validateStep(reopened)).toEqual({
+      'nz-residentVisa-granted': 'nz.form.required',
+    });
     expect(decodeDraft(nz, encodeDraft(nz, old))).toBeUndefined();
     for (const locale of ['zh-CN', 'en'] as const) {
       const check = nz

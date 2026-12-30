@@ -1,4 +1,4 @@
-import { routeNames } from '@uk-immigration/policy-data';
+import { ROUTE_GROUPS, routeNames } from '@uk-immigration/policy-data';
 import { episodeOn } from '../../residence';
 import { defineRule, nameIn, textFor } from '../../rule';
 import type { Route } from '@uk-immigration/policy-data';
@@ -25,8 +25,10 @@ import {
   onSkilledWorkerPartner,
   onUkAncestry,
   selectsSkilledWorkerSettledChild,
+  spaced,
 } from './shared';
 import { ukAncestryResidence } from './ancestry';
+import { CAN_SETTLE, ROUTE_SOURCES } from './hong-kong-bno';
 import { longResidenceMet } from './long-residence';
 
 /** The route is still assessed when its applicant cannot file on this day. */
@@ -81,6 +83,55 @@ export function currentLawApplicationPresence(
                       ? { srcId: 'SRC-026', locator: 'UKA 10.2(d)' }
                       : undefined;
   return source && { ...presence, sources: [source] };
+}
+
+/**
+ * Permission that does not itself lead to settlement, but for a few cases
+ * (SRC-001 p24). Whether Leave Outside the Rules does turns on why it was
+ * granted.
+ */
+const isTemporary = (route: Route) =>
+  route !== 'LEAVE_OUTSIDE_THE_RULES' &&
+  ROUTE_GROUPS[route].some((group) => group === 'NOT_COUNTING');
+
+/**
+ * In place of `clScope` for someone who can settle on a permission recorded for
+ * later (contracts §23), where today there is nothing to settle on: on such a
+ * route, or before the first permission.
+ */
+export function scopeOfLater(ctx: RuleContext): RuleResult | undefined {
+  const { timeline, simulationDate } = ctx;
+  const L = textFor(ctx);
+  const current = episodeOn(timeline, simulationDate);
+  if (!current)
+    return timeline.episodes.some((e) => e.validFrom <= simulationDate)
+      ? undefined
+      : {
+          status: 'PASS',
+          explanation: L(
+            `${simulationDate} 还没有取得许可，按你登记的以后的许可推算。`,
+            `No permission has been granted yet on ${simulationDate}; projected on the permission you recorded for later.`,
+          ),
+          sources: clScope.meta.sources,
+        };
+  const { route } = current;
+  if (!isTemporary(route)) return undefined;
+  const name = nameIn(L, routeNames[route]);
+  const exceptions = CAN_SETTLE[route] === 'UNSURE';
+  return {
+    status: 'PASS',
+    explanation: L(
+      `当前的${name}许可本身不能直接定居${exceptions ? '（少数例外，本工具还没有收录）' : ''}，按长居（Long Residence）和你登记的以后的许可推算。`,
+      `The ${name} permission held now does not itself lead to settlement${exceptions ? ' (with a few exceptions that this tool does not cover yet)' : ''}; projected under Long Residence and on the permission you recorded for later.`,
+    ),
+    sources: [
+      { srcId: 'SRC-001', locator: 'p24' },
+      { srcId: 'SRC-005', locator: 'LR 11.1' },
+      ...(ROUTE_SOURCES[route] ?? []).filter(
+        ({ srcId }) => srcId !== 'SRC-001',
+      ),
+    ],
+  };
 }
 
 export const clScope = defineRule(
@@ -341,6 +392,18 @@ export const clScope = defineRule(
         explanation: L(
           `${simulationDate} 那天没有有效的许可${ended ? `，之前的最后一段到 ${ended} 到期` : ''}。现行规则要看申请那天持有哪条路线的许可，所以无法判断。`,
           `No permission is held on ${simulationDate}${ended ? `: the last one before it expired on ${ended}` : ''}. The current rules depend on the route of the permission held on the application date, so this cannot be assessed.`,
+        ),
+      };
+    }
+    if (
+      current.route === 'TIER_1' ||
+      current.route === 'OVERSEAS_BUSINESS_REPRESENTATIVE'
+    ) {
+      return {
+        status: 'UNKNOWN',
+        explanation: L(
+          `当前持${spaced(rn(current.route))}许可。现行法律栏只把这类许可算作以前的时间，计入 Skilled Worker、Global Talent、Hong Kong BN(O) 与 Long Residence 的年限；本工具还没有收录这条路线自己的定居条件，连续居留也不满 Long Residence 的 10 年，所以无法判断。`,
+          `Currently holds ${rn(current.route)} permission. The current law column counts such permission only as earlier time, towards Skilled Worker, Global Talent, Hong Kong BN(O) and Long Residence; this tool does not yet cover the settlement requirements of this route itself, and the 10 years for Long Residence are not met, so this cannot be assessed.`,
         ),
       };
     }

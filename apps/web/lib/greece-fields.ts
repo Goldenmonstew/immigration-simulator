@@ -26,7 +26,9 @@ export type GreeceField = {
   when?: (answers: Answers) => boolean;
 } & (
   | { type: 'boolean'; extra?: readonly GreeceOption[] }
-  | { type: 'date' | 'number' | 'integer' }
+  | { type: 'date' | 'integer' }
+  // Above `max` the number is a slip, and counts back to no date.
+  | { type: 'number'; max?: number }
   | { type: 'date-or'; alternative: GreeceOption }
   | {
       type: 'choice' | 'choice-set';
@@ -69,6 +71,18 @@ const dateOr = (
 const num = (name: string, o?: Options): GreeceField => ({
   ...base(name, o),
   type: 'number',
+});
+// Time that is counted back to a date.
+const MAX_YEARS = 150;
+const years = (name: string, o?: Options): GreeceField => ({
+  ...base(name, o),
+  type: 'number',
+  max: MAX_YEARS,
+});
+const months = (name: string, o?: Options): GreeceField => ({
+  ...base(name, o),
+  type: 'number',
+  max: MAX_YEARS * 12,
 });
 const int = (name: string, o?: Options): GreeceField => ({
   ...base(name, o),
@@ -329,7 +343,7 @@ export const settlementFields = {
     bool('lossEvidenceReady', { when: is('stage', 'reacquisition') }),
     bool('convertingTenYearCard'),
     date('statusGrantedOn'),
-    num('continuousOutsideEuMonths'),
+    months('continuousOutsideEuMonths'),
     num('continuousOutsideGreeceYears'),
     bool('formerBlueCardEndorsement'),
     bool('otherMemberStateLongTermOrRevocationGround'),
@@ -761,13 +775,13 @@ export const greekFamilySections: Partial<
     bool('siblingExtensionAlreadyGranted'),
     num('interruptionAfterExpiryYears'),
     num('longestConsecutiveAbsenceYears'),
-    num('maxAnnualAbsenceMonths', { hint: 'annualSummary' }),
+    months('maxAnnualAbsenceMonths', { hint: 'annualSummary' }),
     choice(
       'extendedAbsence',
       ['compulsory-service', 'single-serious-reason', 'ordinary'],
       { hint: 'extendedAbsence' },
     ),
-    num('extendedAbsenceMonths'),
+    months('extendedAbsenceMonths'),
   ],
   familyDocuments: flags(
     'appliedForFullPublicCover',
@@ -827,9 +841,9 @@ export const euFamilySections: Partial<Record<GreeceSection, GreeceField[]>> = {
     ...familyResidence,
     bool('priorCardIssued'),
     bool('permanentRightAcquired'),
-    num('maxOrdinaryAnnualAbsenceMonths', { hint: 'annualSummary' }),
+    months('maxOrdinaryAnnualAbsenceMonths', { hint: 'annualSummary' }),
     int('seriousAbsenceCount', { hint: 'seriousAbsence' }),
-    num('maxSeriousAbsenceMonths', { hint: 'seriousAbsence' }),
+    months('maxSeriousAbsenceMonths', { hint: 'seriousAbsence' }),
     group('early', [
       choice(
         'basis',
@@ -975,7 +989,7 @@ export const familyTcnSections: Partial<Record<GreeceSection, GreeceField[]>> =
         'refugee',
         'excluded',
       ]),
-      num('sponsorLawfulYears'),
+      years('sponsorLawfulYears'),
       date('sponsorLawfulFrom'),
       num('sponsorPermitDurationYears'),
       ...flags('sponsorPermitLeadsToPermanentResidence', 'sponsorPermitValid'),
@@ -1021,11 +1035,11 @@ export const familyTcnSections: Partial<Record<GreeceSection, GreeceField[]>> =
         'appliedForFullPublicCover',
         'privateCoverPermitted',
       ),
-      num('familyResidenceYears'),
+      years('familyResidenceYears'),
       date('firstFamilyPermitIssuedOn'),
-      num('yearsSinceFirstFamilyPermit'),
+      years('yearsSinceFirstFamilyPermit'),
       date('familyResidenceFrom'),
-      num('blueFamilyYearsInEU'),
+      years('blueFamilyYearsInEU'),
       date('blueFamilyResidenceFrom'),
       date('sponsorDiedOn'),
       num('priorMarriageYears'),

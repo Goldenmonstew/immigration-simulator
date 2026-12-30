@@ -418,6 +418,41 @@ describe('Canadian citizenship grants', () => {
     expect(uncertain.status).toBe('UNKNOWN');
     expect(uncertain.pendingDetails).toContain('PD-241');
   });
+  // Citizenship Act s.21; SRC-077 FAQ A11 (exceptions) and A12, whose example
+  // counts a sentence from July 1 to July 15 as 15 days.
+  test('days under a sentence do not count, and the exceptions are stated to those who may have one', () => {
+    const presence = (
+      citizenshipDays: ResidenceAnswers['citizenshipDays'],
+      answers?: ResidenceAnswers,
+    ) => check(cit({ citizenshipDays, ...answers }), '08').explanation;
+    const none = presence({ credits: [], exclusions: [] });
+    const sentenced = presence({
+      credits: [],
+      exclusions: [
+        { from: '2025-07-01', to: '2025-07-15', evidence: 'accepted' },
+      ],
+    });
+    expect(none).toContain('Evidence supports 1826 to 1826 days.');
+    // A14: a sentence served before the five years changes nothing.
+    expect(
+      presence({
+        credits: [],
+        exclusions: [
+          { from: '2019-01-01', to: '2019-12-31', evidence: 'accepted' },
+        ],
+      }),
+    ).toContain('Evidence supports 1826 to 1826 days.');
+    expect(sentenced).toContain('Evidence supports 1811 to 1811 days.');
+    const exceptions = /conditional discharge and youth sentences/;
+    expect(sentenced).toMatch(exceptions);
+    expect(presence({ credits: [] })).toMatch(exceptions);
+    expect(presence(undefined)).toMatch(exceptions);
+    expect(none).not.toMatch(exceptions);
+    // Service in the Canadian Armed Forces replaces the day count.
+    expect(
+      presence(undefined, { caf: { route: 'attached-or-seconded' } }),
+    ).not.toMatch(exceptions);
+  });
   test('tax year window follows signing including partial and non-required years', () => {
     const answers: ResidenceAnswers = {
       signingDate: '2026-01-01',

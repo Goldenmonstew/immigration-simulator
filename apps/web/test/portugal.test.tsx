@@ -14,6 +14,7 @@ import { GET as offlinePages } from '../app/offline-pages.json/route';
 import PortugalPage from '../app/portugal/page';
 import PortugalPolicyPage from '../app/portugal/policy/page';
 import PortugalSimulatePage from '../app/portugal/simulate/page';
+import { PortugalWhatIfControls } from '../app/portugal/whatif/controls';
 import sitemap from '../app/sitemap';
 import { ResultView } from '../components/result-view';
 import { SiteShell } from '../components/site-shell';
@@ -1018,6 +1019,72 @@ test('a renewal filing date cannot be after the simulation date', () => {
   });
 });
 
+test.each(['zh-CN', 'en'] as const)(
+  'a comparison date before something that has happened says what, and from which date it fits (%s)',
+  (locale) => {
+    const { whatif } = pt;
+    const said = (draft: PortugalDraft, simulationDate: string) => {
+      const knobs = { ...whatif.initial(draft), simulationDate };
+      const afterDraft = whatif.apply(draft, knobs);
+      return render(
+        <PortugalWhatIfControls
+          afterDraft={afterDraft}
+          knobs={knobs}
+          errors={whatif.validate(afterDraft, knobs)}
+          update={() => {}}
+        />,
+        locale,
+      ).match(/<p id="date-error"[^>]*>(.*?)<\/p>/)?.[1];
+    };
+    const naturalising = {
+      ...partnerDraft(['naturalisation', 'partner']),
+      pendingApplication: '2026-11-01',
+    };
+    const registered = {
+      ...naturalising,
+      partner: { ...naturalising.partner, pendingApplication: '2026-11-10' },
+    };
+    const renewing: PortugalDraft = {
+      ...permanentDraft({
+        kind: 'temporary',
+        from: '2025-02-01',
+        to: '2027-02-01',
+      }),
+      targets: ['renewal'],
+      // The receipt runs on to a later day, which is nothing past.
+      renewal: { filedOn: '2026-11-12', receiptExtendedThrough: '2027-05-11' },
+    };
+    const protectedSince: PortugalDraft = {
+      ...permanentDraft({ kind: 'temporary', from: '2023-06-01' }),
+      targets: ['long-term'],
+      trips: [{ departed: '2025-01-01', returned: '2025-08-20' }],
+      longTerm: {
+        basis: 'international-protection',
+        protectionApplicationDate: '2022-03-01',
+        protectionGrantedOn: '2023-05-20',
+        qualifyingProtectionGranted: true,
+        protectionContinuityVerified: true,
+      },
+    };
+    for (const [draft, before, label, date] of [
+      [naturalising, '2026-10-31', 'pendingApplication', '2026-11-01'],
+      // Of two, the later: only from then on do both fit.
+      [registered, '2026-10-01', 'partnerPending', '2026-11-10'],
+      [registered, '2026-11-09', 'partnerPending', '2026-11-10'],
+      [renewing, '2026-10-01', 'filedOn', '2026-11-12'],
+      [protectedSince, '2023-05-19', 'protectionGrantedOn', '2023-05-20'],
+    ] as const) {
+      const message = t('pt.whatif.tooEarly', locale)
+        .replaceAll('{question}', t(`pt.field.${label}`, locale))
+        .replaceAll('{date}', date);
+      expect(message).not.toMatch(/[{}]/);
+      expect(message).toContain(date);
+      expect(said(draft, before)).toBe(message);
+      expect(said(draft, date)).toBeUndefined();
+    }
+  },
+);
+
 // review102-1 problem 5.
 test('a blue-card long-term resident can answer the protection fee question', () => {
   const longTerm: PortugalDraft = {
@@ -1296,19 +1363,12 @@ test('what-if controls change copies of the draft and point to their conditions'
   expect(
     whatif.validate(permanent, { ...residenceKnobs, simulationDate: 'x' }),
   ).toEqual({ date: 'pt.error.date' });
-  // Shown under the simulation date itself, so it names the other dates.
   const filed = { ...draft, pendingApplication: '2026-11-01' };
   const early = whatif.validate(
     whatif.apply(filed, { ...knobs, simulationDate: '2026-10-01' }),
     { ...knobs, simulationDate: '2026-10-01' },
   );
   expect(early).toEqual({ date: 'pt.whatif.tooEarly' });
-  expect(t(early.date)).toBe(
-    '模拟日期早于问卷里已经发生的事项（如递交申请、获得保护），请选晚一些的日期。',
-  );
-  expect(t(early.date, 'en')).toMatch(
-    /^The simulation date is before something that has already happened/,
-  );
 
   expect(whatif.focusForRule('PT-A03', 'PT-NATURALISATION')).toBe(
     'natLanguage',
@@ -1333,6 +1393,13 @@ test('what-if controls change copies of the draft and point to their conditions'
 // residence card where the card does not change them (requests without one
 // take several times longer).
 const branches: PtFullRequest[] = [
+  // Renewed late, once the decree had kept the card valid for longer.
+  {
+    simulationDate: '2026-12-30',
+    route: 'other',
+    permits: [{ kind: 'golden-visa', from: '2023-07-01', to: '2025-06-30' }],
+    trips: [],
+  },
   {
     simulationDate: '2026-01-10',
     route: 'other',
@@ -1673,6 +1740,27 @@ const branches: PtFullRequest[] = [
     // Long enough for the limits of a temporary permit, if they apply to it.
     trips: [{ departed: '2022-01-01', returned: '2022-09-01' }],
   },
+  // Temporary protection, held still or before another permit, under the
+  // current nationality law and with an earlier application (task 293).
+  ...[undefined, '2026-03-01'].flatMap((pendingApplication) =>
+    [undefined, '2025-09-01'].map((next): PtFullRequest => ({
+      simulationDate: '2027-04-02',
+      route: 'stateless',
+      permits: [
+        { kind: 'temporary-protection', from: '2022-04-01', to: '2023-03-31' },
+        ...(next ? [{ kind: 'temporary' as const, from: next }] : []),
+      ],
+      trips: [],
+      residenceApplied: '2025-06-01',
+      pendingApplication,
+    })),
+  ),
+  {
+    simulationDate: '2026-12-30',
+    route: 'other',
+    permits: [{ kind: 'temporary-protection', from: '2022-04-01' }],
+    trips: [],
+  },
   // As long abroad once it has been renewed, on a day not entered.
   ...(
     ['temporary', 'study', 'golden-visa', 'international-protection'] as const
@@ -2004,6 +2092,7 @@ test('the policy page lists exactly the sources and pending details the engine c
     expect(
       (n >= 120 && n <= 127) ||
         (n >= 470 && n <= 499) ||
+        n === 542 ||
         n === 545 ||
         n === 546 ||
         n === 688 ||
@@ -2015,7 +2104,8 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 845 ||
         n === 848 ||
         n === 853 ||
-        (n >= 857 && n <= 860),
+        (n >= 857 && n <= 860) ||
+        (n >= 873 && n <= 878),
       id,
     ).toBe(true);
   }
@@ -3110,7 +3200,7 @@ test('an investment renewal asks when it was filed, and reads the answer (task 2
     pathway(draft, 'PT-GOLDEN-VISA').checks.find(
       ({ id }) => id === 'PT-D07-WINDOW',
     )!.status;
-  expect(inTime(renewal())).toBe('NOT_MET');
+  expect(inTime(renewal())).toBe('UNKNOWN');
   for (const name of filing) {
     const draft = renewal({ renewal: { [name]: '2026-11-20' } });
     expect(inTime(draft), name).toBe('MET');

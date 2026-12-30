@@ -17,7 +17,9 @@ import type { Lang } from '../rule';
 import type {
   BenefitEpisode,
   ImmigrationEpisode,
+  IncomeYear,
   IsoDate,
+  PersonTimeline,
   RuleContext,
 } from '../types';
 import {
@@ -55,13 +57,90 @@ const earningsAssumption = (L: Lang) =>
     'Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).',
   );
 
+/** The tax year the first permission recorded starts in, unless with it. */
+function firstYearOf({ episodes }: PersonTimeline) {
+  const from = episodes.map((e) => e.validFrom).sort()[0];
+  const taxYear = from && taxYearOf(addDays(from, -1));
+  return taxYear && taxYearOf(from) === taxYear ? { from, taxYear } : undefined;
+}
+
+/**
+ * Whether `income` is that of the year of the arrival, not a full one, and
+ * below the minimum: later tax years are then not taken as the same.
+ */
+export const isShortFirstYear = (
+  timeline: PersonTimeline,
+  { taxYear, earnings = 0, partnerEarnings = 0 }: IncomeYear,
+) =>
+  firstYearOf(timeline)?.taxYear === taxYear &&
+  earnings < es.values.earningsThresholdMinimum.value &&
+  earnings + partnerEarnings < es.values.householdEarningsThreshold.value;
+
+/** The income of a tax year as the reform's pathways count it. */
+export function esIncomeOf(
+  timeline: PersonTimeline,
+  taxYear: string,
+): IncomeYear | undefined {
+  const row = timeline.incomeYears.find((year) => year.taxYear === taxYear);
+  return row?.assumed && isShortFirstYear(timeline, row.assumed)
+    ? { ...row, assumed: undefined }
+    : incomeOf(timeline, taxYear);
+}
+
+/** What later tax years are taken as (withIncomeCarried), where `years` has any. */
+function carriedAssumption(
+  { timeline, locale }: RuleContext,
+  years: string[],
+): string[] {
+  const L = textFor({ locale });
+  const assumed = timeline.incomeYears.find(
+    (row) =>
+      row.assumed && row.earnings === undefined && years.includes(row.taxYear),
+  )?.assumed;
+  if (!assumed) return [];
+  const { taxYear, earnings, partnerEarnings } = assumed;
+  const amounts = [
+    earnings !== undefined && L(`本人 ${gbp(earnings)}`, gbp(earnings)),
+    partnerEarnings !== undefined &&
+      L(
+        `伴侣 ${gbp(partnerEarnings)}`,
+        `${gbp(partnerEarnings)} for the partner`,
+      ),
+  ]
+    .filter((amount) => amount !== false)
+    .join(L('，', ', '));
+  const first = firstYearOf(timeline);
+  if (isShortFirstYear(timeline, assumed))
+    return [
+      L(
+        `登记的第一段许可从 ${first!.from} 开始，${taxYear} 税年不满十二个月，那一年的收入（${amounts}）又低于最低收入要求，所以不拿它推算以后各税年，收入要另外确认；可以按全年的收入另算一次。`,
+        `The first permission recorded starts on ${first!.from}, so ${taxYear} was not a full year. Its earnings (${amounts}) are below the minimum and are not taken for later tax years, which are left to be confirmed; try it again with the earnings of a full year.`,
+      ),
+    ];
+  return [
+    L(
+      `以后各税年的收入按 ${taxYear} 税年推算：${amounts}。收入变了，日期也会变。`,
+      `Earnings in later tax years are taken as those of ${taxYear}: ${amounts}. If they change, so does the date.`,
+    ),
+    ...(first?.taxYear === taxYear
+      ? [
+          L(
+            `登记的第一段许可从 ${first.from} 开始，${taxYear} 税年不满十二个月，这样推算会偏低；可以按全年的收入另算一次。`,
+            `The first permission recorded starts on ${first.from}, so ${taxYear} was not a full year and this estimate is likely to be too low; try it again with the earnings of a full year.`,
+          ),
+        ]
+      : []),
+  ];
+}
+
 /** Best years (SRC-001 p16–p17): compare completed tax years and check the window edges. */
 function bestYears(
-  { timeline, simulationDate, locale, principal }: RuleContext,
+  ctx: RuleContext,
   threshold: number,
   { required, window }: BestYears,
   household: boolean,
 ) {
+  const { timeline, simulationDate, locale, principal } = ctx;
   const years = taxYearsBefore(simulationDate, window);
   const current = episodeOn(timeline, simulationDate);
   // PD-056 models a partner dependant assessed with their recorded principal.
@@ -71,7 +150,7 @@ function bestYears(
     current.dependantOf === 'PARTNER';
   const householdThreshold = es.values.householdEarningsThreshold.value;
   const yearStatus = (taxYear: string) => {
-    const income = incomeOf(timeline, taxYear);
+    const income = esIncomeOf(timeline, taxYear);
     const own = income?.earnings;
     if (own !== undefined && own >= threshold) return 'OWN';
     if (
@@ -169,6 +248,7 @@ function bestYears(
     explanation,
     withPartner,
     householdMatters,
+    carried: carriedAssumption(ctx, years),
     ...(!inputMissing && pendingDetails.length > 0 && { pendingDetails }),
   } as const;
 }
@@ -196,7 +276,7 @@ function earningsRule(
   return defineRule(
     { id, ruleSetId: RULE_SET, title, titleEn, sources, pendingDetails },
     (ctx) => {
-      const { status, explanation, pendingDetails } = bestYears(
+      const { status, explanation, carried, pendingDetails } = bestYears(
         ctx,
         threshold,
         years,
@@ -206,7 +286,7 @@ function earningsRule(
         status,
         explanation,
         ...(pendingDetails && { pendingDetails }),
-        assumptions: [earningsAssumption(textFor(ctx))],
+        assumptions: [earningsAssumption(textFor(ctx)), ...carried],
       };
     },
   );
@@ -301,7 +381,7 @@ export const esEarnings10Y = defineRule(
         ],
       };
     }
-    const { withPartner, householdMatters, ...result } = bestYears(
+    const { withPartner, householdMatters, carried, ...result } = bestYears(
       ctx,
       es.values.earningsThresholdMinimum.value,
       es.values.bestYears10Year.value,
@@ -309,6 +389,7 @@ export const esEarnings10Y = defineRule(
     );
     const assumptions = [
       earningsAssumption(L),
+      ...carried,
       L(
         `最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的"申请前 ${es.values.bestYears10Year.value.window} 年中 ${es.values.bestYears10Year.value.required} 年"计算；第 15 页另有"至少 3 年"的说法（PD-041）。`,
         `Minimum earnings are calculated as “${es.values.bestYears10Year.value.required} of the ${es.values.bestYears10Year.value.window} years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).`,

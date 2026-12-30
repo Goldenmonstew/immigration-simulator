@@ -3,8 +3,11 @@ import {
   activeSkilledWorkerFiveYear,
   activeSkilledWorkerRowE,
   activeUkStudentFunds,
+  addDays,
+  addMonths,
   bnoCriminalityText,
   conflictingSevereDisabilityPremiums,
+  continuousRun,
   evaluate,
   evaluateUkStudentFunds,
   excessPremiumCounts,
@@ -89,6 +92,36 @@ export function currentEpisode(draft: Draft) {
     .sort((a, b) => (a.validFrom < b.validFrom ? 1 : -1))[0];
 }
 
+// An application takes six months in the example the official guidance gives
+// (SRC-057, Overstaying exceptions). Some take longer, so up to a year may
+// have been spent waiting; after that, the person has more likely been away.
+const LONGEST_WAIT_MONTHS = 12;
+
+/**
+ * The gap before an episode, where short enough to have been spent waiting for
+ * its decision. The permission before it may have stayed valid until then
+ * (Immigration Act 1971 s 3C, SRC-055), while its papers give the earlier
+ * date.
+ */
+export function gapBefore(episodes: ImmigrationEpisode[], index: number) {
+  const { validFrom } = episodes[index];
+  const previous = episodes
+    .filter((episode) => episode.validFrom < validFrom)
+    .sort((a, b) => (a.validTo < b.validTo ? 1 : -1))[0];
+  if (!validDate(validFrom) || !previous || !validDate(previous.validTo))
+    return undefined;
+  const { validTo } = previous;
+  const until = addDays(validFrom, -1);
+  if (until <= validTo || until > addMonths(validTo, LONGEST_WAIT_MONTHS))
+    return undefined;
+  return {
+    previous: episodes.indexOf(previous),
+    validTo,
+    until,
+    days: (Date.parse(until) - Date.parse(validTo)) / 86_400_000,
+  };
+}
+
 export function needsPrincipal(draft: Draft): boolean {
   return (
     draft.timeline.skilledWorkerSettledChild === true ||
@@ -116,13 +149,16 @@ export function stepSequence(draft: Draft): number[] {
   return [0, 1, 2, ...(needsPrincipal(draft) ? [9] : []), 3, 4, 5, 6, 7, 8];
 }
 
-export function taxYearsBefore(date: string): string[] {
+/** The tax year a date falls in, as the year it starts in. */
+const taxYearOf = (date: string) =>
+  Number(date.slice(0, 4)) - (date.slice(5) < '04-06' ? 1 : 0);
+
+export function taxYearsBefore(date: string, count = 7): string[] {
   // Typed digit by digit, 2029 is first reported as 0002, 0020 and 0202.
   if (!validDate(date) || date.startsWith('0')) return [];
-  const year = Number(date.slice(0, 4));
-  const currentStart = date.slice(5) >= '04-06' ? year : year - 1;
-  return Array.from({ length: 7 }, (_, index) => {
-    const start = currentStart - index - 1;
+  const current = taxYearOf(date);
+  return Array.from({ length: count }, (_, index) => {
+    const start = current - index - 1;
     return `${start}-${String(start + 1).slice(-2)}`;
   });
 }
@@ -345,14 +381,17 @@ export function draftReducer(state: Draft, action: Action): Draft {
         },
       };
     case 'date': {
-      const withIncomeWindow = (timeline: PersonTimeline) => {
-        const incomeYears = [...timeline.incomeYears];
-        for (const taxYear of taxYearsBefore(action.date)) {
-          if (!incomeYears.some((row) => row.taxYear === taxYear))
-            incomeYears.push({ taxYear });
-        }
-        return { ...timeline, incomeYears };
-      };
+      const withIncomeWindow = (timeline: PersonTimeline) => ({
+        ...timeline,
+        incomeYears: [
+          ...timeline.incomeYears,
+          ...visibleIncomeYears({
+            ...state,
+            timeline,
+            simulationDate: action.date,
+          }).filter((row) => !timeline.incomeYears.includes(row)),
+        ],
+      });
       return {
         ...state,
         completed: false,
@@ -404,12 +443,39 @@ export function neededAssumptions(draft: Draft): Draft {
   };
 }
 
+/**
+ * How many tax years are asked about: seven or, for someone working on
+ * Protection Work and Study, every complete one since that permission began,
+ * which is all its rule can count (ES-PROTECTION-CONTRIBUTION).
+ */
+function incomeYearCount({ timeline, simulationDate }: Draft): number {
+  if (
+    !validDate(simulationDate) ||
+    timeline.episodes.some(
+      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
+    )
+  )
+    return 7;
+  const { episodes } = continuousRun(
+    timeline,
+    simulationDate,
+    ({ route }) => route === 'PROTECTION_WORK_AND_STUDY',
+  );
+  const current = episodes.at(-1);
+  if (current?.role !== 'MAIN' || current.sustainedActivity !== 'WORK')
+    return 7;
+  // Never from before birth, however the start was mistyped.
+  const [, from] = [timeline.dateOfBirth, episodes[0].validFrom].sort();
+  const first = taxYearOf(from) + (from.slice(5) === '04-06' ? 0 : 1);
+  return Math.max(7, taxYearOf(simulationDate) - first);
+}
+
+/** The tax years asked about, latest first, with what was filled in. */
 export function visibleIncomeYears(draft: Draft): IncomeYear[] {
-  return taxYearsBefore(draft.simulationDate).map(
+  const { incomeYears } = draft.timeline;
+  return taxYearsBefore(draft.simulationDate, incomeYearCount(draft)).map(
     (taxYear) =>
-      draft.timeline.incomeYears.find((row) => row.taxYear === taxYear) ?? {
-        taxYear,
-      },
+      incomeYears.find((row) => row.taxYear === taxYear) ?? { taxYear },
   );
 }
 
@@ -507,7 +573,6 @@ const activeScreening = ({ criminality, breach, debt }: Screening) => ({
  * again, but are not shared or assessed.
  */
 export function activeUkAnswers(draft: Draft): Draft {
-  const years = taxYearsBefore(draft.simulationDate);
   const person = (
     timeline: PersonTimeline,
     screening: Screening | undefined,
@@ -530,6 +595,9 @@ export function activeUkAnswers(draft: Draft): Draft {
     const partner = hasFamilyPartnerFiveYear(timeline);
     const protectionRoute = timeline.episodes.some((episode) =>
       ROUTE_GROUPS[episode.route].some((group) => group === 'PROTECTION'),
+    );
+    const years = visibleIncomeYears({ ...draft, timeline }).map(
+      (row) => row.taxYear,
     );
     const child = principal
       ? undefined
@@ -822,6 +890,28 @@ export function runPrincipalSimulation(
 }
 
 /**
+ * The principal's own result under current law on the day a comparison takes
+ * them as settled first (`takenAsSettledOn`, contracts §24).
+ */
+const principalOnSettling = (active: Draft, locale?: Locale) =>
+  runPrincipalSimulation(
+    { ...active, simulationDate: active.principal!.takenAsSettledOn! },
+    locale,
+  )?.byRuleSet[currentLaw2026_11.ruleSetId];
+
+/**
+ * Whether they meet everything that day on another route than the 5 years of a
+ * Skilled Worker, the only one an earlier refusal bars: then it has no bearing.
+ */
+export function settlesDespiteRefusal(draft: Draft): boolean {
+  const law = principalOnSettling(activeUkAnswers(draft));
+  return (
+    law?.outcome === 'LIKELY_ELIGIBLE' &&
+    !law.decidedBy?.includes('CL-SW-RESIDENCE-5Y')
+  );
+}
+
+/**
  * What to say where a comparison takes the principal as settled first
  * (`takenAsSettledOn`, contracts §24): by which residence rule, where their own
  * result on that day tells, and what it rests on. A refusal before it only bars
@@ -830,11 +920,7 @@ export function runPrincipalSimulation(
 export function principalSettledFirst(draft: Draft, locale: Locale): string {
   const active = activeUkAnswers(draft);
   const principal = active.principal!;
-  const date = principal.takenAsSettledOn!;
-  const law = runPrincipalSimulation(
-    { ...active, simulationDate: date },
-    locale,
-  )?.byRuleSet[currentLaw2026_11.ruleSetId];
+  const law = principalOnSettling(active, locale);
   const complete =
     law?.rules.filter(
       ({ id, status }) => /^CL-.*-RESIDENCE/.test(id) && status === 'PASS',
@@ -859,7 +945,7 @@ export function principalSettledFirst(draft: Draft, locale: Locale): string {
       : 'principal.takenAsSettled',
     locale,
   )
-    .replace('{date}', date)
+    .replace('{date}', principal.takenAsSettledOn!)
     .replace(
       '{by}',
       by
@@ -1057,14 +1143,11 @@ export function validateStep(draft: Draft): Errors {
     if (rowE.acceptsAllowances)
       amount(`${prefix}-eligibleAllowances`, fields.eligibleAllowances);
     if (rowE.cappedPay) amount(`${prefix}-cappedPay`, fields.cappedPay);
-    amount(`${prefix}-weeklyHours`, fields.weeklyHours);
-    if (fields.weeklyHours === 0)
-      errors[`${prefix}-weeklyHours`] = 'error.number';
-    if (rowE.nationalFte) {
-      amount(`${prefix}-nationalFte`, fields.nationalFte);
-      if (fields.nationalFte === 0)
-        errors[`${prefix}-nationalFte`] = 'error.number';
-    }
+    const { weeklyHours, nationalFte } = fields;
+    if (weeklyHours !== undefined && !(weeklyHours > 0))
+      errors[`${prefix}-weeklyHours`] = 'error.positive';
+    if (rowE.nationalFte && nationalFte !== undefined && !(nationalFte > 0))
+      errors[`${prefix}-nationalFte`] = 'error.positive';
   };
   const validateMaintenance = (person: PersonTimeline, principal = false) => {
     const { applies, confirmed, usesMaintenance } = familyMaintenanceFields(

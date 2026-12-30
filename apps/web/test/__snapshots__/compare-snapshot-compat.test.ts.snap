@@ -89,7 +89,7 @@ exports[`baseline ca / result and comparison snapshot compatibility 1`] = `
       "CA-CITIZENSHIP: UNKNOWN",
       "CA-CITIZENSHIP / CA-R06: UNKNOWN PD-241",
       "CA-CITIZENSHIP / CA-R07: UNKNOWN PD-241",
-      "CA-CITIZENSHIP / CA-R08: UNKNOWN PD-241 {time}",
+      "CA-CITIZENSHIP / CA-R08: UNKNOWN PD-241 [21] {time}",
       "CA-CITIZENSHIP / CA-R09: UNKNOWN PD-242 [2021, 2026]",
       "CA-CITIZENSHIP / CA-R10: UNKNOWN",
       "CA-CITIZENSHIP / CA-R11: UNKNOWN [15, 20, 45]",

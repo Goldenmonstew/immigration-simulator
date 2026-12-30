@@ -1052,7 +1052,12 @@ export function employmentChecks(
                 `请确认是否经区域中心投资：基建项目只有在区域中心计划下才适用较低的投资额，否则至少要投资标准项目的 USD ${amounts.standardUsd}。`,
                 `Confirm whether you invest through a regional center: only infrastructure projects under that program get the reduced amount, and others need the standard USD ${amounts.standardUsd}. `,
               ]
-            : ['', ''];
+            : petitionReceipt === undefined
+              ? [
+                  '请先填写“基础请愿收件日（I-140 以外）”：投资额按收件日所在的档次定，没有这个日期无法判断。',
+                  'Enter the “Underlying petition receipt date (other than I-140)” first: the minimum investment depends on it. ',
+                ]
+              : ['', ''];
     const approvedProject = facts.has('investmentProject');
     return [
       ...based,

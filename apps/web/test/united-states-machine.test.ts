@@ -517,6 +517,7 @@ test('questions use the standard types with their labels, values and states', ()
     type: 'number',
     integer: false,
     min: 0,
+    max: 150,
     value: 'pending',
     state: 'answered',
     alternatives: [{ value: 'pending', label: t('us.option.pending', 'en') }],

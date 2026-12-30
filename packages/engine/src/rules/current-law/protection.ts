@@ -1,9 +1,18 @@
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import { addYears, fullYears, fullYearsEn } from '../../dates';
-import { continuousRun } from '../../residence';
+import {
+  continuousRun,
+  firstDue,
+  nextKnownApplicationDate,
+} from '../../residence';
 import { defineRule, textFor } from '../../rule';
 import type { IsoDate, RuleContext } from '../../types';
-import { RULE_SET, isProtection, protectionPermission } from './shared';
+import {
+  RULE_SET,
+  completesFrom,
+  isProtection,
+  protectionPermission,
+} from './shared';
 
 /**
  * Use the continuous protection permission history to find the start of
@@ -20,6 +29,31 @@ export function protectionStart({
     permission.validTo < simulationDate ? permission.validTo : simulationDate;
   return continuousRun(timeline, reference, isProtection).episodes[0]
     ?.validFrom;
+}
+
+const dueFrom = (start: IsoDate) =>
+  addYears(start, cl.values.protectionQualifyingYears.value);
+
+/**
+ * The first day to apply, as an assessment on that day finds. In the UK on
+ * that day (STP 1.2(c)), so a declared trip can put it off, unless `anywhere`.
+ */
+export function protectionFiling(
+  { timeline, simulationDate }: RuleContext,
+  anywhere = false,
+): { start: IsoDate; applicationDate: IsoDate } | undefined {
+  const startOn = (day: IsoDate) =>
+    protectionStart({ timeline, simulationDate: day });
+  const applicationDate = firstDue(timeline, simulationDate, (day) => {
+    const start = startOn(day);
+    const due = start && dueFrom(start);
+    return due && due <= day && !anywhere
+      ? nextKnownApplicationDate(timeline, day)
+      : due;
+  });
+  return applicationDate
+    ? { start: startOn(applicationDate)!, applicationDate }
+    : undefined;
 }
 
 export const clProtectionResidence5Y = defineRule(
@@ -70,7 +104,13 @@ export const clProtectionResidence5Y = defineRule(
         ),
       );
     }
-    const due = addYears(start, years);
+    const due = dueFrom(start);
+    const completes = completesFrom(
+      start,
+      years,
+      protectionFiling(ctx, true)?.start,
+      L,
+    );
     return due <= ctx.simulationDate
       ? {
           status: 'PASS',
@@ -83,8 +123,8 @@ export const clProtectionResidence5Y = defineRule(
       : {
           status: 'FAIL',
           explanation: L(
-            `自 ${start} 起在英国连续持 refugee status 或 humanitarian protection，截至 ${ctx.simulationDate} 满 ${fullYears(start, ctx.simulationDate)} 年；${due} 满 ${years} 年（STP 3.1）。`,
-            `Continuously in the UK with refugee status or humanitarian protection since ${start}: ${fullYearsEn(start, ctx.simulationDate)} by ${ctx.simulationDate}; ${years} years are completed on ${due} (STP 3.1).`,
+            `自 ${start} 起在英国连续持 refugee status 或 humanitarian protection，截至 ${ctx.simulationDate} 满 ${fullYears(start, ctx.simulationDate)} 年；${completes}（STP 3.1）。`,
+            `Continuously in the UK with refugee status or humanitarian protection since ${start}: ${fullYearsEn(start, ctx.simulationDate)} by ${ctx.simulationDate}; ${completes} (STP 3.1).`,
           ),
           assumptions,
         };

@@ -21,6 +21,7 @@ import { LocaleContext } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
 import {
   activePersonDraft,
+  activeUkAnswers,
   createDraft,
   draftReducer,
   needsPrincipal,
@@ -204,11 +205,12 @@ test.each(['zh-CN', 'en'] as const)(
     const name = (route: engine.ImmigrationEpisode['route']) =>
       routeNames[route][locale];
     const choose = (route: engine.ImmigrationEpisode['route']) =>
-      locale === 'en' ? `: choose ${name(route)}.` : `：选“${name(route)}”。`;
-    const notCounted =
+      locale === 'en' ? `: choose ${name(route)}.` : `：选“${name(route)}”`;
+    // In English two options have the very name of the visa.
+    const ownOption = (route: engine.ImmigrationEpisode['route']) =>
       locale === 'en'
-        ? 'does not yet count this time towards the qualifying period on routes such as Skilled Worker, Global Talent and Hong Kong BN(O), so the actual date may be earlier. It does count it towards Long Residence.'
-        : '先不把这段时间计入技术工作者、全球人才、BN(O) 等路线的合格年限，实际日期可能更早；长居照样计入。';
+        ? `${name(route)}: it has an option of its own.`
+        : choose(route);
     // The applicant's own form and the principal's.
     for (const principal of [false, true]) {
       const html = show(EpisodesStep, principal);
@@ -216,6 +218,12 @@ test.each(['zh-CN', 'en'] as const)(
       expect(others).toEqual([]);
       expect(html).not.toMatch(/<details[^>]* open/);
       expect(before).not.toContain('<fieldset');
+      // The box above it has its words beside it, as every box here does; as a
+      // text field it was drawn in the middle of the line.
+      if (!principal)
+        expect(before).toMatch(
+          /<div class="[^"]*checkboxes[^"]*"><label><input id="sw-settled-child" aria-describedby="sw-settled-child-hint" type="checkbox"\/><span>[^<]+<\/span><\/label><p id="sw-settled-child-hint"/,
+        );
       const [content, periods] = note.split('</details>');
       expect(content).toContain(
         `<summary>${t('episodes.olderVisas', locale)}</summary>`,
@@ -225,24 +233,28 @@ test.each(['zh-CN', 'en'] as const)(
         /Tier 1.*Tier 2.*Innovator/,
       );
       const items = [...content.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
-      expect(items).toHaveLength(5);
-      for (const [index, [visa, route]] of (
+      expect(items).toHaveLength(6);
+      for (const [index, [visa, said]] of [
+        ['Tier 2 (General)', choose('SKILLED_WORKER')],
+        ['Tier 1 (Exceptional Talent)', choose('GLOBAL_TALENT')],
+        ['Innovator', choose('INNOVATOR_FOUNDER')],
+        ['Tier 1 (Entrepreneur', ownOption('TIER_1')],
         [
-          ['Tier 2 (General)', 'SKILLED_WORKER'],
-          ['Tier 1 (Exceptional Talent)', 'GLOBAL_TALENT'],
-          ['Innovator', 'INNOVATOR_FOUNDER'],
-          ['Representative of an Overseas Business', 'OTHER'],
-          ['Short-term Student (English language)', 'VISIT'],
-        ] as const
-      ).entries()) {
+          'Representative of an Overseas Business',
+          ownOption('OVERSEAS_BUSINESS_REPRESENTATIVE'),
+        ],
+        ['Short-term Student (English language)', choose('VISIT')],
+      ].entries()) {
         expect(items[index]).toContain(visa);
-        expect(items[index]).toContain(choose(route));
+        expect(items[index]).toContain(said);
       }
-      // Tier 1 and Representative of an Overseas Business count towards the
-      // qualifying period (SW 21.2(f)-(g), GT 11.3); entered as Other, they
-      // are left out there, not from the ten years (LR 11.1(a)), as below.
-      expect(items[3]).toContain(notCounted);
-      expect(items[4]).toContain(
+      // The rules leave that one out (SW 21.2(g), GT 11.3(f)).
+      expect(items[3]).toContain(
+        locale === 'en'
+          ? `For Tier 1 (Graduate Entrepreneur), choose ${name('OTHER')}.`
+          : `Tier 1 (Graduate Entrepreneur) 选“${name('OTHER')}”。`,
+      );
+      expect(items[5]).toContain(
         locale === 'en'
           ? `${name('STUDENT')} or ${name('OTHER')} would`
           : `选成“${name('STUDENT')}”或“${name('OTHER')}”`,
@@ -253,12 +265,13 @@ test.each(['zh-CN', 'en'] as const)(
       expect(periods).not.toContain('episode-0-route-hint');
       expect(periods).not.toContain('Tier 2 (General)');
     }
-    // The route held at settlement has no time to count.
     const held = show(BasicStep, true).match(
       /<p id="principal-settled-route-hint"[^>]*>(.*?)<\/p>/,
     )![1];
     expect(held).toContain('Tier 2 (General)');
-    expect(held).not.toContain(notCounted);
+    if (locale === 'zh-CN')
+      expect(held).toContain(`选“${name('OVERSEAS_BUSINESS_REPRESENTATIVE')}”`);
+    expect(held).not.toContain(name('OTHER'));
     const fiveYears = (first: engine.ImmigrationEpisode['route']) => {
       const applicant = lasted(first);
       applicant.timeline.episodes.push({
@@ -270,6 +283,9 @@ test.each(['zh-CN', 'en'] as const)(
       return runSimulation({ ...applicant, simulationDate: '2020-01-01' })
         .byRuleSet['current-law-2026-11']!.earliestDate!;
     };
+    // Why it matters: they count towards the five years, Other does not.
+    for (const older of ['TIER_1', 'OVERSEAS_BUSINESS_REPRESENTATIVE'] as const)
+      expect(fiveYears(older)).toBe(fiveYears('GLOBAL_TALENT'));
     expect(fiveYears('OTHER') > fiveYears('GLOBAL_TALENT')).toBe(true);
     // Why: with another option the ten years start too early (LR 11.1(a)).
     const tenYears = (first: engine.ImmigrationEpisode['route']) => {
@@ -295,6 +311,193 @@ test.each(['zh-CN', 'en'] as const)(
     expect(tenYears('OTHER')).toBe(tenYears('STUDENT'));
   },
 );
+
+test('the older visas with an option of their own ask what other earlier visas do', () => {
+  const asked = (route: engine.ImmigrationEpisode['route']) => {
+    const draft = currentLawDraft({
+      route,
+      role: 'MAIN',
+      validFrom: '2019-01-01',
+      validTo: '2019-06-30',
+    });
+    const Shown = () => {
+      const kit = useQuestionKit(draft, () => {}, {});
+      return (
+        <EpisodesStep
+          form={{ ...kit, remove: () => null } as unknown as FormKit}
+        />
+      );
+    };
+    return [
+      ...renderToStaticMarkup(<Shown />).matchAll(/ id="(episode-0-[^"]*)"/g),
+    ].map((m) => m[1]);
+  };
+  const others = asked('MINISTER_OF_RELIGION');
+  expect(others).toContain('episode-0-role');
+  for (const route of ['TIER_1', 'OVERSEAS_BUSINESS_REPRESENTATIVE'] as const)
+    expect(asked(route)).toEqual(others);
+});
+
+test('the result page names the permissions entered as Other that would bring the date forward as one of those, and no others', () => {
+  type Episode = engine.ImmigrationEpisode;
+  const earlier = (
+    route: Episode['route'],
+    role: Episode['role'] = 'MAIN',
+  ): Episode => ({
+    route,
+    role,
+    ...(role === 'DEPENDANT' && { dependantOf: 'PARTNER' }),
+    validFrom: '2022-06-01',
+    validTo: '2024-05-31',
+  });
+  const now = (route: Episode['route'], patch = {}): Episode => ({
+    route,
+    role: 'MAIN',
+    validFrom: '2024-06-01',
+    validTo: '2029-05-31',
+    ...patch,
+  });
+  const other = (validFrom: string, validTo: string): Episode => ({
+    ...earlier('OTHER'),
+    validFrom,
+    validTo,
+  });
+  const worker = now('SKILLED_WORKER', { socCode: '2136', salary: 60000 });
+  const base = createDraft();
+  const person = (episodes: Episode[]): engine.PersonTimeline => ({
+    ...base.timeline,
+    dateOfBirth: '1990-01-01',
+    nationality: 'CHN',
+    english: { cefrLevel: 'B2' },
+    lifeInTheUk: { passed: true },
+    episodes,
+  });
+  const screening = { criminality: 'no', breach: 'no', debt: 'no' } as const;
+  /** The start of the notice as shown, or nothing. */
+  const said = (
+    episodes: Episode[],
+    principal?: Episode[],
+    locale: engine.Locale = 'en',
+  ) => {
+    const relationships = principal && [
+      { type: 'PARTNER', otherPartyStatus: 'OTHER' } as const,
+    ];
+    const draft = {
+      ...base,
+      completed: true,
+      simulationDate: '2026-12-29',
+      screening,
+      timeline: {
+        ...person(episodes),
+        ...(relationships && { relationships }),
+      },
+      ...(principal && {
+        principal: { ...person(principal), relationships: relationships! },
+        principalScreening: screening,
+        principalCompleted: true,
+      }),
+    };
+    const html = renderToStaticMarkup(
+      <LocaleContext value={{ locale, setLocale: () => {} }}>
+        <ResultView
+          result={runSimulation(activeUkAnswers(draft), locale)}
+          draft={draft}
+        />
+      </LocaleContext>,
+    );
+    return html.match(
+      locale === 'en'
+        ? /<p class="[^"]*">Permission ([^<]*) is entered in the questionnaire as “Other”/
+        : /<p class="[^"]*">([^<]*) 的许可在问卷里选的是“其他”/,
+    )?.[1];
+  };
+  const last = 'from 2022-06-01 to 2024-05-31';
+  expect(said([earlier('OTHER'), worker])).toBe(last);
+  // The rules on Skilled Workers count a main applicant's time alone.
+  expect(said([earlier('OTHER', 'DEPENDANT'), worker])).toBeUndefined();
+  expect(said([earlier('OTHER', 'DEPENDANT'), now('HONG_KONG_BNO')])).toBe(
+    last,
+  );
+  // Entered as what it was, not next to the rest, or with nothing left to wait.
+  expect(said([earlier('TIER_1'), worker])).toBeUndefined();
+  expect(
+    said([
+      other('2022-06-01', '2023-05-31'),
+      { ...earlier('STUDENT'), validFrom: '2023-06-01' },
+      worker,
+    ]),
+  ).toBeUndefined();
+  expect(
+    said([
+      other('2022-06-01', '2022-12-31'),
+      { ...worker, validFrom: '2021-06-01' },
+    ]),
+  ).toBeUndefined();
+  // Nor where the date would be a later one.
+  expect(
+    said([
+      other('2016-04-06', '2026-12-18'),
+      other('2026-12-19', '2027-02-19'),
+    ]),
+  ).toBeUndefined();
+  // Of two, one with a gap after it would still not count.
+  const old = other('2018-01-01', '2020-12-31');
+  expect(said([old, earlier('OTHER'), worker])).toBe(last);
+  // One right after the other, both do.
+  const two = [
+    other('2022-01-01', '2023-05-31'),
+    other('2023-06-01', '2024-05-31'),
+    worker,
+  ];
+  expect(said(two)).toBe(
+    'from 2022-01-01 to 2023-05-31, from 2023-06-01 to 2024-05-31',
+  );
+  expect(said(two, undefined, 'zh-CN')).toBe(
+    '2022-01-01 至 2023-05-31、2023-06-01 至 2024-05-31',
+  );
+  // One still to start is named where the date waits for it, and not where it
+  // comes after.
+  expect(
+    said([
+      { ...worker, validTo: '2027-05-31' },
+      other('2027-06-01', '2028-05-31'),
+      { ...worker, validFrom: '2028-06-01', validTo: '2033-05-31' },
+    ]),
+  ).toBe('from 2027-06-01 to 2028-05-31');
+  expect(
+    said([earlier('OTHER'), worker, other('2029-06-01', '2031-05-31')]),
+  ).toBe(last);
+  // However many there are.
+  const months = [
+    ['2023-12-01', '2023-12-31'],
+    ['2024-01-01', '2024-01-31'],
+    ['2024-02-01', '2024-02-29'],
+    ['2024-03-01', '2024-03-31'],
+    ['2024-04-01', '2024-04-30'],
+    ['2024-05-01', '2024-05-31'],
+  ];
+  expect(said([...months.map(([from, to]) => other(from, to)), worker])).toBe(
+    months.map(([from, to]) => `from ${from} to ${to}`).join(', '),
+  );
+  // With both, the five years are up and the job is asked for: no date at all.
+  expect(
+    said([
+      other('2017-08-23', '2022-06-16'),
+      other('2022-06-17', '2025-12-10'),
+      now('SKILLED_WORKER', { validFrom: '2025-12-11' }),
+    ]),
+  ).toBe('from 2022-06-17 to 2025-12-10');
+  // A dependant's date waits for the principal's.
+  const partner = { role: 'DEPENDANT', dependantOf: 'PARTNER' } as const;
+  const wife = [{ ...now('SKILLED_WORKER', partner), validFrom: '2022-01-01' }];
+  expect(said(wife, [old, earlier('OTHER'), worker])).toBe(
+    `held by the principal applicant ${last}`,
+  );
+  expect(said(wife, [earlier('OTHER'), worker], 'zh-CN')).toBe(
+    '主申请人 2022-06-01 至 2024-05-31',
+  );
+  expect(said(wife, [earlier('TIER_1'), worker])).toBeUndefined();
+});
 
 test.each([false, true])(
   'family financial inputs reach the engine and change the result, principal = %s',
@@ -1410,18 +1613,30 @@ test.each([false, true])(
   },
 );
 
-test('unspecified Global Talent and family permission inputs remain insufficient information', () => {
-  for (const episode of episodes.slice(0, 2)) {
-    const draft = currentLawDraft({
-      ...episode,
-      globalTalentEndorsement: undefined,
-      globalTalentCriteria: undefined,
-      familyPermission: undefined,
-    });
-    expect(runSimulation(draft).byRuleSet['current-law-2026-11']?.outcome).toBe(
-      'INSUFFICIENT_INFORMATION',
-    );
-  }
+test('unspecified Global Talent and family permission inputs leave that route open', () => {
+  const [talent, family] = episodes.slice(0, 2).map(
+    (episode) =>
+      runSimulation(
+        currentLawDraft({
+          ...episode,
+          globalTalentEndorsement: undefined,
+          globalTalentCriteria: undefined,
+          familyPermission: undefined,
+        }),
+      ).byRuleSet['current-law-2026-11']!,
+  );
+  const status = ({ rules }: typeof talent, id: string) =>
+    rules.find((rule) => rule.id === id)?.status;
+  // Complete at the shortest, three years: only that answer is missing.
+  expect(talent.outcome).toBe('INSUFFICIENT_INFORMATION');
+  expect(status(talent, 'CL-GT-RESIDENCE')).toBe('UNKNOWN');
+  // Not by any period yet: the date is by Long Residence.
+  expect(family).toMatchObject({
+    outcome: 'LIKELY_NOT_ELIGIBLE',
+    earliestDate: '2034-10-07',
+    decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+  });
+  expect(status(family, 'CL-FAMILY-RESIDENCE')).toBe('UNKNOWN');
 });
 
 test('HK adult dependant relative reaches the engine with the principal and renders English rules', () => {

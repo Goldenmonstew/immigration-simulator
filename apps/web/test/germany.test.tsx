@@ -1563,7 +1563,7 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
-test('with per-document records R00 keeps the generic absence limit as a baseline note outside the gaps (review100-2 #1)', () => {
+test('with per-document records R00 keeps the trips as a note outside the gaps (review100-2 #1)', () => {
   const trip = { departed: '2025-01-01', returned: '2025-09-15' };
   const documented: GermanyDraft = {
     ...sampleDraft(),
@@ -1591,11 +1591,40 @@ test('with per-document records R00 keeps the generic absence limit as a baselin
     de.run(draft, 'zh-CN').columns[0].pathways.find((p) => p.id === 'DE-R00')!;
   const met = r00(documented);
   expect(met.status).toBe('MET');
+  // Judged on the same answers as the document (task 293).
   expect(met.checks.find((c) => c.id === 'DE-C63-time')).toMatchObject({
-    status: 'NOT_MET',
+    status: 'MET',
     kind: 'information',
   });
   expect(gapRules(met)).toEqual([]);
+  // Another document is still valid: the trip that ended an earlier one is
+  // no gap.
+  const replaced = r00({
+    ...documented,
+    permits: [
+      { kind: 'skilled', from: '2023-05-23', to: '2025-06-30' },
+      { kind: 'skilled', from: trip.returned, to: '2028-05-22' },
+    ],
+    mobility: {
+      titles: [
+        {
+          ...documented.mobility!.titles![0],
+          from: '2023-05-23',
+          validTo: '2025-06-30',
+        },
+        {
+          ...documented.mobility!.titles![0],
+          from: trip.returned,
+          trips: [],
+        },
+      ],
+    },
+  });
+  expect(replaced.status).toBe('MET');
+  expect(replaced.checks.find((c) => c.id === 'DE-C63-time')).toMatchObject({
+    status: 'NOT_MET',
+    kind: 'information',
+  });
 
   const pending = structuredClone(documented);
   delete pending.mobility!.titles![0].validTo;
@@ -1788,14 +1817,34 @@ test('the What-if date counts pension and Blue Card months as the result page pr
   );
   expect(itemised.blueCardEmploymentMonths).toBe(15);
 
-  // The date control states the assumption beside it.
-  const controls = renderToStaticMarkup(
-    <LocaleContext value={{ locale: 'zh-CN', setLocale: () => {} }}>
-      <WhatIfView country={de} draft={r01} />
-    </LocaleContext>,
-  );
-  expect(controls).toContain('下方填的月数截至问卷模拟日，之后每满一个月加 1');
-  expect(controls).toContain('而结果页的预计日期沿用这些确认');
+  // Each box of months states the assumption beside it, and the date why the
+  // two pages can differ.
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const controls = (draft: GermanyDraft) =>
+      renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <WhatIfView country={de} draft={draft} />
+        </LocaleContext>,
+      );
+    const beside = (draft: GermanyDraft, id: string) =>
+      controls(draft).match(
+        new RegExp(
+          `<input id="${id}"[^>]* aria-describedby="${id}-hint"[^>]*/><p id="${id}-hint"[^>]*>(.*?)</p>`,
+        ),
+      )?.[1];
+    const pension = t('de.whatif.monthsHint', locale);
+    const blueCard = t('de.whatif.blueCardMonthsHint', locale);
+    expect(beside(r01, 'de-whatif-contributions')).toBe(pension);
+    expect(beside(blue, 'de-whatif-blue-card-months')).toBe(blueCard);
+    expect(beside(r01, 'de-whatif-date')).toBe(t('de.whatif.dateHint', locale));
+    // Neither is said where there is no such box.
+    expect(controls(r01)).not.toContain(blueCard);
+    const naturalising = controls({ ...r01, routes: ['R07'] });
+    expect(naturalising).not.toContain(pension);
+    expect(naturalising).not.toContain(blueCard);
+  }
+  expect(t('de.whatif.monthsHint')).toContain('每满一个月自动加 1');
+  expect(t('de.whatif.blueCardMonthsHint')).toContain('持有蓝卡期间');
 });
 
 test('an unfinished draft with an uncorrected entry reopens with its answers at that step (review100-2 risk 4)', () => {

@@ -138,7 +138,11 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
       partner: stored.partner,
       renewal: stored.renewal,
       investment: stored.investment,
-      longTerm: stored.longTerm,
+      // As when the date is changed in the questionnaire.
+      longTerm: {
+        currentCategoryOn: stored.simulationDate,
+        ...stored.longTerm,
+      },
       residence: {
         ...draft.residence,
         accommodation: stored.residence.accommodation,

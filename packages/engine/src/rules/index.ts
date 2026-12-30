@@ -1,5 +1,6 @@
 import type { RuleSetId } from '@uk-immigration/policy-data';
 import type { Rule } from '../types';
+import { citingSection3C } from './current-law/shared';
 import {
   clAncestryResidence5Y,
   clEnglish,
@@ -105,5 +106,5 @@ export const RULES: Record<RuleSetId, Rule[]> = {
     clEnglish,
     clKol,
     clLrResidence10Y,
-  ],
+  ].map(citingSection3C),
 };

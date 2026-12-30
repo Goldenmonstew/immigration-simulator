@@ -1402,8 +1402,8 @@ describe('the date on the last card (task 273)', () => {
     ) => pathway({ simulationDate, permits, trips, locale }, id);
     const renewed =
       '最后一张许可的卡面到期日（2027-01-09）之后当作按时续期来推算。';
-    const unmet =
-      '黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提。';
+    const late =
+      '黄金签证没有在期限内申请续期，这个日期以 AIMA 仍给续期为前提。';
 
     test('in time and with the days: renewed, if that is granted', () => {
       const open = at('2026-11-01', [], 'PT-PERMANENT');
@@ -1419,19 +1419,19 @@ describe('the date on the last card (task 273)', () => {
       ['on time', []],
       ['the days short', [{ departed: '2025-02-01', returned: '2027-05-01' }]],
     ])(
-      'past the deadline, %s: still renewed, saying a condition is not met',
+      'past the deadline, %s: still renewed, saying that it is late',
       (_, trips) => {
         const day = '2026-12-24';
-        expect(at(day, trips, 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
+        expect(at(day, trips, 'PT-GOLDEN-VISA').status).toBe('UNKNOWN');
         expect(at(day, trips, 'PT-PERMANENT').earliestDate).toBe('2028-01-11');
         for (const id of years)
           expect(at(day, trips, id).assumptions.at(-1), id).toContain(
-            renewed + unmet,
+            renewed + late,
           );
         expect(
           at(day, trips, 'PT-PERMANENT', 'en').assumptions.at(-1),
         ).toContain(
-          'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+          'The golden visa’s renewal was not applied for in time, so this date depends on AIMA still renewing it.',
         );
       },
     );
@@ -1506,11 +1506,17 @@ describe('the date on the last card (task 273)', () => {
         }
         // After the card has ended too, while AIMA decides.
         expect(renewal('2026-11-20', '2027-01-20').checks[0].met).toBe(true);
-        // Too early, too late or still to come: the simulation date decides.
-        for (const day of ['2026-10-10', '2026-12-11', '2026-12-25'])
+        // Too early or still to come: the simulation date decides. Too late is
+        // open too, the law only fining it.
+        for (const [day, told] of [
+          ['2026-10-10', '，这一期限已过。'],
+          ['2026-12-11', '，所填的递交日期 2026-12-11 晚于这一期限。'],
+          ['2026-12-25', '，这一期限已过。'],
+        ])
           expect(renewal(day), day).toMatchObject({
-            status: 'NOT_MET',
-            summary: expect.stringContaining('这一期限已过'),
+            status: 'UNKNOWN',
+            renewalWindow: undefined,
+            summary: expect.stringContaining(told),
           });
         expect(
           pathway(
@@ -1624,7 +1630,7 @@ describe('the date on the last card (task 273)', () => {
         'PT-PERMANENT',
       );
       expect(late.assumptions.at(-1)).toMatch(
-        /黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提。按录入的出境，黄金签证 2026-06-15 至 2028-06-14 这一期住不满/,
+        /黄金签证没有在期限内申请续期，这个日期以 AIMA 仍给续期为前提。按录入的出境，黄金签证 2026-06-15 至 2028-06-14 这一期住不满/,
       );
     });
   });
@@ -1774,9 +1780,84 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
         .status,
     ).toBe('MET');
     expect(
-      pathway({ ...card, simulationDate: '2025-12-11' }, 'PT-GOLDEN-VISA')
-        .status,
-    ).toBe('NOT_MET');
+      pathway({ ...card, simulationDate: '2025-12-11' }, 'PT-GOLDEN-VISA'),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      sureDate: undefined,
+      renewalWindow: undefined,
+    });
+  });
+
+  // Task 293: DL 85-B/2025 kept cards that ended by 2025-06-30 valid, and AIMA
+  // renews golden visas on its portal alone, those that ended from 2020-02-22
+  // on too (FAQ n.º 21).
+  test('past the deadline: a fine, and what AIMA says of cards that ended', () => {
+    const renewal = (
+      to: string,
+      filedOn?: string,
+      locale?: 'en',
+      simulationDate = '2027-04-01',
+    ) => {
+      const p = pathway(
+        {
+          simulationDate,
+          permits: [
+            {
+              kind: 'golden-visa',
+              from: `${+to.slice(0, 4) - 2}${to.slice(4)}`,
+              to,
+            },
+          ],
+          renewal: { filedOn },
+          locale,
+        },
+        'PT-GOLDEN-VISA',
+      );
+      expect(p.status, to).toBe('UNKNOWN');
+      expect(p.checks.map((c) => c.met)).toEqual([undefined, true]);
+      return {
+        note: p.checks[0].note!,
+        sources: p.checks[0].sources.map((s) => `${s.srcId} ${s.locator}`),
+      };
+    };
+    const fine = 'SRC-123 art. 201 (p130)';
+    const decree = 'SRC-546 DL 85-B/2025 art. 2(1), p2';
+    const portal = [
+      'SRC-878 Portal de Renovações: AIMA disponibiliza renovação de ARI',
+      'SRC-481 FAQ 21',
+    ];
+    // From the first and last day of the decree to the day beyond each.
+    const early = renewal('2025-06-30', '2026-03-02');
+    expect(early.note).toMatch(
+      /^许可到期日是 2025-06-30，须在到期前 30 天（2025-05-31）前申请续期，所填的递交日期 2026-03-02 晚于这一期限。逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。这张卡的效力由法令延长到 2025-10-15，之后凭续期缴费凭证继续接受（DL 85-B\/2025 art. 2）。黄金签证的续期申请和缴费，AIMA 从 2026-02-16 起只在它的续期平台（Portal de Renovações，portal-renovacoes\.aima\.gov\.pt）办理。能不能续，以 AIMA 的决定为准。投资须/,
+    );
+    expect(early.sources).toEqual(
+      expect.arrayContaining([fine, decree, ...portal]),
+    );
+    for (const [to, onPortal] of [
+      ['2020-02-21', false],
+      ['2020-02-22', true],
+      ['2025-07-01', true],
+      ['2027-01-01', true],
+    ] as const) {
+      const { note, sources } = renewal(to);
+      expect(note).toContain('这一期限已过。逾期申请的，法律规定可以罚款');
+      expect(note.includes('法令'), to).toBe(to === '2020-02-22');
+      expect(note.includes('续期平台'), to).toBe(onPortal);
+      expect(sources).toContain(fine);
+      expect(sources.includes(decree), to).toBe(to === '2020-02-22');
+      expect(
+        sources.filter((source) => portal.includes(source)),
+        to,
+      ).toEqual(onPortal ? portal : []);
+    }
+    // The day before the portal opened, the note says from when.
+    expect(
+      renewal('2026-02-14', undefined, undefined, '2026-02-15').note,
+    ).toContain('AIMA 从 2026-02-16 起只在它的续期平台');
+    expect(renewal('2025-06-30', undefined, 'en').note).toMatch(
+      /^The permit expires on 2025-06-30 and renewal had to be applied for by 2025-05-31, 30 days before; that has passed\. The law allows a fine for a late application and does not say that it is refused \(art\. 201\)\. A decree kept this card valid until 2025-10-15, and after that it is accepted with proof that the renewal has been paid for \(DL 85-B\/2025 art\. 2\)\. From 2026-02-16 AIMA takes golden visa renewals, and the fees for them, only on its renewals portal \(Portal de Renovações, portal-renovacoes\.aima\.gov\.pt\)\. Whether it is renewed is for AIMA to decide\./,
+    );
   });
 
   test('7 days in the first year', () => {
@@ -1919,32 +2000,59 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
     }
   });
 
-  test('past the deadline, the stays are those of that day', () => {
-    // First a card of one year, then the last to 2026-02-28, renewed by
-    // 2026-01-29. The period from 2026-03-01 is none of its concern.
-    const late = (to: string, trips: PtRequest['trips']) =>
-      pathway(
+  test('past the deadline, the stays are those of the day it is filed', () => {
+    const late = (
+      to: string,
+      trips: PtRequest['trips'],
+      filedOn?: string,
+      locale?: 'en',
+    ) => {
+      const { status, checks } = pathway(
         {
           simulationDate: '2026-12-26',
-          permits: [
-            { kind: 'golden-visa', from: '2019-03-01', to: '2020-02-29' },
-            { kind: 'golden-visa', from: '2024-03-01', to },
-          ],
+          permits: [{ kind: 'golden-visa', from: '2022-03-01', to }],
           trips,
+          renewal: { filedOn },
+          locale,
         },
         'PT-GOLDEN-VISA',
       );
-    const away = [{ departed: '2026-03-03', returned: '2026-12-24' }];
-    expect(late('2026-02-28', away).checks.map((c) => c.met)).toEqual([
-      false,
-      true,
-    ]);
-    // Still running on the deadline of 2026-12-10, it is told as of that day.
-    const open = late('2027-01-09', away);
-    expect(open.checks.map((c) => c.met)).toEqual([false, undefined]);
-    expect(open.checks[1].note).toBe(
-      '最低停留待确认：2026-03-01 至 2028-02-29 这一期续期时还没结束，按录入的出境，到续期期限 2026-12-10 在葡萄牙 3 天，还差 11 天，2027-01-03 才住满。条例没有写续期时要不要先住满还没结束的一期。',
+      return { status, met: checks[1].met, note: checks[1].note };
+    };
+    // Away for most of the period from 2025-03-01, still running: as of today,
+    // or of the day it was filed. 14 days are there on 2026-12-31.
+    const away = [{ departed: '2025-03-05', returned: '2026-12-22' }];
+    expect(late('2026-02-28', away)).toMatchObject({
+      status: 'UNKNOWN',
+      met: undefined,
+      note: '最低停留待确认：2025-03-01 至 2027-02-28 这一期续期时还没结束，截至模拟日在葡萄牙 10 天，还差 4 天，2026-12-30 才住满。条例没有写续期时要不要先住满还没结束的一期。',
+    });
+    expect(late('2026-02-28', away, '2026-06-01').note).toBe(
+      '最低停留待确认：2025-03-01 至 2027-02-28 这一期递交续期时还没结束，到递交那天（2026-06-01）在葡萄牙 5 天，还差 9 天，2026-12-30 才住满。条例没有写续期时要不要先住满还没结束的一期。',
     );
+    // Over between the end of the card and the filing, the next one too.
+    const gone = [{ departed: '2023-03-05', returned: '2026-12-22' }];
+    expect(late('2024-02-29', gone, '2026-06-01')).toMatchObject({
+      status: 'UNKNOWN',
+      met: undefined,
+      note: '最低停留待确认：2023-03-01 至 2025-02-28 在葡萄牙 5 天，少于 14 天，这一期在卡面到期以后、递交续期（2026-06-01）以前结束。条例没有写逾期续期时要不要算这一期。',
+    });
+    expect(late('2024-02-29', gone).note).toContain(
+      '这一期在卡面到期以后、模拟日以前结束。',
+    );
+    expect(late('2024-02-29', gone, undefined, 'en').note).toBe(
+      'Minimum stay to be confirmed: 5 days in Portugal from 2023-03-01 to 2025-02-28, fewer than 14; this period ended after the date on the card and before the simulation date. The regulation does not say whether it counts for a late renewal.',
+    );
+    // Filed before that period was over, or over by the end of the card.
+    expect(late('2024-02-29', gone, '2025-02-28').note).toContain(
+      '这一期递交续期时还没结束，到递交那天（2025-02-28）在葡萄牙 5 天',
+    );
+    expect(late('2025-02-28', gone, '2026-06-01')).toMatchObject({
+      status: 'NOT_MET',
+      met: false,
+    });
+    // With its days, there is nothing to ask.
+    expect(late('2024-02-29', [], '2026-06-01').met).toBe(true);
   });
 
   test('a period over by the end of the card, though not by the deadline', () => {

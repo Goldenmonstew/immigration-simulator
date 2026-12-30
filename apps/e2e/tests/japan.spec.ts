@@ -60,7 +60,7 @@ async function begin(page: Page, dict: Dict) {
   await page.locator('#jp-simulationDate').fill('2027-04-03');
 }
 
-test('an old named plan shows the same renewal correction from home, results, reload and a shared link', async ({
+test('an old named plan shows the same renewal correction from home, results and reload, and a link to it is not loaded', async ({
   page,
   context,
   browser,
@@ -185,7 +185,13 @@ test('an old named plan shows the same renewal correction from home, results, re
     await receiver.goto(
       new URL(path('result') + '#s=' + legacyShare, link).href,
     );
-    await expectCorrection(receiver);
+    // Nothing of the link is loaded, so there is nothing to go back to.
+    await expect(
+      receiver.getByText(zhCN['share.unreadable'], { exact: true }),
+    ).toBeVisible();
+    await expect(receiver.getByText(correction, { exact: true })).toHaveCount(
+      0,
+    );
     expect(await stored(receiver)).toBeNull();
     await receiver.goto(link);
     await expect(

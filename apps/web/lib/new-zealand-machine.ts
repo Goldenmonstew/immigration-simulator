@@ -598,6 +598,7 @@ function fieldQuestion(
         type: 'number',
         integer: false,
         min: 0,
+        ...(field.max && { max: field.max }),
         ...(typeof value === 'number' && { value }),
         state: stateOf(value),
       };

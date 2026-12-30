@@ -674,41 +674,290 @@ test('the Québec income result shows the assets a year', () => {
   ).not.toContain('PD-683');
 });
 // SRC-834: GPI 3.1 §6.3.4 (p.29) counts earlier undertakings at the amounts in
-// force at the examination, and art. 77 looks at the 12 months before it.
-test('the filing year’s Québec tables do not settle an application still undecided the next year', () => {
-  const income = (
-    simulationDate: string,
-    changes: FamilyAnswers['province'] = {},
-  ) =>
-    filedFamily(
-      {
-        quebec: true,
-        multigenerationalDependants: true,
-        province: {
-          ...qc,
-          submissionDate: '2026-12-31',
-          mifiDecision: 'pending',
-          ...changes,
-        },
+// force at the examination, and art. 77 looks at the 12 months before it. Which
+// year's amounts apply to the rest is open (PD-682), so an undertaking filed in
+// 2026 and undecided in a later year is checked against both years: A is 29,642
+// then 30,576, and A + B 58,773 then 60,625.
+const undecided = (
+  submissionDate: string,
+  simulationDate: string,
+  changes: FamilyAnswers['province'],
+  locale: 'zh-CN' | 'en' = 'en',
+) =>
+  evaluateCanadaFull({
+    simulationDate,
+    locale,
+    federal: { members: [] },
+    family: {
+      ...base,
+      quebec: true,
+      multigenerationalDependants: true,
+      province: {
+        ...qc,
+        submissionDate,
+        mifiDecision: 'pending',
+        // A partner alone: assets are divided by three years.
+        additionalPersons: 0,
+        ...changes,
       },
-      undefined,
-      undefined,
-      simulationDate,
-    ).checks.find((c) => c.id === 'CA-R78')!;
-  const sameYear = income('2026-12-31');
+    },
+  })
+    .columns[0].pathways.find((p) => p.id === 'CA-FAMILY')!
+    .checks.find((c) => c.id === 'CA-R78')!;
+const filedIn2026 = (
+  simulationDate: string,
+  changes: FamilyAnswers['province'],
+  locale?: 'zh-CN' | 'en',
+) => undecided('2026-12-31', simulationDate, changes, locale);
+const amounts2026 = '2026 amounts A: CAD 29642; A+B: CAD 58773.';
+const amounts2027 = '2027 amounts A: CAD 30576; A+B: CAD 60625.';
+test.each([
+  [60625, 0, 'MET', 'reach the amounts of both years', '两年的数额都够'],
+  [60624, 0, 'UNKNOWN', 'not those of 2027', '不够 2027 年的'],
+  [58773, 0, 'UNKNOWN', 'not those of 2027', '不够 2027 年的'],
+  [58772, 0, 'NOT_MET', 'short even of the 2026', '连 2026 年的数额都不够'],
+  [30576, 3 * 30049, 'MET', 'reach the amounts of both years', '都够'],
+  [30576, 3 * 30049 - 1, 'UNKNOWN', 'not those of 2027', '不够 2027 年的'],
+  // Assets never count towards table A.
+  [30575, 3 * 40000, 'UNKNOWN', 'not those of 2027', '不够 2027 年的'],
+  [29641, 3 * 40000, 'NOT_MET', 'short even of the 2026', '连 2026 年的'],
+] as const)(
+  'a Québec sponsor on CAD %i with CAD %i in assets, filed in 2026 and undecided in 2027 → %s',
+  (eligibleCanadianIncome, eligibleCanadianAssets, status, en, zh) => {
+    const means = { eligibleCanadianIncome, eligibleCanadianAssets };
+    const income = filedIn2026('2027-01-01', means);
+    expect(income.status).toBe(status);
+    expect(income.explanation).toContain(`${amounts2026} ${amounts2027}`);
+    expect(income.explanation).toContain(en);
+    expect(filedIn2026('2027-01-01', means, 'zh-CN').explanation).toContain(zh);
+    expect(income.pendingDetails).toEqual(
+      status === 'UNKNOWN' ? ['PD-255', 'PD-682'] : undefined,
+    );
+  },
+);
+test('only what still leaves both years’ Québec amounts open is listed as pending', () => {
+  // Enough for both years: nothing is left but the sponsor's own confirmation.
+  expect(
+    filedIn2026('2027-01-01', {
+      eligibleCanadianIncome: 60625,
+      resourcesSustainable: undefined,
+    }),
+  ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-255'] });
+  // 28,197 a year over the longest term, 18 years, covers table B in 2026. In
+  // 2027 it takes 30,049, which only a shorter term gives.
+  expect(
+    filedIn2026('2027-01-01', {
+      eligibleCanadianIncome: 30576,
+      eligibleCanadianAssets: 18 * 28197,
+      additionalPersons: 1,
+    }),
+  ).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-255', 'PD-682', 'PD-683'],
+  });
+});
+test('Québec income uses the filing year alone once decided or examined that year, and waits for unpublished amounts', () => {
+  const enoughIn2026 = {
+    eligibleCanadianIncome: 58773,
+    eligibleCanadianAssets: 0,
+  };
+  const sameYear = filedIn2026('2026-12-31', enoughIn2026);
   expect(sameYear.status).toBe('MET');
-  expect(sameYear.explanation).toContain('审查跨年的，数额会变');
-  for (const mifiDecision of ['pending', undefined] as const)
-    expect(income('2027-01-01', { mifiDecision })).toMatchObject({
-      status: 'UNKNOWN',
-      pendingDetails: ['PD-255', 'PD-682'],
-      explanation: expect.stringContaining('到 2027 年还没有决定'),
-    });
-  expect(income('2027-01-01', { mifiDecision: 'approved' }).status).toBe('MET');
-  // The amounts only go up, so an income short of 2026 is short of 2027 too.
-  expect(income('2027-01-01', { eligibleCanadianIncome: 29641 }).status).toBe(
-    'NOT_MET',
+  expect(sameYear.explanation).toContain('if that runs into another year');
+  expect(sameYear.explanation).not.toContain('2027 amounts');
+  expect(
+    filedIn2026('2027-01-01', { ...enoughIn2026, mifiDecision: 'approved' })
+      .status,
+  ).toBe('MET');
+  expect(
+    filedIn2026('2027-01-01', { ...enoughIn2026, mifiDecision: undefined })
+      .status,
+  ).toBe('UNKNOWN');
+  // The 2028 amounts are not published, but they will not be lower.
+  const in2028 = filedIn2026('2028-01-01', {
+    eligibleCanadianIncome: 200000,
+  });
+  expect(in2028).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-255', 'PD-680', 'PD-682'],
+  });
+  expect(in2028.explanation).toContain('income tables for 2028');
+  expect(in2028.explanation).toContain(amounts2026);
+  const means = { ...enoughIn2026, eligibleCanadianIncome: 58772 };
+  const short = filedIn2026('2028-01-01', means);
+  expect(short.status).toBe('NOT_MET');
+  expect(short.explanation).not.toContain('income tables for 2028');
+  // The result says that it rests on the 2028 amounts not being lower. Art. 112
+  // (SRC-834, PDF p.30) only ties them to the change in prices.
+  expect(short.explanation).toContain('The 2028 tables are not published yet');
+  expect(filedIn2026('2028-01-01', means, 'zh-CN').explanation).toContain(
+    '2028 年的收入表还没有公布，这里按数额逐年上调推断',
   );
+  expect(short.sources.map(({ locator }) => locator)).toContainEqual(
+    expect.stringContaining('art. 112'),
+  );
+  // The 2027 amounts are published: nothing is assumed about them.
+  expect(filedIn2026('2027-01-01', means).explanation).not.toContain(
+    'not published yet',
+  );
+});
+// SRC-856 (2025 edition) p.3: 29,047 for one person, 28,546 for an adult and a
+// child, 57,593 in all.
+test.each([
+  ['2025-12-31', '2025-12-31', 57593, 'MET'],
+  ['2025-12-31', '2025-12-31', 57592, 'NOT_MET'],
+  ['2025-12-31', '2026-01-01', 58773, 'MET'],
+  ['2025-01-01', '2026-12-31', 58772, 'UNKNOWN'],
+  ['2025-01-01', '2026-12-31', 57593, 'UNKNOWN'],
+  ['2025-01-01', '2026-12-31', 57592, 'NOT_MET'],
+  ['2025-06-30', '2027-06-30', 60625, 'MET'],
+  ['2025-06-30', '2027-06-30', 60624, 'UNKNOWN'],
+  ['2025-06-30', '2028-01-01', 200000, 'UNKNOWN'],
+  ['2025-06-30', '2028-01-01', 57592, 'NOT_MET'],
+  // The amounts of 2024 are not recorded.
+  ['2024-12-31', '2026-06-30', 200000, 'UNKNOWN'],
+  ['2024-12-31', '2026-06-30', 100, 'UNKNOWN'],
+] as const)(
+  'a Québec undertaking filed on %s and undecided on %s, on CAD %i a year → %s',
+  (submissionDate, simulationDate, eligibleCanadianIncome, status) => {
+    const income = (changes?: FamilyAnswers['province']) =>
+      undecided(submissionDate, simulationDate, {
+        eligibleCanadianIncome,
+        eligibleCanadianAssets: 0,
+        ...changes,
+      });
+    const { status: result, explanation, pendingDetails } = income();
+    expect(result).toBe(status);
+    const recorded = submissionDate.startsWith('2025');
+    expect(
+      explanation.includes('2025 amounts A: CAD 29047; A+B: CAD 57593.'),
+    ).toBe(recorded);
+    expect(pendingDetails?.includes('PD-682') ?? false).toBe(
+      status === 'UNKNOWN',
+    );
+    // Means that cannot last fail any recorded amounts, and a decided
+    // undertaking looks at the year it was filed alone.
+    expect(income({ resourcesSustainable: false }).status).toBe(
+      recorded ? 'NOT_MET' : 'UNKNOWN',
+    );
+    expect(income({ mifiDecision: 'approved' }).status).toBe(
+      !recorded
+        ? 'UNKNOWN'
+        : eligibleCanadianIncome >= 57593
+          ? 'MET'
+          : 'NOT_MET',
+    );
+  },
+);
+// GPI 3.1 §6.3.4 (SRC-834, p.29): an earlier undertaking takes the Annexe D in
+// force at the examination, whichever year applies to the rest. One adult is
+// 21,246 in 2025 and 21,682 in 2026.
+test.each([
+  [79000, 1, 'NOT_MET'],
+  [79274, 1, 'NOT_MET'],
+  [79275, 1, 'UNKNOWN'],
+  [80454, 1, 'UNKNOWN'],
+  [80455, 1, 'MET'],
+  // Both groups are new, or it is not said how many are.
+  [78838, 2, 'NOT_MET'],
+  [78839, 2, 'UNKNOWN'],
+  [78839, 3, 'UNKNOWN'],
+  [78839, undefined, 'UNKNOWN'],
+] as const)(
+  'an earlier undertaking counts at the examination year’s amounts: CAD %i, %s application(s) → %s',
+  (eligibleCanadianIncome, applications, status) => {
+    const family = { adults: 1, children: 1 };
+    const alone = { adults: 1, children: 0 };
+    const income = (
+      sponsoredGroups: (typeof family)[],
+      locale?: 'zh-CN' | 'en',
+    ) =>
+      undecided(
+        '2025-12-31',
+        '2026-01-01',
+        {
+          eligibleCanadianIncome,
+          eligibleCanadianAssets: 0,
+          applications,
+          sponsoredGroups,
+        },
+        locale,
+      );
+    const { status: result, explanation } = income([family, alone]);
+    expect(result).toBe(status);
+    expect(income([alone, family]).status).toBe(status);
+    expect(explanation).toContain('2026 amounts A: CAD 29642; A+B: CAD 80455.');
+    const mixed =
+      '2025 amounts (with earlier undertakings at those of 2026) A: CAD 29047; A+B: CAD 79275 (the lowest it can be, as the groups do not say which';
+    expect(explanation.includes(mixed)).toBe(applications === 1);
+    expect(
+      income([family, alone], 'zh-CN').explanation.includes(
+        '2025 年的数额（以前的承诺按 2026 年的） A: CAD 29047; A+B: CAD 79275（没有标明哪一组是以前的承诺，按总额最低的算）.',
+      ),
+    ).toBe(applications === 1);
+    expect(explanation.includes('do not say')).toBe(applications === 1);
+    if (applications === 1 && status !== 'MET') {
+      const [en, zh] =
+        status === 'NOT_MET'
+          ? ['short even of the', '连 2025 年的数额（以前的承诺按 2026 年的）']
+          : ['reach the', '够 2025 年的数额（以前的承诺按 2026 年的）'];
+      expect(explanation).toContain(
+        `${en} 2025 amounts (with earlier undertakings at those of 2026)`,
+      );
+      expect(income([family, alone], 'zh-CN').explanation).toContain(zh);
+    }
+    // Two alike: the total does not depend on which one is new.
+    expect(income([alone, alone]).explanation).not.toContain('do not say');
+  },
+);
+test('only an application examined in a later year mixes the amounts', () => {
+  const groups = [
+    { adults: 1, children: 1 },
+    { adults: 1, children: 0 },
+  ];
+  const total = (
+    submissionDate: string,
+    simulationDate: string,
+    changes?: FamilyAnswers['province'],
+  ) =>
+    undecided(submissionDate, simulationDate, {
+      eligibleCanadianAssets: 0,
+      sponsoredGroups: groups,
+      ...changes,
+    }).explanation;
+  const at = (year: number, own: number, all: number) =>
+    `${year} amounts A: CAD ${own}; A+B: CAD ${all}.`;
+  // Decided, and filed at a date still to come.
+  expect(
+    total('2025-12-31', '2026-01-01', { mifiDecision: 'approved' }),
+  ).toContain(at(2025, 29047, 78839));
+  expect(total('2027-01-01', '2026-12-31')).toContain(at(2027, 30576, 82990));
+  // The amounts of 2028 are not published: the total is at least this.
+  expect(total('2027-12-31', '2028-01-01')).toContain(at(2027, 30576, 82990));
+});
+// Every amount of the 2025 edition's Annexe D, by adults and children.
+test('the 2025 amounts for people sponsored follow the published grid', () => {
+  const rows = [
+    [10055, 15935, 21248, 26561, 31874, 37187, 42500, 47813, 53126],
+    [21246, 28546, 32234, 35918, 39602, 43286, 46970, 50654, 54338, 58022],
+    [31157, 34902, 37678, 40444, 43210, 45976, 48742, 51508, 54274, 57040],
+    [41061, 44806, 47582, 50348, 53114, 55880, 58646, 61412, 64178, 66944],
+    [100485, 104230, 107006, 109772, 112538, 115304, 118070, 120836, 123602],
+  ];
+  const adults = [0, 1, 2, 3, 9];
+  const total = (sponsoredGroups: { adults: number; children: number }[]) =>
+    undecided('2025-06-30', '2025-06-30', {
+      eligibleCanadianIncome: 1,
+      eligibleCanadianAssets: 0,
+      ownHouseholdSize: 18,
+      sponsoredGroups,
+    }).explanation;
+  for (const [i, row] of rows.entries())
+    for (const [n, amount] of row.entries())
+      expect(
+        total([{ adults: adults[i], children: i ? n : n + 1 }]),
+        `${adults[i]} adults, column ${n}`,
+      ).toContain(`A: CAD 143724; A+B: CAD ${143724 + amount}.`);
 });
 test('Québec intake separates schedule, actual capacity, exemptions and fees', () => {
   const phase = (p: FamilyAnswers['province']) => ({

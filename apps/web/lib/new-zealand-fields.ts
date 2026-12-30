@@ -24,6 +24,8 @@ export type NzField = {
   windowApplies?: (value: unknown) => boolean;
   /** A fixed event can end the lookback instead of the simulation date. */
   windowDate?: (record: Record<string, unknown>) => unknown;
+  /** Above it the number is a slip, and counts on to no date. */
+  max?: number;
 } & (
   | { type: 'boolean' }
   | { type: 'date' | 'number' | 'text' }
@@ -45,13 +47,14 @@ const field =
   (type: 'boolean' | 'date' | 'number' | 'text') =>
   (
     name: string,
-    extra: { label?: Label; required?: boolean } = {},
+    extra: { label?: Label; required?: boolean; max?: number } = {},
   ): NzField => ({
     name,
     label: extra.label ?? name,
     type,
     ...extra,
   });
+const MAX_MONTHS = 150 * 12;
 const bool = field('boolean');
 const date = field('date');
 const num = field('number');
@@ -527,7 +530,7 @@ export const workPeriodFields: NzField[] = [
     required: true,
     set: 'work',
   }),
-  num('monthsInWindow', { required: true }),
+  num('monthsInWindow', { required: true, max: MAX_MONTHS }),
   ...wageLock,
   text('occupationCode'),
   ...counts('guaranteedWeeklyHours', 'minimumHourlyPay'),

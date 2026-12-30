@@ -22,7 +22,7 @@ const [set] = canadaRuleSets;
 const [, selectionFees] = v.quebecSelectionFees.value;
 const [, sponsorFees] = v.familyQcFees.value;
 const [scaleBefore, scale] = v.quebecSelectionScales.value;
-const [incomeBefore, income] = v.familyQuebecIncome.value;
+const [incomeBefore, income] = v.familyQuebecIncome.value.slice(-2);
 
 // A PR date one residence window before the policy date.
 const windowBefore =

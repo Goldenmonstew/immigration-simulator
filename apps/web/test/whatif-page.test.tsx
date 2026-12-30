@@ -7,7 +7,12 @@ import { createDraft } from '../lib/questionnaire';
 test('no completed draft renders a questionnaire link instead of controls', () => {
   for (const draft of [undefined, createDraft()]) {
     const html = renderToStaticMarkup(<WhatIfView draft={draft} />);
-    expect(html).toContain(t('whatif.empty'));
+    // One that was started says where to continue.
+    expect(html).toContain(
+      draft
+        ? t('result.returnToStep').replace('{step}', t('step.basic'))
+        : t('whatif.empty'),
+    );
     expect(html).toContain('href="/uk/simulate"');
     expect(html).not.toContain('type="range"');
     expect(html).not.toContain(t('whatif.becameMet'));
